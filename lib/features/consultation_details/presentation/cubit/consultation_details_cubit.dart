@@ -20,6 +20,9 @@ class ConsultationDetailsCubit extends SafeCubit<ConsultationDetailsState> {
   static ConsultationDetailsCubit get(context) => BlocProvider.of(context);
   String newConsultation = '';
 
+  /// The consultation was deleted, or this doctor was taken off it.
+  bool refused = false;
+
   /// The reply that is not in yet and the id it goes with. A second try with
   /// the same text keeps the id, so a reply whose answer was lost on the way
   /// is not posted twice.
@@ -32,6 +35,8 @@ class ConsultationDetailsCubit extends SafeCubit<ConsultationDetailsState> {
     final result = await _getConsultationDetailsUsecase.execute(consultationId);
     result.fold(
       (l) {
+        // Trying again helps only where the consultation is still there.
+        refused = l.code == 403 || l.code == 404;
         emit(ConsultationDetailsState.error(l.message));
       },
       (r) async {

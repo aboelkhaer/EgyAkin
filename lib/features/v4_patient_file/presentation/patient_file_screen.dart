@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -724,12 +726,20 @@ class _Problem extends StatelessWidget {
   const _Problem({required this.onRetry, this.refusal});
 
   /// See [PatientFileFailed.refusal].
-  final String? refusal;
+  final PatientRefusal? refusal;
 
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    if (refusal != null) {
+      return SingleChildScrollView(
+        child: NoAccessView.patient(
+          context,
+          gone: refusal == PatientRefusal.gone,
+        ),
+      );
+    }
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -738,21 +748,17 @@ class _Problem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             NLNotice(
-              text: refusal ?? context.tr("Couldn't load. Try again."),
+              text: context.tr("Couldn't load. Try again."),
               kind: NLNoticeKind.warning,
-              icon: refusal == null
-                  ? Icons.warning_amber_rounded
-                  : Icons.lock_outline_rounded,
+              icon: Icons.warning_amber_rounded,
             ),
-            if (refusal == null) ...[
-              const SizedBox(height: 12),
-              NLSecondaryButton(
-                key: const ValueKey('patient-file-retry'),
-                icon: Icons.refresh_rounded,
-                label: context.tr('Retry'),
-                onPressed: onRetry,
-              ),
-            ],
+            const SizedBox(height: 12),
+            NLSecondaryButton(
+              key: const ValueKey('patient-file-retry'),
+              icon: Icons.refresh_rounded,
+              label: context.tr('Retry'),
+              onPressed: onRetry,
+            ),
           ],
         ),
       ),

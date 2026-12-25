@@ -53,7 +53,10 @@ class EpisodeFormReady extends EpisodeFormLoad {
 }
 
 class EpisodeFormFailed extends EpisodeFormLoad {
-  const EpisodeFormFailed();
+  const EpisodeFormFailed([this.refusal]);
+
+  /// Null when the form only did not load.
+  final PatientRefusal? refusal;
 }
 
 /// A server line under one field: a soft range warning (value kept) or a
@@ -69,7 +72,17 @@ class FieldMessage {
   final FormSection? saveFirst;
 }
 
-enum SectionSaveError { offline, signedOut, failed, invalid, locked }
+enum SectionSaveError {
+  offline,
+  signedOut,
+  failed,
+  invalid,
+  locked,
+
+  /// 403 that is not the lock: a blocked account, or the right to the case
+  /// ended. The server says which, see [DataTabState.refusals].
+  refused,
+}
 
 class DataTabState {
   const DataTabState({
@@ -81,6 +94,7 @@ class DataTabState {
     this.saving = const {},
     this.messages = const {},
     this.saveErrors = const {},
+    this.refusals = const {},
     this.patientEpisodeId,
     this.focusEpisodeId,
   });
@@ -102,6 +116,9 @@ class DataTabState {
 
   /// `episodeId:sectionId` → why the last save failed.
   final Map<String, SectionSaveError> saveErrors;
+
+  /// Same key → the server's words for a [SectionSaveError.refused].
+  final Map<String, String> refusals;
 
   static String sectionKey(String episodeId, String sectionId) =>
       '$episodeId:$sectionId';
@@ -136,6 +153,12 @@ class DataTabState {
       episodes.isNotEmpty &&
       episodes.every((e) => forms[e.id] is EpisodeFormFailed);
 
+  /// Why no form can be read any more, e.g. the doctor was taken off the
+  /// case while its file was open.
+  PatientRefusal? get refusal => allFailed
+      ? (forms[episodes.first.id] as EpisodeFormFailed).refusal
+      : null;
+
   DataTabState copyWith({
     List<DataEpisode>? episodes,
     Map<String, EpisodeFormLoad>? forms,
@@ -145,6 +168,7 @@ class DataTabState {
     Set<String>? saving,
     Map<String, Map<String, FieldMessage>>? messages,
     Map<String, SectionSaveError>? saveErrors,
+    Map<String, String>? refusals,
     String? Function()? patientEpisodeId,
     String? Function()? focusEpisodeId,
   }) => DataTabState(
@@ -156,6 +180,7 @@ class DataTabState {
     saving: saving ?? this.saving,
     messages: messages ?? this.messages,
     saveErrors: saveErrors ?? this.saveErrors,
+    refusals: refusals ?? this.refusals,
     patientEpisodeId: patientEpisodeId == null
         ? this.patientEpisodeId
         : patientEpisodeId(),
@@ -210,11 +235,24 @@ class DataTabCubit extends Cubit<DataTabState> {
     this.readingsApi,
     this.askReopen,
     this.reportFiles,
+    Stream<bool>? online,
   }) : _loadForm = loadForm,
        _saveAnswers = saveAnswers,
        _track = track,
        _activeClassifications = activeClassifications,
-       super(DataTabState(episodes: _openFirst(episodes)));
+       super(DataTabState(episodes: _openFirst(episodes))) {
+    _online = online?.listen((back) {
+      if (back) unawaited(_saveWaiting());
+    }, onError: (_) {});
+  }
+
+  StreamSubscription<bool>? _online;
+
+  @override
+  Future<void> close() async {
+    await _online?.cancel();
+    return super.close();
+  }
 
   static List<DataEpisode> _openFirst(List<DataEpisode> episodes) => [
     ...episodes.where((e) => e.isOpen),
@@ -371,8 +409,8 @@ class DataTabCubit extends Cubit<DataTabState> {
     EpisodeFormLoad result;
     try {
       result = EpisodeFormReady(await _loadForm(episodeId));
-    } catch (_) {
-      result = const EpisodeFormFailed();
+    } catch (e) {
+      result = EpisodeFormFailed(PatientRefusal.of(e));
     }
     // Closed, or the episode was removed meanwhile.
     if (isClosed || !state.episodes.any((e) => e.id == episodeId)) return;
@@ -720,6 +758,45 @@ class DataTabCubit extends Cubit<DataTabState> {
     _track?.call('carried_confirmed', {'count': 1, 'all': false});
   }
 
+  /// One wrong value does not hold back the others: they are sent again
+  /// without it, and it comes back with its reason.
+  Future<(AnswersSaveResult, Map<String, String>)> _saveWhatIsAccepted(
+    AnswersSaver save,
+    List<Map<String, dynamic>> items,
+  ) async {
+    try {
+      return (await save(items), const <String, String>{});
+    } on PatientApiException catch (e) {
+      final refused = {
+        for (final MapEntry(:key, :value) in e.errors.entries)
+          if (value.isNotEmpty)
+            key: value.first == 'unit_not_accepted'
+                ? e.message ?? value.first
+                : value.first,
+      };
+      final accepted = [
+        for (final i in items)
+          if (!refused.containsKey('${i['question_id']}')) i,
+      ];
+      // Only when the server named the wrong ones, and something is left.
+      if (e.failure != PatientApiFailure.invalid ||
+          accepted.isEmpty ||
+          items.length - accepted.length != refused.length) {
+        rethrow;
+      }
+      return (await save(accepted), refused);
+    }
+  }
+
+  /// The internet is back: what could not be saved without it is saved now.
+  Future<void> _saveWaiting() async {
+    for (final e in {...state.saveErrors}.entries) {
+      if (e.value != SectionSaveError.offline || isClosed) continue;
+      final [episodeId, sectionId] = e.key.split(':');
+      await saveSection(episodeId, sectionId);
+    }
+  }
+
   /// Saves the section's edits in one batch, then reloads the forms (a
   /// shared question is written to every active episode). Returns true when
   /// every edit was saved. Edits stay on any failure, and so does an edit the
@@ -744,7 +821,7 @@ class DataTabCubit extends Cubit<DataTabState> {
       ),
     );
     try {
-      final result = await save(items);
+      final (result, refused) = await _saveWhatIsAccepted(save, items);
       final reloaded = await _refreshForms();
       if (isClosed) return true;
       final formFresh = reloaded.contains(episodeId);
@@ -755,8 +832,9 @@ class DataTabCubit extends Cubit<DataTabState> {
       };
       final skipped = {
         for (final i in items)
-          if (!result.wrote(i) &&
-              !_nothingToSave(i, stored['${i['question_id']}'], formFresh))
+          if (refused.containsKey('${i['question_id']}') ||
+              !result.wrote(i) &&
+                  !_nothingToSave(i, stored['${i['question_id']}'], formFresh))
             '${i['question_id']}',
       };
       final drafts = {...?state.drafts[episodeId]};
@@ -776,6 +854,11 @@ class DataTabCubit extends Cubit<DataTabState> {
         messages[w.questionId] = FieldMessage(w.message);
       }
       for (final id in skipped) {
+        final reason = refused[id];
+        if (reason != null) {
+          messages[id] = FieldMessage(reason, refused: true);
+          continue;
+        }
         final first = _sectionToSaveFirst(episodeId, sectionId, id);
         messages[id] = first == null
             ? const FieldMessage(answerNotSavedMessage, refused: true)
@@ -832,6 +915,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     } catch (e) {
       if (isClosed) return false;
       final failure = e is PatientApiException ? e.failure : null;
+      final locked = e is PatientApiException && e.code == 'section_locked';
       final messages = {...?state.messages[episodeId]};
       if (e is PatientApiException) {
         e.errors.forEach((id, list) {
@@ -854,14 +938,20 @@ class DataTabCubit extends Cubit<DataTabState> {
               PatientApiFailure.offline => SectionSaveError.offline,
               PatientApiFailure.signedOut => SectionSaveError.signedOut,
               PatientApiFailure.invalid => SectionSaveError.invalid,
-              PatientApiFailure.forbidden => SectionSaveError.locked,
+              PatientApiFailure.forbidden => locked
+                  ? SectionSaveError.locked
+                  : SectionSaveError.refused,
               _ => SectionSaveError.failed,
             },
           },
+          refusals: {
+            ...state.refusals,
+            if (e is PatientApiException && e.message != null) key: e.message!,
+          },
         ),
       );
-      // 403 section_locked: the form is read again so the lock shows.
-      if (failure == PatientApiFailure.forbidden) unawaited(_refreshForms());
+      // The form is read again so the lock shows.
+      if (locked) unawaited(_refreshForms());
       return false;
     }
   }

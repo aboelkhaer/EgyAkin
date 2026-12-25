@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/blocked_account_note.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:dio/dio.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -112,6 +113,10 @@ class DioFactory {
       onError: (e, handler) {
         final failure = _clientSideFailure(e);
         if (failure != null) unawaited(AppAnalytics.requestFailed(failure));
+        final refusal = e.response?.data;
+        if (refusal is Map && refusal['code'] == BlockedAccountNote.code) {
+          unawaited(BlockedAccountNote.keep());
+        }
         if (_isUserMeUnauthenticated(e)) {
           unawaited(_forceSignInFromUserMe());
         } else if (e.response?.statusCode == 401) {

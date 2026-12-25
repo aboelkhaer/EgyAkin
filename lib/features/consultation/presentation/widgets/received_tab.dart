@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/consultation_list.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -63,6 +64,11 @@ class _ReceivedTabState extends State<ReceivedTab> {
             }
             final error = cubit.receivedError;
             if (error != null && cubit.receivedConsultations.isEmpty) {
+              final closed = NoAccessView.ofAccount(
+                context,
+                needsCard: 'Verify your syndicate card to use consultations.',
+              );
+              if (closed != null) return SingleChildScrollView(child: closed);
               return LoadErrorView(
                 message: error,
                 onRetry: cubit.getReceivedConsultations,

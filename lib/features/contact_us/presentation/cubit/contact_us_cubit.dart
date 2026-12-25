@@ -2,6 +2,12 @@ import 'package:egy_akin/features/contact_us/presentation/cubit/contact_us_state
 
 import '../../../../exports.dart';
 
+/// The server's own answer speaks of a "contact".
+const messageReceived = 'Thank you. We received your message.';
+
+/// As many letters as the server takes.
+const feedbackMaxLength = 1000;
+
 class ContactUsCubit extends SafeCubit<ContactUsState> {
   ContactUsCubit(this._addContactUsUsecase)
       : super(const ContactUsState.initial());
@@ -31,7 +37,7 @@ class ContactUsCubit extends SafeCubit<ContactUsState> {
           emit(ContactUsState.error(l.message));
         },
         (r) async {
-          emit(ContactUsState.loaded(r.message.toString()));
+          emit(const ContactUsState.loaded(messageReceived));
         },
       );
     }

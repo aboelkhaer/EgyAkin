@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
@@ -152,8 +153,15 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
                     listener: (context, state) {
                       state.maybeWhen(
                         orElse: () {},
-                        error: (message) =>
-                            customSnackBar(context: context, message: message),
+                        error: (message) {
+                          // An empty list says it in its place.
+                          final cubit = context.read<ConsultationCubit>();
+                          final shown = _isReceivedTab
+                              ? cubit.receivedConsultations
+                              : cubit.myConsultations;
+                          if (shown.isEmpty) return;
+                          customSnackBar(context: context, message: message);
+                        },
                       );
                     },
                     builder: (context, state) {
@@ -189,6 +197,12 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
     final error = _isReceivedTab
         ? (cubit.receivedConsultations.isEmpty ? cubit.receivedError : null)
         : (cubit.myConsultations.isEmpty ? cubit.myError : null);
+    final closed = error == null
+        ? null
+        : NoAccessView.ofAccount(
+            context,
+            needsCard: 'Verify your syndicate card to use consultations.',
+          );
     final items = _visible(cubit);
     final received = cubit.receivedConsultations.length;
     return AppCard(
@@ -273,6 +287,8 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
                 ? const Center(
                     child: CircularProgressIndicator(strokeWidth: 2.4),
                   )
+                : closed != null
+                ? SingleChildScrollView(child: closed)
                 : error != null
                 ? LoadErrorView(
                     message: error,

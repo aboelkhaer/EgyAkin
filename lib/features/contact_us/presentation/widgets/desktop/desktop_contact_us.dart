@@ -104,6 +104,8 @@ class _FeedbackCard extends StatelessWidget {
               textInputAction: TextInputAction.newline,
               minLines: 6,
               maxLines: 10,
+              maxLength: feedbackMaxLength,
+              showCounter: true,
               onChanged: (value) => cubit.feedback = value,
               validator: (value) =>
                   AppValidators.fieldsIsEmptyValidation(value!),
@@ -115,7 +117,10 @@ class _FeedbackCard extends StatelessWidget {
                   orElse: () {},
                   loaded: (message) {
                     Navigator.of(context).maybePop();
-                    customSnackBar(context: context, message: message);
+                    customSnackBar(
+                      context: context,
+                      message: context.tr(message),
+                    );
                   },
                   error: (message) =>
                       customSnackBar(context: context, message: message),

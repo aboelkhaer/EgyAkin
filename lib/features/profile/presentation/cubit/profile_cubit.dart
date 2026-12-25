@@ -65,10 +65,26 @@ class ProfileCubit extends SafeCubit<ProfileState> {
       final pickedImage = await picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
+        // Made smaller here, in the browser too: a big photo is no problem.
+        maxWidth: 1024,
+        maxHeight: 1024,
       );
       if (pickedImage == null) {
         isPickingImage = false;
         imagePicked = null;
+        emit(ProfileState.loaded(currentDoctor, false));
+        return null;
+      }
+      // Some browsers offer every kind of file.
+      final kind = pickedImage.mimeType ?? '';
+      if (kind.isNotEmpty && !kind.startsWith('image/')) {
+        isPickingImage = false;
+        imagePicked = null;
+        emit(
+          const ProfileState.error(
+            'Choose a picture, for example a JPG or PNG.',
+          ),
+        );
         emit(ProfileState.loaded(currentDoctor, false));
         return null;
       }

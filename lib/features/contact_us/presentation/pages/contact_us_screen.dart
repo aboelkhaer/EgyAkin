@@ -109,6 +109,8 @@ class ContactUsScreen extends StatelessWidget {
                             textInputAction: TextInputAction.newline,
                             minLines: 5,
                             maxLines: 8,
+                            maxLength: feedbackMaxLength,
+                            showCounter: true,
                             onChanged: (val) => cubit.feedback = val,
                             validator: (value) =>
                                 AppValidators.fieldsIsEmptyValidation(value!),
@@ -122,7 +124,7 @@ class ContactUsScreen extends StatelessWidget {
                                   navigatorKey.currentState?.pop();
                                   customSnackBar(
                                     context: context,
-                                    message: message,
+                                    message: context.tr(message),
                                   );
                                 },
                                 error: (message) {

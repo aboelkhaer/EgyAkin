@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart' show DioException;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_patient_api/patient_api_exception.dart';
@@ -35,9 +34,8 @@ class PatientFileReady extends PatientFileState {
 class PatientFileFailed extends PatientFileState {
   const PatientFileFailed({this.refusal});
 
-  /// Why the file is closed to this doctor, in the server's words: trying
-  /// again can't help. Null when it only did not load.
-  final String? refusal;
+  /// Null when the file only did not load.
+  final PatientRefusal? refusal;
 }
 
 class PatientFileCubit extends Cubit<PatientFileState> {
@@ -65,17 +63,8 @@ class PatientFileCubit extends Cubit<PatientFileState> {
       final ready = await _fetch();
       if (!isClosed) emit(ready);
     } catch (e) {
-      if (!isClosed) emit(PatientFileFailed(refusal: _refusal(e)));
+      if (!isClosed) emit(PatientFileFailed(refusal: PatientRefusal.of(e)));
     }
-  }
-
-  static String? _refusal(Object error) {
-    if (error is! DioException) return null;
-    final e = PatientApiException.fromDio(error);
-    return switch (e.failure) {
-      PatientApiFailure.forbidden || PatientApiFailure.notFound => e.message,
-      _ => null,
-    };
   }
 
   /// The overview decides; journey, summary and files are side cards: the

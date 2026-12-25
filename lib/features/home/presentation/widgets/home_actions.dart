@@ -152,6 +152,27 @@ abstract final class HomeActions {
     navigator.pushNamed(routeName, arguments: arguments);
   }
 
+  /// Closes the pages over Home.
+  static void goHome() => navigatorKey.currentState?.popUntil(
+    (route) => RouteLayout.nameOf(route) == AppRoutes.home || route.isFirst,
+  );
+
+  /// The doctor's own patients, from a page that has nothing to show.
+  static void goToPatients(HomeCubit cubit) {
+    goHome();
+    cubit.jumpToPatientsTab();
+  }
+
+  /// Community, from a page that has nothing to show.
+  static void goToCommunity(HomeCubit cubit) {
+    goHome();
+    if (DesktopShellController.instance.showSidebar) {
+      openCommunity(cubit);
+    } else {
+      cubit.jumpToCommunityTab();
+    }
+  }
+
   /// Desktop: Community as its own full-screen route (no sidebar).
   static void openCommunity(HomeCubit cubit, {int initialTab = 0}) {
     openDesktopFullscreen(

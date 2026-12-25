@@ -313,6 +313,11 @@ class _SplashScreenState extends State<SplashScreen>
     _isAuth = isAuth;
     _isWelcomed = isWelcomed;
     _appFreeze = isAppFreeze;
+    if (!isAppFreeze && _appFreezeDialogShown) {
+      // Open again: the message goes and the app starts.
+      _appFreezeDialogShown = false;
+      Navigator.of(context, rootNavigator: true).pop();
+    }
 
     // Backend force_update only applies when the store version is actually newer.
     if (isForceUpdate && !kIsWeb) {
@@ -445,22 +450,36 @@ class _SplashScreenState extends State<SplashScreen>
     Navigator.pushReplacementNamed(context, AppRoutes.register);
   }
 
+  /// Stays until the app is open again; "Try again" asks the server.
   void _showErrorDialog(String message) {
+    final cubit = SplashCubit.get(context);
+    var asking = false;
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => PopScope(
         canPop: false,
         child: NewLookTheme(
-          child: Builder(
-            builder: (context) => NLDialog(
+          child: StatefulBuilder(
+            builder: (context, setDialog) => NLDialog(
               key: const ValueKey('app-unavailable-dialog'),
               icon: Icons.construction_rounded,
               tone: NLDialogTone.warning,
               title: context.tr(AppStrings.nlUnavailableTitle),
               message: message,
-              primaryLabel: context.tr(AppStrings.ok),
-              onPrimary: () => Navigator.pop(context),
+              primaryKey: const ValueKey('app-unavailable-retry'),
+              primaryLabel: context.tr(AppStrings.tryAgain),
+              primaryLeading: Icons.refresh_rounded,
+              primaryLoading: asking,
+              onPrimary: () async {
+                setDialog(() => asking = true);
+                await cubit.loadData();
+                // Long enough to see that it was asked.
+                await Future<void>.delayed(
+                  const Duration(milliseconds: 400),
+                );
+                if (context.mounted) setDialog(() => asking = false);
+              },
             ),
           ),
         ),

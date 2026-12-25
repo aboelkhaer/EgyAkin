@@ -71,7 +71,18 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   @override
   void initState() {
     super.initState();
+    _password.addListener(_onPassword);
     _load();
+  }
+
+  String _refusedPassword = '';
+
+  /// "The password is not correct" goes once another one is typed.
+  void _onPassword() {
+    if (_error == null || _deleting || _password.text == _refusedPassword) {
+      return;
+    }
+    setState(() => _error = null);
   }
 
   @override
@@ -142,6 +153,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
       setState(() {
         _deleting = false;
         _error = _errorText(e);
+        _refusedPassword = _password.text;
       });
     }
   }

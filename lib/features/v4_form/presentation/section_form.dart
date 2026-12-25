@@ -137,6 +137,22 @@ class _SectionFormViewState extends State<SectionFormView> {
     _scrollToFocus();
   }
 
+  String get _key =>
+      DataTabState.sectionKey(widget.episodeId, widget.sectionId);
+
+  /// The first field the server refused comes into view.
+  void _showRefused(DataTabState state) {
+    final section = context.read<DataTabCubit>().sectionOf(
+      widget.episodeId,
+      widget.sectionId,
+    );
+    final messages = state.messages[widget.episodeId] ?? const {};
+    final first = section?.allQuestions
+        .where((q) => messages[q.id]?.refused ?? false)
+        .firstOrNull;
+    if (first != null) _focusOn(first.id);
+  }
+
   static FormSection? _find(List<FormSection> list, String id) {
     for (final s in list) {
       if (s.id == id) return s;
@@ -148,7 +164,11 @@ class _SectionFormViewState extends State<SectionFormView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<DataTabCubit, DataTabState>(
+    return BlocConsumer<DataTabCubit, DataTabState>(
+      listenWhen: (before, now) =>
+          before.saveErrors[_key] != now.saveErrors[_key] &&
+          now.saveErrors[_key] == SectionSaveError.invalid,
+      listener: (context, state) => _showRefused(state),
       builder: (context, state) {
         final cubit = context.read<DataTabCubit>();
         final reader = cubit.readerFor(widget.episodeId);
@@ -734,6 +754,27 @@ Future<void> _saveSection(
   );
 }
 
+/// Why the last save of the section [key] did not work; null after one that
+/// did. The same words stand beside each Save.
+String? _saveProblem(BuildContext context, DataTabState state, String key) =>
+    switch (state.saveErrors[key]) {
+      null => null,
+      SectionSaveError.offline => context.tr(
+        'No internet. Your answers stay here and are saved when it is back.',
+      ),
+      SectionSaveError.signedOut => context.tr(signInEndedOnSaveMessage),
+      SectionSaveError.invalid => context.tr(
+        'Some answers were not saved. Check the marked fields.',
+      ),
+      SectionSaveError.failed => context.tr('Could not save. Try again.'),
+      SectionSaveError.locked => context.tr(
+        'This section is locked because the case was submitted.',
+      ),
+      SectionSaveError.refused =>
+        state.refusals[key] ??
+            context.tr('You no longer have access to this case.'),
+    };
+
 /// Whether the section's answers are saved, always in view at the top of
 /// the section; desktop gets a Save beside it.
 class _SaveStatus extends StatelessWidget {
@@ -750,12 +791,12 @@ class _SaveStatus extends StatelessWidget {
     final cubit = context.read<DataTabCubit>();
     final key = DataTabState.sectionKey(episodeId, section.id);
     final saving = cubit.state.saving.contains(key);
-    final failed = cubit.state.saveErrors.containsKey(key);
+    final problem = _saveProblem(context, cubit.state, key);
     final pending = cubit.pendingItems(episodeId, section.id).length;
     final (String text, Color color, IconData? icon) = switch (true) {
       _ when saving => (context.tr('Saving'), c.muted, null),
-      _ when pending > 0 && failed => (
-        context.tr('Not saved'),
+      _ when pending > 0 && problem != null => (
+        problem,
         c.danger,
         Icons.error_outline_rounded,
       ),
@@ -790,9 +831,12 @@ class _SaveStatus extends StatelessWidget {
               child: Text(
                 text,
                 key: const ValueKey('section-save-status'),
-                maxLines: 1,
+                // A reason is a sentence.
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: context.nlType.small.copyWith(
+                  height: 1.2,
+                  fontSize: pending > 0 && problem != null ? 13 : null,
                   fontWeight: FontWeight.w600,
                   color: color,
                 ),
@@ -909,23 +953,7 @@ class _SaveBar extends StatelessWidget {
               kind: error == SectionSaveError.offline
                   ? NLNoticeKind.warning
                   : NLNoticeKind.danger,
-              text: switch (error) {
-                SectionSaveError.offline => context.tr(
-                  'Saving needs internet. Your answers stay here.',
-                ),
-                SectionSaveError.signedOut => context.tr(
-                  signInEndedOnSaveMessage,
-                ),
-                SectionSaveError.invalid => context.tr(
-                  'Some answers were not saved. Check the marked fields.',
-                ),
-                SectionSaveError.failed => context.tr(
-                  'Could not save. Try again.',
-                ),
-                SectionSaveError.locked => context.tr(
-                  'This section is locked because the case was submitted.',
-                ),
-              },
+              text: _saveProblem(context, state, key)!,
             ),
             if (error == SectionSaveError.signedOut) ...[
               const SizedBox(height: 10),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -156,7 +157,10 @@ class _MyResearchPageState extends State<MyResearchPage> {
     final type = context.nlType;
     final me = _me;
     Widget body;
-    if (_failed) {
+    final closed = _failed ? NoAccessView.ofAccount(context) : null;
+    if (closed != null) {
+      body = closed;
+    } else if (_failed) {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/blocked_account_note.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -10,9 +11,8 @@ void showBlockedDialog({
 }) {
   if (_isDialogOpen) return;
   _isDialogOpen = true;
-
-  final themeState = context.read<ThemeBloc>().state;
-  final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
+  // The sign-in page comes after it, and says the same.
+  unawaited(BlockedAccountNote.keep());
 
   showGeneralDialog<void>(
     context: context,
@@ -21,7 +21,7 @@ void showBlockedDialog({
     barrierColor: Colors.black.withOpacity(0.55),
     transitionDuration: const Duration(milliseconds: 280),
     pageBuilder: (context, animation, secondaryAnimation) {
-      return _BlockedAccountDialog(isDark: isDark);
+      return const _BlockedAccountDialog();
     },
     transitionBuilder: nlDialogTransition,
   ).then((_) {
@@ -30,79 +30,80 @@ void showBlockedDialog({
   });
 }
 
-class _BlockedAccountDialog extends StatelessWidget {
-  final bool isDark;
+/// Writes to support, or copies the address where no mail app opens.
+Future<void> openSupportEmail(BuildContext context) async {
+  const email = AppStrings.contactUsSupportEmail;
+  final uri = Uri(
+    scheme: 'mailto',
+    path: email,
+  );
 
-  const _BlockedAccountDialog({required this.isDark});
-
-  Future<void> _openSupportEmail(BuildContext context) async {
-    const email = AppStrings.contactUsSupportEmail;
-    final uri = Uri(
-      scheme: 'mailto',
-      path: email,
-    );
-
-    var opened = false;
-    try {
-      if (await canLaunchUrl(uri)) {
-        opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-    } catch (_) {
-      opened = false;
+  var opened = false;
+  try {
+    if (await canLaunchUrl(uri)) {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
-
-    if (opened) return;
-    if (!context.mounted) return;
-
-    // iOS Simulator / devices without a mail app: copy email instead.
-    await Clipboard.setData(ClipboardData(text: email));
-    if (!context.mounted) return;
-
-    _showThemedSnackBar(
-      context,
-      LocalizationService.instance.translate(AppStrings.supportEmailCopied),
-    );
+  } catch (_) {
+    opened = false;
   }
 
-  void _showThemedSnackBar(BuildContext context, String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context) ??
-        (navigatorKey.currentContext != null
-            ? ScaffoldMessenger.maybeOf(navigatorKey.currentContext!)
-            : null);
-    if (messenger == null) return;
+  if (opened) return;
+  if (!context.mounted) return;
 
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        persist: false,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
-        backgroundColor:
-            isDark ? AppColors.darkCardBG : const Color(0xFF16131A),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.r),
-          side: BorderSide(
-            color: isDark
-                ? AppColors.darkBorder
-                : Colors.white.withOpacity(0.08),
-          ),
-        ),
-        content: Text(
-          message,
-          style: TextStyle(
-            color: isDark ? AppColors.darkTitle : Colors.white,
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        action: SnackBarAction(
-          label: LocalizationService.instance.translate(AppStrings.ok),
-          textColor: isDark ? AppColors.darkPrimaryText : Colors.white,
-          onPressed: () {},
+  // iOS Simulator / devices without a mail app: copy email instead.
+  await Clipboard.setData(ClipboardData(text: email));
+  if (!context.mounted) return;
+
+  _showThemedSnackBar(
+    context,
+    LocalizationService.instance.translate(AppStrings.supportEmailCopied),
+  );
+}
+
+void _showThemedSnackBar(BuildContext context, String message) {
+  final themeState = context.read<ThemeBloc>().state;
+  final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
+  final messenger = ScaffoldMessenger.maybeOf(context) ??
+      (navigatorKey.currentContext != null
+          ? ScaffoldMessenger.maybeOf(navigatorKey.currentContext!)
+          : null);
+  if (messenger == null) return;
+
+  messenger.hideCurrentSnackBar();
+  messenger.showSnackBar(
+    SnackBar(
+      persist: false,
+      behavior: SnackBarBehavior.floating,
+      margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
+      backgroundColor:
+          isDark ? AppColors.darkCardBG : const Color(0xFF16131A),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.r),
+        side: BorderSide(
+          color: isDark
+              ? AppColors.darkBorder
+              : Colors.white.withOpacity(0.08),
         ),
       ),
-    );
-  }
+      content: Text(
+        message,
+        style: TextStyle(
+          color: isDark ? AppColors.darkTitle : Colors.white,
+          fontSize: 13.sp,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      action: SnackBarAction(
+        label: LocalizationService.instance.translate(AppStrings.ok),
+        textColor: isDark ? AppColors.darkPrimaryText : Colors.white,
+        onPressed: () {},
+      ),
+    ),
+  );
+}
+
+class _BlockedAccountDialog extends StatelessWidget {
+  const _BlockedAccountDialog();
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +121,7 @@ class _BlockedAccountDialog extends StatelessWidget {
             primaryLabel: context.tr(AppStrings.nlContactSupport),
             primaryLeading: Icons.mail_outline_rounded,
             primaryKey: const ValueKey('blocked-contact-support'),
-            onPrimary: () => _openSupportEmail(context),
+            onPrimary: () => openSupportEmail(context),
             secondaryLabel: context.tr(AppStrings.close),
             secondaryKey: const ValueKey('blocked-close'),
             onSecondary: () => Navigator.of(context).pop(),
@@ -129,7 +130,7 @@ class _BlockedAccountDialog extends StatelessWidget {
               label: AppStrings.contactUsSupportEmail,
               excludeSemantics: true,
               child: InkWell(
-                onTap: () => _openSupportEmail(context),
+                onTap: () => openSupportEmail(context),
                 borderRadius: BorderRadius.circular(NewLookMetrics.radius),
                 child: Container(
                   constraints: const BoxConstraints(

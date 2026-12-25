@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
+import 'package:egy_akin/app/services/blocked_account_note.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 
@@ -32,6 +34,9 @@ class _SignInScreenState extends State<SignInScreen> {
   NLSocialProvider? _failed;
   String? _socialError;
 
+  /// This device was signed out, or refused, because the account is blocked.
+  bool _blocked = false;
+
   /// The offline line says it all, so no second error beside it.
   bool _offline = false;
 
@@ -42,6 +47,12 @@ class _SignInScreenState extends State<SignInScreen> {
       if (mounted && value != null) setState(() => _lastUsed = value);
     });
     unawaited(_readInvitation());
+    unawaited(_readBlocked());
+  }
+
+  Future<void> _readBlocked() async {
+    final blocked = await BlockedAccountNote.take();
+    if (mounted && blocked) setState(() => _blocked = true);
   }
 
   /// The home screen joins the consultation once the person is signed in.
@@ -87,6 +98,11 @@ class _SignInScreenState extends State<SignInScreen> {
             error: (message) => setState(() {
               _failed = _pending;
               _pending = null;
+              if (AuthenticationCubit.get(context).signInBlocked) {
+                // Said once, over the form, with the way to ask about it.
+                _blocked = true;
+                return;
+              }
               if (_failed == null) {
                 _error = message;
               } else {
@@ -108,6 +124,7 @@ class _SignInScreenState extends State<SignInScreen> {
             kind: NLAuthKind.signIn,
             form: _SignInForm(
               loading: loading,
+              blocked: _blocked,
               error: _offline ? null : _error,
               failed: _failed,
               socialError: _offline ? null : _socialError,
@@ -130,6 +147,7 @@ class _SignInScreenState extends State<SignInScreen> {
 class _SignInForm extends StatefulWidget {
   const _SignInForm({
     required this.loading,
+    required this.blocked,
     required this.error,
     required this.failed,
     required this.socialError,
@@ -141,6 +159,7 @@ class _SignInForm extends StatefulWidget {
   });
 
   final bool loading;
+  final bool blocked;
   final String? error;
   final NLSocialProvider? failed;
   final String? socialError;
@@ -206,6 +225,7 @@ class _SignInFormState extends State<_SignInForm> {
     final onSocialStart = widget.onSocialStart;
 
     void submit() {
+      cubit.signInBlocked = false;
       onEdited();
       cubit.signIn();
     }
@@ -242,6 +262,24 @@ class _SignInFormState extends State<_SignInForm> {
               token: token,
               onEnded: () => DeepLinkHandler().clearPendingInviteToken(),
             ),
+          if (widget.blocked) ...[
+            NLNotice(
+              key: const ValueKey('nl-signin-blocked'),
+              text:
+                  '${context.tr(AppStrings.nlAccountBlockedTitle)}. '
+                  '${context.tr(AppStrings.nlAccountBlockedBody)}',
+              kind: NLNoticeKind.danger,
+              icon: Icons.block_rounded,
+            ),
+            const SizedBox(height: 10),
+            NLSecondaryButton(
+              key: const ValueKey('nl-signin-contact'),
+              icon: Icons.mail_outline_rounded,
+              label: context.tr(AppStrings.nlContactSupport),
+              onPressed: () => unawaited(openSupportEmail(context)),
+            ),
+            const SizedBox(height: 16),
+          ],
           NLOfflineLine(
             text: AppStrings.nlOfflineSignIn,
             onChanged: widget.onConnection,

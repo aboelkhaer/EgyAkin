@@ -20,6 +20,26 @@ enum PatientApiFailure {
   failed,
 }
 
+/// Why a page of a patient can't open for this account; trying again can't
+/// help.
+enum PatientRefusal {
+  closed,
+  gone;
+
+  static PatientRefusal? of(Object error) {
+    final failure = switch (error) {
+      PatientApiException e => e.failure,
+      DioException e => PatientApiException.fromDio(e).failure,
+      _ => null,
+    };
+    return switch (failure) {
+      PatientApiFailure.forbidden => closed,
+      PatientApiFailure.notFound => gone,
+      _ => null,
+    };
+  }
+}
+
 class PatientApiException implements Exception {
   const PatientApiException(
     this.failure, {

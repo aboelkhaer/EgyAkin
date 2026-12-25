@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_data_table.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -43,7 +44,7 @@ class V4PatientsListScreen extends StatelessWidget {
       child: BlocBuilder<PatientsListCubit, PatientsListState>(
         builder: (context, s) {
           final cubit = context.read<PatientsListCubit>();
-          final children = <Widget>[
+          var children = <Widget>[
             if (header != null) ...[header!, const SizedBox(height: 12)],
           ];
           if (s.loading) {
@@ -61,6 +62,9 @@ class V4PatientsListScreen extends StatelessWidget {
                   ),
                 ),
             ]);
+          } else if (s.failed ? NoAccessView.ofAccount(context) : null
+              case final closed?) {
+            children = [closed];
           } else if (s.failed) {
             children.addAll([
               NLNotice(
@@ -71,6 +75,7 @@ class V4PatientsListScreen extends StatelessWidget {
               const SizedBox(height: 12),
               NLSecondaryButton(
                 key: const ValueKey('patients-retry'),
+                icon: Icons.refresh_rounded,
                 label: context.tr('Retry'),
                 onPressed: cubit.load,
               ),

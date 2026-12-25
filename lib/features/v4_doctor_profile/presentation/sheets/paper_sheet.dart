@@ -130,6 +130,8 @@ class _PaperSheetState extends State<PaperSheet> {
       deleteQuestion: context.tr('Delete this paper?'),
       child: Form(
         key: _form,
+        // A red line goes as soon as the value is right.
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

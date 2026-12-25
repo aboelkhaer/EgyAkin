@@ -191,6 +191,8 @@ class _PositionSheetState extends State<PositionSheet> {
       deleteQuestion: context.tr('Delete this job?'),
       child: Form(
         key: _form,
+        // A red line goes as soon as the value is right.
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -363,6 +365,8 @@ class _EducationSheetState extends State<EducationSheet> {
       deleteQuestion: context.tr('Delete this degree?'),
       child: Form(
         key: _form,
+        // A red line goes as soon as the value is right.
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -88,6 +89,88 @@ DataTabCubit _cubit(_Server server, {List<AnswersSaveResult>? results}) =>
     );
 
 void main() {
+  group('a save that did not work', () {
+    test('a refusal that is not the lock keeps the server\'s words', () async {
+      final server = _Server()
+        ..fail = const PatientApiException(
+          PatientApiFailure.forbidden,
+          message: 'Account blocked. Contact support.',
+        );
+      final c = _cubit(server);
+      await c.load();
+      c.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));
+      expect(await c.saveSection('7', '6'), false);
+      expect(c.state.saveErrors['7:6'], SectionSaveError.refused);
+      expect(c.state.refusals['7:6'], 'Account blocked. Contact support.');
+      await c.close();
+    });
+
+    test('one wrong value does not hold back the others', () async {
+      final sent = <List<Object?>>[];
+      final c = DataTabCubit(
+        loadForm: _Server().load,
+        episodes: const [DataEpisode(id: '7', name: 'AKI')],
+        saveAnswers: (items) async {
+          final ids = [for (final i in items) i['question_id']];
+          sent.add(ids);
+          if (ids.contains('71')) {
+            throw const PatientApiException(
+              PatientApiFailure.invalid,
+              errors: {
+                '71': ['Not possible'],
+              },
+            );
+          }
+          return const AnswersSaveResult();
+        },
+      );
+      await c.load();
+      final other = c.state
+          .formOf('7')!
+          .allQuestions
+          .firstWhere(
+            (q) =>
+                q.id != '71' &&
+                (c.sectionOf('7', '6')?.allQuestions.any(
+                      (o) => o.id == q.id,
+                    ) ??
+                    false),
+          );
+      c.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));
+      c.setAnswer(
+        '7',
+        other.id,
+        const FormAnswer(value: '1', source: 'manual'),
+      );
+      expect(await c.saveSection('7', '6'), false);
+      expect(sent.last, [other.id]);
+      expect(c.state.messages['7']?['71']?.text, 'Not possible');
+      expect(c.state.drafts['7']!.keys, ['71']);
+      await c.close();
+    });
+
+    test('what waited for the internet is saved when it is back', () async {
+      final online = StreamController<bool>();
+      final server = _Server()
+        ..fail = const PatientApiException(PatientApiFailure.offline);
+      final c = DataTabCubit(
+        loadForm: server.load,
+        episodes: const [DataEpisode(id: '7', name: 'AKI')],
+        saveAnswers: server.save,
+        online: online.stream,
+      );
+      await c.load();
+      c.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));
+      expect(await c.saveSection('7', '6'), false);
+      server.fail = null;
+      online.add(true);
+      await pumpEventQueue();
+      expect(server.saved, hasLength(2));
+      expect(c.pendingItems('7', '6'), isEmpty);
+      await c.close();
+    });
+  });
+
   group('save', () {
     test('unconfirmed carried answers are never sent', () async {
       final server = _Server();
@@ -296,7 +379,10 @@ void main() {
 
   test('a locked section refuses with 403 and is never sent', () async {
     final server = _Server()
-      ..fail = const PatientApiException(PatientApiFailure.forbidden);
+      ..fail = const PatientApiException(
+        PatientApiFailure.forbidden,
+        code: 'section_locked',
+      );
     final c = _cubit(server);
     await c.load();
     c.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));

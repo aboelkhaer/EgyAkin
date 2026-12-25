@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -503,6 +504,15 @@ class WebToolProblem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (failure == WebToolFailure.forbidden) {
+      final closed = NoAccessView.ofAccount(context);
+      if (closed != null) {
+        return ColoredBox(
+          color: context.nl.background,
+          child: SizedBox.expand(child: SingleChildScrollView(child: closed)),
+        );
+      }
+    }
     final (message, kind, canRetry) = switch (failure) {
       WebToolFailure.offline => (
         'No internet connection. Check your connection and try again.',
@@ -540,6 +550,7 @@ class WebToolProblem extends StatelessWidget {
             const SizedBox(height: 16),
             NLSecondaryButton(
               key: const ValueKey('web-tool-retry'),
+              icon: Icons.refresh_rounded,
               label: context.tr(
                 failure == WebToolFailure.offline ? 'Retry' : 'try_again',
               ),

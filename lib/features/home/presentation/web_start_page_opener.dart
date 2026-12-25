@@ -23,6 +23,21 @@ void openWebStartPage(BuildContext context, HomeCubit cubit, Uri address) {
   }
 }
 
+/// Pages of patients, which a community account has none of.
+const _doctorsOnly = {
+  '/patient',
+  AppRoutes.patients,
+  AppRoutes.addPatient,
+  AppRoutes.consultation,
+  AppRoutes.consultationDetails,
+  AppRoutes.profilePatients,
+  WebAddress.followUpDue,
+  WebAddress.myRegistries,
+  WebAddress.myResearch,
+  WebAddress.findPatient,
+  WebAddress.caseRequests,
+};
+
 void _open(BuildContext context, HomeCubit cubit, Uri address) {
   final segments = address.pathSegments.where((s) => s.isNotEmpty).toList();
   if (segments.isEmpty) return;
@@ -35,6 +50,13 @@ void _open(BuildContext context, HomeCubit cubit, Uri address) {
   );
   final clinical = !cubit.hideClinicalTabs;
   final useV4 = clinical && PatientApiSwitch.useV4;
+  if (!clinical && _doctorsOnly.contains('/${segments.first}')) {
+    customSnackBar(
+      context: context,
+      message: context.tr('This page is for doctors with an approved card.'),
+    );
+    return;
+  }
 
   if (segments.length > 1) {
     final id = segments[1];

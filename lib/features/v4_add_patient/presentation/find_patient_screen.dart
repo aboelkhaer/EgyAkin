@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -110,7 +111,13 @@ class FindPatientScreen extends StatelessWidget {
             kind: NLNoticeKind.warning,
             icon: Icons.hourglass_bottom_rounded,
           ),
-          LookupStatus.failed => LookupFailedNotice(onRetry: cubit.retryLookup),
+          LookupStatus.failed =>
+            NoAccessView.ofAccount(
+                  context,
+                  needsCard:
+                      'You can search after your syndicate card is approved.',
+                ) ??
+                LookupFailedNotice(onRetry: cubit.retryLookup),
           _ => null,
         };
         final idle = _Line(

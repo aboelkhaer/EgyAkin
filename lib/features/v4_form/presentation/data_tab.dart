@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -119,6 +121,13 @@ class _DataTabState extends State<DataTab> {
     return BlocBuilder<DataTabCubit, DataTabState>(
       builder: (context, state) {
         if (state.isLoading) return const _Skeleton();
+        if (state.refusal case final refusal?) {
+          return NoAccessView.patient(
+            context,
+            gone: refusal == PatientRefusal.gone,
+            wasOpen: true,
+          );
+        }
         if (state.allFailed) {
           return _Problem(
             onRetry: () => context.read<DataTabCubit>().load(),

@@ -75,6 +75,9 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
         signInObscureText, signInVisiblePasswordIcon));
   }
 
+  /// The last sign-in was refused because the account is blocked.
+  bool signInBlocked = false;
+
   signIn() async {
     if (signInFormKey.currentState!.validate()) {
       emit(const AuthenticationState.loading());
@@ -93,6 +96,7 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
       );
       result.fold(
         (l) {
+          signInBlocked = l.code == ResponseCode.forbidden;
           emit(AuthenticationState.error(l.message));
         },
         (response) async {

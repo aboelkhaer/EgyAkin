@@ -59,6 +59,31 @@ class _ProfileSheetFrameState<T extends Object>
   bool _saving = false;
   String? _error;
 
+  @override
+  void initState() {
+    super.initState();
+    widget.fields?.addListener(_clearError);
+  }
+
+  @override
+  void didUpdateWidget(ProfileSheetFrame<T> old) {
+    super.didUpdateWidget(old);
+    if (identical(old.fields, widget.fields)) return;
+    old.fields?.removeListener(_clearError);
+    widget.fields?.addListener(_clearError);
+  }
+
+  @override
+  void dispose() {
+    widget.fields?.removeListener(_clearError);
+    super.dispose();
+  }
+
+  /// What the last save was told no longer fits what is written now.
+  void _clearError() {
+    if (_error != null && !_saving) setState(() => _error = null);
+  }
+
   Future<void> _run(Future<T>? Function() action) async {
     if (_saving) return;
     final future = action();
@@ -152,6 +177,7 @@ class _ProfileSheetFrameState<T extends Object>
                 builder: (context, _) => NLPrimaryButton(
                   key: const ValueKey('profile-save'),
                   label: context.tr('Save'),
+                  icon: Icons.check_rounded,
                   arrow: false,
                   loading: _saving,
                   missing: widget.missing?.call() ?? const [],

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_patient_facts.dart';
 import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
@@ -187,6 +188,22 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
   }
 
   /// Snackbars for errors and messages, and a reload after a reply is sent.
+  /// Deleted, or this doctor was taken off it: back to the list.
+  Widget _closedView(BuildContext context) =>
+      NoAccessView.ofAccount(context) ??
+      NoAccessView(
+        title: context.tr(
+          'This consultation was deleted or you no longer have access to it.',
+        ),
+        icon: Icons.speaker_notes_off_outlined,
+        button: context.tr('Back to Consultations'),
+        buttonIcon: Icons.forum_outlined,
+        onPressed: () {
+          final close = widget.onClose;
+          close == null ? Navigator.of(context).maybePop() : close();
+        },
+      );
+
   void _onStateChanged(
     BuildContext context,
     ConsultationDetailsState state,
@@ -238,13 +255,15 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
             orElse: () => const Center(
               child: CircularProgressIndicator(strokeWidth: 2.4),
             ),
-            error: (message) => LoadErrorView(
-              message: message,
-              onRetry: () => cubit.getConsultationDetails(
-                widget.consultationId.toString(),
-              ),
-              showBack: asPage,
-            ),
+            error: (message) => cubit.refused
+                ? _closedView(context)
+                : LoadErrorView(
+                  message: message,
+                  onRetry: () => cubit.getConsultationDetails(
+                    widget.consultationId.toString(),
+                  ),
+                  showBack: asPage,
+                ),
             loaded: (
               consultDetails,
               newConsultationValue,
@@ -409,13 +428,15 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
               builder: (context, state) {
                 return state.maybeWhen(
                   orElse: () => _LoadingView(isDark: isDark, primary: primary),
-                  error: (message) => LoadErrorView(
-                    message: message,
-                    onRetry: () => cubit.getConsultationDetails(
-                      widget.consultationId.toString(),
-                    ),
-                    showBack: true,
-                  ),
+                  error: (message) => cubit.refused
+                      ? _closedView(context)
+                      : LoadErrorView(
+                        message: message,
+                        onRetry: () => cubit.getConsultationDetails(
+                          widget.consultationId.toString(),
+                        ),
+                        showBack: true,
+                      ),
                   loaded: (
                     consultDetails,
                     newConsultationValue,

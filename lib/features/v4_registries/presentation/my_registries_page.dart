@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -93,6 +94,8 @@ class MyRegistriesScreen extends StatelessWidget {
             );
           }
           if (s.failed) {
+            final closed = NoAccessView.ofAccount(context);
+            if (closed != null) return closed;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

@@ -775,6 +775,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           : null,
       episodes: _episodesOf(context, o),
       activeClassifications: _activeKeys(o),
+      online: sl.isRegistered<NetworkInfo>()
+          ? connectionProbe().onConnectivityChanged
+          : null,
     )..patient = _patientOf(o);
     if (o.canEdit && sl.isRegistered<KeptDrafts>()) {
       _keeper = DraftKeeper(cubit: data, slot: _keptSlot());
@@ -1450,6 +1453,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final opening = context.tr('Opening the form…');
     final failed = context.tr("Couldn't load. Try again.");
+    final closed = context.tr('You no longer have access to this case.');
     if (data.state.allFailed) unawaited(data.load());
     if (loading(data.state)) {
       messenger?.showSnackBar(
@@ -1466,7 +1470,13 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     }
     if (!mounted) return false;
     if (!data.state.allFailed) return true;
-    messenger?.showSnackBar(SnackBar(content: Text(failed)));
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          data.state.refusal == PatientRefusal.closed ? closed : failed,
+        ),
+      ),
+    );
     return false;
   }
 
