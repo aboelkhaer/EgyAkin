@@ -107,8 +107,8 @@ class _ConsultationLockWidgetState extends State<ConsultationLockWidget>
                     children: [
                       Text(
                         widget.isLocked
-                            ? context.tr(AppStrings.consultationLocked)
-                            : context.tr(AppStrings.consultationUnlocked),
+                            ? context.tr('This consultation is closed')
+                            : context.tr('This consultation is open'),
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w700,
@@ -118,8 +118,8 @@ class _ConsultationLockWidgetState extends State<ConsultationLockWidget>
                       SizedBox(height: 2.h),
                       Text(
                         widget.isLocked
-                            ? context.tr(AppStrings.unlockConsultation)
-                            : context.tr(AppStrings.lockConsultation),
+                            ? context.tr('Reopen')
+                            : context.tr('Close consultation'),
                         style: TextStyle(
                           fontSize: 10.sp,
                           fontWeight: FontWeight.w500,

@@ -1,12 +1,13 @@
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/consultation_filter.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/new_consultation.dart';
 import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 
 import '../../../../../exports.dart';
-
-enum _StatusFilter { all, open, closed }
 
 /// Desktop consultations page (≥ 900px): the list on the left (My
 /// consultations / Received, search and Open / Closed, all on the loaded
@@ -42,7 +43,7 @@ class DesktopConsultationsView extends StatefulWidget {
 
 class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
   late int _tab = widget.initialTab.clamp(0, 1);
-  _StatusFilter _status = _StatusFilter.all;
+  ConsultationStatusFilter _status = ConsultationStatusFilter.all;
   final _search = TextEditingController();
   String _query = '';
 
@@ -66,26 +67,26 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
 
   bool get _isReceivedTab => _tab == 1;
 
+  /// Null while the server has no v4 patients list to choose from.
+  VoidCallback? get _newConsultation => canStartConsultation()
+      ? () => startConsultation(
+          context,
+          home: widget.homeDataModel,
+          doctor: widget.currentDoctorModel,
+        )
+      : null;
+
   List<GetCurrentDoctorConsultationModelResponse> _visible(
     ConsultationCubit cubit,
   ) {
     final source = _isReceivedTab
         ? cubit.receivedConsultations
         : cubit.myConsultations;
-    final q = _query.trim().toLowerCase();
-    return source.where((c) {
-      final open = c.isOpen ?? false;
-      if (_status == _StatusFilter.open && !open) return false;
-      if (_status == _StatusFilter.closed && open) return false;
-      if (q.isEmpty) return true;
-      return [
-        c.patientName,
-        c.doctorFirstName,
-        c.doctorLastName,
-        c.consultMessage,
-      ].any((v) => (v ?? '').toLowerCase().contains(q));
-    }).toList();
+    return filterConsultations(source, status: _status, query: _query);
   }
+
+  bool get _isUnfiltered =>
+      _query.isEmpty && _status == ConsultationStatusFilter.all;
 
   GetCurrentDoctorConsultationModelResponse? _selected(
     ConsultationCubit cubit,
@@ -146,6 +147,15 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
                 AppPageHeader(
                   title: context.tr(AppStrings.consultations),
                   overline: context.tr(AppStrings.reviewConsultationsSubtitle),
+                  actions: [
+                    if (_newConsultation != null)
+                      AppButton(
+                        key: const ValueKey('new-consultation'),
+                        label: context.tr('New consultation'),
+                        icon: Icons.add_comment_outlined,
+                        onPressed: _newConsultation,
+                      ),
+                  ],
                 ),
                 const SizedBox(height: AppSpace.lg),
                 Expanded(
@@ -227,6 +237,10 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
                             ? '${context.tr(AppStrings.received)} $received'
                             : context.tr(AppStrings.received),
                       ],
+                      icons: const [
+                        Icons.outbox_outlined,
+                        Icons.inbox_outlined,
+                      ],
                       selectedIndex: _tab,
                       onChanged: (i) => setState(() => _tab = i),
                     ),
@@ -268,9 +282,9 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
                   runSpacing: AppSpace.sm,
                   children: [
                     for (final (f, label) in [
-                      (_StatusFilter.all, AppStrings.all),
-                      (_StatusFilter.open, AppStrings.open),
-                      (_StatusFilter.closed, AppStrings.closed),
+                      (ConsultationStatusFilter.all, AppStrings.all),
+                      (ConsultationStatusFilter.open, 'consultation_open'),
+                      (ConsultationStatusFilter.closed, 'consultation_closed'),
                     ])
                       AppFilterPill(
                         label: context.tr(label),
@@ -301,13 +315,25 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
                     padding: const EdgeInsets.all(16),
                     child: Align(
                       alignment: Alignment.topCenter,
-                      child: AppEmptyState(
-                        message: context.tr(
-                          _query.isEmpty && _status == _StatusFilter.all
-                              ? AppStrings.noConsultationsYet
-                              : AppStrings.noResultsFound,
-                        ),
-                      ),
+                      child: _isUnfiltered && !_isReceivedTab
+                          ? AppEmptyState(
+                              message:
+                                  '${context.tr(AppStrings.noConsultationsYet)}\n${context.tr('Choose a patient, write your question and pick the doctors to ask.')}',
+                              action: _newConsultation == null
+                                  ? null
+                                  : AppButton.tinted(
+                                      label: context.tr('New consultation'),
+                                      icon: Icons.add_comment_outlined,
+                                      onPressed: _newConsultation,
+                                    ),
+                            )
+                          : AppEmptyState(
+                              message: context.tr(
+                                _isUnfiltered
+                                    ? AppStrings.noConsultationsYet
+                                    : AppStrings.noResultsFound,
+                              ),
+                            ),
                     ),
                   )
                 : RefreshIndicator(
@@ -322,6 +348,7 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
                         final c = items[i];
                         return DesktopConsultationRow(
                           consultation: c,
+                          isSent: !_isReceivedTab,
                           selected:
                               c.id?.toString() == _selectedId &&
                               _selectedIsReceived == _isReceivedTab,
@@ -421,8 +448,12 @@ class DesktopConsultationRow extends StatelessWidget {
     required this.consultation,
     required this.selected,
     required this.onTap,
+    this.isSent = false,
   });
 
+  /// My own question: the row says whom I asked and who answered, in place
+  /// of my name.
+  final bool isSent;
   final GetCurrentDoctorConsultationModelResponse consultation;
   final bool selected;
   final VoidCallback onTap;
@@ -441,6 +472,9 @@ class DesktopConsultationRow extends StatelessWidget {
             lastName: c.doctorLastName ?? '',
             role: c.isSyndicateCard ?? '',
           )
+        : '';
+    final asked = isSent
+        ? askedDoctorsLine(context, c.asked ?? const [])
         : '';
     final question = (c.consultMessage ?? '').trim().replaceAll(
       RegExp(r'\s+'),
@@ -502,16 +536,19 @@ class DesktopConsultationRow extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      doctor,
-                      maxLines: 1,
+                      asked.isEmpty ? doctor : asked,
+                      maxLines: asked.isEmpty ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.caption.copyWith(color: t.muted),
                     ),
                   ),
+                  const SizedBox(width: 6),
+                  if (isSent && (c.newAnswers ?? 0) > 0) ...[
+                    NewAnswersPill(count: c.newAnswers),
+                    const SizedBox(width: 6),
+                  ],
                   AppStatusPill(
-                    label: context.tr(
-                      open ? AppStrings.open : AppStrings.closed,
-                    ),
+                    label: consultationStateText(context, isOpen: open),
                     tone: open ? AppStatusTone.success : AppStatusTone.neutral,
                   ),
                 ],

@@ -269,6 +269,8 @@ class _ReportTabState extends State<ReportTab> {
             _CreateCard(
               audience: s.audience,
               onAudience: cubit.chooseAudience,
+              consultations: s.consultations,
+              onConsultations: cubit.chooseConsultations,
               lang: s.lang,
               onLang: cubit.choose,
               note: widget.canEdit ? _note : null,
@@ -487,6 +489,8 @@ class _CreateCard extends StatelessWidget {
   const _CreateCard({
     required this.audience,
     required this.onAudience,
+    required this.consultations,
+    required this.onConsultations,
     required this.lang,
     required this.onLang,
     required this.note,
@@ -501,6 +505,8 @@ class _CreateCard extends StatelessWidget {
 
   final ReportAudience audience;
   final ValueChanged<ReportAudience> onAudience;
+  final bool consultations;
+  final ValueChanged<bool> onConsultations;
   final ReportLang lang;
   final ValueChanged<ReportLang> onLang;
 
@@ -569,6 +575,21 @@ class _CreateCard extends StatelessWidget {
               style: type.small.copyWith(color: c.muted),
             ),
           ),
+          if (audience == ReportAudience.doctor) ...[
+            const SizedBox(height: 10),
+            NLCheckbox(
+              key: const ValueKey('report-consultations'),
+              value: consultations,
+              onChanged: onConsultations,
+              label: GestureDetector(
+                onTap: () => onConsultations(!consultations),
+                child: Text(
+                  context.tr('Add the consultations and their answers'),
+                  style: type.small.copyWith(color: c.text),
+                ),
+              ),
+            ),
+          ],
           label(context.tr('Report language')),
           NLSegmented(
             key: const ValueKey('report-lang'),

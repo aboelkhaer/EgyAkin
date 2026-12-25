@@ -1,4 +1,5 @@
 // ignore_for_file: invalid_annotation_target
+import 'package:egy_akin/features/consultation/data/models/asked_doctor.dart';
 import 'package:egy_akin/features/home/data/models/home_model_response.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 part 'get_consultation_details_model_response.freezed.dart';
@@ -30,6 +31,19 @@ class GetConsultationDetailsModelResponse
 
     /// The last day it does, after the consultation closed (yyyy-mm-dd).
     @JsonKey(name: 'file_open_until') String? fileOpenUntil,
+    /// v4: every asked doctor once; null from an older server.
+    @JsonKey(fromJson: AskedDoctor.listFromJson) List<AskedDoctor>? asked,
+
+    /// The patient's last numbers and medicines, beside the question.
+    @JsonKey(
+      name: 'patient_numbers',
+      fromJson: ConsultationNumbers.fromJson,
+      toJson: ConsultationNumbers.toJsonOrNull,
+    )
+    ConsultationNumbers? patientNumbers,
+
+    /// Whether an outcome is recorded: its tab is shown only then.
+    @JsonKey(name: 'has_outcome') bool? hasOutcome,
   }) = _GetConsultationDetailsModelResponse;
   factory GetConsultationDetailsModelResponse.fromJson(
           Map<String, dynamic> json) =>

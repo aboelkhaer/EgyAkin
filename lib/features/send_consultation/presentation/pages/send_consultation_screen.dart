@@ -116,7 +116,11 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
             ? context.tr(AppStrings.invitedDoctors)
             : context.tr(AppStrings.addDoctorsToConsultation);
       }
-      return context.tr(AppStrings.sendConsultation);
+      // "Fatma Ibrahim · 54 y · AKI": the name is enough for the title.
+      final name = widget.patientLine?.split(' · ').first.trim() ?? '';
+      return name.isEmpty
+          ? context.tr('Ask a doctor')
+          : context.tr('Ask a doctor about {name}').replaceAll('{name}', name);
     }
     return context.tr(AppStrings.inviteMembers);
   }
@@ -141,7 +145,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
     if (widget.isSendConsultation) {
       return widget.isForAddNewDoctors
           ? context.tr(AppStrings.add)
-          : context.tr(AppStrings.apply);
+          : context.tr(AppStrings.send);
     }
     return context.tr(AppStrings.invite);
   }
@@ -150,7 +154,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
     if (widget.isSendConsultation) {
       return widget.isForAddNewDoctors
           ? context.tr(AppStrings.readyToAdd)
-          : context.tr(AppStrings.readyToApply);
+          : context.tr('Ready to send');
     }
     return context.tr(AppStrings.readyToInvite);
   }
@@ -536,6 +540,9 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
       canSubmit: cubit.doctorsChecked.isNotEmpty ||
           cubit.pendingExternalInvites.isNotEmpty,
       submitLabel: _ctaLabel(context),
+      submitIcon: widget.isSendConsultation && !widget.isForAddNewDoctors
+          ? Icons.send_rounded
+          : Icons.person_add_alt_1_outlined,
       onSubmit: () => _showSendDialog(context, cubit),
       onCancel: () => Navigator.of(context).maybePop(),
     );

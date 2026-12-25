@@ -1,4 +1,7 @@
+import 'package:egy_akin/app/shared/widgets/desktop/app_tabs.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/consultation_filter.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/desktop/desktop_consultations_view.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/new_consultation.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -22,6 +25,9 @@ class ConsultationScreen extends StatefulWidget {
 class _ConsultationScreenState extends State<ConsultationScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  final _search = TextEditingController();
+  String _query = '';
+  ConsultationStatusFilter _status = ConsultationStatusFilter.all;
 
   @override
   void initState() {
@@ -38,6 +44,7 @@ class _ConsultationScreenState extends State<ConsultationScreen>
   @override
   void dispose() {
     _tabController.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -77,6 +84,20 @@ class _ConsultationScreenState extends State<ConsultationScreen>
                   receivedLabel: context.tr(AppStrings.received),
                   onBack: () => Navigator.of(context).maybePop(),
                   onTabChanged: (index) => _tabController.animateTo(index),
+                  onNew: canStartConsultation()
+                      ? () => startConsultation(
+                          context,
+                          home: widget.homeDataModel,
+                          doctor: widget.currentDoctorModel,
+                        )
+                      : null,
+                ),
+                _SearchAndFilter(
+                  isDark: isDark,
+                  controller: _search,
+                  onChanged: (v) => setState(() => _query = v),
+                  status: _status,
+                  onStatus: (v) => setState(() => _status = v),
                 ),
                 Expanded(
                   child: TabBarView(
@@ -85,10 +106,14 @@ class _ConsultationScreenState extends State<ConsultationScreen>
                       MyConsultationsTab(
                         currentDoctorModel: widget.currentDoctorModel,
                         homeDataModel: widget.homeDataModel,
+                        status: _status,
+                        query: _query,
                       ),
                       ReceivedTab(
                         currentDoctorModel: widget.currentDoctorModel,
                         homeDataModel: widget.homeDataModel,
+                        status: _status,
+                        query: _query,
                       ),
                     ],
                   ),
@@ -113,6 +138,9 @@ class _ConsultationHeader extends StatelessWidget {
   final VoidCallback onBack;
   final ValueChanged<int> onTabChanged;
 
+  /// "New consultation"; null leaves the button out.
+  final VoidCallback? onNew;
+
   const _ConsultationHeader({
     required this.isDark,
     required this.scaffold,
@@ -123,6 +151,7 @@ class _ConsultationHeader extends StatelessWidget {
     required this.receivedLabel,
     required this.onBack,
     required this.onTabChanged,
+    this.onNew,
   });
 
   @override
@@ -180,7 +209,9 @@ class _ConsultationHeader extends StatelessWidget {
                   SizedBox(width: 10.w),
                   Expanded(
                     child: Text(
-                      context.tr(AppStrings.consultation),
+                      context.tr(AppStrings.consultations),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w800,
@@ -189,6 +220,23 @@ class _ConsultationHeader extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onNew != null)
+                    TextButton.icon(
+                      key: const ValueKey('new-consultation'),
+                      onPressed: onNew,
+                      style: TextButton.styleFrom(
+                        foregroundColor: primary,
+                        minimumSize: const Size(48, 44),
+                      ),
+                      icon: Icon(Icons.add_comment_outlined, size: 18.sp),
+                      label: Text(
+                        context.tr('New consultation'),
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
                 ],
               ),
               SizedBox(height: 8.h),
@@ -248,6 +296,80 @@ class _ConsultationHeader extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The search and Open / Closed, as on desktop.
+class _SearchAndFilter extends StatelessWidget {
+  const _SearchAndFilter({
+    required this.isDark,
+    required this.controller,
+    required this.onChanged,
+    required this.status,
+    required this.onStatus,
+  });
+
+  final bool isDark;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final ConsultationStatusFilter status;
+  final ValueChanged<ConsultationStatusFilter> onStatus;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = HomeDashboardColors.subtitle(isDark);
+    OutlineInputBorder outline(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14.r),
+      borderSide: BorderSide(color: color),
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 4.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const ValueKey('consultation-search'),
+            controller: controller,
+            onChanged: onChanged,
+            textInputAction: TextInputAction.search,
+            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+            style: TextStyle(
+              fontSize: 13.sp,
+              color: HomeDashboardColors.title(isDark),
+            ),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: HomeDashboardColors.cardBg(isDark),
+              hintText: context.tr(AppStrings.searchByPatientOrDoctor),
+              hintStyle: TextStyle(fontSize: 12.sp, color: muted),
+              prefixIcon: Icon(Icons.search_rounded, size: 20.sp, color: muted),
+              contentPadding: EdgeInsets.symmetric(vertical: 11.h),
+              enabledBorder: outline(HomeDashboardColors.border(isDark)),
+              focusedBorder: outline(HomeDashboardColors.primary(isDark)),
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (f, label) in const [
+                (ConsultationStatusFilter.all, AppStrings.all),
+                (ConsultationStatusFilter.open, 'consultation_open'),
+                (ConsultationStatusFilter.closed, 'consultation_closed'),
+              ])
+                AppFilterPill(
+                  key: ValueKey('consultation-filter-${f.name}'),
+                  label: context.tr(label),
+                  selected: status == f,
+                  onTap: () => onStatus(f),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

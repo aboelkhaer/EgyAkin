@@ -68,6 +68,7 @@ class PatientFileScreen extends StatefulWidget {
     this.onAddDataWith,
     this.labsTabKey,
     this.studies,
+    this.consultations,
     this.actions,
     this.attention,
     this.attentionActions,
@@ -83,6 +84,9 @@ class PatientFileScreen extends StatefulWidget {
 
   /// The Studies tile (P5-F3) under Care team; null hides it.
   final Widget? Function(PatientOverview overview)? studies;
+
+  /// The questions asked about the case and their answers.
+  final Widget? Function(PatientOverview overview)? consultations;
 
   /// The Labs & trends tab. When it is in [tabs], Trends "All labs"
   /// switches to it instead of calling [onAllLabs].
@@ -594,7 +598,10 @@ class _Overview extends StatelessWidget {
 
     final sum = summary;
     final todo = sum?.todo ?? const <SummaryToDo>[];
+    // An asked doctor came for the question: it stands first for them.
+    final consultations = screen.consultations?.call(o);
     final left = <Widget>[
+      if (!o.isOwner) ?consultations,
       RegistriesCard(
         episodes: o.episodes,
         onOpenEpisode: (e) => openEpisode(e.id),
@@ -614,6 +621,7 @@ class _Overview extends StatelessWidget {
         KidneyFunctionCard(summary: sum, onCalculators: screen.onCalculators),
       if (sum != null && sum.hasTrends)
         TrendsCard(trends: sum.trends, onAllLabs: allLabs),
+      if (o.isOwner) ?consultations,
       if ((sum?.hasDiscussion ?? false) || screen.onOpenDiscussion != null)
         DiscussionCard(
           discussion: sum?.discussion ?? const DiscussionPreview(count: 0),

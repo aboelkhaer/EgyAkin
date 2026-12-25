@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/consultation_filter.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/consultation_list.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -8,11 +9,15 @@ import '../../../../exports.dart';
 class MyConsultationsTab extends StatefulWidget {
   final DoctorModel currentDoctorModel;
   final HomeModelResponse homeDataModel;
+  final ConsultationStatusFilter status;
+  final String query;
 
   const MyConsultationsTab({
     super.key,
     required this.currentDoctorModel,
     required this.homeDataModel,
+    this.status = ConsultationStatusFilter.all,
+    this.query = '',
   });
 
   @override
@@ -79,7 +84,12 @@ class _MyConsultationsTabState extends State<MyConsultationsTab> {
                     .getCurrentDoctorConsultations();
               },
               child: ConsultationList(
-                consultations: cubit.myConsultations,
+                consultations: filterConsultations(
+                  cubit.myConsultations,
+                  status: widget.status,
+                  query: widget.query,
+                ),
+                isFiltered: cubit.myConsultations.isNotEmpty,
                 currentDoctorModel: widget.currentDoctorModel,
                 homeDataModel: widget.homeDataModel,
                 isReceivedConsultation: false,

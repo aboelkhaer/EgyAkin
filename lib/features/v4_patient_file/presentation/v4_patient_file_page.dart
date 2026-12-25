@@ -3,6 +3,8 @@ import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/features/consultation/data/datasources/patient_consultations_api.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/patient_consultations_card.dart';
 import 'package:egy_akin/features/v4_case_team/data/case_team_api.dart';
 import 'package:egy_akin/features/v4_case_team/presentation/care_team_members.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
@@ -96,6 +98,7 @@ class V4PatientFilePage extends StatefulWidget {
     this.api,
     this.centersApi,
     this.studiesApi,
+    this.consultationsApi,
     this.caseTeamApi,
     this.openAt,
     this.initialTab,
@@ -167,6 +170,9 @@ class V4PatientFilePage extends StatefulWidget {
 
   /// Studies tile (P5-F3); defaults to the registered one.
   final StudiesApi? studiesApi;
+
+  /// The case's consultations; defaults to the registered one.
+  final PatientConsultationsApi? consultationsApi;
 
   /// Opens this section at this question once the file loads (a "Fix"
   /// from My research, spec 5.6).
@@ -306,20 +312,25 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   bool? _marked;
   bool _marking = false;
 
-  PatientFileActions _actions(BuildContext context, PatientOverview o) {
-    final viewer = widget.viewer;
-    if (viewer == null) return const PatientFileActions();
-    final consult = viewer.canConsult(o);
-    final marked = _marked ?? o.isMarked;
+  /// Whose case it is, for the pages that ask about it.
+  String _patientLine(BuildContext context, PatientOverview o) {
     final registries = [
       for (final e in o.openRegistries) registryName(context, o.episodes, e),
     ];
-    final line = patientLine(
+    return patientLine(
       context,
       name: patientNameOf(context, o),
       age: o.age,
       registry: registries.isEmpty ? null : registries.join(' · '),
     );
+  }
+
+  PatientFileActions _actions(BuildContext context, PatientOverview o) {
+    final viewer = widget.viewer;
+    if (viewer == null) return const PatientFileActions();
+    final consult = viewer.canConsult(o);
+    final marked = _marked ?? o.isMarked;
+    final line = _patientLine(context, o);
     return PatientFileActions(
       onAskDoctor: consult
           ? () => viewer.askDoctor(patientId, patientLine: line)
@@ -716,6 +727,35 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         ),
   ];
 
+  /// The Consultations card for the Overview, with a signed-in doctor to
+  /// open them as.
+  Widget? _consultations(BuildContext context, PatientOverview o) {
+    final viewer = widget.viewer;
+    final api =
+        widget.consultationsApi ??
+        (sl.isRegistered<PatientConsultationsApi>()
+            ? sl<PatientConsultationsApi>()
+            : null);
+    if (api == null || viewer == null) return null;
+    return PatientConsultationsCard(
+      key: ValueKey('consultations-$patientId'),
+      api: api,
+      patientId: patientId,
+      onOpen: (c) => viewer.openConsultation(
+        c.id,
+        patientName: o.name ?? '',
+        isMine: c.askedById == '${viewer.doctor.id}',
+        isOpen: c.isOpen,
+      ),
+      onAsk: viewer.canConsult(o)
+          ? () => viewer.askDoctor(
+              patientId,
+              patientLine: _patientLine(context, o),
+            )
+          : null,
+    );
+  }
+
   StudiesApi? get _studiesApi =>
       widget.studiesApi ??
       (sl.isRegistered<StudiesApi>() ? sl<StudiesApi>() : null);
@@ -1035,6 +1075,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           studies: _studiesApi == null
               ? null
               : (o) => _studiesTile(context, o),
+          consultations: (o) => _consultations(context, o),
           actions: (o) => _actions(context, o),
           attention: _attention,
           attentionActions: (o) => _attentionActions(context, o),

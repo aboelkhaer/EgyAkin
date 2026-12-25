@@ -24,6 +24,9 @@ _$GetCurrentDoctorConsultationModelResponseImpl
           updatedAt: json['updated_at'] as String?,
           consultMessage: json['consult_message'] as String?,
           isOpen: json['is_open'] as bool?,
+          asked: AskedDoctor.listFromJson(json['asked']),
+          answeredCount: (json['answered_count'] as num?)?.toInt(),
+          newAnswers: (json['new_answers'] as num?)?.toInt(),
         );
 
 Map<String, dynamic> _$$GetCurrentDoctorConsultationModelResponseImplToJson(
@@ -43,4 +46,7 @@ Map<String, dynamic> _$$GetCurrentDoctorConsultationModelResponseImplToJson(
       'updated_at': instance.updatedAt,
       'consult_message': instance.consultMessage,
       'is_open': instance.isOpen,
+      'asked': instance.asked,
+      'answered_count': instance.answeredCount,
+      'new_answers': instance.newAnswers,
     };

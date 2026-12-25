@@ -14,6 +14,9 @@ enum ReportLinkChannel { link, copy }
 
 /// The v4 report of one patient (Phase 4 task 26). Throws
 /// [PatientApiException].
+///
+/// `consultations` adds the questions asked about the patient and their
+/// answers to a report for a doctor.
 abstract class ReportApi {
   Future<PatientReport> report(
     String patientId, {
@@ -21,6 +24,7 @@ abstract class ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   });
 
   /// Saves the doctor's note; returns the saved text and time.
@@ -41,6 +45,7 @@ abstract class ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   });
 
   /// Emails the link to [to] (owner only); returns when it expires.
@@ -53,6 +58,7 @@ abstract class ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   });
 
   /// The PDF itself, for the doctor who asks: no link is made. The case
@@ -63,6 +69,7 @@ abstract class ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   });
 }
 
@@ -100,6 +107,7 @@ class DioReportApi implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   }) async => PatientReport.fromResponse(
     await _send(
       'GET',
@@ -109,6 +117,7 @@ class DioReportApi implements ReportApi {
         'scope': ?scope?.wire,
         'lang': ?lang?.wire,
         'audience': ?audience?.wire,
+        if (consultations) 'consultations': 1,
       },
     ),
   );
@@ -147,6 +156,7 @@ class DioReportApi implements ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   }) async => ReportShare.fromResponse(
     await _send(
       'POST',
@@ -159,6 +169,7 @@ class DioReportApi implements ReportApi {
         'audience': ?audience?.wire,
         'sent_to': ?sentTo,
         if (hideName) 'hide_name': true,
+        if (consultations) 'consultations': 1,
       },
     ),
   );
@@ -173,6 +184,7 @@ class DioReportApi implements ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   }) async => reportEmailExpiry(
     await _send(
       'POST',
@@ -185,6 +197,7 @@ class DioReportApi implements ReportApi {
         'audience': ?audience?.wire,
         'sent_to': ?sentTo,
         if (hideName) 'hide_name': true,
+        if (consultations) 'consultations': 1,
       },
     ),
   );
@@ -196,6 +209,7 @@ class DioReportApi implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   }) async {
     final dio = await _dioFactory.getDio();
     try {
@@ -206,6 +220,7 @@ class DioReportApi implements ReportApi {
           'scope': ?scope?.wire,
           'lang': ?lang?.wire,
           'audience': ?audience?.wire,
+          if (consultations) 'consultations': 1,
         },
         options: Options(responseType: ResponseType.bytes),
       );

@@ -223,6 +223,9 @@ class HomePatientCard extends StatelessWidget {
   final VoidCallback? onAddCommentTap;
   final VoidCallback? onDoctorTap;
 
+  /// False where the doctor can only read an outcome and there is none.
+  final bool showOutcome;
+
   /// In "My patients": the signed-in doctor's id. A case of another doctor is
   /// there because it was shared, and says who shared it.
   final String? myDoctorId;
@@ -235,6 +238,7 @@ class HomePatientCard extends StatelessWidget {
     this.onOutcomeTap,
     this.onAddCommentTap,
     this.onDoctorTap,
+    this.showOutcome = true,
     this.myDoctorId,
   });
 
@@ -508,20 +512,22 @@ class HomePatientCard extends StatelessWidget {
                         SizedBox(height: 12.h),
                         Row(
                           children: [
-                            Expanded(
-                              child: SizedBox(
-                                height: 34.h,
-                                child: _OutcomeButton(
-                                  isDark: isDark,
-                                  isOutcomeCompleted:
-                                      patient.sections?.outcomeStatus == true,
-                                  isSectionsSubmitted:
-                                      patient.sections?.submitStatus == true,
-                                  onPressed: onOutcomeTap ?? onTap,
+                            if (showOutcome) ...[
+                              Expanded(
+                                child: SizedBox(
+                                  height: 34.h,
+                                  child: _OutcomeButton(
+                                    isDark: isDark,
+                                    isOutcomeCompleted:
+                                        patient.sections?.outcomeStatus == true,
+                                    isSectionsSubmitted:
+                                        patient.sections?.submitStatus == true,
+                                    onPressed: onOutcomeTap ?? onTap,
+                                  ),
                                 ),
                               ),
-                            ),
-                            SizedBox(width: 10.w),
+                              SizedBox(width: 10.w),
+                            ],
                             Expanded(
                               child: SizedBox(
                                 height: 34.h,

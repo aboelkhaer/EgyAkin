@@ -97,6 +97,27 @@ class PatientFileViewer {
     );
   }
 
+  /// A consultation about this patient; ends when it closes.
+  Future<void> openConsultation(
+    String id, {
+    required String patientName,
+    required bool isMine,
+    required bool isOpen,
+  }) async {
+    _track('open_consultation');
+    await navigatorKey.currentState?.pushNamed(
+      AppRoutes.consultationDetails,
+      arguments: AppRoutesArgs.consultationDetailsRouteArgs(
+        homeDataModel: home,
+        currentDoctorModel: doctor,
+        isReceivedConsultation: !isMine,
+        consultationId: id,
+        patientName: patientName,
+        isOpen: isOpen,
+      ),
+    );
+  }
+
   void askAi(String patientId, {String? patientLine}) {
     _track('ask_ai');
     navigatorKey.currentState?.pushNamed(

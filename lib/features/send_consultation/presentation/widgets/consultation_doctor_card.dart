@@ -34,6 +34,15 @@ class ConsultationDoctorCard extends StatelessWidget {
     final primary = HomeDashboardColors.primary(isDark);
     final checked = isSelected;
     final canTick = action == null && !isExistingMember;
+    // The row chooses the doctor, as on desktop; the picture and the name
+    // open the profile. A row with nothing to choose opens it whole.
+    final choose =
+        canTick &&
+            !isCurrentUser &&
+            selectionEnabled &&
+            onSelectionChanged != null
+        ? () => onSelectionChanged!(!checked)
+        : null;
     final name = doctorName(
       firstName: doctor.firstName,
       lastName: doctor.lastName,
@@ -49,7 +58,8 @@ class ConsultationDoctorCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onOpenProfile,
+        key: ValueKey('doctor-row-${doctor.id}'),
+        onTap: choose ?? onOpenProfile,
         borderRadius: BorderRadius.circular(16.r),
         child: Ink(
           decoration: HomeDashboardDecor.card(isDark).copyWith(
@@ -64,20 +74,28 @@ class ConsultationDoctorCard extends StatelessWidget {
             padding: EdgeInsets.all(12.w),
             child: Row(
               children: [
-                if (doctor.image == null || doctor.image.toString().isEmpty)
-                  HomeInitialsAvatar(initials: initial, radius: 20)
-                else
-                  CircleAvatar(
-                    radius: 20.r,
-                    backgroundColor: primary.withOpacity(0.15),
-                    child: ClipOval(
-                      child: CustomCachedNetworkImage(
-                        imageUrl: doctor.image.toString(),
-                        height: 40.r,
-                        width: 40.r,
-                      ),
-                    ),
+                Semantics(
+                  button: true,
+                  label: context.tr('Open profile'),
+                  child: GestureDetector(
+                    key: ValueKey('doctor-profile-${doctor.id}'),
+                    onTap: onOpenProfile,
+                    child:
+                        doctor.image == null || doctor.image.toString().isEmpty
+                        ? HomeInitialsAvatar(initials: initial, radius: 20)
+                        : CircleAvatar(
+                            radius: 20.r,
+                            backgroundColor: primary.withOpacity(0.15),
+                            child: ClipOval(
+                              child: CustomCachedNetworkImage(
+                                imageUrl: doctor.image.toString(),
+                                height: 40.r,
+                                width: 40.r,
+                              ),
+                            ),
+                          ),
                   ),
+                ),
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Column(
@@ -86,14 +104,17 @@ class ConsultationDoctorCard extends StatelessWidget {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w700,
-                                color: HomeDashboardColors.title(isDark),
+                            child: GestureDetector(
+                              onTap: onOpenProfile,
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: HomeDashboardColors.title(isDark),
+                                ),
                               ),
                             ),
                           ),

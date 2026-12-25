@@ -58,6 +58,21 @@ mixin _$GetConsultationDetailsModelResponse {
   @JsonKey(name: 'file_open_until')
   String? get fileOpenUntil => throw _privateConstructorUsedError;
 
+  /// v4: every asked doctor once; null from an older server.
+  @JsonKey(fromJson: AskedDoctor.listFromJson)
+  List<AskedDoctor>? get asked => throw _privateConstructorUsedError;
+
+  /// The patient's last numbers and medicines, beside the question.
+  @JsonKey(
+      name: 'patient_numbers',
+      fromJson: ConsultationNumbers.fromJson,
+      toJson: ConsultationNumbers.toJsonOrNull)
+  ConsultationNumbers? get patientNumbers => throw _privateConstructorUsedError;
+
+  /// Whether an outcome is recorded: its tab is shown only then.
+  @JsonKey(name: 'has_outcome')
+  bool? get hasOutcome => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $GetConsultationDetailsModelResponseCopyWith<
@@ -89,7 +104,16 @@ abstract class $GetConsultationDetailsModelResponseCopyWith<$Res> {
       @JsonKey(name: 'is_open') bool? isOpen,
       @JsonKey(name: 'can_reply') bool? canReply,
       @JsonKey(name: 'file_open') bool? fileOpen,
-      @JsonKey(name: 'file_open_until') String? fileOpenUntil});
+      @JsonKey(name: 'file_open_until') String? fileOpenUntil,
+      @JsonKey(fromJson: AskedDoctor.listFromJson) List<AskedDoctor>? asked,
+      @JsonKey(
+          name: 'patient_numbers',
+          fromJson: ConsultationNumbers.fromJson,
+          toJson: ConsultationNumbers.toJsonOrNull)
+      ConsultationNumbers? patientNumbers,
+      @JsonKey(name: 'has_outcome') bool? hasOutcome});
+
+  $PatientHomeDataModelCopyWith<$Res>? get patientModel;
 }
 
 /// @nodoc
@@ -122,6 +146,9 @@ class _$GetConsultationDetailsModelResponseCopyWithImpl<$Res,
     Object? canReply = freezed,
     Object? fileOpen = freezed,
     Object? fileOpenUntil = freezed,
+    Object? asked = freezed,
+    Object? patientNumbers = freezed,
+    Object? hasOutcome = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -188,7 +215,31 @@ class _$GetConsultationDetailsModelResponseCopyWithImpl<$Res,
           ? _value.fileOpenUntil
           : fileOpenUntil // ignore: cast_nullable_to_non_nullable
               as String?,
+      asked: freezed == asked
+          ? _value.asked
+          : asked // ignore: cast_nullable_to_non_nullable
+              as List<AskedDoctor>?,
+      patientNumbers: freezed == patientNumbers
+          ? _value.patientNumbers
+          : patientNumbers // ignore: cast_nullable_to_non_nullable
+              as ConsultationNumbers?,
+      hasOutcome: freezed == hasOutcome
+          ? _value.hasOutcome
+          : hasOutcome // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $PatientHomeDataModelCopyWith<$Res>? get patientModel {
+    if (_value.patientModel == null) {
+      return null;
+    }
+
+    return $PatientHomeDataModelCopyWith<$Res>(_value.patientModel!, (value) {
+      return _then(_value.copyWith(patientModel: value) as $Val);
+    });
   }
 }
 
@@ -217,7 +268,17 @@ abstract class _$$GetConsultationDetailsModelResponseImplCopyWith<$Res>
       @JsonKey(name: 'is_open') bool? isOpen,
       @JsonKey(name: 'can_reply') bool? canReply,
       @JsonKey(name: 'file_open') bool? fileOpen,
-      @JsonKey(name: 'file_open_until') String? fileOpenUntil});
+      @JsonKey(name: 'file_open_until') String? fileOpenUntil,
+      @JsonKey(fromJson: AskedDoctor.listFromJson) List<AskedDoctor>? asked,
+      @JsonKey(
+          name: 'patient_numbers',
+          fromJson: ConsultationNumbers.fromJson,
+          toJson: ConsultationNumbers.toJsonOrNull)
+      ConsultationNumbers? patientNumbers,
+      @JsonKey(name: 'has_outcome') bool? hasOutcome});
+
+  @override
+  $PatientHomeDataModelCopyWith<$Res>? get patientModel;
 }
 
 /// @nodoc
@@ -249,6 +310,9 @@ class __$$GetConsultationDetailsModelResponseImplCopyWithImpl<$Res>
     Object? canReply = freezed,
     Object? fileOpen = freezed,
     Object? fileOpenUntil = freezed,
+    Object? asked = freezed,
+    Object? patientNumbers = freezed,
+    Object? hasOutcome = freezed,
   }) {
     return _then(_$GetConsultationDetailsModelResponseImpl(
       id: freezed == id
@@ -315,6 +379,18 @@ class __$$GetConsultationDetailsModelResponseImplCopyWithImpl<$Res>
           ? _value.fileOpenUntil
           : fileOpenUntil // ignore: cast_nullable_to_non_nullable
               as String?,
+      asked: freezed == asked
+          ? _value._asked
+          : asked // ignore: cast_nullable_to_non_nullable
+              as List<AskedDoctor>?,
+      patientNumbers: freezed == patientNumbers
+          ? _value.patientNumbers
+          : patientNumbers // ignore: cast_nullable_to_non_nullable
+              as ConsultationNumbers?,
+      hasOutcome: freezed == hasOutcome
+          ? _value.hasOutcome
+          : hasOutcome // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -339,8 +415,17 @@ class _$GetConsultationDetailsModelResponseImpl
       @JsonKey(name: 'is_open') this.isOpen,
       @JsonKey(name: 'can_reply') this.canReply,
       @JsonKey(name: 'file_open') this.fileOpen,
-      @JsonKey(name: 'file_open_until') this.fileOpenUntil})
-      : _consultationDoctors = consultationDoctors;
+      @JsonKey(name: 'file_open_until') this.fileOpenUntil,
+      @JsonKey(fromJson: AskedDoctor.listFromJson)
+      final List<AskedDoctor>? asked,
+      @JsonKey(
+          name: 'patient_numbers',
+          fromJson: ConsultationNumbers.fromJson,
+          toJson: ConsultationNumbers.toJsonOrNull)
+      this.patientNumbers,
+      @JsonKey(name: 'has_outcome') this.hasOutcome})
+      : _consultationDoctors = consultationDoctors,
+        _asked = asked;
 
   factory _$GetConsultationDetailsModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -407,9 +492,36 @@ class _$GetConsultationDetailsModelResponseImpl
   @JsonKey(name: 'file_open_until')
   final String? fileOpenUntil;
 
+  /// v4: every asked doctor once; null from an older server.
+  final List<AskedDoctor>? _asked;
+
+  /// v4: every asked doctor once; null from an older server.
+  @override
+  @JsonKey(fromJson: AskedDoctor.listFromJson)
+  List<AskedDoctor>? get asked {
+    final value = _asked;
+    if (value == null) return null;
+    if (_asked is EqualUnmodifiableListView) return _asked;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
+  /// The patient's last numbers and medicines, beside the question.
+  @override
+  @JsonKey(
+      name: 'patient_numbers',
+      fromJson: ConsultationNumbers.fromJson,
+      toJson: ConsultationNumbers.toJsonOrNull)
+  final ConsultationNumbers? patientNumbers;
+
+  /// Whether an outcome is recorded: its tab is shown only then.
+  @override
+  @JsonKey(name: 'has_outcome')
+  final bool? hasOutcome;
+
   @override
   String toString() {
-    return 'GetConsultationDetailsModelResponse(id: $id, doctorId: $doctorId, patientId: $patientId, consultMessage: $consultMessage, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, patientName: $patientName, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, patientModel: $patientModel, consultationDoctors: $consultationDoctors, isOpen: $isOpen, canReply: $canReply, fileOpen: $fileOpen, fileOpenUntil: $fileOpenUntil)';
+    return 'GetConsultationDetailsModelResponse(id: $id, doctorId: $doctorId, patientId: $patientId, consultMessage: $consultMessage, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, patientName: $patientName, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, patientModel: $patientModel, consultationDoctors: $consultationDoctors, isOpen: $isOpen, canReply: $canReply, fileOpen: $fileOpen, fileOpenUntil: $fileOpenUntil, asked: $asked, patientNumbers: $patientNumbers, hasOutcome: $hasOutcome)';
   }
 
   @override
@@ -445,29 +557,38 @@ class _$GetConsultationDetailsModelResponseImpl
             (identical(other.fileOpen, fileOpen) ||
                 other.fileOpen == fileOpen) &&
             (identical(other.fileOpenUntil, fileOpenUntil) ||
-                other.fileOpenUntil == fileOpenUntil));
+                other.fileOpenUntil == fileOpenUntil) &&
+            const DeepCollectionEquality().equals(other._asked, _asked) &&
+            (identical(other.patientNumbers, patientNumbers) ||
+                other.patientNumbers == patientNumbers) &&
+            (identical(other.hasOutcome, hasOutcome) ||
+                other.hasOutcome == hasOutcome));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      doctorId,
-      patientId,
-      consultMessage,
-      status,
-      createdAt,
-      updatedAt,
-      patientName,
-      doctorFirstName,
-      doctorLastName,
-      patientModel,
-      const DeepCollectionEquality().hash(_consultationDoctors),
-      isOpen,
-      canReply,
-      fileOpen,
-      fileOpenUntil);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        id,
+        doctorId,
+        patientId,
+        consultMessage,
+        status,
+        createdAt,
+        updatedAt,
+        patientName,
+        doctorFirstName,
+        doctorLastName,
+        patientModel,
+        const DeepCollectionEquality().hash(_consultationDoctors),
+        isOpen,
+        canReply,
+        fileOpen,
+        fileOpenUntil,
+        const DeepCollectionEquality().hash(_asked),
+        patientNumbers,
+        hasOutcome
+      ]);
 
   @JsonKey(ignore: true)
   @override
@@ -503,8 +624,16 @@ abstract class _GetConsultationDetailsModelResponse
       @JsonKey(name: 'is_open') final bool? isOpen,
       @JsonKey(name: 'can_reply') final bool? canReply,
       @JsonKey(name: 'file_open') final bool? fileOpen,
-      @JsonKey(name: 'file_open_until')
-      final String? fileOpenUntil}) = _$GetConsultationDetailsModelResponseImpl;
+      @JsonKey(name: 'file_open_until') final String? fileOpenUntil,
+      @JsonKey(fromJson: AskedDoctor.listFromJson)
+      final List<AskedDoctor>? asked,
+      @JsonKey(
+          name: 'patient_numbers',
+          fromJson: ConsultationNumbers.fromJson,
+          toJson: ConsultationNumbers.toJsonOrNull)
+      final ConsultationNumbers? patientNumbers,
+      @JsonKey(name: 'has_outcome')
+      final bool? hasOutcome}) = _$GetConsultationDetailsModelResponseImpl;
 
   factory _GetConsultationDetailsModelResponse.fromJson(
           Map<String, dynamic> json) =
@@ -561,6 +690,24 @@ abstract class _GetConsultationDetailsModelResponse
   /// The last day it does, after the consultation closed (yyyy-mm-dd).
   @JsonKey(name: 'file_open_until')
   String? get fileOpenUntil;
+  @override
+
+  /// v4: every asked doctor once; null from an older server.
+  @JsonKey(fromJson: AskedDoctor.listFromJson)
+  List<AskedDoctor>? get asked;
+  @override
+
+  /// The patient's last numbers and medicines, beside the question.
+  @JsonKey(
+      name: 'patient_numbers',
+      fromJson: ConsultationNumbers.fromJson,
+      toJson: ConsultationNumbers.toJsonOrNull)
+  ConsultationNumbers? get patientNumbers;
+  @override
+
+  /// Whether an outcome is recorded: its tab is shown only then.
+  @JsonKey(name: 'has_outcome')
+  bool? get hasOutcome;
   @override
   @JsonKey(ignore: true)
   _$$GetConsultationDetailsModelResponseImplCopyWith<

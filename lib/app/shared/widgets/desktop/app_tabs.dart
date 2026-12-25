@@ -68,9 +68,13 @@ class AppSegmentedTabs extends StatelessWidget {
     required this.labels,
     required this.selectedIndex,
     required this.onChanged,
+    this.icons,
   });
 
   final List<String> labels;
+
+  /// One before each label, in the same order.
+  final List<IconData>? icons;
   final int selectedIndex;
   final ValueChanged<int> onChanged;
 
@@ -101,14 +105,27 @@ class AppSegmentedTabs extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Align(
                       widthFactor: 1,
-                      child: Text(
-                        labels[i],
-                        style: AppText.secondary.copyWith(
-                          fontWeight: i == selectedIndex
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          color: i == selectedIndex ? t.ink : t.muted,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icons != null) ...[
+                            Icon(
+                              icons![i],
+                              size: 16,
+                              color: i == selectedIndex ? t.ink : t.muted,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Text(
+                            labels[i],
+                            style: AppText.secondary.copyWith(
+                              fontWeight: i == selectedIndex
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                              color: i == selectedIndex ? t.ink : t.muted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

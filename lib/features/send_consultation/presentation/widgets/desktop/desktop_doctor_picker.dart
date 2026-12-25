@@ -57,6 +57,7 @@ class DesktopDoctorPicker extends StatelessWidget {
     required this.onOpenDoctor,
     this.canSubmit = true,
     required this.submitLabel,
+    this.submitIcon = Icons.person_add_alt_1_outlined,
     required this.onSubmit,
     required this.onCancel,
     this.emptyActionLabel,
@@ -91,6 +92,7 @@ class DesktopDoctorPicker extends StatelessWidget {
   /// A doctor or an email is picked; the button waits for one.
   final bool canSubmit;
   final String submitLabel;
+  final IconData submitIcon;
   final VoidCallback onSubmit;
   final VoidCallback onCancel;
 
@@ -356,7 +358,7 @@ class DesktopDoctorPicker extends StatelessWidget {
                 AppButton(
                   key: const ValueKey('picker-submit'),
                   label: submitLabel,
-                  icon: Icons.person_add_alt_1_outlined,
+                  icon: submitIcon,
                   isLoading: isSending,
                   onPressed: canSubmit ? onSubmit : null,
                 ),

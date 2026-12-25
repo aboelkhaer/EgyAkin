@@ -1,3 +1,6 @@
+import 'package:egy_akin/app/shared/widgets/desktop/app_button.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/new_consultation.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -9,6 +12,9 @@ class ConsultationList extends StatelessWidget {
   final bool isDarkMode;
   final List<GetCurrentDoctorConsultationModelResponse> consultations;
 
+  /// The search or the filter left nothing: the list itself is not empty.
+  final bool isFiltered;
+
   const ConsultationList({
     super.key,
     required this.consultations,
@@ -16,6 +22,7 @@ class ConsultationList extends StatelessWidget {
     required this.homeDataModel,
     required this.isReceivedConsultation,
     this.isDarkMode = false,
+    this.isFiltered = false,
   });
 
   @override
@@ -41,29 +48,48 @@ class ConsultationList extends StatelessWidget {
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  context.tr(AppStrings.noConsultationsYet),
+                  context.tr(
+                    isFiltered
+                        ? AppStrings.noResultsFound
+                        : AppStrings.noConsultationsYet,
+                  ),
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w700,
                     color: titleColor,
                   ),
                 ),
-                SizedBox(height: 4.h),
-                Text(
-                  isReceivedConsultation
-                      ? context.tr(
-                          AppStrings.receivedConsultationsWillAppearHere,
-                        )
-                      : context.tr(
-                          AppStrings.sentConsultationsWillAppearHere,
-                        ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w500,
-                    color: muted,
+                if (!isFiltered) ...[
+                  SizedBox(height: 4.h),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32.w),
+                    child: Text(
+                      context.tr(
+                        isReceivedConsultation
+                            ? AppStrings.receivedConsultationsWillAppearHere
+                            : 'Choose a patient, write your question and pick the doctors to ask.',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w500,
+                        color: muted,
+                      ),
+                    ),
                   ),
-                ),
+                  if (!isReceivedConsultation && canStartConsultation()) ...[
+                    SizedBox(height: 14.h),
+                    AppButton(
+                      label: context.tr('New consultation'),
+                      icon: Icons.add_comment_outlined,
+                      onPressed: () => startConsultation(
+                        context,
+                        home: homeDataModel,
+                        doctor: currentDoctorModel,
+                      ),
+                    ),
+                  ],
+                ],
               ],
             ),
           ),
@@ -80,6 +106,9 @@ class ConsultationList extends StatelessWidget {
         final isOpen = consult.isOpen ?? false;
         final isMine =
             currentDoctorModel.id.toString() == consult.doctorId.toString();
+        final asked = isReceivedConsultation
+            ? ''
+            : askedDoctorsLine(context, consult.asked ?? const []);
 
         return Padding(
           padding: EdgeInsets.only(bottom: 10.h),
@@ -217,8 +246,14 @@ class ConsultationList extends StatelessWidget {
                         _StatusBadge(
                           isDark: isDarkMode,
                           isOpen: isOpen,
-                          openLabel: context.tr(AppStrings.opened),
-                          closedLabel: context.tr(AppStrings.closed),
+                          openLabel: consultationStateText(
+                            context,
+                            isOpen: true,
+                          ),
+                          closedLabel: consultationStateText(
+                            context,
+                            isOpen: false,
+                          ),
                         ),
                       ],
                     ),
@@ -258,6 +293,19 @@ class ConsultationList extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (asked.isNotEmpty) ...[
+                      SizedBox(height: 8.h),
+                      Text(
+                        asked,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: titleColor,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                     SizedBox(height: 8.h),
                     Row(
                       children: [
@@ -279,6 +327,8 @@ class ConsultationList extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
+                        if (!isReceivedConsultation)
+                          NewAnswersPill(count: consult.newAnswers),
                         Icon(
                           Icons.chevron_right_rounded,
                           size: 18.sp,

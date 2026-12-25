@@ -20,6 +20,7 @@ class ReportState {
     this.lang = ReportLang.en,
     this.audience = ReportAudience.doctor,
     this.ready = false,
+    this.consultations = false,
   });
 
   final PatientReport? report;
@@ -43,6 +44,11 @@ class ReportState {
   /// reader, the language or the note changes.
   final bool ready;
 
+  /// The doctor ticked the consultations in; never in a patient's report.
+  final bool consultations;
+  bool get withConsultations =>
+      consultations && audience == ReportAudience.doctor;
+
   ReportState copyWith({
     PatientReport? report,
     bool? loading,
@@ -53,6 +59,7 @@ class ReportState {
     ReportLang? lang,
     ReportAudience? audience,
     bool? ready,
+    bool? consultations,
   }) => ReportState(
     report: report ?? this.report,
     loading: loading ?? this.loading,
@@ -63,6 +70,7 @@ class ReportState {
     lang: lang ?? this.lang,
     audience: audience ?? this.audience,
     ready: ready ?? this.ready,
+    consultations: consultations ?? this.consultations,
   );
 }
 
@@ -102,7 +110,11 @@ class ReportCubit extends Cubit<ReportState> {
 
   Future<void> load() async {
     final (lang, audience) = (state.lang, state.audience);
-    bool moved() => lang != state.lang || audience != state.audience;
+    final consultations = state.withConsultations;
+    bool moved() =>
+        lang != state.lang ||
+        audience != state.audience ||
+        consultations != state.withConsultations;
     emit(state.copyWith(loading: true, failed: false, forbidden: false));
     try {
       final report = await _api.report(
@@ -111,6 +123,7 @@ class ReportCubit extends Cubit<ReportState> {
         scope: _scope,
         lang: lang,
         audience: audience,
+        consultations: consultations,
       );
       // An answer to the choice made before is not this preview.
       if (isClosed || moved()) return;
@@ -141,6 +154,13 @@ class ReportCubit extends Cubit<ReportState> {
   Future<void> chooseAudience(ReportAudience audience) async {
     if (audience == state.audience) return;
     emit(state.copyWith(audience: audience, ready: false));
+    await load();
+  }
+
+  /// Puts the consultations in the report, or takes them out.
+  Future<void> chooseConsultations(bool on) async {
+    if (on == state.consultations) return;
+    emit(state.copyWith(consultations: on, ready: false));
     await load();
   }
 
@@ -234,6 +254,7 @@ class ReportCubit extends Cubit<ReportState> {
       scope: _scope,
       lang: state.lang,
       audience: state.audience,
+      consultations: state.withConsultations,
     );
     _track('report_shared', {
       'channel': channel == ReportLinkChannel.copy ? 'copy' : 'share',
@@ -255,6 +276,7 @@ class ReportCubit extends Cubit<ReportState> {
       scope: _scope,
       lang: state.lang,
       audience: state.audience,
+      consultations: state.withConsultations,
     );
     _track('report_shared', {'channel': 'pdf'});
     return bytes;
@@ -275,6 +297,7 @@ class ReportCubit extends Cubit<ReportState> {
       scope: _scope,
       lang: state.lang,
       audience: state.audience,
+      consultations: state.withConsultations,
     );
     _track('report_shared', {'channel': 'email'});
     return expires;

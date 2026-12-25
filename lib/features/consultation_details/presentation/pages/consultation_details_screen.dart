@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_file_notice.dart';
+import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_patient_facts.dart';
 import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
@@ -61,6 +62,9 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
       : Future.value();
   Timer? _keepSoon;
 
+  /// The last reply is in; the line goes when the next one is started.
+  bool _replySent = false;
+
   Future<void> _bringBackReply() async {
     final kept = (await (await _kept)?.read())?['reply'];
     if (!mounted || kept is! String || _replyController.text.isNotEmpty) {
@@ -70,6 +74,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
   }
 
   void _onReplyTyped() {
+    if (_replySent) setState(() => _replySent = false);
     _keepSoon?.cancel();
     _keepSoon = Timer(const Duration(milliseconds: 500), _keepReply);
   }
@@ -170,11 +175,14 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
     );
   }
 
-  void _openDoctor(DoctorsConsultationDetailsModelResponse doctor) {
+  void _openDoctor(DoctorsConsultationDetailsModelResponse doctor) =>
+      _openDoctorById(doctor.doctorId.toString());
+
+  void _openDoctorById(String doctorId) {
     navigatorKey.currentState?.pushNamed(
       AppRoutes.doctorInfoView,
       arguments: AppRoutesArgs.doctorInfoViewRouteArgs(
-        doctorId: doctor.doctorId.toString(),
+        doctorId: doctorId,
         currentDoctorModel: widget.currentDoctorModel,
         isSyndicateCardRequired:
             widget.homeDataModel.isSyndicateCardRequired.toString(),
@@ -221,14 +229,19 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
         isLocking,
         isLocked,
       ) {
-        if (message != '') {
-          customSnackBar(context: context, message: context.tr(message));
-        }
         if (isSendedConsultation) {
+          // Said above the reply box: a message at the bottom covers it.
+          if (_replySent) return;
+          setState(() => _replySent = true);
           _replyController.clear();
           _keepSoon?.cancel();
           unawaited(_keepReply());
-          cubit.getConsultationDetails(widget.consultationId.toString());
+          cubit.getConsultationDetails(
+            widget.consultationId.toString(),
+            quiet: true,
+          );
+        } else if (message != '') {
+          customSnackBar(context: context, message: context.tr(message));
         }
       },
     );
@@ -238,6 +251,23 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
       !(widget.isReceivedConsultation &&
           consultDetails.doctorId.toString() !=
               widget.currentDoctorModel.id.toString());
+
+  /// An asked doctor can only read the outcome, so its button is there once
+  /// the case has one. An older server does not say.
+  static bool _hasOutcome(GetConsultationDetailsModelResponse details) =>
+      details.hasOutcome ?? true;
+
+  /// "Add doctors" for the doctor who asked, "Doctors (3)" for the asked one.
+  String _doctorsLabel(
+    BuildContext context,
+    GetConsultationDetailsModelResponse details,
+  ) {
+    if (_canManageLock(details)) return context.tr(AppStrings.addDoctors);
+    final n = (details.asked ?? const []).where((d) => !d.isRemoved).length;
+    return n == 0
+        ? context.tr(AppStrings.doctors)
+        : context.tr('Doctors ({n})').replaceAll('{n}', '$n');
+  }
 
   /// [asPage]: opened on its own on desktop (not beside the list), so it
   /// fills the page and the back button closes it.
@@ -286,6 +316,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                 showAddDoctors: !isLocked && patientId != null,
                 isLocking: isLocking,
                 isSending: isSendingConsultation,
+                isReplySent: _replySent,
                 replyController: _replyController,
                 onReplyChanged: (val) {
                   _onReplyTyped();
@@ -305,11 +336,14 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                 onOpenPatient: patientId == null
                     ? null
                     : () => _openPatientById(patientId),
-                onOutcome: patient == null ? null : () => _openOutcome(patient),
+                onOutcome: patient == null || !_hasOutcome(consultDetails)
+                    ? null
+                    : () => _openOutcome(patient),
                 onAddComment: patient == null
                     ? null
                     : () => _openComments(patient),
                 onDoctorTap: _openDoctor,
+                onAskedDoctorTap: (doctor) => _openDoctorById(doctor.id),
               );
             },
           );
@@ -476,6 +510,10 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                           isOpen: isOpen,
                           showDoctorsAction:
                               !isLocked && consultDetails.fileOpen != false,
+                          doctorsLabel: _doctorsLabel(context, consultDetails),
+                          doctorsIcon: canManageLock
+                              ? Icons.person_add_alt_1_outlined
+                              : Icons.group_outlined,
                           onBack: () => Navigator.of(context).maybePop(),
                           onDoctorsTap: () async {
                             await navigatorKey.currentState?.pushNamed(
@@ -520,9 +558,8 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                   if (canManageLock) SizedBox(height: 12.h),
                                   _SectionLabel(
                                     isDark: isDark,
-                                    title: context
-                                        .tr(AppStrings.message)
-                                        .toUpperCase(),
+                                    title:
+                                        context.tr('Question').toUpperCase(),
                                   ),
                                   SizedBox(height: 8.h),
                                   _MessageCard(
@@ -539,9 +576,12 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                         .toUpperCase(),
                                   ),
                                   SizedBox(height: 8.h),
-                                  if (consultDetails.patientModel
-                                      case final patient?) ...[
-                                    ConsultationPatientFacts(patient: patient),
+                                  if (consultDetails.patientNumbers != null ||
+                                      consultDetails.patientModel != null) ...[
+                                    ConsultationPatientFacts(
+                                      numbers: consultDetails.patientNumbers,
+                                      patient: consultDetails.patientModel,
+                                    ),
                                     SizedBox(height: 8.h),
                                   ],
                                   ConsultationFileNotice(
@@ -552,6 +592,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                     HomePatientCard(
                                       isDark: isDark,
                                       patient: consultDetails.patientModel!,
+                                      showOutcome: _hasOutcome(consultDetails),
                                       onAddCommentTap: () => _openComments(
                                         consultDetails.patientModel!,
                                       ),
@@ -562,11 +603,27 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                         consultDetails.patientModel!,
                                       ),
                                     ),
+                                  if ((consultDetails.asked ?? const [])
+                                      .isNotEmpty) ...[
+                                    SizedBox(height: 16.h),
+                                    _SectionLabel(
+                                      isDark: isDark,
+                                      title: context
+                                          .tr('Doctors asked')
+                                          .toUpperCase(),
+                                    ),
+                                    SizedBox(height: 4.h),
+                                    AskedDoctorsList(
+                                      asked: consultDetails.asked!,
+                                      onTap: (doctor) =>
+                                          _openDoctorById(doctor.id),
+                                    ),
+                                  ],
                                   SizedBox(height: 18.h),
                                   _SectionLabel(
                                     isDark: isDark,
                                     title: context
-                                        .tr(AppStrings.consultations)
+                                        .tr(AppStrings.replies)
                                         .toUpperCase(),
                                     trailing: replies.isEmpty
                                         ? null
@@ -610,6 +667,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                     isDark: isDark,
                                     primary: primary,
                                     isSending: isSendingConsultation,
+                                    isSent: _replySent,
                                     controller: _replyController,
                                     onChanged: (val) {
                                       _onReplyTyped();
@@ -648,6 +706,8 @@ class _Header extends StatelessWidget {
   final String patientName;
   final bool isOpen;
   final bool showDoctorsAction;
+  final String doctorsLabel;
+  final IconData doctorsIcon;
   final VoidCallback onBack;
   final VoidCallback onDoctorsTap;
 
@@ -660,6 +720,8 @@ class _Header extends StatelessWidget {
     required this.patientName,
     required this.isOpen,
     required this.showDoctorsAction,
+    required this.doctorsLabel,
+    required this.doctorsIcon,
     required this.onBack,
     required this.onDoctorsTap,
   });
@@ -711,8 +773,8 @@ class _Header extends StatelessWidget {
                     _HeaderActionButton(
                       isDark: isDark,
                       primary: primary,
-                      icon: Icons.group_outlined,
-                      label: context.tr(AppStrings.doctors),
+                      icon: doctorsIcon,
+                      label: doctorsLabel,
                       onTap: onDoctorsTap,
                     ),
                   ],
@@ -744,9 +806,7 @@ class _Header extends StatelessWidget {
                         ),
                         SizedBox(width: 4.w),
                         Text(
-                          isOpen
-                              ? context.tr(AppStrings.opened)
-                              : context.tr(AppStrings.locked),
+                          consultationStateText(context, isOpen: isOpen),
                           style: TextStyle(
                             fontSize: 10.sp,
                             fontWeight: FontWeight.w700,
@@ -1198,6 +1258,7 @@ class _ReplyComposer extends StatelessWidget {
   final bool isDark;
   final Color primary;
   final bool isSending;
+  final bool isSent;
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onSend;
@@ -1206,6 +1267,7 @@ class _ReplyComposer extends StatelessWidget {
     required this.isDark,
     required this.primary,
     required this.isSending,
+    required this.isSent,
     required this.controller,
     required this.onChanged,
     required this.onSend,
@@ -1236,11 +1298,27 @@ class _ReplyComposer extends StatelessWidget {
         minimum: EdgeInsets.only(bottom: 8.h),
         child: Padding(
           padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 2.h),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (isSent) ...[
+                const ReplySentLine(),
+                SizedBox(height: 6.h),
+              ],
+              _box(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _box(BuildContext context) => Row(
             children: [
               Expanded(
                 child: CustomTextFormField(
-                  title: context.tr(AppStrings.writeConsultation),
+                  title: context.tr(AppStrings.writeYourReply),
                   textFormFieldController: controller,
                   enabled: !isSending,
                   textInputType: TextInputType.text,
@@ -1293,11 +1371,7 @@ class _ReplyComposer extends StatelessWidget {
                         ),
                 ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
+          );
 }
 
 class _LoadingView extends StatelessWidget {

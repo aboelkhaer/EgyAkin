@@ -47,6 +47,16 @@ mixin _$GetCurrentDoctorConsultationModelResponse {
   @JsonKey(name: 'is_open')
   bool? get isOpen => throw _privateConstructorUsedError;
 
+  /// v4: every asked doctor once; null from an older server.
+  @JsonKey(fromJson: AskedDoctor.listFromJson)
+  List<AskedDoctor>? get asked => throw _privateConstructorUsedError;
+  @JsonKey(name: 'answered_count')
+  int? get answeredCount => throw _privateConstructorUsedError;
+
+  /// Answers this doctor has not read yet.
+  @JsonKey(name: 'new_answers')
+  int? get newAnswers => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $GetCurrentDoctorConsultationModelResponseCopyWith<
@@ -76,7 +86,10 @@ abstract class $GetCurrentDoctorConsultationModelResponseCopyWith<$Res> {
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
       @JsonKey(name: 'consult_message') String? consultMessage,
-      @JsonKey(name: 'is_open') bool? isOpen});
+      @JsonKey(name: 'is_open') bool? isOpen,
+      @JsonKey(fromJson: AskedDoctor.listFromJson) List<AskedDoctor>? asked,
+      @JsonKey(name: 'answered_count') int? answeredCount,
+      @JsonKey(name: 'new_answers') int? newAnswers});
 }
 
 /// @nodoc
@@ -108,6 +121,9 @@ class _$GetCurrentDoctorConsultationModelResponseCopyWithImpl<$Res,
     Object? updatedAt = freezed,
     Object? consultMessage = freezed,
     Object? isOpen = freezed,
+    Object? asked = freezed,
+    Object? answeredCount = freezed,
+    Object? newAnswers = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -166,6 +182,18 @@ class _$GetCurrentDoctorConsultationModelResponseCopyWithImpl<$Res,
           ? _value.isOpen
           : isOpen // ignore: cast_nullable_to_non_nullable
               as bool?,
+      asked: freezed == asked
+          ? _value.asked
+          : asked // ignore: cast_nullable_to_non_nullable
+              as List<AskedDoctor>?,
+      answeredCount: freezed == answeredCount
+          ? _value.answeredCount
+          : answeredCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      newAnswers: freezed == newAnswers
+          ? _value.newAnswers
+          : newAnswers // ignore: cast_nullable_to_non_nullable
+              as int?,
     ) as $Val);
   }
 }
@@ -193,7 +221,10 @@ abstract class _$$GetCurrentDoctorConsultationModelResponseImplCopyWith<$Res>
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
       @JsonKey(name: 'consult_message') String? consultMessage,
-      @JsonKey(name: 'is_open') bool? isOpen});
+      @JsonKey(name: 'is_open') bool? isOpen,
+      @JsonKey(fromJson: AskedDoctor.listFromJson) List<AskedDoctor>? asked,
+      @JsonKey(name: 'answered_count') int? answeredCount,
+      @JsonKey(name: 'new_answers') int? newAnswers});
 }
 
 /// @nodoc
@@ -223,6 +254,9 @@ class __$$GetCurrentDoctorConsultationModelResponseImplCopyWithImpl<$Res>
     Object? updatedAt = freezed,
     Object? consultMessage = freezed,
     Object? isOpen = freezed,
+    Object? asked = freezed,
+    Object? answeredCount = freezed,
+    Object? newAnswers = freezed,
   }) {
     return _then(_$GetCurrentDoctorConsultationModelResponseImpl(
       id: freezed == id
@@ -281,6 +315,18 @@ class __$$GetCurrentDoctorConsultationModelResponseImplCopyWithImpl<$Res>
           ? _value.isOpen
           : isOpen // ignore: cast_nullable_to_non_nullable
               as bool?,
+      asked: freezed == asked
+          ? _value._asked
+          : asked // ignore: cast_nullable_to_non_nullable
+              as List<AskedDoctor>?,
+      answeredCount: freezed == answeredCount
+          ? _value.answeredCount
+          : answeredCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      newAnswers: freezed == newAnswers
+          ? _value.newAnswers
+          : newAnswers // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -303,7 +349,12 @@ class _$GetCurrentDoctorConsultationModelResponseImpl
       @JsonKey(name: 'created_at') this.createdAt,
       @JsonKey(name: 'updated_at') this.updatedAt,
       @JsonKey(name: 'consult_message') this.consultMessage,
-      @JsonKey(name: 'is_open') this.isOpen});
+      @JsonKey(name: 'is_open') this.isOpen,
+      @JsonKey(fromJson: AskedDoctor.listFromJson)
+      final List<AskedDoctor>? asked,
+      @JsonKey(name: 'answered_count') this.answeredCount,
+      @JsonKey(name: 'new_answers') this.newAnswers})
+      : _asked = asked;
 
   factory _$GetCurrentDoctorConsultationModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -348,9 +399,32 @@ class _$GetCurrentDoctorConsultationModelResponseImpl
   @JsonKey(name: 'is_open')
   final bool? isOpen;
 
+  /// v4: every asked doctor once; null from an older server.
+  final List<AskedDoctor>? _asked;
+
+  /// v4: every asked doctor once; null from an older server.
+  @override
+  @JsonKey(fromJson: AskedDoctor.listFromJson)
+  List<AskedDoctor>? get asked {
+    final value = _asked;
+    if (value == null) return null;
+    if (_asked is EqualUnmodifiableListView) return _asked;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
+  @override
+  @JsonKey(name: 'answered_count')
+  final int? answeredCount;
+
+  /// Answers this doctor has not read yet.
+  @override
+  @JsonKey(name: 'new_answers')
+  final int? newAnswers;
+
   @override
   String toString() {
-    return 'GetCurrentDoctorConsultationModelResponse(id: $id, doctorId: $doctorId, patientId: $patientId, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, image: $image, workingplace: $workingplace, isSyndicateCard: $isSyndicateCard, patientName: $patientName, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, consultMessage: $consultMessage, isOpen: $isOpen)';
+    return 'GetCurrentDoctorConsultationModelResponse(id: $id, doctorId: $doctorId, patientId: $patientId, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, image: $image, workingplace: $workingplace, isSyndicateCard: $isSyndicateCard, patientName: $patientName, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, consultMessage: $consultMessage, isOpen: $isOpen, asked: $asked, answeredCount: $answeredCount, newAnswers: $newAnswers)';
   }
 
   @override
@@ -381,7 +455,12 @@ class _$GetCurrentDoctorConsultationModelResponseImpl
                 other.updatedAt == updatedAt) &&
             (identical(other.consultMessage, consultMessage) ||
                 other.consultMessage == consultMessage) &&
-            (identical(other.isOpen, isOpen) || other.isOpen == isOpen));
+            (identical(other.isOpen, isOpen) || other.isOpen == isOpen) &&
+            const DeepCollectionEquality().equals(other._asked, _asked) &&
+            (identical(other.answeredCount, answeredCount) ||
+                other.answeredCount == answeredCount) &&
+            (identical(other.newAnswers, newAnswers) ||
+                other.newAnswers == newAnswers));
   }
 
   @JsonKey(ignore: true)
@@ -401,7 +480,10 @@ class _$GetCurrentDoctorConsultationModelResponseImpl
       createdAt,
       updatedAt,
       consultMessage,
-      isOpen);
+      isOpen,
+      const DeepCollectionEquality().hash(_asked),
+      answeredCount,
+      newAnswers);
 
   @JsonKey(ignore: true)
   @override
@@ -437,7 +519,11 @@ abstract class _GetCurrentDoctorConsultationModelResponse
           @JsonKey(name: 'created_at') final String? createdAt,
           @JsonKey(name: 'updated_at') final String? updatedAt,
           @JsonKey(name: 'consult_message') final String? consultMessage,
-          @JsonKey(name: 'is_open') final bool? isOpen}) =
+          @JsonKey(name: 'is_open') final bool? isOpen,
+          @JsonKey(fromJson: AskedDoctor.listFromJson)
+          final List<AskedDoctor>? asked,
+          @JsonKey(name: 'answered_count') final int? answeredCount,
+          @JsonKey(name: 'new_answers') final int? newAnswers}) =
       _$GetCurrentDoctorConsultationModelResponseImpl;
 
   factory _GetCurrentDoctorConsultationModelResponse.fromJson(
@@ -482,6 +568,19 @@ abstract class _GetCurrentDoctorConsultationModelResponse
   @override
   @JsonKey(name: 'is_open')
   bool? get isOpen;
+  @override
+
+  /// v4: every asked doctor once; null from an older server.
+  @JsonKey(fromJson: AskedDoctor.listFromJson)
+  List<AskedDoctor>? get asked;
+  @override
+  @JsonKey(name: 'answered_count')
+  int? get answeredCount;
+  @override
+
+  /// Answers this doctor has not read yet.
+  @JsonKey(name: 'new_answers')
+  int? get newAnswers;
   @override
   @JsonKey(ignore: true)
   _$$GetCurrentDoctorConsultationModelResponseImplCopyWith<

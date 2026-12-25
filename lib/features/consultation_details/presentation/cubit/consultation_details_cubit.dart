@@ -29,12 +29,15 @@ class ConsultationDetailsCubit extends SafeCubit<ConsultationDetailsState> {
   String? _unsentReply;
   String? _unsentReplyId;
 
-  getConsultationDetails(String consultationId) async {
-    emit(const ConsultationDetailsState.loading());
+  /// [quiet]: the page stays as it is until the new details are here, and a
+  /// failed reload keeps it (after a reply was sent).
+  getConsultationDetails(String consultationId, {bool quiet = false}) async {
+    if (!quiet) emit(const ConsultationDetailsState.loading());
 
     final result = await _getConsultationDetailsUsecase.execute(consultationId);
     result.fold(
       (l) {
+        if (quiet) return;
         // Trying again helps only where the consultation is still there.
         refused = l.code == 403 || l.code == 404;
         emit(ConsultationDetailsState.error(l.message));
@@ -56,7 +59,8 @@ class ConsultationDetailsCubit extends SafeCubit<ConsultationDetailsState> {
             value.consultDetails,
             newConsultationValue,
             value.isSendingConsultation,
-            value.isSendedConsultation,
+            // Typing again starts the next reply.
+            false,
             '',
             value.isLocking,
             value.isLocked),
@@ -171,8 +175,8 @@ class ConsultationDetailsCubit extends SafeCubit<ConsultationDetailsState> {
             value.isSendingConsultation,
             value.isSendedConsultation,
             isOpen
-                ? AppStrings.consultationUnlocked
-                : AppStrings.consultationLocked,
+                ? 'Consultation reopened'
+                : 'Consultation closed',
             false,
             !isOpen,
           ),
