@@ -3,9 +3,12 @@ import 'dart:io';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/app/services/kept_drafts.dart';
+import 'package:egy_akin/app/services/session_vault.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_cubit.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_screen.dart';
+import 'package:egy_akin/features/v4_add_patient/presentation/patient_drafts.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart' as v4;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,8 +69,27 @@ class _Api implements AddPatientApi {
   }
 }
 
+class _MemoryStore implements SecretStore {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<Map<String, String>> readAll() async => {...values};
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<void> reset() async => values.clear();
+}
+
 /// The page as the app opens it: `openFile` replaces the page.
-Future<AddPatientV4Cubit> _pump(
+Future<AddPatientV4Cubit> _open(
   WidgetTester tester,
   _Api api,
   List<String> opened,
@@ -104,9 +126,18 @@ Future<AddPatientV4Cubit> _pump(
     ),
   );
   await tester.pumpAndSettle();
-  final cubit = tester
+  return tester
       .element(find.byType(AddPatientV4Screen))
-      .read<AddPatientV4Cubit>()
+      .read<AddPatientV4Cubit>();
+}
+
+/// The same, with a new patient typed in.
+Future<AddPatientV4Cubit> _pump(
+  WidgetTester tester,
+  _Api api,
+  List<String> opened,
+) async {
+  final cubit = await _open(tester, api, opened)
     ..setNoId(true)
     ..setName('Ahmed Ali')
     ..setAge('54')
@@ -178,5 +209,36 @@ void main() {
     expect(api.uploads, ['45:/tmp/consent.jpg', '45:/tmp/consent.jpg']);
     expect(find.byKey(const ValueKey('consent-photo-failed')), findsNothing);
     expect(find.text('Consent photo saved'), findsOneWidget);
+  });
+
+  testWidgets('a kept new patient is offered, brought back and deleted', (
+    tester,
+  ) async {
+    final drafts = KeptDrafts(store: _MemoryStore(), doctorId: () async => 7);
+    sl.registerSingleton<KeptDrafts>(drafts);
+    final first = await _pump(tester, _Api(), []);
+    await keepPatientDraft(first);
+    final scope = patientDraftScope(first.clientId);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    final again = await _open(tester, _Api(), []);
+    expect(find.byKey(const ValueKey('add-drafts')), findsOneWidget);
+    expect(find.text('Ahmed Ali'), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey('draft-continue-$scope')));
+    await tester.pumpAndSettle();
+    expect(again.state.name, 'Ahmed Ali');
+    expect(again.state.age, '54');
+    expect(find.byKey(const ValueKey('add-drafts')), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await _open(tester, _Api(), []);
+    await tester.tap(find.byKey(ValueKey('draft-delete-$scope')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('add-drafts')), findsNothing);
+    expect(await drafts.readAll(), isEmpty);
   });
 }

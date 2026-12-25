@@ -118,7 +118,11 @@ void main() {
         expect(byKey('papers-confirm').hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
 
+        // A ticked paper is not in the list yet, so leaving it asks.
         await tapKey(tester, 'papers-by-hand');
+        expect(byKey('paper-title'), findsNothing);
+        await tester.tap(find.byIcon(Icons.logout_rounded));
+        await tester.pumpAndSettle();
         expect(byKey('paper-title'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });

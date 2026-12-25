@@ -135,4 +135,31 @@ void main() {
     await cubit.getHome();
     expect(cubit.doctorScore, '12');
   });
+
+  test('Home that never loaded says so, and never shows zeros', () async {
+    final repository = _Repository();
+    final cubit = await _cubit(repository, 'medical_statistics');
+    final done = cubit.getHome();
+    repository.me.complete(const Right(UserMeResponse(value: true)));
+    repository.home.complete(
+      Left(Failure(429, 'Too many tries. Wait a minute, then try again.')),
+    );
+    await done;
+    expect(cubit.homeProblem, contains('Wait a minute'));
+    expect(cubit.accountUnknown, isFalse);
+  });
+
+  test('an account that could not be read is not called unverified', () async {
+    final repository = _Repository();
+    final cubit = await _cubit(repository, 'medical_statistics');
+    final done = cubit.getHome();
+    repository.me.complete(Left(_failed));
+    repository.home.complete(
+      const Right(HomeModelResponse(value: true, doctorPatientCount: '12')),
+    );
+    await done;
+    expect(cubit.homeProblem, isNull);
+    expect(cubit.accountUnknown, isTrue);
+    expect(cubit.homeDataModel.doctorPatientCount, '12');
+  });
 }

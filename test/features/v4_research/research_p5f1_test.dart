@@ -159,7 +159,8 @@ void main() {
       expect(aki.targetN, 500);
       expect(aki.extraQuestions, 3);
       expect(aki.joined, isFalse);
-      expect(aki.daysLeft(_today), 12);
+      // The last day counts, as in the progress below.
+      expect(aki.daysLeft(_today), 13);
       expect(aki.isRunning(_today), isTrue);
       expect(studies.last.isRunning(_today), isFalse);
       expect(studies[1].joined, isTrue);
@@ -262,7 +263,7 @@ void main() {
       );
       expect(find.byKey(const ValueKey('snapshot-banner')), findsOneWidget);
       expect(
-        find.text('Snapshot study: AKI in December. 12 days left.'),
+        find.text('Snapshot study: AKI in December. 13 days left.'),
         findsOneWidget,
       );
       // The joined study shows its progress, the ended one nothing.

@@ -158,7 +158,7 @@ void main() {
     ]) {
       expect(_key(k), findsOneWidget, reason: k);
     }
-    expect(find.text('No comments yet. Start the discussion.'), findsOneWidget);
+    expect(find.text('No comments yet.'), findsOneWidget);
   }, variant: desktopWidths);
 
   testWidgets('a care-team doctor has case chat and mark, not consult or '

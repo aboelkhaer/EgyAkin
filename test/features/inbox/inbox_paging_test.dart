@@ -35,6 +35,10 @@ class _Inbox extends Fake implements GetInboxUsecase {
   List<int> main = [];
   List<int> archived = [];
   bool broken = false;
+
+  /// What the server says of a chat for this doctor; null says nothing.
+  List<int>? pinned;
+  List<int> muted = [];
   Completer<void>? hold;
   final asked = <String>[];
 
@@ -60,6 +64,10 @@ class _Inbox extends Fake implements GetInboxUsecase {
                 'context_id': id,
                 'id': id,
                 'title': 'Doctor $id',
+                if (pinned case final pinned?) ...{
+                  'is_pinned': pinned.contains(id),
+                  'is_muted': muted.contains(id),
+                },
                 // Higher id, more active.
                 'last_activity_at': DateTime.utc(
                   2026,
@@ -202,5 +210,31 @@ void main() {
     await cubit.loadMoreArchivedThreads();
     expect(inbox.asked.sublist(1), ['archived 2', 'archived 2']);
     expect(archived(), hasLength(40));
+  });
+
+  test('pinned and muted are what the server says, also after a change on '
+      'another device', () async {
+    inbox
+      ..main = _down(3, 1)
+      ..pinned = [1]
+      ..muted = [2];
+    await cubit.loadInbox(refresh: true);
+    ({List<int?> pinned, List<int?> muted}) marks() => cubit.state.maybeMap(
+      loaded: (s) => (
+        pinned: [for (final t in s.threads) if (t.isPinned) t.contextId],
+        muted: [for (final t in s.threads) if (t.isMuted) t.contextId],
+      ),
+      orElse: () => (pinned: const [], muted: const []),
+    );
+    expect(shown().first, 1);
+    expect(marks().pinned, [1]);
+    expect(marks().muted, [2]);
+
+    inbox
+      ..pinned = []
+      ..muted = [];
+    await cubit.silentRefresh(bypassThrottle: true);
+    expect(marks().pinned, isEmpty);
+    expect(marks().muted, isEmpty);
   });
 }

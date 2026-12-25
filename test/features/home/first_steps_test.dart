@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/account_notices.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/get_started_card.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/nothing_yet.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
@@ -195,5 +196,21 @@ void main() {
     expect(added, 1);
     await _pump(tester, const NothingYet.marked());
     expect(find.text(AppStrings.openPatientAndUseMark), findsOneWidget);
+  });
+
+  testWidgets('Home that did not load says why, with a way to try again', (
+    tester,
+  ) async {
+    var tries = 0;
+    await _pump(
+      tester,
+      HomeFailedNotice(
+        message: 'Too many tries. Wait a minute, then try again.',
+        onRetry: () => tries++,
+      ),
+    );
+    expect(find.textContaining('Wait a minute'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('home-failed-retry')));
+    expect(tries, 1);
   });
 }
