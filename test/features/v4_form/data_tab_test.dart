@@ -185,6 +185,11 @@ Future<void> _openHistory(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _openRow(WidgetTester tester, String key) async {
+  await tester.tap(find.byKey(ValueKey(key)));
+  await tester.pumpAndSettle();
+}
+
 /// The patient line, without the marks that keep its order in Arabic.
 Finder _line(String text) => find.byWidgetPredicate(
   (w) =>
@@ -326,6 +331,30 @@ void main() {
     expect(find.byKey(const ValueKey('section-row-3-6')), findsOneWidget);
     expect(cubit.state.focusEpisodeId, isNull);
     expect(tester.takeException(), isNull);
+  }, variant: _looks);
+
+  testWidgets('desktop: a section picked far down opens where the doctor is', (
+    tester,
+  ) async {
+    if (_looks.currentValue!.width < 900) return;
+    await _pump(tester);
+    tester.view.physicalSize = const Size(1280, 300);
+    await tester.pumpAndSettle();
+    final page = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    page.jumpTo(page.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(page.pixels, greaterThan(100));
+    await _openRow(tester, 'section-row-7-6');
+
+    final title = find.byKey(const ValueKey('data-open-title'));
+    expect(tester.getTopLeft(title).dy, inInclusiveRange(0, 60));
+
+    // Back up the page: no empty space is left above the form.
+    page.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(title).dy, inInclusiveRange(0, 60));
   }, variant: _looks);
 
   testWidgets('a section page says whose answers these are', (tester) async {

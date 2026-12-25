@@ -534,61 +534,69 @@ class _SectionFormViewState extends State<SectionFormView> {
       final bornAge = q.code == _birthDateCode
           ? _ageOn(FormValues.texts(answer?.value).firstOrNull)
           : null;
-      field = GestureDetector(
+      // One place for a screen reader too, answered or not: a new one would
+      // take the cursor away in the browser.
+      field = Semantics(
         key: _places[q.id] ??= GlobalKey(debugLabel: 'answer-${q.id}'),
-        behavior: HitTestBehavior.translucent,
+        container: true,
+        explicitChildNodes: true,
         onLongPress: openHistory,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            field,
-            if (state.messages[widget.episodeId]?[q.id]?.changed ?? false)
-              ChangedAnswer(
-                question: q,
-                mine: answer,
-                onKeepMine: state.saving.contains(_key)
-                    ? null
-                    : () => unawaited(cubit.keepMine(widget.episodeId, q.id)),
-                onUseTheirs: state.saving.contains(_key)
-                    ? null
-                    : () {
-                        cubit.useStored(widget.episodeId, q.id);
-                        _renew([q.id]);
-                      },
-              ),
-            if (bornAge != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  context
-                      .tr('Age is worked out from this date: {age} years.')
-                      .replaceAll('{age}', '$bornAge'),
-                  key: const ValueKey('age-from-birth-date'),
-                  style: context.nlType.small.copyWith(color: c.muted),
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          excludeFromSemantics: true,
+          onLongPress: openHistory,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              field,
+              if (state.messages[widget.episodeId]?[q.id]?.changed ?? false)
+                ChangedAnswer(
+                  question: q,
+                  mine: answer,
+                  onKeepMine: state.saving.contains(_key)
+                      ? null
+                      : () => unawaited(cubit.keepMine(widget.episodeId, q.id)),
+                  onUseTheirs: state.saving.contains(_key)
+                      ? null
+                      : () {
+                          cubit.useStored(widget.episodeId, q.id);
+                          _renew([q.id]);
+                        },
                 ),
-              ),
-            if (answer?.source == allNormalSource)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AutoFilledPill(
-                  label: q.normalValue?.trim().toLowerCase() == 'no'
-                      ? 'Set by All No'
-                      : 'Set by All normal',
-                  muted: true,
+              if (bornAge != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    context
+                        .tr('Age is worked out from this date: {age} years.')
+                        .replaceAll('{age}', '$bornAge'),
+                    key: const ValueKey('age-from-birth-date'),
+                    style: context.nlType.small.copyWith(color: c.muted),
+                  ),
                 ),
-              ),
-            // The National ID field has no icon row of its own.
-            if (desktop && openHistory != null && field is NationalIdField)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: QuestionIconButton(
-                  key: ValueKey('answer-history-open-${q.id}'),
-                  icon: Icons.history_rounded,
-                  tooltip: context.tr('History'),
-                  onTap: openHistory,
+              if (answer?.source == allNormalSource)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AutoFilledPill(
+                    label: q.normalValue?.trim().toLowerCase() == 'no'
+                        ? 'Set by All No'
+                        : 'Set by All normal',
+                    muted: true,
+                  ),
                 ),
-              ),
-          ],
+              // The National ID field has no icon row of its own.
+              if (desktop && openHistory != null && field is NationalIdField)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: QuestionIconButton(
+                    key: ValueKey('answer-history-open-${q.id}'),
+                    icon: Icons.history_rounded,
+                    tooltip: context.tr('History'),
+                    onTap: openHistory,
+                  ),
+                ),
+            ],
+          ),
         ),
       );
       if (q.id == _focus) {

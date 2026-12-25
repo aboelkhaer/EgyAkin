@@ -4,6 +4,7 @@ import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/domain/national_id.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Typing in a box must never build it again: a new box has no cursor, and
@@ -182,6 +183,33 @@ void main() {
       expect(value(cubit, id), '1.4');
     }, variant: sizes);
   }
+
+  // In a browser with a screen reader the box is an element of the page: a
+  // new parent there makes a new element, and the cursor is gone.
+  testWidgets('for a screen reader the box stays in its place', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, sizes.currentValue!);
+    List<int> place(String key) {
+      final ids = <int>[];
+      for (
+        SemanticsNode? node = tester.getSemantics(_box(key));
+        node != null;
+        node = node.parent
+      ) {
+        ids.add(node.id);
+      }
+      return ids;
+    }
+
+    for (final key in ['text-12', 'smart-number-14', 'smart-number-15']) {
+      final before = place(key);
+      await tester.tap(_box(key));
+      await tester.pump();
+      await _type(tester, '1.4');
+      expect(place(key), before, reason: key);
+    }
+    handle.dispose();
+  }, variant: sizes);
 
   for (final (id, kind) in [(16, 'an AI answer'), (17, 'a carried answer')]) {
     testWidgets('$kind takes more than one character', (tester) async {

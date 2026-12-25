@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../../exports.dart';
 import '../../v4_patient_file/presentation/reopen_request.dart'
@@ -75,6 +78,47 @@ class _DataTabState extends State<DataTab> {
   }
   ({String episodeId, String sectionId, String? questionId})? _open;
 
+  /// On the open section's column. The list and the form scroll as one page,
+  /// so the form starts where the doctor picked it, not at the page's top.
+  final _openKey = GlobalKey();
+  final _openGap = ValueNotifier<double>(0);
+  ScrollPosition? _page;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final page = widget.wide ? Scrollable.maybeOf(context)?.position : null;
+    if (page == _page) return;
+    _page?.removeListener(_followUp);
+    _page = page?..addListener(_followUp);
+  }
+
+  @override
+  void dispose() {
+    _page?.removeListener(_followUp);
+    _openGap.dispose();
+    super.dispose();
+  }
+
+  /// How much of the open section's column is above what is seen.
+  double get _hiddenAbove {
+    final page = _page;
+    final column = _openKey.currentContext?.findRenderObject();
+    if (page == null || column == null || !page.hasPixels) return 0;
+    final viewport = RenderAbstractViewport.maybeOf(column);
+    if (viewport == null) return 0;
+    final start = viewport.getOffsetToReveal(column, 0).offset;
+    return math.max(0, page.pixels - start);
+  }
+
+  /// Scrolling back up takes the form along, so no empty space is above it.
+  void _followUp() {
+    if (_openGap.value == 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openGap.value = math.min(_openGap.value, _hiddenAbove);
+    });
+  }
+
   void _openSection(
     BuildContext context,
     String episodeId,
@@ -92,6 +136,9 @@ class _DataTabState extends State<DataTab> {
           questionId: questionId,
         ),
       );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openGap.value = _hiddenAbove;
+      });
       return;
     }
     Navigator.of(context).push(
@@ -144,27 +191,38 @@ class _DataTabState extends State<DataTab> {
             SizedBox(width: 360, child: list),
             const SizedBox(width: 16),
             Expanded(
-              child: NLCard(
-                key: ValueKey('data-open-${open.sectionId}'),
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _OpenTitle(episodeId: open.episodeId, sectionId: open.sectionId),
-                    SectionFormView(
-                  key: ValueKey('${open.episodeId}-${open.sectionId}-${open.questionId}'),
-                  pinSaveStatus: true,
-                  episodeId: open.episodeId,
-                  sectionId: open.sectionId,
-                  focusQuestionId: open.questionId,
-                  header: _header(open.episodeId, open.sectionId),
-                  canEdit: widget.canEdit &&
-                      context.read<DataTabCubit>().canEditSection(
-                        open.episodeId,
-                        open.sectionId,
+              key: _openKey,
+              child: ValueListenableBuilder(
+                valueListenable: _openGap,
+                builder: (_, gap, child) => Padding(
+                  padding: EdgeInsets.only(top: gap),
+                  child: child,
+                ),
+                child: NLCard(
+                  key: ValueKey('data-open-${open.sectionId}'),
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _OpenTitle(episodeId: open.episodeId, sectionId: open.sectionId),
+                      SectionFormView(
+                        key: ValueKey(
+                          '${open.episodeId}-${open.sectionId}-${open.questionId}',
+                        ),
+                        pinSaveStatus: true,
+                        episodeId: open.episodeId,
+                        sectionId: open.sectionId,
+                        focusQuestionId: open.questionId,
+                        header: _header(open.episodeId, open.sectionId),
+                        canEdit:
+                            widget.canEdit &&
+                            context.read<DataTabCubit>().canEditSection(
+                              open.episodeId,
+                              open.sectionId,
+                            ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
