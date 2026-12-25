@@ -3,20 +3,24 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
-import '../../v4_form/presentation/widgets/smart_number_field.dart'
-    show NormalizingNumberFormatter;
 import '../domain/ai_draft.dart';
 import 'ai_draft_review_cubit.dart';
+import 'ai_edit_sheet.dart';
+import 'ai_source_panel.dart';
 import 'nothing_found.dart';
 
 /// AI draft review (spec 4.2). Needs an [AiDraftReviewCubit] above it.
 /// Pops true once applied (also after a list of what was not saved), false
 /// when discarded.
 class AiDraftReviewPage extends StatelessWidget {
-  const AiDraftReviewPage({super.key, this.onStartAgain});
+  const AiDraftReviewPage({super.key, this.onStartAgain, this.onGoToField});
 
   /// "Start again" on an expired or failed draft (opens Add data).
   final VoidCallback? onStartAgain;
+
+  /// Opens the field of something that was not saved, to enter it by hand;
+  /// null hides the button.
+  final ValueChanged<AiNotSaved>? onGoToField;
 
   @override
   Widget build(BuildContext context) =>
@@ -39,7 +43,10 @@ class AiDraftReviewPage extends StatelessWidget {
             },
             child: AiFullPage(
               title: context.tr('Review AI draft'),
-              child: AiDraftReviewView(onStartAgain: onStartAgain),
+              child: AiDraftReviewView(
+                onStartAgain: onStartAgain,
+                onGoToField: onGoToField,
+              ),
             ),
           ),
         ),
@@ -159,17 +166,66 @@ class AiFullPage extends StatelessWidget {
 }
 
 class AiDraftReviewView extends StatefulWidget {
-  const AiDraftReviewView({super.key, this.onStartAgain});
+  const AiDraftReviewView({super.key, this.onStartAgain, this.onGoToField});
 
   final VoidCallback? onStartAgain;
+  final ValueChanged<AiNotSaved>? onGoToField;
 
   @override
   State<AiDraftReviewView> createState() => _AiDraftReviewViewState();
 }
 
+/// What the review shows: everything, or one kind of value.
+enum _Show {
+  all,
+  check,
+  conflicts,
+  needsDate,
+  fresh,
+  medicines;
+
+  bool takes(AiDraftItem i) => switch (this) {
+    all => true,
+    check => i.doubtful,
+    conflicts => i.state == AiItemState.conflict,
+    needsDate => i.state == AiItemState.needsDate,
+    fresh => i.state == AiItemState.filled,
+    medicines => false,
+  };
+}
+
 class _AiDraftReviewViewState extends State<AiDraftReviewView> {
-  /// The item whose source line is highlighted beside the review (desktop).
+  /// The item whose source line is highlighted beside the review.
   String? _focus;
+
+  _Show _show = _Show.all;
+
+  /// On a phone the source opens over the review, at the line of [item].
+  void _openSource(BuildContext context, AiDraft draft, {AiDraftItem? item}) =>
+      unawaited(
+        showCentersSheet<void>(
+          context,
+          builder: (_) => Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: AiSourcePanel(draft: draft, highlight: item?.evidence),
+          ),
+        ),
+      );
+
+  Future<void> _pickStopDate(
+    BuildContext context,
+    AiDraftReviewCubit cubit,
+    AiDraftMedication m,
+  ) async {
+    final now = DateTime.now();
+    final picked = await showNLDatePicker(
+      context: context,
+      initialDate: cubit.state.stopDates[m.id] ?? now,
+      firstDate: DateTime(now.year - 30),
+      lastDate: now,
+    );
+    if (picked != null && !cubit.isClosed) cubit.setStopDate(m.id, picked);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -245,9 +301,15 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
               ],
             );
           case AiReviewPhase.partlyApplied:
-            return _NotSavedList(items: s.notSaved);
+            return _NotSavedList(
+              items: s.notSaved,
+              onGoToField: widget.onGoToField,
+            );
           case AiReviewPhase.ready:
-            return _ready(context, s, cubit);
+            return LayoutBuilder(
+              builder: (context, box) =>
+                  _ready(context, s, cubit, wide: box.maxWidth >= 900),
+            );
         }
       },
     );
@@ -256,29 +318,100 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
   Widget _ready(
     BuildContext context,
     AiReviewState s,
-    AiDraftReviewCubit cubit,
-  ) {
+    AiDraftReviewCubit cubit, {
+    required bool wide,
+  }) {
     final c = context.nl;
     final type = context.nlType;
     final d = s.draft!;
     final lang = context.currentLocale?.languageCode ?? 'en';
-    final pills = [
-      (context.tr('Filled'), d.count(AiItemState.filled)),
-      (context.tr('Conflicts'), d.count(AiItemState.conflict)),
-      (context.tr('Needs date'), d.count(AiItemState.needsDate)),
-      (context.tr('To check'), d.items.where((i) => i.doubtful).length),
-      (context.tr('Medicines'), d.medications.length),
-    ].where((p) => p.$2 > 0);
+    final hasSource =
+        !d.foundNothing && (d.sourceText != null || d.files.isNotEmpty);
+    int of(_Show show) => d.items.where(show.takes).length;
+    final kinds = [
+      (_Show.check, 'To check', Icons.warning_amber_rounded),
+      (_Show.conflicts, 'Conflicts', Icons.compare_arrows_rounded),
+      (_Show.needsDate, 'Needs date', Icons.event_rounded),
+      (_Show.fresh, 'New values', Icons.add_circle_outline_rounded),
+    ].where((k) => of(k.$1) > 0).toList();
+    final clean = s.clean.length + s.cleanMedications.length;
 
     final list = <Widget>[
-      if (pills.isNotEmpty)
+      if (kinds.isNotEmpty || d.medications.isNotEmpty) ...[
         Wrap(
           key: const ValueKey('ai-review-counts'),
           spacing: 8,
           runSpacing: 8,
-          children: [for (final p in pills) NLBadge(label: '${p.$1} ${p.$2}')],
+          children: [
+            _KindChip(
+              key: const ValueKey('ai-show-all'),
+              icon: Icons.list_rounded,
+              label:
+                  '${context.tr('All')} '
+                  '${d.items.length + d.medications.length}',
+              selected: _show == _Show.all,
+              onTap: () => setState(() => _show = _Show.all),
+            ),
+            for (final (show, label, icon) in kinds)
+              _KindChip(
+                key: ValueKey('ai-show-${show.name}'),
+                icon: icon,
+                label: '${context.tr(label)} ${of(show)}',
+                danger: show == _Show.conflicts,
+                selected: _show == show,
+                onTap: () => setState(() => _show = show),
+              ),
+            if (d.medications.isNotEmpty)
+              _KindChip(
+                key: const ValueKey('ai-show-medicines'),
+                icon: Icons.medication_outlined,
+                label: '${context.tr('Medicines')} ${d.medications.length}',
+                selected: _show == _Show.medicines,
+                onTap: () => setState(() => _show = _Show.medicines),
+              ),
+          ],
         ),
-      const SizedBox(height: 12),
+        const SizedBox(height: 12),
+      ],
+      if (clean > 0 || (hasSource && !wide)) ...[
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            if (clean > 0)
+              OutlinedButton.icon(
+                key: const ValueKey('ai-accept-all'),
+                onPressed: s.applying ? null : cubit.acceptAll,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  side: BorderSide(color: c.accent),
+                ),
+                icon: Icon(Icons.done_all_rounded, size: 18, color: c.accent),
+                label: Text(
+                  context
+                      .tr('Accept all that need no check ({n})')
+                      .replaceAll('{n}', '$clean'),
+                  style: type.body.copyWith(
+                    color: c.accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            if (hasSource && !wide)
+              TextButton.icon(
+                key: const ValueKey('ai-source-open'),
+                onPressed: () => _openSource(context, d),
+                style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+                icon: Icon(Icons.image_search_rounded, size: 18, color: c.accent),
+                label: Text(
+                  context.tr('Show the source'),
+                  style: type.body.copyWith(color: c.accent),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+      ],
       if (d.incomplete) ...[
         NLNotice(
           key: const ValueKey('ai-review-incomplete'),
@@ -311,7 +444,7 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
           AiHeardText(text: heard, spoken: d.isSpoken),
         ],
       for (final section in d.sections)
-        if (section.items.isNotEmpty) ...[
+        if (section.items.any(_show.takes)) ...[
           NLCard(
             key: ValueKey('ai-section-${section.id}'),
             child: Column(
@@ -325,7 +458,8 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                         style: type.label.copyWith(color: c.text),
                       ),
                     ),
-                    TextButton.icon(
+                    if (section.items.any((i) => s.clean.contains(i.id)))
+                      TextButton.icon(
                       key: ValueKey('ai-accept-section-${section.id}'),
                       onPressed: () => cubit.acceptSection(section.id),
                       icon: const Icon(Icons.done_all_rounded, size: 18),
@@ -336,19 +470,25 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                     ),
                   ],
                 ),
-                for (final item in section.items)
+                for (final item in section.items.where(_show.takes))
                   _ItemRow(
                     item: item,
                     state: s,
                     focused: _focus == item.id,
-                    onFocus: () => setState(() => _focus = item.id),
+                    onFocus: () {
+                      setState(() => _focus = item.id);
+                      if (!wide && hasSource) {
+                        _openSource(context, d, item: item);
+                      }
+                    },
                   ),
               ],
             ),
           ),
           const SizedBox(height: 12),
         ],
-      if (d.medications.isNotEmpty) ...[
+      if (d.medications.isNotEmpty &&
+          (_show == _Show.all || _show == _Show.medicines)) ...[
         NLCard(
           key: const ValueKey('ai-medications'),
           child: Column(
@@ -390,21 +530,67 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                         ),
                       if (m.stopped)
                         Text(
-                          m.endDate == null
-                              ? context.tr(
-                                  'Stopped. No date in the text, so yesterday is saved. You can correct it in Medicines.',
-                                )
-                              : context
-                                    .tr('Stopped on {date}')
-                                    .replaceAll(
-                                      '{date}',
-                                      context.nlDates().format(m.endDate!),
-                                    ),
+                          switch (m.endDate ?? s.stopDates[m.id]) {
+                            null => context.tr('Stopped, date unknown'),
+                            final day =>
+                              context
+                                  .tr('Stopped on {date}')
+                                  .replaceAll(
+                                    '{date}',
+                                    context.nlDates().format(day),
+                                  ),
+                          },
                           key: ValueKey('ai-med-stopped-${m.id}'),
                           style: type.small.copyWith(
                             color: c.warning,
                             fontWeight: FontWeight.w600,
                           ),
+                        ),
+                      // Asked once; no answer keeps the date unknown.
+                      if (m.stopped && m.endDate == null)
+                        Wrap(
+                          spacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (s.stopDates[m.id] == null)
+                              Text(
+                                context.tr(
+                                  'Do you know the day it was stopped?',
+                                ),
+                                style: type.small.copyWith(color: c.muted),
+                              ),
+                            TextButton.icon(
+                              key: ValueKey('ai-med-stop-date-${m.id}'),
+                              onPressed: () => _pickStopDate(context, cubit, m),
+                              icon: Icon(
+                                Icons.event_rounded,
+                                size: 18,
+                                color: c.accent,
+                              ),
+                              label: Text(
+                                context.tr(
+                                  s.stopDates[m.id] == null
+                                      ? 'Add the date'
+                                      : 'Change the date',
+                                ),
+                                style: type.small.copyWith(color: c.accent),
+                              ),
+                            ),
+                            if (s.stopDates[m.id] != null)
+                              TextButton.icon(
+                                key: ValueKey('ai-med-stop-unknown-${m.id}'),
+                                onPressed: () => cubit.setStopDate(m.id, null),
+                                icon: Icon(
+                                  Icons.undo_rounded,
+                                  size: 18,
+                                  color: c.muted,
+                                ),
+                                label: Text(
+                                  context.tr('Date unknown'),
+                                  style: type.small.copyWith(color: c.muted),
+                                ),
+                              ),
+                          ],
                         ),
                     ],
                   ),
@@ -432,6 +618,15 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
               kind: NLNoticeKind.danger,
               text:
                   s.problemMessage ?? context.tr("Couldn't save. Try again."),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (!d.isEmpty && s.acceptedCount == 0) ...[
+            Text(
+              context.tr('Tick what is right, then press Apply.'),
+              key: const ValueKey('ai-apply-why'),
+              style: type.small.copyWith(color: c.muted),
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
           ],
@@ -512,31 +707,34 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
       ),
     );
 
-    return LayoutBuilder(
-      builder: (context, box) {
-        final wide = box.maxWidth >= 900;
         final scroll = ListView(
           padding: const EdgeInsets.all(16),
           children: list,
         );
-        final source =
-            !d.foundNothing && (d.sourceText != null || d.files.isNotEmpty);
         return Column(
           children: [
             Expanded(
-              child: wide && source
+              child: wide && hasSource
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: scroll),
                         SizedBox(
                           width: 420,
-                          child: _SourcePanel(
-                            draft: d,
-                            highlight: d.items
-                                .where((i) => i.id == _focus)
-                                .firstOrNull
-                                ?.evidence,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              0,
+                              16,
+                              16,
+                              16,
+                            ),
+                            child: AiSourcePanel(
+                              draft: d,
+                              highlight: d.items
+                                  .where((i) => i.id == _focus)
+                                  .firstOrNull
+                                  ?.evidence,
+                            ),
                           ),
                         ),
                       ],
@@ -546,17 +744,16 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
             footer,
           ],
         );
-      },
-    );
   }
 }
 
 /// After Apply: what the doctor accepted and the server did not write. The
 /// draft is closed, so it can only be entered by hand.
 class _NotSavedList extends StatelessWidget {
-  const _NotSavedList({required this.items});
+  const _NotSavedList({required this.items, this.onGoToField});
 
   final List<AiNotSaved> items;
+  final ValueChanged<AiNotSaved>? onGoToField;
 
   @override
   Widget build(BuildContext context) {
@@ -605,6 +802,23 @@ class _NotSavedList extends StatelessWidget {
                         context.tr(i.message),
                         style: type.small.copyWith(color: c.warning),
                       ),
+                      if (onGoToField != null && i.questionId != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            key: ValueKey('ai-not-saved-go-${i.id}'),
+                            onPressed: () => onGoToField!(i),
+                            icon: Icon(
+                              Icons.edit_note_rounded,
+                              size: 18,
+                              color: c.accent,
+                            ),
+                            label: Text(
+                              context.tr('Go to field'),
+                              style: type.small.copyWith(color: c.accent),
+                            ),
+                          ),
+                        ),
                     ],
                   ],
                 ),
@@ -663,15 +877,16 @@ class _ItemRow extends StatelessWidget {
 
   Future<void> _edit(BuildContext context) async {
     final cubit = context.read<AiDraftReviewCubit>();
-    final value = await showCentersSheet<String>(
+    final right = await askAiCorrection(
       context,
-      builder: (_) => _EditSheet(
-        label: item.label,
-        initial: state.edited[item.id] ?? item.display ?? '${item.value ?? ''}',
-        number: item.type == 'number' || item.type == 'decimal',
-      ),
+      item,
+      edited: state.edited[item.id],
     );
-    if (value != null) cubit.edit(item.id, value);
+    if (right == null || cubit.isClosed) return;
+    final value = right.value;
+    value == null
+        ? cubit.restore(item.id)
+        : cubit.edit(item.id, value, other: right.other);
   }
 
   Future<void> _pickDate(BuildContext context) async {
@@ -688,7 +903,33 @@ class _ItemRow extends StatelessWidget {
       firstDate: DateTime(now.year - 30),
       lastDate: now,
     );
-    if (picked != null) cubit.setDate(item.id, picked);
+    if (picked != null && !cubit.isClosed) cubit.setDate(item.id, picked);
+  }
+
+  /// The hour of a reading whose day is known: two on one day stay two.
+  Future<void> _pickHour(BuildContext context, DateTime day) async {
+    final cubit = context.read<AiDraftReviewCubit>();
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final notYet = context.tr('This hour has not come yet.');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: state.timed.contains(item.id)
+          ? TimeOfDay.fromDateTime(day)
+          : TimeOfDay.now(),
+    );
+    if (picked == null || cubit.isClosed) return;
+    final at = DateTime(
+      day.year,
+      day.month,
+      day.day,
+      picked.hour,
+      picked.minute,
+    );
+    if (at.isAfter(DateTime.now())) {
+      messenger?.showSnackBar(SnackBar(content: Text(notYet)));
+      return;
+    }
+    cubit.setDate(item.id, at, timed: true);
   }
 
   @override
@@ -698,8 +939,14 @@ class _ItemRow extends StatelessWidget {
     final cubit = context.read<AiDraftReviewCubit>();
     final on = state.accepted.contains(item.id);
     final edited = state.edited[item.id];
-    final value = edited ?? item.valueText;
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    final read = item.valueTextFor(lang);
+    final value = edited == null ? read : item.editText(edited, lang);
     final evidence = item.evidence;
+    final mustCorrect = state.needsCorrection(item);
+    final skipped = state.skipped.contains(item.id);
+    final day = state.dates[item.id];
+    final timed = state.timed.contains(item.id);
 
     Widget valueLine = NLOwnText(
       value,
@@ -730,7 +977,7 @@ class _ItemRow extends StatelessWidget {
         _Choice(
           key: ValueKey('ai-keep-${item.id}'),
           title: context.tr('Saved'),
-          value: item.savedText,
+          value: item.savedTextFor(lang),
           selected: !on,
           onTap: () => cubit.chooseNew(item.id, false),
         ),
@@ -740,16 +987,54 @@ class _ItemRow extends StatelessWidget {
           title: context.tr('From the text'),
           value: value,
           selected: on,
-          onTap: () => cubit.chooseNew(item.id, true),
+          onTap: () => mustCorrect
+              ? unawaited(_edit(context))
+              : cubit.chooseNew(item.id, true),
         ),
+        if (item.editable && !mustCorrect)
+          _SmallAction(
+            key: ValueKey('ai-edit-${item.id}'),
+            icon: Icons.edit_outlined,
+            label: context.tr('Correct the value'),
+            onPressed: () => _edit(context),
+          ),
       ] else
         valueLine,
+      if (edited != null)
+        Text(
+          context
+              .tr('Corrected by you · read as {value}')
+              .replaceAll('{value}', read),
+          key: ValueKey('ai-corrected-${item.id}'),
+          style: type.small.copyWith(color: c.muted),
+        ),
       if (item.isReading && item.date != null)
         Text(
           context.nlDates().format(item.date!),
           style: type.small.copyWith(color: c.muted),
         ),
-      if (item.state == AiItemState.needsDate) ...[
+      if (skipped)
+        Wrap(
+          key: ValueKey('ai-skipped-${item.id}'),
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              context.tr('Skipped. It will not be saved.'),
+              style: type.small.copyWith(
+                color: c.muted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            _SmallAction(
+              key: ValueKey('ai-unskip-${item.id}'),
+              icon: Icons.undo_rounded,
+              label: context.tr('Undo'),
+              onPressed: () => cubit.undoSkip(item.id),
+            ),
+          ],
+        )
+      else if (item.state == AiItemState.needsDate) ...[
         const SizedBox(height: 4),
         Wrap(
           spacing: 8,
@@ -760,13 +1045,22 @@ class _ItemRow extends StatelessWidget {
               onPressed: () => _pickDate(context),
               icon: Icon(Icons.event_rounded, size: 16, color: c.accent),
               label: Text(
-                state.dates[item.id] == null
-                    ? context.tr('Needs date')
-                    : context.nlDates().format(state.dates[item.id]!),
+                day == null
+                    ? context.tr('Choose the date')
+                    : context
+                          .nlDates(timed ? 'd MMM yyyy, HH:mm' : 'd MMM yyyy')
+                          .format(day),
                 style: type.small.copyWith(color: c.accent),
               ),
             ),
-            if (item.suggestedDate != null && state.dates[item.id] == null)
+            if (day != null)
+              _SmallAction(
+                key: ValueKey('ai-hour-${item.id}'),
+                icon: Icons.schedule_rounded,
+                label: context.tr(timed ? 'Change the hour' : 'Add the hour'),
+                onPressed: () => _pickHour(context, day),
+              ),
+            if (item.suggestedDate != null && day == null)
               TextButton.icon(
                 key: ValueKey('ai-suggest-${item.id}'),
                 onPressed: () => cubit.setDate(item.id, item.suggestedDate!),
@@ -799,7 +1093,8 @@ class _ItemRow extends StatelessWidget {
           style: type.small.copyWith(color: c.muted),
         ),
       for (final flag in item.flags)
-        if (AiFlag.message(flag) != null)
+        // A corrected value answers the doubts about the one that was read.
+        if (AiFlag.message(flag) != null && edited == null)
           Padding(
             key: ValueKey('ai-flag-${item.id}-$flag'),
             padding: const EdgeInsets.only(top: 4),
@@ -828,6 +1123,14 @@ class _ItemRow extends StatelessWidget {
               ],
             ),
           ),
+      if (mustCorrect && item.editable)
+        _SmallAction(
+          key: ValueKey('ai-correct-${item.id}'),
+          icon: Icons.edit_outlined,
+          label: context.tr('Correct the value'),
+          strong: true,
+          onPressed: () => _edit(context),
+        ),
       if (evidence != null)
         InkWell(
           key: ValueKey('ai-evidence-${item.id}'),
@@ -860,26 +1163,139 @@ class _ItemRow extends StatelessWidget {
           start: BorderSide(
             color: on
                 ? c.accent
-                : item.doubtful
+                : item.state == AiItemState.conflict
+                ? c.danger
+                : state.isDoubt(item)
                 ? c.warning
                 : c.hairline,
             width: 3,
           ),
         ),
       ),
-      child: switch (item.state) {
-        AiItemState.filled => NLCheckbox(
-          key: ValueKey('ai-accept-${item.id}'),
-          value: on,
-          onChanged: (v) => cubit.toggle(item.id, v),
-          label: body,
-        ),
-        _ => Padding(
-          padding: const EdgeInsetsDirectional.only(start: 12),
-          child: body,
-        ),
-      },
+      // No tick where ticking can't work yet: a value to correct first, or
+      // one with no date.
+      child:
+          !mustCorrect &&
+              (item.state == AiItemState.filled ||
+                  (item.state == AiItemState.needsDate && day != null))
+          ? NLCheckbox(
+              key: ValueKey('ai-accept-${item.id}'),
+              value: on,
+              onChanged: (v) => cubit.toggle(item.id, v),
+              label: body,
+            )
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(start: 12),
+              child: body,
+            ),
     );
+  }
+}
+
+/// A count that also filters the list. Red is for conflicts only.
+class _KindChip extends StatelessWidget {
+  const _KindChip({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final bool danger;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final ink = selected
+        ? c.onPrimary
+        : danger
+        ? c.danger
+        : c.text;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? c.primary : c.surface,
+            borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+            border: Border.all(
+              color: selected
+                  ? c.primary
+                  : danger
+                  ? c.danger
+                  : c.border,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: ink),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  style: context.nlType.small.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SmallAction extends StatelessWidget {
+  const _SmallAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.strong = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  /// The one thing to do on this row.
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final text = Text(
+      label,
+      style: context.nlType.small.copyWith(
+        color: c.accent,
+        fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
+      ),
+    );
+    final mark = Icon(icon, size: 18, color: c.accent);
+    return strong
+        ? Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: OutlinedButton.icon(
+              onPressed: onPressed,
+              icon: mark,
+              label: text,
+            ),
+          )
+        : TextButton.icon(onPressed: onPressed, icon: mark, label: text);
   }
 }
 
@@ -935,151 +1351,6 @@ class _Choice extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SourcePanel extends StatelessWidget {
-  const _SourcePanel({required this.draft, this.highlight});
-
-  final AiDraft draft;
-  final String? highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
-    final text = draft.sourceText;
-    final style = type.body.copyWith(color: c.text, height: 1.5);
-    Widget? textView;
-    if (text != null) {
-      final h = highlight;
-      final at = h == null ? -1 : text.indexOf(h);
-      textView = at < 0
-          ? Text(text, style: style)
-          : Text.rich(
-              TextSpan(
-                style: style,
-                children: [
-                  TextSpan(text: text.substring(0, at)),
-                  TextSpan(
-                    text: h,
-                    style: TextStyle(
-                      backgroundColor: c.warningFill,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  TextSpan(text: text.substring(at + h!.length)),
-                ],
-              ),
-            );
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
-      child: NLCard(
-        key: const ValueKey('ai-source'),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                context.tr('Source'),
-                style: type.label.copyWith(color: c.text),
-              ),
-              const SizedBox(height: 8),
-              ?textView,
-              for (final f in draft.files)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.insert_drive_file_outlined,
-                        size: 16,
-                        color: c.muted,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          f.name,
-                          style: type.small.copyWith(color: c.muted),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EditSheet extends StatefulWidget {
-  const _EditSheet({
-    required this.label,
-    required this.initial,
-    this.number = false,
-  });
-
-  final String label;
-  final String initial;
-  final bool number;
-
-  @override
-  State<_EditSheet> createState() => _EditSheetState();
-}
-
-class _EditSheetState extends State<_EditSheet> {
-  late final _text = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  void _done() => Navigator.of(context).pop(_text.text);
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          NLOwnText(
-            widget.label,
-            style: type.heading2.copyWith(color: c.text),
-          ),
-          const SizedBox(height: 12),
-          NLTextField(
-            key: const ValueKey('ai-edit-field'),
-            label: widget.label,
-            controller: _text,
-            ltr: widget.number,
-            inputFormatters: [
-              if (widget.number) const NormalizingNumberFormatter(),
-            ],
-            keyboardType: widget.number
-                ? const TextInputType.numberWithOptions(decimal: true)
-                : TextInputType.text,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _done(),
-          ),
-          const SizedBox(height: 16),
-          NLPrimaryButton(
-            key: const ValueKey('ai-edit-save'),
-            icon: Icons.check_rounded,
-            label: context.tr('Save'),
-            onPressed: _done,
-          ),
-        ],
       ),
     );
   }

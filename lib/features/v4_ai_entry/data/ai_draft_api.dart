@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../app/constants/api_end_point.dart';
 import '../../../app/services/dio_factory.dart';
 import '../../../app/utilities/local_files.dart';
+import '../../v4_ai/data/ai_api.dart' show AiRefusal;
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/ai_draft.dart';
 
@@ -46,8 +47,13 @@ class AiDraftInput {
 }
 
 /// Whole-case AI entry and guided discharge (Phase 4 task 22). Throws
-/// [PatientApiException].
+/// [AiRefusal] when the AI is refused (no credits, today's limit, paused),
+/// [PatientApiException] otherwise.
 abstract class AiDraftApi {
+  /// The doctor's drafts on this patient that wait for a review, whatever
+  /// device they were made on, and what the next one takes.
+  Future<AiQueue> waiting(String patientId, {String? episodeId});
+
   Future<AiDraft> create(
     String patientId,
     AiDraftInput input, {
@@ -97,9 +103,21 @@ class DioAiDraftApi implements AiDraftApi {
       );
       return response.data;
     } on DioException catch (e) {
+      final refusal = AiRefusal.fromBody(e.response?.data);
+      if (refusal != null) throw refusal;
       throw PatientApiException.fromDio(e);
     }
   }
+
+  @override
+  Future<AiQueue> waiting(String patientId, {String? episodeId}) async =>
+      AiQueue.fromResponse(
+        await _send(
+          'GET',
+          '/patients/$patientId/ai-draft',
+          query: {'episode_id': ?episodeId},
+        ),
+      );
 
   @override
   Future<AiDraft> create(

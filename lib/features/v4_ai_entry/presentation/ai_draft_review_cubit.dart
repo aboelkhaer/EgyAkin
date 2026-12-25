@@ -34,7 +34,10 @@ class AiReviewState {
     this.accepted = const {},
     this.edited = const {},
     this.dates = const {},
+    this.timed = const {},
+    this.skipped = const {},
     this.medications = const {},
+    this.stopDates = const {},
     this.applying = false,
     this.problem = AiReviewProblem.none,
     this.notSaved = const [],
@@ -46,11 +49,20 @@ class AiReviewState {
 
   /// Item ids the doctor accepted. For a conflict: take the new value.
   final Set<String> accepted;
-  final Map<String, String> edited;
+  final Map<String, AiEdit> edited;
 
   /// Dates picked for "needs date" readings.
   final Map<String, DateTime> dates;
+
+  /// Those of [dates] whose hour was given too.
+  final Set<String> timed;
+
+  /// "Needs date" readings the doctor left out for good.
+  final Set<String> skipped;
   final Set<String> medications;
+
+  /// The day a stopped medicine ended, given by the doctor.
+  final Map<String, DateTime> stopDates;
   final bool applying;
   final AiReviewProblem problem;
 
@@ -62,6 +74,35 @@ class AiReviewState {
 
   int get acceptedCount => accepted.length + medications.length;
 
+  /// The server would refuse it as it stands, and the doctor has not typed
+  /// the right value yet.
+  bool needsCorrection(AiDraftItem item) =>
+      item.mustCorrect && !edited.containsKey(item.id);
+
+  /// Still to be looked at by the doctor: a doubt nobody answered.
+  bool isDoubt(AiDraftItem item) =>
+      item.doubtful && !edited.containsKey(item.id);
+
+  /// What "Accept all that need no check" would still tick.
+  Set<String> get clean => {
+    for (final i in draft?.items ?? const <AiDraftItem>[])
+      if (!accepted.contains(i.id) && _isClean(i)) i.id,
+  };
+
+  /// The same for the medicines: those not stopped and not in the list.
+  Set<String> get cleanMedications => {
+    for (final m in draft?.medications ?? const <AiDraftMedication>[])
+      if (!medications.contains(m.id) && !m.stopped && m.listed == null) m.id,
+  };
+
+  bool _isClean(AiDraftItem i) =>
+      !isDoubt(i) &&
+      switch (i.state) {
+        AiItemState.filled => true,
+        AiItemState.needsDate => dates.containsKey(i.id),
+        _ => false,
+      };
+
   /// The photos and files can stay on the patient with no value accepted.
   bool get canApply =>
       acceptedCount > 0 || (draft?.keptFiles.isNotEmpty ?? false);
@@ -70,9 +111,12 @@ class AiReviewState {
     AiReviewPhase? phase,
     AiDraft? draft,
     Set<String>? accepted,
-    Map<String, String>? edited,
+    Map<String, AiEdit>? edited,
     Map<String, DateTime>? dates,
+    Set<String>? timed,
+    Set<String>? skipped,
     Set<String>? medications,
+    Map<String, DateTime>? stopDates,
     bool? applying,
     AiReviewProblem? problem,
     String? problemMessage,
@@ -83,7 +127,10 @@ class AiReviewState {
     accepted: accepted ?? this.accepted,
     edited: edited ?? this.edited,
     dates: dates ?? this.dates,
+    timed: timed ?? this.timed,
+    skipped: skipped ?? this.skipped,
     medications: medications ?? this.medications,
+    stopDates: stopDates ?? this.stopDates,
     applying: applying ?? this.applying,
     problem: problem ?? this.problem,
     // Belongs to the last problem only.
@@ -192,9 +239,9 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
         !state.dates.containsKey(itemId)) {
       return;
     }
-    // A value in another unit is never saved as it stands: only the
-    // doctor's own number over it is.
-    if (on && item.wrongUnit && !state.edited.containsKey(itemId)) return;
+    // In another unit or outside what is possible: only the doctor's own
+    // number over it is ever saved.
+    if (on && state.needsCorrection(item)) return;
     final next = {...state.accepted};
     on ? next.add(itemId) : next.remove(itemId);
     emit(state.copyWith(accepted: next));
@@ -209,53 +256,116 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
         .where((s) => s.id == sectionId)
         .firstOrNull;
     if (section == null) return;
-    final next = {...state.accepted};
-    for (final i in section.items) {
-      final ok =
-          !i.doubtful &&
-          switch (i.state) {
-            AiItemState.filled => true,
-            AiItemState.needsDate => state.dates.containsKey(i.id),
-            _ => false,
-          };
-      if (ok) next.add(i.id);
-    }
-    emit(state.copyWith(accepted: next));
+    final clean = state.clean;
+    emit(
+      state.copyWith(
+        accepted: {
+          ...state.accepted,
+          for (final i in section.items)
+            if (clean.contains(i.id)) i.id,
+        },
+      ),
+    );
   }
+
+  /// The same for every section and the medicines at once.
+  void acceptAll() => emit(
+    state.copyWith(
+      accepted: {...state.accepted, ...state.clean},
+      medications: {...state.medications, ...state.cleanMedications},
+    ),
+  );
 
   /// A conflict: true takes the value from the text, false keeps the saved.
   void chooseNew(String itemId, bool takeNew) => toggle(itemId, takeNew);
 
-  void setDate(String itemId, DateTime date) => emit(
-    state.copyWith(
-      dates: {...state.dates, itemId: date},
-      accepted: {...state.accepted, itemId},
-    ),
-  );
+  /// The day of a reading, and its hour when [timed]. A value that still
+  /// needs a correction gets its date but no tick.
+  void setDate(String itemId, DateTime date, {bool timed = false}) {
+    final item = _item(itemId);
+    if (item == null) return;
+    emit(
+      state.copyWith(
+        dates: {...state.dates, itemId: date},
+        timed: timed
+            ? {...state.timed, itemId}
+            : ({...state.timed}..remove(itemId)),
+        skipped: {...state.skipped}..remove(itemId),
+        accepted: state.needsCorrection(item)
+            ? null
+            : {...state.accepted, itemId},
+      ),
+    );
+  }
 
   /// "Skip" on a needs-date reading: it is not sent.
   void skipDate(String itemId) => emit(
     state.copyWith(
       dates: {...state.dates}..remove(itemId),
+      timed: {...state.timed}..remove(itemId),
+      skipped: {...state.skipped, itemId},
       accepted: {...state.accepted}..remove(itemId),
     ),
   );
 
-  void edit(String itemId, String value) {
+  void undoSkip(String itemId) =>
+      emit(state.copyWith(skipped: {...state.skipped}..remove(itemId)));
+
+  /// The doctor's own value over the one that was read, typed in the
+  /// question's unit; the value that was read takes the correction away.
+  void edit(String itemId, Object value, {String? other}) {
     final item = _item(itemId);
     if (item == null || !item.editable) return;
-    final v = value.trim();
+    final typed = value is String ? value.trim() : value;
+    if (item.isImpossible(typed)) return;
+    final edit = AiEdit(typed, other: other);
     final edited = {...state.edited};
-    if (v.isEmpty || v == item.display || v == '${item.value}') {
+    if (edit.text.isEmpty ||
+        edit.text == item.display ||
+        edit.text == '${item.value}') {
       edited.remove(itemId);
     } else {
-      edited[itemId] = v;
+      edited[itemId] = edit;
     }
-    // Typing the same number back does not make a wrong-unit value right.
-    final accepted = item.wrongUnit && !edited.containsKey(itemId)
-        ? ({...state.accepted}..remove(itemId))
-        : {...state.accepted, itemId};
-    emit(state.copyWith(edited: edited, accepted: accepted));
+    final next = state.copyWith(edited: edited);
+    // Typing the same number back does not make a refused value right, and
+    // an undated reading still needs its day.
+    final ok =
+        !next.needsCorrection(item) &&
+        (item.state != AiItemState.needsDate ||
+            state.dates.containsKey(itemId));
+    emit(
+      next.copyWith(
+        accepted: ok
+            ? {...state.accepted, itemId}
+            : ({...state.accepted}..remove(itemId)),
+      ),
+    );
+  }
+
+  /// Back to the value that was read.
+  void restore(String itemId) {
+    final item = _item(itemId);
+    if (item == null) return;
+    final next = state.copyWith(edited: {...state.edited}..remove(itemId));
+    emit(
+      next.needsCorrection(item)
+          ? next.copyWith(accepted: {...state.accepted}..remove(itemId))
+          : next,
+    );
+  }
+
+  /// When a medicine that the text only calls stopped was stopped; null is
+  /// "date unknown" again.
+  void setStopDate(String id, DateTime? date) {
+    final next = {...state.stopDates};
+    date == null ? next.remove(id) : next[id] = date;
+    emit(
+      state.copyWith(
+        stopDates: next,
+        medications: date == null ? null : {...state.medications, id},
+      ),
+    );
   }
 
   void toggleMedication(String id, bool on) {
@@ -280,7 +390,12 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
         for (final e in state.dates.entries)
           if (accepted.contains(e.key)) e.key: e.value,
       },
+      timed: state.timed.intersection(accepted),
       medications: state.medications,
+      stopDates: {
+        for (final e in state.stopDates.entries)
+          if (state.medications.contains(e.key)) e.key: e.value,
+      },
       // The text says it was stopped and it is in the list: stop that one.
       stopListed: {
         for (final m in d.medications)

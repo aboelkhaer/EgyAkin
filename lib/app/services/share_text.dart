@@ -20,9 +20,7 @@ Future<void> shareTextOrCopy(
   Rect? origin,
   bool? byCopying,
 }) async {
-  final messenger = context == null
-      ? null
-      : ScaffoldMessenger.maybeOf(context);
+  final messenger = context == null ? null : ScaffoldMessenger.maybeOf(context);
   final copied = context?.tr('Link copied');
   if (!(byCopying ?? sharesByCopying)) {
     try {
