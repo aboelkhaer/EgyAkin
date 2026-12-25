@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/profile/data/models/profile_screens.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -361,13 +362,9 @@ class _ProfileFeaturesState extends State<ProfileFeatures> {
               description: LocalizationService.instance
                   .translate(AppStrings.initateOrViewConsultations),
               onTap: () {
-                navigatorKey.currentState?.pushNamed(
-                  AppRoutes.consultation,
-                  arguments: AppRoutesArgs.consultationRouteArgs(
-                    homeDataModel: homeDataModel,
-                    currentDoctorModel: widget.cubit.currentDoctor,
-                    initialTab: 0,
-                  ),
+                HomeActions.openConsultations(
+                  homeDataModel: homeDataModel,
+                  currentDoctorModel: widget.cubit.currentDoctor,
                 );
               },
             )

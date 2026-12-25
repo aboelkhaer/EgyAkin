@@ -556,6 +556,18 @@ class HomeCubit extends SafeCubit<HomeState> {
     );
   }
 
+  DateTime? _homeReadAt;
+
+  /// Back on Home from another page: what waits there may be done by now, so
+  /// it is read again without the grey placeholders, once a minute at most.
+  void refreshOnReturn() {
+    final readAt = _homeReadAt;
+    if (isClosed || readAt == null) return;
+    if (DateTime.now().difference(readAt) < const Duration(minutes: 1)) return;
+    _homeReadAt = DateTime.now();
+    unawaited(getHome(showLoading: false));
+  }
+
   Future<void> getHome({bool showLoading = true}) async {
     if (isClosed) return;
 
@@ -693,8 +705,14 @@ class HomeCubit extends SafeCubit<HomeState> {
             limited: homeData.limited ?? homeDataModel.limited,
             dataAssistant:
                 homeData.dataAssistant ?? homeDataModel.dataAssistant,
+            // What Home says now counts, also when it says nothing: an
+            // alert that was dealt with must go.
+            criticalCases: homeData.criticalCases,
+            followUpDueCount: homeData.followUpDueCount,
+            pendingConsultationCount: homeData.pendingConsultationCount,
             data: homeData.data ?? homeDataModel.data,
           );
+          _homeReadAt = DateTime.now();
 
           if (homeData.userType != null && homeData.userType!.isNotEmpty) {
             final localDoctor = await sl<AppPreferences>().getDoctorData();

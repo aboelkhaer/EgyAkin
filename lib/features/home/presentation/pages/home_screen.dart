@@ -110,6 +110,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didPopNext() {
     AppScreenTracker.setHomeIsTopRoute(true);
+    cubit?.refreshOnReturn();
   }
 
   @override

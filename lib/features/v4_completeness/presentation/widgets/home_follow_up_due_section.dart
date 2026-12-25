@@ -1,5 +1,5 @@
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/shared/functions/follow_up_words.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
@@ -15,6 +15,7 @@ class HomeFollowUpDueSection extends StatelessWidget {
     required this.onOpen,
     this.totalCount,
     this.onOpenWeeklyList,
+    this.onViewAll,
   });
 
   final bool isDark;
@@ -26,6 +27,9 @@ class HomeFollowUpDueSection extends StatelessWidget {
 
   /// Opens the "My cases due" tool page.
   final VoidCallback? onOpenWeeklyList;
+
+  /// Opens every due case, the longest overdue first.
+  final VoidCallback? onViewAll;
 
   static const _maxRows = 3;
 
@@ -43,6 +47,10 @@ class HomeFollowUpDueSection extends StatelessWidget {
           badgeCount: (totalCount ?? 0) > patients.length
               ? totalCount
               : patients.length,
+          actionLabel: onViewAll == null
+              ? null
+              : context.tr(AppStrings.viewAll),
+          onAction: onViewAll,
         ),
         SizedBox(height: 10.h),
         for (final p in patients.take(_maxRows))
@@ -71,7 +79,7 @@ class HomeFollowUpDueSection extends StatelessWidget {
                       Icon(
                         Icons.event_repeat_rounded,
                         size: 18.sp,
-                        color: look.warning,
+                        color: _color(look, _due(context, p)?.when),
                       ),
                       SizedBox(width: 8.w),
                       Expanded(
@@ -86,14 +94,13 @@ class HomeFollowUpDueSection extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (_dueLabel(context, p) case final due?)
+                      if (_due(context, p) case final due?)
                         Text(
-                          due,
-                          textDirection: TextDirection.ltr,
+                          due.text,
                           style: TextStyle(
-                            fontSize: 10.sp,
+                            fontSize: 11.sp,
                             fontWeight: FontWeight.w700,
-                            color: look.warning,
+                            color: _color(look, due.when),
                           ),
                         ),
                       Icon(
@@ -131,9 +138,15 @@ class HomeFollowUpDueSection extends StatelessWidget {
         .replaceAll('{id}', '${p.id ?? ''}');
   }
 
-  static String? _dueLabel(BuildContext context, PatientHomeDataModel p) {
-    final date = DateTime.tryParse(p.followUpDate ?? '');
-    if (date == null) return null;
-    return context.nlDates('d MMM').format(date);
-  }
+  static ({String text, FollowUpWhen when})? _due(
+    BuildContext context,
+    PatientHomeDataModel p,
+  ) => followUpWords(context, DateTime.tryParse(p.followUpDate ?? ''));
+
+  /// Grey before the day, red once it is overdue.
+  static Color _color(HomeLook look, FollowUpWhen? when) => switch (when) {
+    FollowUpWhen.overdue => look.danger,
+    FollowUpWhen.today => look.warning,
+    _ => look.subtitle,
+  };
 }

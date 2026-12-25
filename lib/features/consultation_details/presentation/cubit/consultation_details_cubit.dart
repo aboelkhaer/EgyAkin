@@ -107,6 +107,10 @@ class ConsultationDetailsCubit extends SafeCubit<ConsultationDetailsState> {
       },
       (r) async {
         _unsentReply = null;
+        // The consultation no longer waits on Home.
+        if (sl.isRegistered<HomeCubit>()) {
+          unawaited(sl<HomeCubit>().getHome(showLoading: false));
+        }
         emit(
           state.maybeMap(
             orElse: () => state,

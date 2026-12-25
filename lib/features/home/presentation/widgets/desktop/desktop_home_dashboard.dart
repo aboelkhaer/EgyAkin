@@ -76,6 +76,12 @@ class DesktopHomeDashboard extends StatelessWidget {
         consultations: consultations,
         actions: actions,
         followUpDue: data?.followUpDue ?? const [],
+        criticalCases: homeData.criticalCases ?? const [],
+        draftCount: _parseInt(homeData.draftCount),
+        outcomeCount: _parseInt(homeData.pendingOutcomeCount),
+        followUpCount:
+            homeData.followUpDueCount ?? data?.followUpDueCount ?? 0,
+        consultationCount: homeData.pendingConsultationCount ?? 0,
       ),
       const SizedBox(height: AppSpace.xl),
       DesktopPatientsTable(
@@ -145,6 +151,8 @@ class DesktopHomeDashboard extends StatelessWidget {
                     score: _parseInt(homeData.scoreValue),
                     pointsEarned: recap?.pointsEarned ?? 0,
                     onPendingOutcomes: actions.onViewAllOutcomes,
+                    onPatients: actions.onSeeAllPatients,
+                    onScore: actions.onScore,
                   ),
                   const SizedBox(height: AppSpace.xl),
                   if (twoColumn)

@@ -342,6 +342,7 @@ abstract final class HomeActions {
     ).openCalculators();
   }
 
+  /// Starts on Received while a consultation waits for the doctor's answer.
   static void openConsultations({
     required HomeModelResponse homeDataModel,
     required DoctorModel currentDoctorModel,
@@ -351,7 +352,7 @@ abstract final class HomeActions {
       arguments: AppRoutesArgs.consultationRouteArgs(
         homeDataModel: homeDataModel,
         currentDoctorModel: currentDoctorModel,
-        initialTab: 0,
+        initialTab: (homeDataModel.pendingConsultationCount ?? 0) > 0 ? 1 : 0,
       ),
     );
   }

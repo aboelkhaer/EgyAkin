@@ -28,9 +28,12 @@ import 'package:egy_akin/features/v4_completeness/presentation/widgets/home_foll
 import 'package:egy_akin/features/v4_challenge/data/challenge_api.dart';
 import 'package:egy_akin/features/v4_challenge/presentation/challenge_links.dart';
 import 'package:egy_akin/features/v4_challenge/presentation/widgets/challenge_home_card.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_critical_section.dart';
+import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import 'package:egy_akin/features/v4_home/home_v4_entries.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
 import 'package:egy_akin/features/v4_research/data/research_api.dart';
 import 'package:egy_akin/features/v4_research/presentation/snapshot_study.dart';
 import '../../../../exports.dart';
@@ -38,6 +41,21 @@ import '../../../../exports.dart';
 int _parseHomeInt(String? raw) {
   if (raw == null || raw.trim().isEmpty) return 0;
   return num.tryParse(raw.trim())?.toInt() ?? 0;
+}
+
+/// What earned the points, and how to earn more.
+void _openScore(BuildContext context, String doctorId) {
+  if (context.isDesktopLayout) {
+    unawaited(showDesktopScoreHistory(context: context, doctorId: doctorId));
+    return;
+  }
+  showCustomBottomSheet(
+    context: context,
+    builder: (_) => BlocProvider(
+      create: (_) => ScoreHistoryCubit(sl()),
+      child: ScoreHistoryScreen(doctorId: doctorId),
+    ),
+  );
 }
 
 /// Drafts to resume: `data.drafts` when sent, else unfinished current
@@ -239,7 +257,28 @@ class _HomeTabState extends State<HomeTab> {
                       ),
                     );
 
+              final v4 = HomeV4Navigation(
+                homeCubit: homeCubit,
+                doctor: currentDoctor,
+                homeData: homeData,
+              );
+
+              void openCase(String patientId) => v4.openFile(patientId);
+
               void resumeDraft(PatientHomeDataModel patient) {
+                // v4: at the section to fill next, not at the overview.
+                final next = patient.nextSection?.id;
+                if (PatientApiSwitch.useV4 &&
+                    next != null &&
+                    patient.missingCount != 0) {
+                  v4.openPlace(
+                    AnswerPlace(
+                      patientId: '${patient.id}',
+                      sectionId: '$next',
+                    ),
+                  );
+                  return;
+                }
                 navigatorKey.currentState?.pushNamed(
                   AppRoutes.patientSections,
                   arguments:
@@ -283,11 +322,7 @@ class _HomeTabState extends State<HomeTab> {
               // v4 only (patient_api_version 4): entries added to the
               // Tools section; v3 keeps the section as it is.
               final v4Entries = PatientApiSwitch.useV4
-                  ? HomeV4Navigation(
-                      homeCubit: homeCubit,
-                      doctor: currentDoctor,
-                      homeData: homeData,
-                    ).entries(context)
+                  ? v4.entries(context)
                   : const <HomeV4Entry>[];
 
               // v4 only: "Join the study" banner and progress cards.
@@ -416,11 +451,7 @@ class _HomeTabState extends State<HomeTab> {
                       api: sl<CentersApi>(),
                       loadCases: () async =>
                           (await sl<PatientApiV4>().patients()).items,
-                      onOpen: (item) => HomeV4Navigation(
-                        homeCubit: homeCubit,
-                        doctor: currentDoctor,
-                        homeData: homeData,
-                      ).openFile(item.id),
+                      onOpen: (item) => openCase(item.id),
                       onNewPatient: () => _openAddPatient(
                         context: context,
                         currentDoctorModel: currentDoctor,
@@ -452,6 +483,16 @@ class _HomeTabState extends State<HomeTab> {
                 if (assistantHome != null)
                   assistantHome
                 else if (!startsEmpty) ...[
+                // What waits, in the order a doctor should see it: critical
+                // alert, consultation, follow-up, outcome, then drafts.
+                if (homeData.criticalCases?.isNotEmpty == true) ...[
+                  HomeCriticalSection(
+                    isDark: isDarkMode,
+                    cases: homeData.criticalCases!,
+                    onOpen: (item) => openCase('${item.patientId}'),
+                  ),
+                  SizedBox(height: 10.h),
+                ],
                 HomeStatsSection(
                   isDark: isDarkMode,
                   // Main counts from root home payload.
@@ -465,6 +506,8 @@ class _HomeTabState extends State<HomeTab> {
                   showAllPatients: PermissionHelper.canPermission(
                       AppPermissions.viewAllPatients),
                   scoreDelta: homeData.data?.weekRecap?.pointsEarned ?? 0,
+                  onPatients: widget.cubit.jumpToPatientsTab,
+                  onScore: () => _openScore(context, '${currentDoctor.id}'),
                 ),
                 SizedBox(height: 10.h),
                 Builder(
@@ -496,17 +539,30 @@ class _HomeTabState extends State<HomeTab> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         DoctorsActivation(isDark: isDarkMode),
-                        if (showDrafts) ...[
-                          SizedBox(height: 12.h),
-                          HomeResumeDraftsSection(
+                        HomeConsultationsSection(
+                          isDark: isDarkMode,
+                          currentDoctorModel: currentDoctor,
+                          homeDataModel: homeData,
+                          consultations:
+                              homeData.data?.pendingConsultations ?? const [],
+                        ),
+                        // v4 only: absent on v3, so nothing changes there.
+                        if (homeData.data?.followUpDue?.isNotEmpty ==
+                            true) ...[
+                          SizedBox(height: 14.h),
+                          HomeFollowUpDueSection(
                             isDark: isDarkMode,
-                            drafts: drafts,
-                            draftCount:
-                                draftCount > 0 ? draftCount : drafts.length,
-                            onViewAll: () {
-                              widget.cubit.openMyPatientsDrafts();
-                            },
-                            onResume: resumeDraft,
+                            patients: homeData.data!.followUpDue!,
+                            onOpen: (patient) => openCase('${patient.id}'),
+                            totalCount: homeData.followUpDueCount ??
+                                homeData.data?.followUpDueCount,
+                            onViewAll: PatientApiSwitch.useV4
+                                ? v4.openFollowUpDue
+                                : null,
+                            // The weekly "my-cases-due" tool (P1-W1).
+                            onOpenWeeklyList: PatientApiSwitch.useV4
+                                ? () => v4.openCasesDue(context)
+                                : null,
                           ),
                         ],
                         if (showOutcomes) ...[
@@ -521,36 +577,22 @@ class _HomeTabState extends State<HomeTab> {
                             onAddOutcome: addPendingOutcome,
                           ),
                         ],
-                        // v4 only: absent on v3, so nothing changes there.
-                        if (homeData.data?.followUpDue?.isNotEmpty ==
-                            true) ...[
+                        if (showDrafts) ...[
                           SizedBox(height: 14.h),
-                          HomeFollowUpDueSection(
+                          HomeResumeDraftsSection(
                             isDark: isDarkMode,
-                            patients: homeData.data!.followUpDue!,
-                            onOpen: resumeDraft,
-                            totalCount:
-                                homeData.data?.followUpDueCount,
-                            // The weekly "my-cases-due" tool (P1-W1).
-                            onOpenWeeklyList: PatientApiSwitch.useV4
-                                ? () => HomeV4Navigation(
-                                      homeCubit: homeCubit,
-                                      doctor: currentDoctor,
-                                      homeData: homeData,
-                                    ).openCasesDue(context)
-                                : null,
+                            drafts: drafts,
+                            draftCount:
+                                draftCount > 0 ? draftCount : drafts.length,
+                            onViewAll: () {
+                              widget.cubit.openMyPatientsDrafts();
+                            },
+                            onResume: resumeDraft,
                           ),
                         ],
                       ],
                     );
                   },
-                ),
-                HomeConsultationsSection(
-                  isDark: isDarkMode,
-                  currentDoctorModel: currentDoctor,
-                  homeDataModel: homeData,
-                  consultations:
-                      homeData.data?.pendingConsultations ?? const [],
                 ),
                 SizedBox(height: 8.h),
                 HomePatientsSection(
@@ -641,6 +683,7 @@ class _HomeTabState extends State<HomeTab> {
                             HomeActions.openNotifications(homeCubit),
                         onResumeDraft: resumeDraft,
                         onAddOutcome: addPendingOutcome,
+                        onOpenCase: openCase,
                         onOpenConsultation: (consult) =>
                             HomeActions.openConsultationDetails(
                           consult: consult,
@@ -655,6 +698,9 @@ class _HomeTabState extends State<HomeTab> {
                           homeDataModel: homeData,
                           currentDoctorModel: currentDoctor,
                         ),
+                        onViewAllFollowUps: v4.openFollowUpDue,
+                        onScore: () =>
+                            _openScore(context, '${currentDoctor.id}'),
                         onSeeAllPatients: widget.cubit.jumpToPatientsTab,
                         onPatientTap: openPatient,
                         onOutcomeTap: openOutcome,

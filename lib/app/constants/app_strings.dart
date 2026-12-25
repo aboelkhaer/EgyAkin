@@ -1511,7 +1511,7 @@ class AppStrings {
   static const String commentsUnit = 'comments unit';
 
   static const String trackPointsEarnedFromYourActivity =
-      'Track points earned from your activity';
+      'Points come from saving case sections, submitting cases, adding outcomes on time and answering data questions.';
 
   // Splash / force update
   static const String kidneyCareIntelligenceForClinicalTeams =

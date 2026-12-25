@@ -24,7 +24,15 @@ class HomeStatsSection extends StatelessWidget {
     this.allPatientsDelta = 0,
     this.scoreDelta = 0,
     this.showAllPatients = true,
+    this.onPatients,
+    this.onScore,
   });
+
+  /// Opens the Patients tab.
+  final VoidCallback? onPatients;
+
+  /// What earned the points, and how to earn more.
+  final VoidCallback? onScore;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +47,7 @@ class HomeStatsSection extends StatelessWidget {
             value: '$myPatientsCount',
             delta: myPatientsDelta != 0 ? '+$myPatientsDelta' : null,
             label: context.tr(AppStrings.myPatients),
+            onTap: onPatients,
           ),
         ),
         if (showAllPatients) ...[
@@ -52,6 +61,7 @@ class HomeStatsSection extends StatelessWidget {
               value: '$allPatientsCount',
               delta: allPatientsDelta != 0 ? '+$allPatientsDelta' : null,
               label: context.tr(AppStrings.allPatients),
+              onTap: onPatients,
             ),
           ),
         ],
@@ -65,6 +75,7 @@ class HomeStatsSection extends StatelessWidget {
             value: '$score',
             delta: scoreDelta != 0 ? '↑$scoreDelta' : null,
             label: context.tr(AppStrings.score),
+            onTap: onScore,
           ),
         ),
       ],
@@ -80,6 +91,7 @@ class _StatCard extends StatelessWidget {
   final String value;
   final String? delta;
   final String label;
+  final VoidCallback? onTap;
 
   const _StatCard({
     required this.isDark,
@@ -89,10 +101,24 @@ class _StatCard extends StatelessWidget {
     required this.value,
     required this.delta,
     required this.label,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final card = _card(context);
+    if (onTap == null) return card;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16.r),
+        child: card,
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context) {
     return Container(
       padding: EdgeInsets.fromLTRB(10.w, 10.h, 10.w, 10.h),
       decoration: HomeLook.of(context).card(),

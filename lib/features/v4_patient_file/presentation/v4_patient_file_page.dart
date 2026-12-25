@@ -896,7 +896,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             });
             return;
           }
-          if (at == null || at.questionId == null) return;
+          if (at == null || (at.questionId == null && at.sectionId == null)) {
+            return;
+          }
           final navigator = Navigator.of(context);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
@@ -909,7 +911,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                       navigator,
                       episode,
                       at.sectionId,
-                      at.questionId!,
+                      at.questionId,
                     ),
             );
           });
@@ -1395,7 +1397,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     return state is PatientFileReady ? _dataFor(state.overview, file) : null;
   }
 
-  /// A place without its episode (Add outcome): the first episode, open
+  /// A place without its episode (Add outcome, or a draft's next section,
+  /// which names no question): the first episode, open
   /// ones first, whose form has the section and still takes an answer there.
   /// The outcome is mostly added after the final submit, so a submitted
   /// episode counts too.
@@ -1415,7 +1418,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         ?data.placeOf(e.id, at.questionId, sectionId: at.sectionId),
     ];
     if (places.isEmpty) {
-      messenger?.showSnackBar(SnackBar(content: Text(notHere)));
+      // A section that is gone leaves the overview, which is open already.
+      if (at.questionId != null) {
+        messenger?.showSnackBar(SnackBar(content: Text(notHere)));
+      }
       return;
     }
     final editable = [
@@ -1441,7 +1447,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       navigator,
       place.episodeId,
       at.sectionId,
-      at.questionId!,
+      at.questionId,
     );
   }
 
@@ -1490,7 +1496,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     NavigatorState navigator,
     String? episodeId,
     String? sectionId,
-    String questionId,
+    String? questionId,
   ) async {
     final data = _dataOf(context);
     if (data == null) return;
@@ -1498,7 +1504,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     final notHere = context.tr('This question is not in this form.');
     if (!await _formsReady(context, data)) return;
     if (!mounted || !context.mounted) return;
-    final field = data.fieldFor(episodeId, questionId);
+    final field = questionId == null
+        ? null
+        : data.fieldFor(episodeId, questionId);
     final place = field == null
         ? data.placeOf(episodeId ?? '', null, sectionId: sectionId)
         : (episodeId: field.episodeId, section: field.section);

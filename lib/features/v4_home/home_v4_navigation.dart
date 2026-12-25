@@ -410,6 +410,7 @@ class HomeV4Navigation {
     onFindPatient: () => openFindPatient(context),
     onMyRegistries: sl.isRegistered<RegistriesApi>() ? openMyRegistries : null,
     onFollowUpDue: openFollowUpDue,
-    followUpDueCount: homeData.data?.followUpDueCount,
+    followUpDueCount:
+        homeData.followUpDueCount ?? homeData.data?.followUpDueCount,
   );
 }

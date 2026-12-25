@@ -211,6 +211,9 @@ class HomeToolsSection extends StatelessWidget {
                   icon: _iconFor(tools[i].iconName),
                   label: _labelFor(context, tools[i]),
                   onTap: () => _onToolTap(context, tools[i]),
+                  count: tools[i].iconName == 'stethoscope'
+                      ? homeDataModel.pendingConsultationCount
+                      : null,
                 ),
               ),
             ],

@@ -1,13 +1,17 @@
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'dart:math' as math;
+
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/shared/functions/follow_up_words.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_case_words.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 
-enum _AttentionFilter { all, drafts, outcomes, followUp, consults }
+enum _AttentionFilter { all, critical, consults, followUp, outcomes, drafts }
 
-/// "Needs your attention": drafts to resume, outcomes to add and
-/// consultations to answer, with All / Drafts / Outcomes / Consults filters.
+/// "Needs your attention", what can't wait first: critical alerts,
+/// consultations to answer, follow-ups (the longest overdue first), outcomes
+/// to add and drafts to resume, with a filter and the true number of each.
 class DesktopAttentionList extends StatefulWidget {
   const DesktopAttentionList({
     super.key,
@@ -16,6 +20,11 @@ class DesktopAttentionList extends StatefulWidget {
     required this.consultations,
     required this.actions,
     this.followUpDue = const [],
+    this.criticalCases = const [],
+    this.draftCount = 0,
+    this.outcomeCount = 0,
+    this.followUpCount = 0,
+    this.consultationCount = 0,
     this.maxRows = 6,
   });
 
@@ -27,6 +36,17 @@ class DesktopAttentionList extends StatefulWidget {
   /// v4 only: cases whose 3-month follow-up is due (empty on v3, so the
   /// list and its filters look as before).
   final List<PatientHomeDataModel> followUpDue;
+
+  /// v4 only: my cases with a critical alert.
+  final List<CriticalCaseModel> criticalCases;
+
+  /// How many there are of each on the server; the lists above are short.
+  final int draftCount;
+  final int outcomeCount;
+  final int followUpCount;
+  final int consultationCount;
+
+  /// Rows before "Show more".
   final int maxRows;
 
   @override
@@ -36,48 +56,51 @@ class DesktopAttentionList extends StatefulWidget {
 class _DesktopAttentionListState extends State<DesktopAttentionList> {
   _AttentionFilter _filter = _AttentionFilter.all;
 
+  bool _showsAll = false;
+
   List<Widget> _rows(BuildContext context) {
-    final rows = <Widget>[];
-    final show = _filter;
-    if (show == _AttentionFilter.all || show == _AttentionFilter.drafts) {
-      rows.addAll(widget.drafts.map((p) => _draftRow(context, p)));
-    }
-    if (show == _AttentionFilter.all || show == _AttentionFilter.outcomes) {
-      rows.addAll(widget.outcomes.map((p) => _outcomeRow(context, p)));
-    }
-    if (show == _AttentionFilter.all || show == _AttentionFilter.followUp) {
-      rows.addAll(widget.followUpDue.map((p) => _followUpRow(context, p)));
-    }
-    if (show == _AttentionFilter.all || show == _AttentionFilter.consults) {
-      rows.addAll(widget.consultations.map((c) => _consultRow(context, c)));
-    }
-    return rows;
+    bool shows(_AttentionFilter kind) =>
+        _filter == _AttentionFilter.all || _filter == kind;
+    return [
+      if (shows(_AttentionFilter.critical))
+        for (final c in widget.criticalCases) _criticalRow(context, c),
+      if (shows(_AttentionFilter.consults))
+        for (final c in widget.consultations) _consultRow(context, c),
+      if (shows(_AttentionFilter.followUp))
+        for (final p in widget.followUpDue) _followUpRow(context, p),
+      if (shows(_AttentionFilter.outcomes))
+        for (final p in widget.outcomes) _outcomeRow(context, p),
+      if (shows(_AttentionFilter.drafts))
+        for (final p in widget.drafts) _draftRow(context, p),
+    ];
   }
 
+  Widget _criticalRow(BuildContext context, CriticalCaseModel item) =>
+      AppListRow(
+        key: ValueKey('desktop-critical-${item.patientId}'),
+        leading: const _Icon(
+          icon: Icons.warning_amber_rounded,
+          tone: _Tone.danger,
+        ),
+        title: criticalCaseName(context, item),
+        subtitle: criticalCaseWords(context, item),
+        subtitleColor: context.tokens.danger,
+        onTap: () {
+          unawaited(
+            AppAnalytics.track('home_task_opened', {'type': 'critical'}),
+          );
+          widget.actions.onOpenCase('${item.patientId}');
+        },
+      );
+
   Widget _draftRow(BuildContext context, PatientHomeDataModel patient) {
-    final done = patient.sectionsCompleted;
-    final total = patient.sectionsTotal;
-    final next = patient.nextSection?.name?.trim() ?? '';
-    final subtitle = [
-      context.tr(AppStrings.draftLabel),
-      // v4 says it in one number; sections count something else there.
-      if (patient.completenessPercent case final percent?)
-        context.tr('{n}% complete').replaceAll('{n}', '${percent.round()}')
-      else if (done != null && total != null && total > 0)
-        '$done ${context.tr(AppStrings.ofSections)} $total '
-            '${context.tr(AppStrings.sectionsLabel)}',
-      // Nothing required is missing on v4: no next step to point at.
-      if (next.isNotEmpty && patient.missingCount != 0)
-        '${context.tr(AppStrings.nextPrefix)} $next',
-      // v4 only: null on v3, so the row reads as before.
-      if ((patient.missingCount ?? 0) > 0)
-        context.tr('{n} missing').replaceAll('{n}', '${patient.missingCount}'),
-      if (patient.minimumComplete == false) context.tr('Below minimum case'),
-    ].join(' · ');
     return AppListRow(
       leading: _Icon(icon: Icons.edit_note_rounded, tone: _Tone.primary),
       title: desktopPatientName(patient),
-      subtitle: subtitle,
+      subtitle: [
+        context.tr(AppStrings.draftLabel),
+        draftProgressWords(context, patient),
+      ].where((words) => words.isNotEmpty).join(' · '),
       meta: desktopTimeAgo(
         context,
         patient.sectionsLastUpdatedAt ?? patient.updatedAt,
@@ -85,6 +108,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
       onTap: () => widget.actions.onResumeDraft(patient),
       action: AppButton.tinted(
         label: context.tr(AppStrings.resumeLabel),
+        icon: Icons.play_arrow_rounded,
         size: AppButtonSize.small,
         onPressed: () => widget.actions.onResumeDraft(patient),
       ),
@@ -104,6 +128,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
       onTap: () => widget.actions.onAddOutcome(patient),
       action: AppButton.tinted(
         label: context.tr(AppStrings.addOutcomeLabel),
+        icon: Icons.add_rounded,
         size: AppButtonSize.small,
         onPressed: () => widget.actions.onAddOutcome(patient),
       ),
@@ -111,17 +136,28 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
   }
 
   Widget _followUpRow(BuildContext context, PatientHomeDataModel patient) {
-    final date = DateTime.tryParse(patient.followUpDate ?? '');
+    final t = context.tokens;
+    final due = followUpWords(
+      context,
+      DateTime.tryParse(patient.followUpDate ?? ''),
+    );
     return AppListRow(
       key: ValueKey('desktop-follow-up-${patient.id}'),
       leading: const _Icon(icon: Icons.event_repeat_rounded, tone: _Tone.warning),
       title: desktopPatientName(patient),
-      subtitle: context.tr('3-month follow-up due'),
-      meta: date == null ? null : context.nlDates('d MMM').format(date),
+      subtitle: [
+        context.tr('3-month follow-up'),
+        ?due?.text,
+      ].join(' · '),
+      subtitleColor: switch (due?.when) {
+        FollowUpWhen.overdue => t.danger,
+        FollowUpWhen.today => t.warningText,
+        _ => null,
+      },
       onTap: () {
         unawaited(
             AppAnalytics.track('home_task_opened', {'type': 'follow_up'}));
-        widget.actions.onResumeDraft(patient);
+        widget.actions.onOpenCase('${patient.id}');
       },
     );
   }
@@ -148,6 +184,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
       onTap: () => widget.actions.onOpenConsultation(consult),
       action: AppButton.tinted(
         label: context.tr(AppStrings.reply),
+        icon: Icons.reply_rounded,
         size: AppButtonSize.small,
         onPressed: () => widget.actions.onOpenConsultation(consult),
       ),
@@ -155,28 +192,40 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
   }
 
   VoidCallback? get _viewAll => switch (_filter) {
-    _AttentionFilter.all => null,
-    _AttentionFilter.drafts => widget.actions.onViewAllDrafts,
-    _AttentionFilter.outcomes => widget.actions.onViewAllOutcomes,
-    _AttentionFilter.followUp => null,
+    _AttentionFilter.all || _AttentionFilter.critical => null,
     _AttentionFilter.consults => widget.actions.onViewAllConsultations,
+    _AttentionFilter.followUp => widget.actions.onViewAllFollowUps,
+    _AttentionFilter.outcomes => widget.actions.onViewAllOutcomes,
+    _AttentionFilter.drafts => widget.actions.onViewAllDrafts,
   };
 
   @override
   Widget build(BuildContext context) {
     final rows = _rows(context);
-    final visible = rows.take(widget.maxRows).toList();
-    final total =
-        widget.drafts.length +
-        widget.outcomes.length +
-        widget.followUpDue.length +
-        widget.consultations.length;
+    final visible = _showsAll ? rows : rows.take(widget.maxRows).toList();
+    final hidden = rows.length > visible.length;
+    // An older server sends no count, or fewer than it lists.
+    final critical = widget.criticalCases.length;
+    final consults = math.max(
+      widget.consultationCount,
+      widget.consultations.length,
+    );
+    final followUps = math.max(
+      widget.followUpCount,
+      widget.followUpDue.length,
+    );
+    final outcomes = math.max(widget.outcomeCount, widget.outcomes.length);
+    final drafts = math.max(widget.draftCount, widget.drafts.length);
+    final total = critical + consults + followUps + outcomes + drafts;
 
     Widget pill(_AttentionFilter filter, String label, int count) =>
         AppFilterPill(
           label: count > 0 ? '$label  $count' : label,
           selected: _filter == filter,
-          onTap: () => setState(() => _filter = filter),
+          onTap: () => setState(() {
+            _filter = filter;
+            _showsAll = false;
+          }),
         );
 
     return AppSectionCard(
@@ -189,26 +238,32 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           pill(_AttentionFilter.all, context.tr(AppStrings.all), total),
-          pill(
-            _AttentionFilter.drafts,
-            context.tr(AppStrings.draftsLabel),
-            widget.drafts.length,
-          ),
-          pill(
-            _AttentionFilter.outcomes,
-            context.tr(AppStrings.outcomes),
-            widget.outcomes.length,
-          ),
-          if (widget.followUpDue.isNotEmpty)
+          if (critical > 0)
             pill(
-              _AttentionFilter.followUp,
-              context.tr('3-month follow-up'),
-              widget.followUpDue.length,
+              _AttentionFilter.critical,
+              context.tr('Critical alerts'),
+              critical,
             ),
           pill(
             _AttentionFilter.consults,
             context.tr(AppStrings.consults),
-            widget.consultations.length,
+            consults,
+          ),
+          if (followUps > 0)
+            pill(
+              _AttentionFilter.followUp,
+              context.tr('3-month follow-up'),
+              followUps,
+            ),
+          pill(
+            _AttentionFilter.outcomes,
+            context.tr(AppStrings.outcomes),
+            outcomes,
+          ),
+          pill(
+            _AttentionFilter.drafts,
+            context.tr(AppStrings.draftsLabel),
+            drafts,
           ),
         ],
       ),
@@ -226,6 +281,21 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
                   i == visible.length - 1
                       ? _withoutDivider(visible[i])
                       : visible[i],
+                if (hidden)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpace.md,
+                    ),
+                    child: Align(
+                      child: AppButton.secondary(
+                        key: const ValueKey('attention-more'),
+                        label: context.tr('Show more'),
+                        icon: Icons.expand_more_rounded,
+                        size: AppButtonSize.small,
+                        onPressed: () => setState(() => _showsAll = true),
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: AppSpace.xs),
               ],
             ),
@@ -238,6 +308,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
       key: row.key,
       title: row.title,
       subtitle: row.subtitle,
+      subtitleColor: row.subtitleColor,
       leading: row.leading,
       meta: row.meta,
       action: row.action,
@@ -247,7 +318,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
   }
 }
 
-enum _Tone { primary, warning, info }
+enum _Tone { primary, warning, info, danger }
 
 class _Icon extends StatelessWidget {
   const _Icon({required this.icon, required this.tone});
@@ -262,6 +333,7 @@ class _Icon extends StatelessWidget {
       _Tone.primary => (t.primarySoft, t.primaryText),
       _Tone.warning => (t.warningSoft, t.warningText),
       _Tone.info => (t.infoSoft, t.infoText),
+      _Tone.danger => (t.dangerSoft, t.danger),
     };
     return Container(
       width: 34,

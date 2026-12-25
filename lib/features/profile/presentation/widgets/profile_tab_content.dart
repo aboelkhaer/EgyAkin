@@ -581,13 +581,9 @@ class ProfileTabContent extends StatelessWidget {
           title: context.tr(AppStrings.consultation),
           subtitle: context.tr(AppStrings.initateOrViewConsultations),
           onTap: () {
-            navigatorKey.currentState?.pushNamed(
-              AppRoutes.consultation,
-              arguments: AppRoutesArgs.consultationRouteArgs(
-                homeDataModel: homeData,
-                currentDoctorModel: doctor,
-                initialTab: 0,
-              ),
+            HomeActions.openConsultations(
+              homeDataModel: homeData,
+              currentDoctorModel: doctor,
             );
           },
         ),

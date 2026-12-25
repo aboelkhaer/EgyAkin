@@ -2,11 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_critical_section.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_resume_drafts_section.dart';
 import 'package:egy_akin/features/v4_completeness/domain/all_normal.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/all_normal_button.dart';
-import 'package:egy_akin/features/v4_completeness/presentation/widgets/completeness_ring.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/home_follow_up_due_section.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/submitted_sections_card.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
@@ -57,17 +58,62 @@ const _withIssues = CompletenessReport(
 );
 
 void main() {
-  testWidgets('draft pills show only with v4 values', (tester) async {
-    await pumpDesktop(tester, const DraftCompletenessPills());
-    expect(find.byKey(const ValueKey('draft-missing-pill')), findsNothing);
-    expect(find.byKey(const ValueKey('draft-minimum-pill')), findsNothing);
-
+  testWidgets('a draft says how far it is in one short line', (tester) async {
+    Widget section(PatientHomeDataModel draft) => SingleChildScrollView(
+      child: HomeResumeDraftsSection(isDark: false, drafts: [draft]),
+    );
     await pumpDesktop(
       tester,
-      const DraftCompletenessPills(missingCount: 3, minimumComplete: false),
+      section(
+        const PatientHomeDataModel(
+          id: 1,
+          name: 'Case A',
+          completenessPercent: 10,
+          missingCount: 52,
+          minimumComplete: false,
+          sectionsCompleted: 1,
+          sectionsTotal: 37,
+        ),
+      ),
     );
-    expect(find.byKey(const ValueKey('draft-missing-pill')), findsOneWidget);
-    expect(find.byKey(const ValueKey('draft-minimum-pill')), findsOneWidget);
+    expect(find.text('10% complete · 52 missing'), findsOneWidget);
+    expect(find.text('10%'), findsOneWidget);
+    expect(find.textContaining('Below minimum case'), findsNothing);
+    expect(find.textContaining('1/37'), findsNothing);
+
+    // A server without the v4 numbers still counts sections.
+    await pumpDesktop(
+      tester,
+      section(
+        const PatientHomeDataModel(
+          id: 1,
+          name: 'Case A',
+          sectionsCompleted: 3,
+          sectionsTotal: 9,
+        ),
+      ),
+    );
+    expect(find.text('3/9'), findsOneWidget);
+    expect(find.text('3 of 9 sections'), findsOneWidget);
+  }, variant: _widths);
+
+  testWidgets('critical cases come with their reason', (tester) async {
+    CriticalCaseModel? opened;
+    await pumpDesktop(
+      tester,
+      Scaffold(
+        body: HomeCriticalSection(
+          isDark: false,
+          cases: const [
+            CriticalCaseModel(patientId: 7, title: 'Potassium 6.6 yesterday.'),
+          ],
+          onOpen: (item) => opened = item,
+        ),
+      ),
+    );
+    expect(find.text('Patient #7'), findsOneWidget);
+    await tester.tap(find.text('Potassium 6.6 yesterday.'));
+    expect(opened?.patientId, 7);
   }, variant: _widths);
 
   testWidgets('review with issues: go to field first, submit anyway works', (
@@ -416,28 +462,34 @@ void main() {
     expect(find.byKey(const ValueKey('home-follow-up-due')), findsNothing);
 
     PatientHomeDataModel? opened;
+    var viewedAll = false;
     await pumpDesktop(
       tester,
       SingleChildScrollView(
         child: HomeFollowUpDueSection(
           isDark: false,
-          patients: const [
+          patients: [
             PatientHomeDataModel(
               id: 9,
               name: 'Case A',
-              followUpDate: '2027-01-05',
+              followUpDate: DateTime.now()
+                  .subtract(const Duration(days: 1))
+                  .toIso8601String(),
             ),
           ],
           onOpen: (p) => opened = p,
           totalCount: 5,
+          onViewAll: () => viewedAll = true,
         ),
       ),
     );
     expect(find.text('Case A'), findsOneWidget);
-    expect(find.text('5 Jan'), findsOneWidget);
+    expect(find.text('Overdue by 1 day'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
     await tester.tap(find.text('Case A'));
     expect(opened?.id, 9);
+    await tester.tap(find.text(AppStrings.viewAll));
+    expect(viewedAll, isTrue);
   }, variant: _widths);
 
   testWidgets('follow-up due section opens the weekly list', (tester) async {

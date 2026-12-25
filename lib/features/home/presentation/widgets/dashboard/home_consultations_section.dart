@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
@@ -53,7 +55,10 @@ class HomeConsultationsSection extends StatelessWidget {
         HomeSectionHeader(
           title: context.tr(AppStrings.pendingConsultations),
           isDark: isDark,
-          badgeCount: consultations.length,
+          badgeCount: math.max(
+            homeDataModel.pendingConsultationCount ?? 0,
+            consultations.length,
+          ),
           actionLabel: context.tr(AppStrings.viewAll),
           onAction: _openConsultationList,
         ),

@@ -144,7 +144,7 @@ class _OutcomeCard extends StatelessWidget {
           SizedBox(width: 6.w),
           SizedBox(
             height: 30.h,
-            child: ElevatedButton(
+            child: ElevatedButton.icon(
               onPressed: onAddOutcome == null ? null : () => onAddOutcome!(item),
               style: ElevatedButton.styleFrom(
                 backgroundColor: HomeLook.of(context).primaryFill,
@@ -159,8 +159,9 @@ class _OutcomeCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8.r),
                 ),
               ),
-              child: Text(
-                context.tr(AppStrings.plusOutcome),
+              icon: Icon(Icons.add_rounded, size: 14.sp),
+              label: Text(
+                context.tr(AppStrings.outcome),
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w700,

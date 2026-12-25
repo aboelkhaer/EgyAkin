@@ -381,6 +381,8 @@ class _SidebarContent extends StatelessWidget {
                       label: context.tr(AppStrings.consultations),
                       icon: Icons.monitor_heart_outlined,
                       selected: selected == DesktopDestination.consultations,
+                      badge: home.pendingConsultationCount ?? 0,
+                      waiting: true,
                       onTap: () =>
                           _open(DesktopDestination.consultations, context),
                     ),
@@ -500,7 +502,8 @@ class _SidebarItem extends StatelessWidget {
     required this.onTap,
     this.badge = 0,
     this.external = false,
-  }) : mutedBadge = true,
+    bool waiting = false,
+  }) : mutedBadge = !waiting,
        height = 38;
 
   final IconData icon;

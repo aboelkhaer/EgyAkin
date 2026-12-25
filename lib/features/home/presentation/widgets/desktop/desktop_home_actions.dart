@@ -13,10 +13,13 @@ class DesktopHomeActions {
     required this.onNotifications,
     required this.onResumeDraft,
     required this.onAddOutcome,
+    required this.onOpenCase,
     required this.onOpenConsultation,
     required this.onViewAllDrafts,
     required this.onViewAllOutcomes,
     required this.onViewAllConsultations,
+    required this.onViewAllFollowUps,
+    required this.onScore,
     required this.onSeeAllPatients,
     required this.onPatientTap,
     required this.onOutcomeTap,
@@ -27,6 +30,9 @@ class DesktopHomeActions {
   final VoidCallback onNotifications;
   final ValueChanged<PatientHomeDataModel> onResumeDraft;
 
+  /// Opens the file of a case with a critical alert or a follow-up, by id.
+  final ValueChanged<String> onOpenCase;
+
   /// Add outcome for a patient in Pending outcomes.
   final ValueChanged<PatientHomeDataModel> onAddOutcome;
 
@@ -36,6 +42,10 @@ class DesktopHomeActions {
   final VoidCallback onViewAllDrafts;
   final VoidCallback onViewAllOutcomes;
   final VoidCallback onViewAllConsultations;
+  final VoidCallback onViewAllFollowUps;
+
+  /// What earned the points, and how to earn more.
+  final VoidCallback onScore;
   final VoidCallback onSeeAllPatients;
   final DesktopPatientAction onPatientTap;
   final DesktopPatientAction onOutcomeTap;

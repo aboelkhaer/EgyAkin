@@ -15,6 +15,8 @@ class DesktopHomeKpis extends StatelessWidget {
     required this.score,
     required this.pointsEarned,
     required this.onPendingOutcomes,
+    required this.onPatients,
+    required this.onScore,
     this.showAllPatients = true,
   });
 
@@ -31,6 +33,8 @@ class DesktopHomeKpis extends StatelessWidget {
 
   /// Opens My patients filtered to those without an outcome.
   final VoidCallback onPendingOutcomes;
+  final VoidCallback onPatients;
+  final VoidCallback onScore;
 
   static final _number = NumberFormat.decimalPattern();
 
@@ -47,6 +51,7 @@ class DesktopHomeKpis extends StatelessWidget {
         value: _number.format(myPatients),
         delta: gain(myPatientsAdded),
         note: note(myPatientsAdded),
+        onTap: onPatients,
       ),
       if (showAllPatients)
         AppKpiTile(
@@ -54,6 +59,7 @@ class DesktopHomeKpis extends StatelessWidget {
           value: _number.format(allPatients),
           delta: gain(allPatientsAdded),
           note: note(allPatientsAdded),
+          onTap: onPatients,
         ),
       AppKpiTile(
         label: context.tr(AppStrings.pendingOutcomesLabel),
@@ -66,6 +72,7 @@ class DesktopHomeKpis extends StatelessWidget {
         value: _number.format(score),
         delta: gain(pointsEarned),
         note: note(pointsEarned),
+        onTap: onScore,
       ),
     ];
 

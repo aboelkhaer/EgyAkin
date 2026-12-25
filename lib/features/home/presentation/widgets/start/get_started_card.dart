@@ -57,7 +57,9 @@ class GetStarted {
         (data?.currentPatients ?? const []).isEmpty &&
         (data?.allPatients ?? const []).isEmpty &&
         (data?.pendingConsultations ?? const []).isEmpty &&
-        (data?.pendingOutcomes ?? const []).isEmpty;
+        (data?.pendingOutcomes ?? const []).isEmpty &&
+        (data?.followUpDue ?? const []).isEmpty &&
+        (home.criticalCases ?? const []).isEmpty;
   }
 }
 

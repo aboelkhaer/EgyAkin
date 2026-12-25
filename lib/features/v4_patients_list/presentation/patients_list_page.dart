@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/follow_up_words.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_data_table.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -153,6 +154,7 @@ class V4PatientsListScreen extends StatelessWidget {
               final more = NLSecondaryButton(
                 key: const ValueKey('patients-more'),
                 label: context.tr('Show more'),
+                icon: Icons.expand_more_rounded,
                 onPressed: s.loadingMore ? null : cubit.loadMore,
               );
               children.add(
@@ -251,9 +253,9 @@ class PatientsTable extends StatelessWidget {
                   ? text(null)
                   : Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: _Chip(
-                        label: context.nlDates('d MMM').format(p.followUpDate!),
-                        warning: p.followUpDue,
+                      child: _FollowUpChip(
+                        item: p,
+                        later: context.nlDates('d MMM').format(p.followUpDate!),
                       ),
                     ),
               text(p.studyBadges.join(', ')),
@@ -361,8 +363,9 @@ class PatientListRow extends StatelessWidget {
                         children: [
                           for (final e in p.episodes) _Chip(label: _episode(e)),
                           if (p.followUpDate != null)
-                            _Chip(
-                              label: context
+                            _FollowUpChip(
+                              item: p,
+                              later: context
                                   .tr('Follow-up {date}')
                                   .replaceAll(
                                     '{date}',
@@ -370,7 +373,6 @@ class PatientListRow extends StatelessWidget {
                                         .nlDates('d MMM')
                                         .format(p.followUpDate!),
                                   ),
-                              warning: p.followUpDue,
                             ),
                           for (final s in p.studyBadges)
                             StudyBadge(
@@ -407,11 +409,43 @@ class PatientListRow extends StatelessWidget {
       e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}';
 }
 
+/// When the follow-up is due, from a week before it: red once it is overdue.
+/// Earlier than that, just the date ([later]).
+class _FollowUpChip extends StatelessWidget {
+  const _FollowUpChip({required this.item, required this.later});
+
+  final PatientListItem item;
+  final String later;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final due = item.followUpDue
+        ? followUpWords(context, item.followUpDate)
+        : null;
+    return switch (due?.when) {
+      FollowUpWhen.overdue => _Chip(
+        label: due!.text,
+        color: c.danger,
+        fill: c.dangerFill,
+      ),
+      FollowUpWhen.today => _Chip(
+        label: due!.text,
+        color: c.warning,
+        fill: c.warningFill,
+      ),
+      FollowUpWhen.coming => _Chip(label: due!.text, color: c.muted),
+      null => _Chip(label: later),
+    };
+  }
+}
+
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, this.warning = false});
+  const _Chip({required this.label, this.color, this.fill});
 
   final String label;
-  final bool warning;
+  final Color? color;
+  final Color? fill;
 
   @override
   Widget build(BuildContext context) {
@@ -419,14 +453,14 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: warning ? c.warningFill : c.segmentTrack,
+        color: fill ?? c.segmentTrack,
         borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
         label,
         style: context.nlType.small.copyWith(
           fontSize: 12,
-          color: warning ? c.warning : c.text,
+          color: color ?? c.text,
         ),
       ),
     );

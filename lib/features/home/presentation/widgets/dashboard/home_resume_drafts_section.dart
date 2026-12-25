@@ -1,7 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../../exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
-import 'package:egy_akin/features/v4_completeness/presentation/widgets/completeness_ring.dart';
+import 'home_case_words.dart';
 import 'home_dashboard_shared.dart';
 
 class HomeResumeDraftsSection extends StatelessWidget {
@@ -84,15 +84,14 @@ class _PrimaryDraftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final completed = draft.sectionsCompleted ?? 0;
     final total = (draft.sectionsTotal ?? 0) <= 0 ? 1 : draft.sectionsTotal!;
-    final progress = (completed / total).clamp(0.0, 1.0);
+    final percent = draft.completenessPercent;
+    final progress = (percent == null ? completed / total : percent / 100)
+        .clamp(0.0, 1.0)
+        .toDouble();
     final primary = HomeLook.of(context).primary;
     final name = _patientName(draft);
-    final nextStep = draft.nextSection?.name?.trim().isNotEmpty == true
-        ? draft.nextSection!.name!.trim()
-        : context.tr(AppStrings.continueText);
     final lastSaved = _relativeLabel(context, draft.sectionsLastUpdatedAt) ??
-        _relativeLabel(context, draft.updatedAt) ??
-        '$completed ${context.tr(AppStrings.ofSections)} $total ${context.tr(AppStrings.sectionsLabel)}';
+        _relativeLabel(context, draft.updatedAt);
 
     return Container(
       padding: EdgeInsets.all(12.w),
@@ -115,7 +114,10 @@ class _PrimaryDraftCard extends StatelessWidget {
                       valueColor: AlwaysStoppedAnimation(primary),
                     ),
                     Text(
-                      '$completed/$total',
+                      percent == null
+                          ? '$completed/$total'
+                          : '${percent.round()}%',
+                      textDirection: TextDirection.ltr,
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w800,
@@ -140,49 +142,25 @@ class _PrimaryDraftCard extends StatelessWidget {
                         color: HomeLook.of(context).title,
                       ),
                     ),
-                    SizedBox(height: 5.h),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 3.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.2 : 0.1)),
-                        borderRadius: BorderRadius.circular(20.r),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.checklist_rounded,
-                              size: 12.sp, color: primary),
-                          SizedBox(width: 3.w),
-                          Flexible(
-                            child: Text(
-                              '${context.tr(AppStrings.nextPrefix)} $nextStep',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.w600,
-                                color: primary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     SizedBox(height: 4.h),
                     Text(
-                      lastSaved,
+                      draftProgressWords(context, draft),
                       style: TextStyle(
-                        fontSize: 10.sp,
-                        color: HomeLook.of(context).subtitle,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w600,
+                        color: HomeLook.of(context).title,
                       ),
                     ),
-                    DraftCompletenessPills(
-                      missingCount: draft.missingCount,
-                      minimumComplete: draft.minimumComplete,
-                    ),
+                    if (lastSaved != null) ...[
+                      SizedBox(height: 3.h),
+                      Text(
+                        lastSaved,
+                        style: TextStyle(
+                          fontSize: 10.sp,
+                          color: HomeLook.of(context).subtitle,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -191,7 +169,7 @@ class _PrimaryDraftCard extends StatelessWidget {
           SizedBox(height: 10.h),
           SizedBox(
             height: 34.h,
-            child: ElevatedButton(
+            child: ElevatedButton.icon(
               onPressed: onResume == null ? null : () => onResume!(draft),
               style: ElevatedButton.styleFrom(
                 backgroundColor: HomeLook.of(context).primaryFill,
@@ -206,7 +184,8 @@ class _PrimaryDraftCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10.r),
                 ),
               ),
-              child: Text(
+              icon: Icon(Icons.play_arrow_rounded, size: 18.sp),
+              label: Text(
                 context.tr(AppStrings.resumeThisCase),
                 style: TextStyle(
                   fontSize: 12.sp,
@@ -235,12 +214,7 @@ class _SecondaryDraftRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = HomeLook.of(context).primary;
-    final completed = draft.sectionsCompleted ?? 0;
-    final total = draft.sectionsTotal ?? 0;
     final name = _patientName(draft);
-    final nextStep = draft.nextSection?.name?.trim().isNotEmpty == true
-        ? draft.nextSection!.name!.trim()
-        : '$completed ${context.tr(AppStrings.ofSections)} $total ${context.tr(AppStrings.sectionsLabel)}';
 
     return Material(
       color: Colors.transparent,
@@ -273,17 +247,13 @@ class _SecondaryDraftRow extends StatelessWidget {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      nextStep,
+                      draftProgressWords(context, draft),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 10.sp,
                         color: HomeLook.of(context).subtitle,
                       ),
-                    ),
-                    DraftCompletenessPills(
-                      missingCount: draft.missingCount,
-                      minimumComplete: draft.minimumComplete,
                     ),
                   ],
                 ),

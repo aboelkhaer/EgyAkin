@@ -75,37 +75,3 @@ class StatusPill extends StatelessWidget {
     );
   }
 }
-
-/// "N missing" and "Below minimum case" on a draft (v4 keys only: nothing
-/// shows when the server does not send them, so v3 looks as before).
-class DraftCompletenessPills extends StatelessWidget {
-  const DraftCompletenessPills({
-    super.key,
-    this.missingCount,
-    this.minimumComplete,
-  });
-
-  final int? missingCount;
-  final bool? minimumComplete;
-
-  @override
-  Widget build(BuildContext context) {
-    final pills = <Widget>[
-      if (missingCount != null && missingCount! > 0)
-        StatusPill(
-          key: const ValueKey('draft-missing-pill'),
-          label: context.tr('{n} missing').replaceAll('{n}', '$missingCount'),
-        ),
-      if (minimumComplete == false)
-        StatusPill(
-          key: const ValueKey('draft-minimum-pill'),
-          label: context.tr('Below minimum case'),
-        ),
-    ];
-    if (pills.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Wrap(spacing: 6, runSpacing: 4, children: pills),
-    );
-  }
-}

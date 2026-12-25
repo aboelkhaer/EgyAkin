@@ -9,6 +9,7 @@ class AppListRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleColor,
     this.leading,
     this.meta,
     this.action,
@@ -18,6 +19,9 @@ class AppListRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Muted when left out; danger for something late or critical.
+  final Color? subtitleColor;
   final Widget? leading;
 
   /// Short muted text before the action, e.g. "6h ago".
@@ -66,7 +70,9 @@ class AppListRow extends StatelessWidget {
                         subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.secondary.copyWith(color: t.muted),
+                        style: AppText.secondary.copyWith(
+                          color: subtitleColor ?? t.muted,
+                        ),
                       ),
                   ],
                 ),

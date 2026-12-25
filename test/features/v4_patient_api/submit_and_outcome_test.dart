@@ -258,6 +258,19 @@ void main() {
     expect(page.canEdit, isFalse);
   }, variant: desktopWidths);
 
+  testWidgets('a draft resumes at its next section, no question named', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      _Api(),
+      openAt: const AnswerPlace(patientId: '45', sectionId: '8'),
+    );
+    final page = tester.widget<SectionFormPage>(find.byType(SectionFormPage));
+    expect(page.sectionId, '8');
+    expect(page.focusQuestionId, isNull);
+  }, variant: desktopWidths);
+
   testWidgets('a place no form has says so', (tester) async {
     await _open(
       tester,

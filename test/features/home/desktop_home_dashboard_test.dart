@@ -58,10 +58,13 @@ class _Log {
         onNotifications: () => calls.add('notifications'),
         onResumeDraft: (p) => calls.add('resume ${p.id}'),
         onAddOutcome: (p) => calls.add('addOutcome ${p.id}'),
+        onOpenCase: (id) => calls.add('case $id'),
         onOpenConsultation: (c) => calls.add('consult ${c.id}'),
         onViewAllDrafts: () => calls.add('allDrafts'),
         onViewAllOutcomes: () => calls.add('allOutcomes'),
         onViewAllConsultations: () => calls.add('allConsults'),
+        onViewAllFollowUps: () => calls.add('allFollowUps'),
+        onScore: () => calls.add('score'),
         onSeeAllPatients: () => calls.add('allPatients'),
         onPatientTap: (p, {required isAllDataOpen}) =>
             calls.add('patient ${p.id} $isAllDataOpen'),
@@ -145,6 +148,23 @@ void main() {
     expect(find.text('+3'), findsOneWidget);
     expect(find.text('+20'), findsOneWidget);
     expect(find.text('+15'), findsOneWidget);
+  });
+
+  testWidgets('KPI tiles open their lists and the points', (tester) async {
+    final log = await _pump(tester);
+    for (final label in [
+      AppStrings.myPatients,
+      AppStrings.pendingOutcomesLabel,
+      AppStrings.score,
+    ]) {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppKpiTile),
+          matching: find.text(label),
+        ),
+      );
+    }
+    expect(log.calls, ['allPatients', 'allOutcomes', 'score']);
   });
 
   testWidgets('attention rows run the phone handlers', (tester) async {
