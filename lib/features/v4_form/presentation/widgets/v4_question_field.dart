@@ -226,9 +226,13 @@ class V4QuestionField extends StatelessWidget {
     ];
     // Text-like fields carry the question as their own label.
     // With icons beside it, the question is always the row above the field.
+    final readOnly = enabled || pickedState != null
+        ? null
+        : _readOnlyText(context);
     final ownLabel =
         q.isKnownType &&
         pickedState == null &&
+        readOnly == null &&
         _labelsItself &&
         icons.isEmpty;
     final header = Row(
@@ -268,7 +272,8 @@ class V4QuestionField extends StatelessWidget {
         onClear: canEdit ? () => onChanged(null) : null,
       );
     } else {
-      field = _fieldFor(context, canEdit, ownLabel ? _label : '');
+      field =
+          readOnly ?? _fieldFor(context, canEdit, ownLabel ? _label : '');
     }
 
     return Container(
@@ -342,6 +347,46 @@ class V4QuestionField extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// An answer that cannot be changed here, as plain text: an empty box or
+  /// a row of options looks like something to fill. Null leaves the field,
+  /// for answers that show more than their words (codes, readings, files).
+  Widget? _readOnlyText(BuildContext context) {
+    final q = question;
+    if (!q.isKnownType || q.type == FormQuestionType.files) return null;
+    final values = FormValues.texts(answer?.value);
+    final String text;
+    if (FormValues.isEmpty(answer?.value)) {
+      text = context.tr('Not answered');
+    } else if (!q.isLookup &&
+        (answer?.otherCodes ?? const <String>[]).isEmpty &&
+        (q.type == FormQuestionType.select ||
+            q.type == FormQuestionType.multiple)) {
+      final lang = context.currentLocale?.languageCode ?? 'en';
+      final other = answer?.other?.trim() ?? '';
+      text = [
+        for (final v in values)
+          isOther(v) && other.isNotEmpty
+              ? other
+              : q.optionLabel(v, lang) ?? context.tr(v),
+      ].join(lang == 'ar' ? '، ' : ', ');
+    } else if (q.type == FormQuestionType.string &&
+        !q.isNumber &&
+        !q.isLookup &&
+        q.inputFormat == null) {
+      text = values.join(', ');
+    } else {
+      return null;
+    }
+    final empty = values.isEmpty;
+    return NLOwnText(
+      text,
+      key: ValueKey('read-only-${q.id}'),
+      style: context.nlType.body.copyWith(
+        color: empty ? context.nl.muted : context.nl.text,
       ),
     );
   }

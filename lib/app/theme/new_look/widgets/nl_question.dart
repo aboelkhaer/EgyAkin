@@ -39,6 +39,31 @@ Future<bool> askNLQuestion(
   return answer == NLLeave.leave;
 }
 
+/// Two ways to go on: true for [yes], false for [no], null when the window
+/// was closed without an answer.
+Future<bool?> askNLChoice(
+  BuildContext context, {
+  required String title,
+  required String yes,
+  required IconData yesIcon,
+  required String no,
+  required IconData noIcon,
+  String? message,
+  IconData? icon,
+}) async {
+  final answer = await _ask(
+    context,
+    title: title,
+    message: message,
+    icon: icon ?? yesIcon,
+    tone: NLDialogTone.info,
+    destructive: false,
+    first: _yes(yes, yesIcon),
+    second: _no(no, noIcon),
+  );
+  return answer == null ? null : answer == NLLeave.leave;
+}
+
 /// What to do with work that is not saved.
 enum NLLeave { save, stay, leave }
 

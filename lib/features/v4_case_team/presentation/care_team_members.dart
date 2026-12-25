@@ -8,6 +8,23 @@ import 'case_requests_page.dart';
 import 'case_team_texts.dart';
 import 'pick_colleague_sheet.dart';
 
+/// Asks whom to invite to work on [file].
+Future<CaseColleague?> pickCaseColleague(
+  BuildContext context,
+  PatientOverview file, {
+  required String myId,
+  FindColleagues find = findColleagues,
+}) => pickColleague(
+  context,
+  title: 'Add a colleague to this case',
+  about:
+      'They join when they accept. Then they see the patient’s file, write in it and read the case chat. Only you submit the case.',
+  action: 'Invite',
+  actionIcon: Icons.person_add_alt_rounded,
+  without: {for (final m in file.careTeam) m.id, myId},
+  find: find,
+);
+
 /// The doctors of a case in its Care team card. Its doctor adds a colleague,
 /// hands the case over or takes someone off; a colleague may leave. When the
 /// case has no doctor, a colleague asks for it here.
@@ -83,14 +100,10 @@ class _CareTeamMembersState extends State<CareTeamMembers> {
   }
 
   Future<void> _add() async {
-    final colleague = await pickColleague(
+    final colleague = await pickCaseColleague(
       context,
-      title: 'Add a colleague to this case',
-      about:
-          'They join when they accept. Then they see the patient’s file, write in it and read the case chat. Only you submit the case.',
-      action: 'Invite',
-      actionIcon: Icons.person_add_alt_rounded,
-      without: {for (final m in _file.careTeam) m.id, widget.myId},
+      _file,
+      myId: widget.myId,
       find: widget.find,
     );
     if (colleague == null) return;

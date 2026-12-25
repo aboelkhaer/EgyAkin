@@ -343,7 +343,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.episodes.length > 1) ...[
-          _title(context, 'Which episode?'),
+          _title(context, 'Which registry?'),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

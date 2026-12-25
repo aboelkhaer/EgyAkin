@@ -7,6 +7,7 @@ import 'package:egy_akin/features/consultation/data/datasources/patient_consulta
 import 'package:egy_akin/features/consultation/presentation/widgets/patient_consultations_card.dart';
 import 'package:egy_akin/features/v4_case_team/data/case_team_api.dart';
 import 'package:egy_akin/features/v4_case_team/presentation/care_team_members.dart';
+import 'package:egy_akin/features/v4_case_team/presentation/case_team_texts.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/submitted_sections_card.dart';
@@ -330,7 +331,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       onAskAi: consult
           ? () => viewer.askAi(patientId, patientLine: line)
           : null,
-      onCaseChat: o.caseChat ? () => viewer.caseChat(context, o) : null,
+      onCaseChat: o.caseChat
+          ? () => unawaited(_openCaseChat(context, o, viewer))
+          : null,
       onDiscussCase: viewer.discussCase(o),
       marked: marked,
       onToggleMark: () => unawaited(_toggleMark(context, o, marked: !marked)),
@@ -341,12 +344,65 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
   }
 
+  CaseTeamApi? get _caseTeamApi =>
+      widget.caseTeamApi ??
+      (sl.isRegistered<CaseTeamApi>() ? sl<CaseTeamApi>() : null);
+
+  /// With nobody else on the case there is no one to read the chat: a
+  /// colleague is offered first.
+  Future<void> _openCaseChat(
+    BuildContext context,
+    PatientOverview o,
+    PatientFileViewer viewer,
+  ) async {
+    final api = _caseTeamApi;
+    final myId = '${viewer.doctor.id}';
+    final alone = o.careTeam.every((m) => m.id == myId);
+    if (!alone || !o.canManageTeam || api == null) {
+      viewer.caseChat(context, o);
+      return;
+    }
+    final invite = await askNLChoice(
+      context,
+      title: context.tr('Nobody else is on this case yet'),
+      message: context.tr(
+        'Invite a colleague, and you can talk about the case here once they accept.',
+      ),
+      icon: Icons.group_add_outlined,
+      yes: context.tr('Invite a colleague'),
+      yesIcon: Icons.person_add_alt_rounded,
+      no: context.tr('Open the chat'),
+      noIcon: Icons.chat_bubble_outline_rounded,
+    );
+    if (!context.mounted || invite == null) return;
+    if (!invite) {
+      viewer.caseChat(context, o);
+      return;
+    }
+    final colleague = await pickCaseColleague(context, o, myId: myId);
+    if (colleague == null || !context.mounted) return;
+    String said;
+    try {
+      said =
+          await api.offer(
+            o.id,
+            kind: TeamRequestKind.invite,
+            colleagueId: colleague.id,
+          ) ??
+          '';
+    } catch (e) {
+      if (!context.mounted) return;
+      said = caseTeamError(context, e);
+    }
+    if (!context.mounted) return;
+    if (said.isNotEmpty) customSnackBar(context: context, message: said);
+    unawaited(context.read<PatientFileCubit>().refresh());
+  }
+
   /// The doctors of the case; null leaves the plain list.
   Widget? _team(BuildContext context, PatientOverview o) {
     final myId = widget.viewer?.doctor.id;
-    final api =
-        widget.caseTeamApi ??
-        (sl.isRegistered<CaseTeamApi>() ? sl<CaseTeamApi>() : null);
+    final api = _caseTeamApi;
     if (api == null || myId == null) return null;
     final file = context.read<PatientFileCubit>();
     return CareTeamMembers(

@@ -147,7 +147,11 @@ class _DataTabState extends State<DataTab> {
               child: NLCard(
                 key: ValueKey('data-open-${open.sectionId}'),
                 padding: const EdgeInsets.all(20),
-                child: SectionFormView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _OpenTitle(episodeId: open.episodeId, sectionId: open.sectionId),
+                    SectionFormView(
                   key: ValueKey('${open.episodeId}-${open.sectionId}-${open.questionId}'),
                   pinSaveStatus: true,
                   episodeId: open.episodeId,
@@ -159,6 +163,8 @@ class _DataTabState extends State<DataTab> {
                         open.episodeId,
                         open.sectionId,
                       ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -200,6 +206,10 @@ class _DataTabState extends State<DataTab> {
 
     final unsaved = {for (final p in unsavedPlaces(cubit)) p.key: p.count};
     final query = state.query.trim();
+    bool isOpen(String episodeId, FormSection s) =>
+        widget.wide &&
+        _open?.episodeId == episodeId &&
+        _open?.sectionId == s.id;
     final children = <Widget>[
       NLTextField(
         key: const ValueKey('data-search'),
@@ -214,24 +224,29 @@ class _DataTabState extends State<DataTab> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (final (f, icon, label) in [
-              (DataFilter.all, null, context.tr('All')),
+            for (final (f, icon, label, count) in [
+              (DataFilter.all, null, context.tr('All'), null),
               (
                 DataFilter.missing,
                 Icons.radio_button_unchecked_rounded,
                 context.tr('Missing ({n})').replaceAll('{n}', '$missing'),
+                missing,
               ),
               (
                 DataFilter.toConfirm,
                 Icons.adjust_rounded,
                 context.tr('To confirm ({n})').replaceAll('{n}', '$toConfirm'),
+                toConfirm,
               ),
               (
                 DataFilter.aiFilled,
                 Icons.auto_awesome_rounded,
                 context.tr('AI-filled ({n})').replaceAll('{n}', '$ai'),
+                ai,
               ),
-            ]) ...[
+            ])
+              // A filter that would find nothing is not offered.
+              if (count != 0 || state.filter == f) ...[
               _FilterChip(
                 key: ValueKey('data-filter-${f.name}'),
                 icon: icon,
@@ -255,6 +270,7 @@ class _DataTabState extends State<DataTab> {
       );
     }
 
+    var anyRow = false;
     // Patient-level sections once, at the top.
     final patientReader = patientEpisode == null
         ? null
@@ -266,6 +282,7 @@ class _DataTabState extends State<DataTab> {
             (s, patientReader.summaryOf(s)),
       ].where((r) => passes(r.$1, r.$2)).toList();
       if (rows.isNotEmpty) {
+        anyRow = true;
         children.add(
           _GroupCard(
             key: const ValueKey('data-patient-sections'),
@@ -279,7 +296,8 @@ class _DataTabState extends State<DataTab> {
                   section: s,
                   summary: sum,
                   unsaved: unsaved['$patientEpisode:${s.id}'] ?? 0,
-                  onTap: () => _openSection(context, patientEpisode!, s),
+                  selected: isOpen(patientEpisode!, s),
+                  onTap: () => _openSection(context, patientEpisode, s),
                 ),
             ],
           ),
@@ -301,6 +319,7 @@ class _DataTabState extends State<DataTab> {
       if (reader != null && rows.isEmpty && state.filter != DataFilter.all) {
         continue;
       }
+      anyRow = true;
       final askReopen = widget.canEdit ? cubit.askReopen : null;
       final asks = ReopenRequestLine.hasContent(
         canRequest: e.canRequestReopen,
@@ -344,6 +363,7 @@ class _DataTabState extends State<DataTab> {
                   section: s,
                   summary: sum,
                   unsaved: unsaved['${e.id}:${s.id}'] ?? 0,
+                  selected: isOpen(e.id, s),
                   onTap: () => _openSection(context, e.id, s),
                 ),
             ],
@@ -353,6 +373,33 @@ class _DataTabState extends State<DataTab> {
       children.add(const SizedBox(height: 12));
     }
 
+    if (state.filter != DataFilter.all && !anyRow) {
+      children.add(
+        Padding(
+          key: const ValueKey('data-filter-empty'),
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Column(
+            children: [
+              Text(
+                context.tr(switch (state.filter) {
+                  DataFilter.toConfirm => 'Nothing to confirm',
+                  DataFilter.aiFilled => 'No answers filled by AI',
+                  _ => 'Nothing is missing',
+                }),
+                textAlign: TextAlign.center,
+                style: context.nlType.small.copyWith(color: context.nl.muted),
+              ),
+              const SizedBox(height: 8),
+              NLLink(
+                icon: Icons.list_rounded,
+                label: context.tr('Show all'),
+                onTap: () => cubit.setFilter(DataFilter.all),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: children,
@@ -564,7 +611,11 @@ class _SectionRow extends StatelessWidget {
     required this.summary,
     required this.onTap,
     this.unsaved = 0,
+    this.selected = false,
   });
+
+  /// Open beside the list (desktop).
+  final bool selected;
 
   /// Answers here that are not saved yet.
   final int unsaved;
@@ -635,8 +686,20 @@ class _SectionRow extends StatelessWidget {
     return InkWell(
       onTap: s.visible ? onTap : null,
       borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Container(
+        decoration: selected
+            ? BoxDecoration(
+                color: context.nlSelected.fill,
+                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+                border: BorderDirectional(
+                  start: BorderSide(color: context.nlSelected.line, width: 4),
+                ),
+              )
+            : null,
+        padding: EdgeInsets.symmetric(
+          vertical: 10,
+          horizontal: selected ? 8 : 0,
+        ),
         child: Row(
           children: [
             Icon(icon, size: 20, color: color),
@@ -782,4 +845,44 @@ class _Problem extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// The name of the section open beside the list, and which registry it is in.
+class _OpenTitle extends StatelessWidget {
+  const _OpenTitle({required this.episodeId, required this.sectionId});
+
+  final String episodeId;
+  final String sectionId;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final cubit = context.read<DataTabCubit>();
+    final section = cubit.sectionOf(episodeId, sectionId);
+    if (section == null) return const SizedBox.shrink();
+    final registry = section.isPatientLevel
+        ? null
+        : cubit.episodeOf(episodeId)?.name;
+    return Padding(
+      key: const ValueKey('data-open-title'),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: NLOwnText(
+              section.nameFor(context.currentLocale?.languageCode ?? 'en'),
+              style: context.nlType.heading2.copyWith(color: c.text),
+            ),
+          ),
+          if (registry != null)
+            NLOwnText(
+              registry,
+              style: context.nlType.small.copyWith(color: c.muted),
+            ),
+        ],
+      ),
+    );
+  }
 }
