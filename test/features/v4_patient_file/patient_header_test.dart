@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
+import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
@@ -60,11 +62,38 @@ Future<void> _pump(
   Widget? notice,
   bool rtl = false,
   double height = 800,
+  bool underTrail = false,
 }) async {
   final size = Size(_widths.currentValue!, height);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  final page = BlocProvider(
+    create: (_) => PatientFileCubit(_Repo(patient), '45')..load(),
+    child: PatientFileScreen(
+      onReview: onReview ?? (_) {},
+      onFillMissing: (_) {},
+      onOpenEpisode: (_) {},
+      onAddDataWith: (_) {},
+      notice: notice,
+      actions: actions == null ? null : (_) => actions,
+      tabs: [
+        PatientFileTab(
+          key: 'data',
+          icon: Icons.assignment_outlined,
+          label: 'Data',
+          builder: (_) => const SizedBox(height: 40),
+        ),
+        PatientFileTab(
+          key: 'labs',
+          icon: Icons.science_outlined,
+          label: 'Labs & trends',
+          shortLabel: 'Labs',
+          builder: (_) => const Text('labs tab body'),
+        ),
+      ],
+    ),
+  );
   await tester.pumpWidget(
     MultiBlocProvider(
       providers: [
@@ -76,37 +105,33 @@ Future<void> _pump(
         builder: (_, _) => MaterialApp(
           builder: (context, child) => Directionality(
             textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-            child: child!,
+            child: DesktopShellScope(active: underTrail, child: child!),
           ),
-          home: BlocProvider(
-            create: (_) => PatientFileCubit(_Repo(patient), '45')..load(),
-            child: PatientFileScreen(
-              onReview: onReview ?? (_) {},
-              onFillMissing: (_) {},
-              onOpenEpisode: (_) {},
-              onAddDataWith: (_) {},
-              notice: notice,
-              actions: actions == null ? null : (_) => actions,
-              tabs: [
-                PatientFileTab(
-                  key: 'data',
-                  icon: Icons.assignment_outlined,
-                  label: 'Data',
-                  builder: (_) => const SizedBox(height: 40),
-                ),
-                PatientFileTab(
-                  key: 'labs',
-                  icon: Icons.science_outlined,
-                  label: 'Labs & trends',
-                  shortLabel: 'Labs',
-                  builder: (_) => const Text('labs tab body'),
-                ),
-              ],
-            ),
+          theme: underTrail ? Themes.lightTheme : null,
+          navigatorObservers: [
+            if (underTrail) DesktopShellController.instance.observer,
+          ],
+          home: underTrail ? null : page,
+          onGenerateRoute: (_) => RouteLayout.tag(
+            MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+            AppRoutes.home,
           ),
         ),
       ),
     ),
+  );
+  await tester.pumpAndSettle();
+  if (!underTrail) return;
+  // Beside the side menu, opened from home: "Back" is over the page.
+  unawaited(
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(
+          RouteLayout.tag(
+            MaterialPageRoute<void>(builder: (_) => page),
+            AppRoutes.patientSections,
+          ),
+        ),
   );
   await tester.pumpAndSettle();
 }
@@ -160,6 +185,42 @@ void main() {
     await tester.tap(_key('patient-action-case-chat'));
     expect(chats, 1);
     expect(tester.takeException(), isNull);
+  }, variant: _widths);
+
+  testWidgets('with "Back" over the page, the name starts where the text under '
+      'it does', (tester) async {
+    addTearDown(DesktopShellController.instance.reset);
+    for (final rtl in [false, true]) {
+      DesktopShellController.instance.reset();
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        _overview(),
+        actions: _all((_) {}),
+        rtl: rtl,
+        underTrail: true,
+      );
+      expect(tester.takeException(), isNull);
+      expect(_key('page-trail-back'), findsOneWidget);
+      expect(_key('patient-file-back'), findsNothing);
+      double start(Finder f) {
+        final rect = tester.getRect(f);
+        return rtl ? _widths.currentValue! - rect.right : rect.left;
+      }
+
+      final edge = start(_key('patient-file-header'));
+      expect(start(_key('patient-file-name')), edge + (_wide ? 24 : 16));
+      await _scrollDown(tester);
+      expect(
+        start(
+          find.descendant(
+            of: _key('patient-file-bar'),
+            matching: _key('patient-file-name'),
+          ),
+        ),
+        _wide ? NLDesktopPageHeader.gutter : 16,
+      );
+    }
   }, variant: _widths);
 
   testWidgets('many open registries with long names: each has its name and '

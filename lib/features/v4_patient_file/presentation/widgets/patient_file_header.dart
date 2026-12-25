@@ -292,13 +292,18 @@ class _TopRow extends StatelessWidget {
     final reviewLabel = actions.reviewLabel;
     final onAddData = actions.onAddData;
     final onReview = actions.onReview;
+    final ownBack = !PageTrail.isShown(context);
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: wide ? 44 : 56),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: wide ? 0 : 4),
+        // An icon button brings its own room; a name first in the row starts
+        // where the lines under it do.
+        padding: wide
+            ? EdgeInsets.zero
+            : EdgeInsetsDirectional.only(start: ownBack ? 4 : 16, end: 4),
         child: Row(
           children: [
-            if (!PageTrail.isShown(context)) ...[
+            if (ownBack) ...[
               PanelIconButton(
                 key: _key('patient-file-back'),
                 icon: Icons.arrow_back_rounded,
