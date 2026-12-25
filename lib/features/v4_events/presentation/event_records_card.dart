@@ -1,7 +1,11 @@
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
+import '../../../app/shared/widgets/desktop/app_overlays.dart';
+import '../../../app/shared/widgets/leave_guard.dart';
+import '../../../app/shared/widgets/sheet_guard.dart';
 import '../../../exports.dart';
+import '../../v4_form/domain/answer_mark.dart';
 import '../../v4_form/domain/form_models.dart';
 import '../../v4_form/domain/form_status.dart';
 import '../../v4_form/presentation/widgets/old_answers.dart';
@@ -142,24 +146,13 @@ class EventRecordsCard extends StatelessWidget {
       child: RecordSheet(record: record, canEdit: canEdit),
     );
     if (MediaQuery.sizeOf(context).width >= wideWidth) {
-      return showGeneralDialog<void>(
+      return showAppSidePanel<void>(
         context: context,
-        barrierDismissible: true,
-        barrierLabel: context.tr('Close'),
-        pageBuilder: (dialogContext, _, __) => Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Material(
-            color: dialogContext.nl.surface,
-            child: SizedBox(
-              width: 440,
-              height: double.infinity,
-              child: SafeArea(child: sheet(dialogContext)),
-            ),
-          ),
-        ),
+        width: 440,
+        builder: (dialogContext) => SafeArea(child: sheet(dialogContext)),
       );
     }
-    return showModalBottomSheet<void>(
+    return showGuardedBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -217,9 +210,7 @@ class _RecordRow extends StatelessWidget {
       }
     }
     final title = [
-      date == null
-          ? context.tr('No date')
-          : context.nlDates().format(date),
+      date == null ? context.tr('No date') : context.nlDates().format(date),
       ?kind,
     ].join(' · ');
     return InkWell(
@@ -262,10 +253,7 @@ class _RecordRow extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: c.muted,
-            ),
+            Icon(Icons.chevron_right_rounded, color: c.muted),
           ],
         ),
       ),
@@ -292,6 +280,30 @@ class _RecordSheetState extends State<RecordSheet> {
   final Map<String, FormAnswer?> _edits = {};
   int _revision = 0;
 
+  late final DateTime? _openedDate = _date;
+
+  /// Save was pressed with no answer in the record.
+  bool _askedForAnswer = false;
+
+  bool get _unsaved =>
+      _date != _openedDate ||
+      _edits.entries.any((e) => answerMark(e.value) != answerMark(_record?.answers[e.key]));
+
+  bool get _hasAnswer {
+    final section = context.read<EventRecordsCubit>().section;
+    return section.allQuestions.any((q) {
+      final a = _answerOf(q.id);
+      return a != null && (a.isPickedState || !_isBlank(a.value));
+    });
+  }
+
+  static bool _isBlank(Object? value) => switch (value) {
+    null => true,
+    final String text => text.trim().isEmpty,
+    final Iterable<Object?> list => list.isEmpty,
+    _ => false,
+  };
+
   FormAnswer? _answerOf(String id) =>
       _edits.containsKey(id) ? _edits[id] : _record?.answers[id];
 
@@ -309,6 +321,10 @@ class _RecordSheetState extends State<RecordSheet> {
   Future<void> _save() async {
     final cubit = context.read<EventRecordsCubit>();
     if (cubit.state.saving) return;
+    if (!_hasAnswer) {
+      setState(() => _askedForAnswer = true);
+      return;
+    }
     final navigator = Navigator.of(context);
     final ok = await cubit.save(
       record: _record,
@@ -331,9 +347,7 @@ class _RecordSheetState extends State<RecordSheet> {
       title: context
           .tr('Delete this record of {section}?')
           .replaceAll('{section}', section.instanceLabel ?? section.name),
-      message: context.tr(
-        'Every answer in the record goes with it.',
-      ),
+      message: context.tr('Every answer in the record goes with it.'),
     );
     if (!sure || !mounted) return;
     cubit.delete(record);
@@ -342,136 +356,176 @@ class _RecordSheetState extends State<RecordSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<EventRecordsCubit>();
+    final editable = widget.canEdit && !cubit.section.locked;
+    return BlocBuilder<EventRecordsCubit, EventRecordsState>(
+      builder: (context, state) => LeaveGuard(
+        unsaved: editable && !state.saving && _unsaved,
+        message: context.tr('This record is not saved yet.'),
+        child: _form(context, state, editable: editable),
+      ),
+    );
+  }
+
+  Widget _form(
+    BuildContext context,
+    EventRecordsState state, {
+    required bool editable,
+  }) {
     final c = context.nl;
     final type = context.nlType;
-    final cubit = context.read<EventRecordsCubit>();
-    final section = cubit.section;
-    final editable = widget.canEdit && !section.locked;
+    final section = context.read<EventRecordsCubit>().section;
     final isNew = _record == null;
     final label = section.instanceLabel ?? section.name;
-    return BlocBuilder<EventRecordsCubit, EventRecordsState>(
-      builder: (context, state) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              children: [
-                Text(
-                  isNew
-                      ? context.tr('New {label}').replaceAll('{label}', label)
-                      : label,
-                  style: type.heading2.copyWith(fontSize: 18, color: c.text),
-                ),
-                const SizedBox(height: 12),
-                NLTextField(
-                  key: ValueKey(
-                    'record-date-${_date?.toIso8601String() ?? ''}',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      isNew
+                          ? context
+                                .tr('New {label}')
+                                .replaceAll('{label}', label)
+                          : label,
+                      style: type.heading2.copyWith(
+                        fontSize: 18,
+                        color: c.text,
+                      ),
+                    ),
                   ),
-                  label: '${context.tr('Date')} *',
-                  readOnly: true,
-                  enabled: editable,
-                  ltr: true,
-                  initialValue: _date == null
-                      ? ''
-                      : context.nlDates().format(_date!),
-                  suffixIcon: const Icon(Icons.calendar_today_rounded),
-                  onTap: editable ? _pickDate : null,
-                ),
-                for (final q in section.allQuestions)
-                  V4QuestionField(
-                    key: ValueKey('record-field-${q.id}-$_revision'),
-                    question: q,
-                    answer: _answerOf(q.id),
-                    status: _answerOf(q.id) == null
-                        ? QuestionStatus.empty
-                        : QuestionStatus.answered,
-                    enabled: editable,
-                    serverMessage: switch (state.refused[q.id]) {
-                      null => null,
-                      final text => context.tr(text),
-                    },
-                    serverRefused: state.refused.containsKey(q.id),
-                    onChanged: (a) {
-                      final wasState = _answerOf(q.id)?.isPickedState == true;
-                      setState(() {
-                        _edits[q.id] = a;
-                        if (wasState || (a?.isPickedState ?? false)) {
-                          _revision++;
-                        }
-                      });
-                    },
-                  ),
-                OldAnswers(
-                  sectionId: section.id,
-                  questions: section.oldAnswers,
-                  answerOf: (id) => _record?.answers[id],
-                ),
-                if (state.error != null) ...[
-                  const SizedBox(height: 8),
-                  NLNotice(
-                    key: const ValueKey('record-error'),
-                    kind: state.error == 'offline'
-                        ? NLNoticeKind.warning
-                        : NLNoticeKind.danger,
-                    icon: state.error == 'offline'
-                        ? Icons.wifi_off_rounded
-                        : null,
-                    text: switch (state.error) {
-                      'offline' => context.tr(
-                        'Saving needs internet. Your answers stay here.',
-                      ),
-                      'signedOut' => context.tr(
-                        'Your sign-in has ended. Sign in again.',
-                      ),
-                      'invalid' => context.tr(
-                        'Some answers were not saved. Check the marked fields.',
-                      ),
-                      _ => context.tr('Could not save. Try again.'),
-                    },
+                  IconButton(
+                    key: const ValueKey('record-close'),
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: Icon(Icons.close_rounded, color: c.muted),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              NLTextField(
+                key: ValueKey('record-date-${_date?.toIso8601String() ?? ''}'),
+                label: '${context.tr('Date')} *',
+                readOnly: true,
+                enabled: editable,
+                ltr: true,
+                initialValue: _date == null
+                    ? ''
+                    : context.nlDates().format(_date!),
+                suffixIcon: const Icon(Icons.calendar_today_rounded),
+                onTap: editable ? _pickDate : null,
+              ),
+              for (final q in section.allQuestions)
+                V4QuestionField(
+                  key: ValueKey('record-field-${q.id}-$_revision'),
+                  question: q,
+                  answer: _answerOf(q.id),
+                  status: _answerOf(q.id) == null
+                      ? QuestionStatus.empty
+                      : QuestionStatus.answered,
+                  enabled: editable,
+                  serverMessage: switch (state.refused[q.id]) {
+                    null => null,
+                    final text => context.tr(text),
+                  },
+                  serverRefused: state.refused.containsKey(q.id),
+                  onChanged: (a) {
+                    final wasState = _answerOf(q.id)?.isPickedState == true;
+                    setState(() {
+                      _edits[q.id] = a;
+                      _askedForAnswer = false;
+                      if (wasState || (a?.isPickedState ?? false)) {
+                        _revision++;
+                      }
+                    });
+                  },
+                ),
+              OldAnswers(
+                sectionId: section.id,
+                questions: section.oldAnswers,
+                answerOf: (id) => _record?.answers[id],
+              ),
+              if (_askedForAnswer) ...[
+                const SizedBox(height: 8),
+                NLNotice(
+                  key: const ValueKey('record-needs-answer'),
+                  kind: NLNoticeKind.warning,
+                  text: context.tr(
+                    'Write at least one answer before you save the record.',
+                  ),
+                ),
+              ],
+              if (state.error != null) ...[
+                const SizedBox(height: 8),
+                NLNotice(
+                  key: const ValueKey('record-error'),
+                  kind: state.error == 'offline'
+                      ? NLNoticeKind.warning
+                      : NLNoticeKind.danger,
+                  icon: state.error == 'offline'
+                      ? Icons.wifi_off_rounded
+                      : null,
+                  text: switch (state.error) {
+                    'offline' => context.tr(
+                      'Saving needs internet. Your answers stay here.',
+                    ),
+                    'signedOut' => context.tr(
+                      'Your sign-in has ended. Sign in again.',
+                    ),
+                    'invalid' => context.tr(
+                      'Some answers were not saved. Check the marked fields.',
+                    ),
+                    _ => context.tr('Could not save. Try again.'),
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (editable)
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.hairline)),
+            ),
+            child: Row(
+              children: [
+                if (!isNew) ...[
+                  Expanded(
+                    child: NLSecondaryButton(
+                      key: const ValueKey('record-delete'),
+                      label: context.tr('Delete'),
+                      leading: Icon(
+                        Icons.delete_outline_rounded,
+                        color: c.danger,
+                      ),
+                      onPressed: state.saving ? null : _delete,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  flex: 2,
+                  child: NLPrimaryButton(
+                    key: const ValueKey('record-save'),
+                    icon: Icons.check_rounded,
+                    label: context.tr('Save record'),
+                    arrow: false,
+                    loading: state.saving,
+                    onPressed: _date == null || state.saving ? null : _save,
+                  ),
+                ),
               ],
             ),
           ),
-          if (editable)
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: c.hairline)),
-              ),
-              child: Row(
-                children: [
-                  if (!isNew) ...[
-                    Expanded(
-                      child: NLSecondaryButton(
-                        key: const ValueKey('record-delete'),
-                        label: context.tr('Delete'),
-                        leading: Icon(
-                          Icons.delete_outline_rounded,
-                          color: c.danger,
-                        ),
-                        onPressed: state.saving ? null : _delete,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(
-                    flex: 2,
-                    child: NLPrimaryButton(
-                      key: const ValueKey('record-save'),
-                      icon: Icons.check_rounded,
-                      label: context.tr('Save record'),
-                      arrow: false,
-                      loading: state.saving,
-                      onPressed: _date == null || state.saving ? null : _save,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
