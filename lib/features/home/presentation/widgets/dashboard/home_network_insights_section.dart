@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import '../../../../../exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
@@ -53,6 +54,43 @@ class HomeNetworkInsightsSection extends StatelessWidget {
     final causePct = insights.mostCommonCausePct;
     final avgEgfr = insights.avgEgfrAtAdmission;
     final avgEgfrDelta = insights.avgEgfrAtAdmissionDelta;
+    final look = HomeLook.of(context);
+    // A line without a number says nothing.
+    final rows = [
+      if (aki != null)
+        _InsightRow(
+          isDark: isDark,
+          label: context.tr(AppStrings.akiIncidence),
+          value: '${_formatNum(aki)}%',
+          detail: _signedDeltaDetail(
+            akiDelta,
+            suffix: context.tr(AppStrings.thisQuarter),
+          ),
+          detailColor: _akiDeltaColor(akiDelta, look),
+        ),
+      if (cause != null && cause.isNotEmpty)
+        _InsightRow(
+          isDark: isDark,
+          label: context.tr(AppStrings.mostCommonCause),
+          value: cause,
+          detail: causePct == null
+              ? null
+              : '${_formatNum(causePct)}${context.tr(AppStrings.percentOfCases)}',
+          detailColor: look.warning,
+          valueColor: look.warning,
+        ),
+      if (avgEgfr != null)
+        _InsightRow(
+          isDark: isDark,
+          label: context.tr(AppStrings.avgEgfrAtAdmission),
+          value: _formatNum(avgEgfr),
+          detail: avgEgfrDelta == null
+              ? null
+              : '${_signedDeltaDetail(avgEgfrDelta)} '
+                    '${context.tr(AppStrings.vsPriorPeriod)}',
+          detailColor: _egfrDeltaColor(avgEgfrDelta, look),
+        ),
+    ];
 
     return Container(
       padding: EdgeInsets.all(12.w),
@@ -93,47 +131,31 @@ class HomeNetworkInsightsSection extends StatelessWidget {
           ),
           SizedBox(height: 6.h),
           Text(
-            '${_formatNum(patients)} ${context.tr(AppStrings.patients)} · ${_formatNum(hospitals)} ${context.tr(AppStrings.hospitals)} · ${context.tr(AppStrings.deIdentified)}',
+            [
+              context.trCount('{n} patients', patients.toInt()),
+              if (hospitals > 0)
+                '${_formatNum(hospitals)} ${context.tr(AppStrings.hospitals)}',
+              context.tr(AppStrings.deIdentified),
+            ].join(' · '),
             style: TextStyle(
               fontSize: 10.sp,
               color: HomeLook.of(context).subtitle,
             ),
           ),
           SizedBox(height: 10.h),
-          _InsightRow(
-            isDark: isDark,
-            label: context.tr(AppStrings.akiIncidence),
-            value: aki == null ? '—' : '${_formatNum(aki)}%',
-            detail: _signedDeltaDetail(
-              akiDelta,
-              suffix: context.tr(AppStrings.thisQuarter),
+          for (final (i, row) in rows.indexed) ...[
+            if (i > 0)
+              Divider(color: HomeLook.of(context).border, height: 20.h),
+            row,
+          ],
+          if (rows.isEmpty)
+            Text(
+              context.tr('No numbers yet.'),
+              style: TextStyle(
+                fontSize: 11.sp,
+                color: HomeLook.of(context).subtitle,
+              ),
             ),
-            detailColor: _akiDeltaColor(akiDelta, HomeLook.of(context)),
-          ),
-          Divider(color: HomeLook.of(context).border, height: 20.h),
-          _InsightRow(
-            isDark: isDark,
-            label: context.tr(AppStrings.mostCommonCause),
-            value: (cause == null || cause.isEmpty) ? '—' : cause,
-            detail: causePct == null
-                ? null
-                : '${_formatNum(causePct)}${context.tr(AppStrings.percentOfCases)}',
-            detailColor: HomeLook.of(context).warning,
-            valueColor: HomeLook.of(context).warning,
-          ),
-          Divider(color: HomeLook.of(context).border, height: 20.h),
-          _InsightRow(
-            isDark: isDark,
-            label: context.tr(AppStrings.avgEgfrAtAdmission),
-            value: avgEgfr == null ? '—' : _formatNum(avgEgfr),
-            detail: _signedDeltaDetail(avgEgfrDelta) ??
-                (avgEgfrDelta == null
-                    ? context.tr(AppStrings.vsPriorPeriod)
-                    : null),
-            detailColor: avgEgfrDelta == null
-                ? HomeLook.of(context).info
-                : _egfrDeltaColor(avgEgfrDelta, HomeLook.of(context)),
-          ),
         ],
       ),
     );

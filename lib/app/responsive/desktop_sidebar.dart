@@ -200,7 +200,8 @@ class _SidebarContent extends StatelessWidget {
   static String? _replacingPage(DesktopDestination destination) =>
       switch (destination) {
         DesktopDestination.home => AppRoutes.home,
-        DesktopDestination.patients => AppRoutes.patients,
+        DesktopDestination.patients ||
+        DesktopDestination.markedPatients => AppRoutes.patients,
         DesktopDestination.community => AppRoutes.community,
         DesktopDestination.chats => AppRoutes.inbox,
         DesktopDestination.profile => AppRoutes.profile,
@@ -254,10 +255,7 @@ class _SidebarContent extends StatelessWidget {
           isDark: Theme.of(context).brightness == Brightness.dark,
         );
       case DesktopDestination.markedPatients:
-        HomeActions.openMarkedPatients(
-          currentDoctorModel: doctor,
-          homeDataModel: home,
-        );
+        HomeActions.openDesktopPatients(homeCubit, marked: true);
     }
   }
 

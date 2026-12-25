@@ -52,7 +52,7 @@ class AchievementCheck extends StatelessWidget {
       return Flexible(
         child: Text.rich(
           TextSpan(
-            text: 'Dr. $notificationDoctorName',
+            text: '${context.tr('Dr.')} $notificationDoctorName',
             style: TextStyle(color: AppColors.title, fontSize: 12.sp),
             children: <TextSpan>[
               TextSpan(

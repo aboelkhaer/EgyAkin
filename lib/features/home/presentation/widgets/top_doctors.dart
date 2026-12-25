@@ -186,7 +186,7 @@ class TopDoctors extends StatelessWidget {
                                       Row(
                                         children: [
                                           Text(
-                                            'Dr. ${capitalizeFirstText(doctor.firstName!)}',
+                                            '${context.tr('Dr.')} ${capitalizeFirstText(doctor.firstName!)}',
                                             style: TextStyle(
                                                 fontWeight: FontWeight.bold,
                                                 color: isDarkMode

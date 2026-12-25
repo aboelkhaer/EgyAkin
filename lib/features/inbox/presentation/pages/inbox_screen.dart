@@ -44,7 +44,7 @@ class InboxScreen extends StatefulWidget {
 class _InboxScreenState extends State<InboxScreen> {
   /// From this width the open chat shows beside the list instead of being
   /// pushed over it.
-  static const double _twoPaneMinWidth = 760;
+  static const double _twoPaneMinWidth = 660;
 
   final GlobalKey _composeButtonKey = GlobalKey();
   bool _composeOverlayOpen = false;
@@ -536,7 +536,11 @@ class _InboxScreenState extends State<InboxScreen> {
         return Row(
           children: [
             SizedBox(
-              width: constraints.maxWidth >= 1100 ? 400 : 360,
+              width: switch (constraints.maxWidth) {
+                >= 1100 => 400,
+                >= 760 => 360,
+                _ => 280,
+              },
               child: LayoutWidthMediaQuery(child: list),
             ),
             Expanded(child: LayoutWidthMediaQuery(child: _buildChatPane())),

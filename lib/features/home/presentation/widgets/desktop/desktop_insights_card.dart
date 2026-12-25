@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
@@ -38,50 +39,59 @@ class DesktopInsightsCard extends StatelessWidget {
 
     return AppSectionCard(
       title: context.tr(AppStrings.networkInsights),
-      subtitle:
-          '${_formatNum(patients)} ${context.tr(AppStrings.patients)} · '
-          '${_formatNum(hospitals)} ${context.tr(AppStrings.hospitals)} · '
-          '${context.tr(AppStrings.deIdentified)}',
+      subtitle: [
+        context.trCount('{n} patients', patients.toInt()),
+        if (hospitals > 0)
+          '${_formatNum(hospitals)} ${context.tr(AppStrings.hospitals)}',
+        context.tr(AppStrings.deIdentified),
+      ].join(' · '),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpace.lg,
+          // A line without a number says nothing.
           children: [
-            _InsightBar(
-              label: context.tr(AppStrings.akiIncidence),
-              value: aki == null ? '—' : '${_formatNum(aki)}%',
-              fraction: aki == null ? 0 : aki / 100,
-              detail: signed(
-                akiDelta,
-                suffix: context.tr(AppStrings.thisQuarter),
+            if (aki == null && cause.isEmpty && egfr == null)
+              Text(
+                context.tr('No numbers yet.'),
+                style: AppText.secondary.copyWith(color: t.muted),
               ),
-              detailColor: deltaColor(akiDelta, higherIsBetter: false),
-            ),
-            const SizedBox(height: AppSpace.lg),
-            _InsightBar(
-              label: context.tr(AppStrings.mostCommonCause),
-              value: cause.isEmpty ? '—' : cause,
-              fraction: causePct == null ? 0 : causePct / 100,
-              detail: causePct == null
-                  ? null
-                  : '${_formatNum(causePct)}'
-                        '${context.tr(AppStrings.percentOfCases)}',
-              detailColor: t.muted,
-            ),
-            const SizedBox(height: AppSpace.lg),
-            _InsightBar(
-              label: context.tr(AppStrings.avgEgfrAtAdmission),
-              value: egfr == null ? '—' : _formatNum(egfr),
-              // eGFR runs to about 120 mL/min.
-              fraction: egfr == null ? 0 : egfr / 120,
-              barColor: egfr == null ? null : _egfrBarColor(t, egfr),
-              detail:
-                  signed(egfrDelta) ??
-                  (egfrDelta == null
-                      ? context.tr(AppStrings.vsPriorPeriod)
-                      : null),
-              detailColor: deltaColor(egfrDelta, higherIsBetter: true),
-            ),
+            if (aki != null)
+              _InsightBar(
+                label: context.tr(AppStrings.akiIncidence),
+                value: '${_formatNum(aki)}%',
+                fraction: aki / 100,
+                detail: signed(
+                  akiDelta,
+                  suffix: context.tr(AppStrings.thisQuarter),
+                ),
+                detailColor: deltaColor(akiDelta, higherIsBetter: false),
+              ),
+            if (cause.isNotEmpty)
+              _InsightBar(
+                label: context.tr(AppStrings.mostCommonCause),
+                value: cause,
+                fraction: causePct == null ? 0 : causePct / 100,
+                detail: causePct == null
+                    ? null
+                    : '${_formatNum(causePct)}'
+                          '${context.tr(AppStrings.percentOfCases)}',
+                detailColor: t.muted,
+              ),
+            if (egfr != null)
+              _InsightBar(
+                label: context.tr(AppStrings.avgEgfrAtAdmission),
+                value: _formatNum(egfr),
+                // eGFR runs to about 120 mL/min.
+                fraction: egfr / 120,
+                barColor: _egfrBarColor(t, egfr),
+                detail: egfrDelta == null
+                    ? null
+                    : '${signed(egfrDelta)} '
+                          '${context.tr(AppStrings.vsPriorPeriod)}',
+                detailColor: deltaColor(egfrDelta, higherIsBetter: true),
+              ),
           ],
         ),
       ),

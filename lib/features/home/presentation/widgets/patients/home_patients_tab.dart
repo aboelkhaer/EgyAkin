@@ -85,6 +85,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
         .addListener(_onWithoutOutcomeFilterRequested);
     widget.cubit.draftsFilterSignal.addListener(_onDraftsFilterRequested);
     widget.cubit.patientsSignal.addListener(_onPatientsChanged);
+    widget.cubit.markedTabSignal.addListener(_onMarkedRequested);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Prefer an explicit home-section filter request over a normal load.
       final draftsSignal = widget.cubit.draftsFilterSignal.value;
@@ -97,11 +98,25 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
       } else {
         _loadMyPatients();
       }
+      _onMarkedRequested();
     });
+  }
+
+  /// From the side menu, also while this page is already open.
+  void _onMarkedRequested() {
+    final marked = widget.cubit.markedTabSignal.value;
+    if (marked == null || !mounted) return;
+    widget.cubit.markedTabSignal.value = null;
+    if (marked) {
+      _onDesktopScope(DesktopPatientScope.marked);
+    } else if (_showMarked) {
+      setState(() => _showMarked = false);
+    }
   }
 
   @override
   void dispose() {
+    widget.cubit.markedTabSignal.removeListener(_onMarkedRequested);
     widget.cubit.withoutOutcomeFilterSignal
         .removeListener(_onWithoutOutcomeFilterRequested);
     widget.cubit.draftsFilterSignal.removeListener(_onDraftsFilterRequested);
@@ -703,7 +718,12 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
   /// v4 only: own cases as an SPSS package (spec 5.4), next to today's
   /// export. Null on v3, so nothing changes there.
   VoidCallback? get _spssExport =>
-      PatientApiSwitch.useV4 && di.sl.isRegistered<ResearchApi>()
+      PatientApiSwitch.useV4 &&
+              di.sl.isRegistered<ResearchApi>() &&
+              // Own patients only: nothing to put in the file without any.
+              (int.tryParse(widget.cubit.homeDataModel.doctorPatientCount ?? '') ??
+                      1) >
+                  0
           ? () => showSpssExportSheet(
                 context,
                 di.sl<ResearchApi>(),

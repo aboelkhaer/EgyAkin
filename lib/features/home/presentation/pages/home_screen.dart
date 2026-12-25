@@ -508,9 +508,9 @@ class _HomeScreenState extends State<HomeScreen>
                     if (wide && !context.isDesktopLayout)
                       _HomeNavigationRail(
                         controller: homeCubit.tabsController,
-                        // Web/desktop: labelled sidebar; medium tablets stay icon+label rail.
-                        extended: context.windowSize.atLeast(WindowSize.expanded) ||
-                            (kIsWeb && context.isWideWindow),
+                        // Narrow at every width that has it: the page needs
+                        // the room, and from 900 the full menu is there.
+                        extended: false,
                         isDarkMode: isDarkMode,
                         destinations: _railDestinations(
                           context,
@@ -897,6 +897,13 @@ class _HomeScreenState extends State<HomeScreen>
     ];
   }
 
+  /// The bar leaves room only at the right of an icon, which in Arabic is the
+  /// side away from its word.
+  Widget _besideWord(BuildContext context, Widget icon) =>
+      Directionality.of(context) == TextDirection.rtl
+      ? Padding(padding: const EdgeInsets.only(left: 6), child: icon)
+      : icon;
+
   Widget _badgeIcon({
     required IconData icon,
     required String count,
@@ -946,7 +953,7 @@ class _HomeScreenState extends State<HomeScreen>
     );
 
     final communityItem = PersistentBottomNavBarItem(
-      icon: const _CommunityFeatureIcon(filled: true),
+      icon: _besideWord(context, const _CommunityFeatureIcon(filled: true)),
       inactiveIcon: const _CommunityFeatureIcon(filled: false),
       title: context.tr(AppStrings.community),
       textStyle: TextStyle(
@@ -964,8 +971,9 @@ class _HomeScreenState extends State<HomeScreen>
       },
     );
     final inboxItem = PersistentBottomNavBarItem(
-      icon: const _InboxUnreadBadgeIcon(
-        icon: Icons.forum_rounded,
+      icon: _besideWord(
+        context,
+        const _InboxUnreadBadgeIcon(icon: Icons.forum_rounded),
       ),
       inactiveIcon: const _InboxUnreadBadgeIcon(
         icon: Icons.forum_outlined,
@@ -978,7 +986,10 @@ class _HomeScreenState extends State<HomeScreen>
       opacity: 0.99,
     );
     final notificationsItem = PersistentBottomNavBarItem(
-      icon: _badgeIcon(icon: Icons.notifications_outlined, count: unread),
+      icon: _besideWord(
+        context,
+        _badgeIcon(icon: Icons.notifications_outlined, count: unread),
+      ),
       inactiveIcon:
           _badgeIcon(icon: Icons.notifications_outlined, count: unread),
       title: context.tr(AppStrings.notification),
@@ -990,15 +1001,18 @@ class _HomeScreenState extends State<HomeScreen>
     );
     final profileItem = PersistentBottomNavBarItem(
       // Selected style7 pill shows avatar + "Profile" (matches mockup).
-      icon: CircleAvatar(
-        radius: 11.r,
-        backgroundColor: Colors.white.withOpacity(0.28),
-        child: Text(
-          _doctorInitials(),
-          style: TextStyle(
-            fontSize: 9.sp,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
+      icon: _besideWord(
+        context,
+        CircleAvatar(
+          radius: 11.r,
+          backgroundColor: Colors.white.withOpacity(0.28),
+          child: Text(
+            _doctorInitials(),
+            style: TextStyle(
+              fontSize: 9.sp,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
           ),
         ),
       ),
@@ -1031,7 +1045,7 @@ class _HomeScreenState extends State<HomeScreen>
 
     return [
       PersistentBottomNavBarItem(
-        icon: Icon(Icons.home_rounded, size: 22.sp),
+        icon: _besideWord(context, Icon(Icons.home_rounded, size: 22.sp)),
         title: context.tr(AppStrings.home),
         textStyle: titleStyle,
         activeColorPrimary: activeColor,
@@ -1040,7 +1054,7 @@ class _HomeScreenState extends State<HomeScreen>
         opacity: 0.99,
       ),
       PersistentBottomNavBarItem(
-        icon: Icon(Icons.groups_rounded, size: 22.sp),
+        icon: _besideWord(context, Icon(Icons.groups_rounded, size: 22.sp)),
         title: context.tr(AppStrings.patients),
         textStyle: titleStyle,
         activeColorPrimary: activeColor,

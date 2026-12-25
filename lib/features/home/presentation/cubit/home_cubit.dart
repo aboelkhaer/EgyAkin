@@ -267,6 +267,10 @@ class HomeCubit extends SafeCubit<HomeState> {
   /// Bumped when home "Resume drafts → View all" should open Patients tab
   /// with My patients filtered: final submit No (unfinished / drafts).
   final ValueNotifier<int> draftsFilterSignal = ValueNotifier(0);
+
+  /// The side menu asked for the Marked tab of Patients (true) or for the
+  /// page itself (false); null once the page has seen it.
+  final ValueNotifier<bool?> markedTabSignal = ValueNotifier(null);
   final GetHomeUsecase _getHomeUsecase;
   final UploadSyndicateCardUsecase _uploadSyndicateCardUsecase;
   final SignOutUsecase _signOutUsecase;

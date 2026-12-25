@@ -18,9 +18,10 @@ String doctorName({
   if (isVerifiedUserVar) {
     final body = lastCap.isEmpty ? firstCap : '$firstCap $lastCap';
     if (body.isEmpty) return '';
-    return body.startsWith('Dr.') || body.startsWith('Dr ')
+    return RegExp(r'^(Dr[. ]|د[. ])').hasMatch(body)
         ? body
-        : 'Dr. $body';
+        // "د." in Arabic, as on the pages that write it themselves.
+        : '${LocalizationService.instance.translate('Dr.')} $body';
   }
   if (lastCap.isEmpty) return firstCap;
   return '$firstCap $lastCap';

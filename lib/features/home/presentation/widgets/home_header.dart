@@ -101,7 +101,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                                             padding:
                                                 EdgeInsets.only(bottom: 2.h),
                                             child: Text(
-                                              '${_greeting(context)} ${_dateLabel(context)}',
+                                              '${_greeting(context)} · ${_dateLabel(context)}',
                                               style: TextStyle(
                                                 fontSize: 10.sp,
                                                 color: HomeLook.of(context)

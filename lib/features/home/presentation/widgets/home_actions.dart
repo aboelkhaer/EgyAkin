@@ -258,8 +258,9 @@ abstract final class HomeActions {
 
   /// Desktop sidebar: Patients as a full-content route next to the shell
   /// (same as Community / Chats / Profile — not a home-tab jump).
-  static void openDesktopPatients(HomeCubit cubit) {
+  static void openDesktopPatients(HomeCubit cubit, {bool marked = false}) {
     if (cubit.hideClinicalTabs) return;
+    cubit.markedTabSignal.value = marked;
     openDesktopFullscreen(
       routeName: AppRoutes.patients,
       arguments: AppRoutesArgs.patientsRouteArgs(
