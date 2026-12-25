@@ -40,7 +40,7 @@
             {
                 "type": "missing_required",
                 "label": "Cases with required questions left empty",
-                "label_ar": "حالات بها أسئلة مطلوبة فارغة",
+                "label_ar": "حالات بها إجابات مطلوبة ناقصة",
                 "count": 8,
                 "first": {
                     "patient_id": 1188,

@@ -64,7 +64,7 @@ void main() {
       [c.id, c.stage, c.questionsCount, c.players],
       [3, ChallengeStage.ready, 5, 18],
     );
-    expect(c.titleFor('ar'), 'القصور الكلوي الحاد: التعريف والمراحل');
+    expect(c.titleFor('ar'), 'إصابة الكلى الحادة: التعريف والمراحل');
     expect(c.titleFor('en'), 'AKI: definition and stages');
     expect(c.endsAt, DateTime.parse('2027-02-13T00:00:00+02:00'));
     expect(c.isOver(DateTime.utc(2027, 2, 12, 21, 59)), isFalse);

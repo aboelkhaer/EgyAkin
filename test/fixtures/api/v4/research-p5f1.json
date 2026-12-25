@@ -13,7 +13,7 @@
         "visibility": "open",
         "starts_at": "2026-12-01",
         "ends_at": "2026-12-31",
-        "classification": {"key": "aki", "name": "AKI", "name_ar": "الفشل الكلوي الحاد"},
+        "classification": {"key": "aki", "name": "AKI", "name_ar": "إصابة الكلى الحادة"},
         "target_n": 500,
         "extra_questions_count": 3,
         "joined": false

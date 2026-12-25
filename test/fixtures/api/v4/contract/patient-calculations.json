@@ -4,7 +4,7 @@
         {
             "key": "aki_stage_kdigo_cr",
             "name": "AKI stage (KDIGO, creatinine)",
-            "name_ar": "مرحلة الفشل الكلوي الحاد (KDIGO)",
+            "name_ar": "مرحلة إصابة الكلى الحادة (KDIGO)",
             "question_id": null,
             "section_id": null,
             "applies": true,

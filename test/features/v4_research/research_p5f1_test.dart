@@ -155,7 +155,7 @@ void main() {
       expect(studies, hasLength(3));
       final aki = studies.first;
       expect(aki.badge, 'AKI-Dec');
-      expect(aki.registryFor('ar'), 'الفشل الكلوي الحاد');
+      expect(aki.registryFor('ar'), 'إصابة الكلى الحادة');
       expect(aki.targetN, 500);
       expect(aki.extraQuestions, 3);
       expect(aki.joined, isFalse);

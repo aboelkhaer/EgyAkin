@@ -91,7 +91,7 @@ void main() {
     expect(list.map((c) => c.key), ['aki_stage_kdigo_cr', 'kfre_4v', 'map']);
     final aki = list.first;
     expect(aki.questionId, isNull);
-    expect(aki.nameFor('ar'), 'مرحلة الفشل الكلوي الحاد (KDIGO)');
+    expect(aki.nameFor('ar'), 'مرحلة إصابة الكلى الحادة (KDIGO)');
     expect(aki.value.calculable, isTrue);
     final lines = {for (final d in aki.value.detailLines) d.label: d.value};
     expect(lines['Baseline creatinine'], '1');
