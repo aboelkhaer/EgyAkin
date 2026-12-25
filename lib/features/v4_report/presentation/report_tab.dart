@@ -538,7 +538,7 @@ class _CreateCard extends StatelessWidget {
                 ReportAudience.doctor =>
                   'The whole file: answers, labs, medicines and calculations.',
                 ReportAudience.patient =>
-                  'One short page: the latest labs, the medicines and the next visit.',
+                  'A short one: the latest labs, the medicines and the next visit.',
               }),
               key: const ValueKey('report-audience-hint'),
               style: type.small.copyWith(color: c.muted),
