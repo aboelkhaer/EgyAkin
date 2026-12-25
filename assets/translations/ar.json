@@ -3403,5 +3403,11 @@
   "Save and leave": "حفظ ومغادرة",
   "Leave without saving": "مغادرة دون حفظ",
   "If you leave without saving, they are lost.": "إذا غادرت دون حفظ فستضيع.",
-  "They stay here until you close the file.": "تبقى هنا حتى تغلق الملف."
+  "They stay here until you close the file.": "تبقى هنا حتى تغلق الملف.",
+  "1 value was not accepted": "قيمة واحدة لم تُقبل",
+  "{n} values were not accepted": "{n} قيمة لم تُقبل",
+  "Keep the rest here to review later, or save what you accepted and delete the rest.": "احتفظ بالباقي هنا لتراجعه لاحقًا، أو احفظ ما قبلته واحذف الباقي.",
+  "Keep the rest for later": "احتفظ بالباقي لوقت لاحق",
+  "Back to the review": "العودة إلى المراجعة",
+  "Delete the rest": "احذف الباقي"
 }

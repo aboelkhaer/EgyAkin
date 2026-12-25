@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/services/kept_form.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/ai_draft_api.dart';
 import '../data/pending_ai_draft.dart';
@@ -71,6 +72,18 @@ class AiReviewState {
 
   /// Accepted items the server did not write.
   final List<AiNotSaved> notSaved;
+
+  /// Values and medicines nobody accepted or left out: Apply loses them
+  /// unless they are kept.
+  int get restCount {
+    final d = draft;
+    if (d == null) return 0;
+    return d.items
+            .where((i) => i.state != AiItemState.duplicate)
+            .where((i) => !accepted.contains(i.id) && !skipped.contains(i.id))
+            .length +
+        d.medications.where((m) => !medications.contains(m.id)).length;
+  }
 
   int get acceptedCount => accepted.length + medications.length;
 
@@ -148,6 +161,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
     PendingAiDraftStore? store,
     this.pollEvery = const Duration(seconds: 3),
     this.track = _noTrack,
+    this.keepAs,
     DateTime Function()? now,
   }) : _store = store ?? MemoryPendingAiDraftStore(),
        _now = now ?? DateTime.now,
@@ -159,6 +173,11 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
   final Duration pollEvery;
   final AiTrack track;
   final DateTime Function() _now;
+
+  /// Where the ticks and corrections of a draft wait while the review is
+  /// closed; null keeps nothing.
+  final KeptForm Function(String draftId)? keepAs;
+  KeptForm? _kept;
   Timer? _poll;
   String? _requested;
 
@@ -211,8 +230,75 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
     }
     // Nothing in it to come back for: the file stops asking for a review.
     if (d.isEmpty && d.keptFiles.isEmpty) unawaited(_store.clear(patientId));
-    emit(state.copyWith(phase: AiReviewPhase.ready, draft: d));
+    unawaited(_bringBack(d));
   }
+
+  /// Shows [d] with what the doctor had ticked and typed before leaving it.
+  Future<void> _bringBack(AiDraft d) async {
+    final kept = _kept ??= keepAs?.call(d.id);
+    final was = await kept?.read();
+    if (isClosed) return;
+    final items = {for (final i in d.items) i.id};
+    final medicines = {for (final m in d.medications) m.id};
+    Set<String> ids(String name, Set<String> known) => {
+      if (was?[name] case final List<dynamic> list)
+        for (final id in list)
+          if (known.contains(id)) '$id',
+    };
+    Map<String, T> values<T>(
+      String name,
+      Set<String> known,
+      T? Function(Object? raw) read,
+    ) => {
+      if (was?[name] case final Map<dynamic, dynamic> map)
+        for (final e in map.entries)
+          if (known.contains(e.key)) '${e.key}': ?read(e.value),
+    };
+    DateTime? date(Object? raw) => DateTime.tryParse('$raw');
+    emit(
+      state.copyWith(
+        phase: AiReviewPhase.ready,
+        draft: d,
+        accepted: ids('accepted', items),
+        edited: values('edited', items, AiEdit.fromJson),
+        dates: values('dates', items, date),
+        timed: ids('timed', items),
+        skipped: ids('skipped', items),
+        medications: ids('medications', medicines),
+        stopDates: values('stop_dates', medicines, date),
+      ),
+    );
+  }
+
+  @override
+  void onChange(Change<AiReviewState> change) {
+    super.onChange(change);
+    final was = change.currentState;
+    final now = change.nextState;
+    if (was.phase != AiReviewPhase.ready || now.phase != AiReviewPhase.ready) {
+      return;
+    }
+    if (now.applying || was.applying) return;
+    _kept?.write(_toKeep(now));
+  }
+
+  /// Dates are written as the doctor picked them, with no time zone.
+  static Map<String, dynamic> _toKeep(AiReviewState s) => {
+    if (s.accepted.isNotEmpty) 'accepted': s.accepted.toList(),
+    if (s.edited.isNotEmpty)
+      'edited': {for (final e in s.edited.entries) e.key: e.value.toJson()},
+    if (s.dates.isNotEmpty)
+      'dates': {
+        for (final e in s.dates.entries) e.key: e.value.toIso8601String(),
+      },
+    if (s.timed.isNotEmpty) 'timed': s.timed.toList(),
+    if (s.skipped.isNotEmpty) 'skipped': s.skipped.toList(),
+    if (s.medications.isNotEmpty) 'medications': s.medications.toList(),
+    if (s.stopDates.isNotEmpty)
+      'stop_dates': {
+        for (final e in s.stopDates.entries) e.key: e.value.toIso8601String(),
+      },
+  };
 
   /// Retry after a failed load.
   Future<void> retry() async {
@@ -374,8 +460,9 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
     emit(state.copyWith(medications: next));
   }
 
-  /// Writes what was accepted; false when it failed (nothing changed).
-  Future<bool> apply() async {
+  /// Writes what was accepted; false when it failed (nothing changed). With
+  /// [keepRest] the draft stays with the values that were not accepted.
+  Future<bool> apply({bool keepRest = false}) async {
     final d = state.draft;
     if (d == null || state.applying || !state.canApply) return false;
     emit(state.copyWith(applying: true, problem: AiReviewProblem.none));
@@ -409,11 +496,19 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
       },
       // The files were sent to be kept (save_files); keep them all.
       files: d.keptFiles,
+      keepRest: keepRest && state.restCount > 0,
     );
     try {
       final result = await _api.apply(patientId, d.id, decision);
       final notSaved = result.notSaved(d, decision);
-      await _store.clear(patientId);
+      if (decision.keepRest) {
+        final rest = state.copyWith(accepted: const {}, medications: const {});
+        _kept?.write(_toKeep(rest));
+        await _kept?.flush();
+      } else {
+        await _store.clear(patientId);
+        await _kept?.remove();
+      }
       final conflicts = d.items
           .where((i) => i.state == AiItemState.conflict)
           .where((i) => accepted.contains(i.id))
@@ -423,6 +518,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
         'edited': decision.edited.length,
         'conflicts_taken': conflicts,
         if (notSaved.isNotEmpty) 'not_saved': notSaved.length,
+        if (decision.keepRest) 'kept': state.restCount,
       });
       if (!isClosed) {
         emit(
@@ -472,6 +568,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
     final d = state.draft;
     _poll?.cancel();
     await _store.clear(patientId);
+    await _kept?.remove();
     if (d != null) {
       try {
         await _api.discard(patientId, d.id);
@@ -486,6 +583,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
   @override
   Future<void> close() {
     _poll?.cancel();
+    unawaited(_kept?.flush());
     return super.close();
   }
 }

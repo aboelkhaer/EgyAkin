@@ -62,7 +62,8 @@ abstract class AiDraftApi {
 
   Future<AiDraft> draft(String patientId, String draftId);
 
-  /// Closes the draft: what was left out can only be entered by hand.
+  /// Closes the draft: what was left out can only be entered by hand, unless
+  /// [AiDraftDecision.keepRest].
   Future<AiApplyResult> apply(
     String patientId,
     String draftId,

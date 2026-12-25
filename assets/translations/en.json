@@ -3403,5 +3403,11 @@
   "Save and leave": "Save and leave",
   "Leave without saving": "Leave without saving",
   "If you leave without saving, they are lost.": "If you leave without saving, they are lost.",
-  "They stay here until you close the file.": "They stay here until you close the file."
+  "They stay here until you close the file.": "They stay here until you close the file.",
+  "1 value was not accepted": "1 value was not accepted",
+  "{n} values were not accepted": "{n} values were not accepted",
+  "Keep the rest here to review later, or save what you accepted and delete the rest.": "Keep the rest here to review later, or save what you accepted and delete the rest.",
+  "Keep the rest for later": "Keep the rest for later",
+  "Back to the review": "Back to the review",
+  "Delete the rest": "Delete the rest"
 }

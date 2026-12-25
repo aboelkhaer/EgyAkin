@@ -51,6 +51,7 @@ Future<NLLeave?> askNLLeave(
   required String save,
   required String stay,
   required String leave,
+  IconData leaveIcon = Icons.logout_rounded,
 }) => _ask(
   context,
   title: title,
@@ -64,7 +65,7 @@ Future<NLLeave?> askNLLeave(
     icon: Icons.check_rounded,
   ),
   second: _no(stay, Icons.edit_outlined),
-  third: _yes(leave, Icons.logout_rounded),
+  third: _yes(leave, leaveIcon),
 );
 
 typedef _Way = ({NLLeave answer, Key key, String label, IconData icon});

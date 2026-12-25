@@ -2,6 +2,7 @@ import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../../../app/services/kept_form.dart';
 import '../data/ai_activity.dart';
 import '../data/ai_draft_api.dart';
 import '../data/ai_inputs.dart';
@@ -150,8 +151,13 @@ class AiEntry {
         builder: (page) => NewLookTheme(
           child: BlocProvider(
             create: (_) =>
-                AiDraftReviewCubit(api, patientId, store: store, track: track)
-                  ..open(draft: draft, draftId: draftId),
+                AiDraftReviewCubit(
+                  api,
+                  patientId,
+                  store: store,
+                  track: track,
+                  keepAs: (id) => KeptForm('ai-review:$patientId:$id'),
+                )..open(draft: draft, draftId: draftId),
             child: Builder(
               builder: (review) => AiDraftReviewPage(
                 onStartAgain: () {

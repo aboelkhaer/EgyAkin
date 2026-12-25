@@ -685,7 +685,9 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                     label: context
                         .tr('Apply {count} accepted')
                         .replaceAll('{count}', '${s.acceptedCount}'),
-                    onPressed: s.acceptedCount == 0 ? null : cubit.apply,
+                    onPressed: s.acceptedCount == 0
+                        ? null
+                        : () => _apply(context, cubit),
                   ),
                 ),
               ],
@@ -752,8 +754,8 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
   }
 }
 
-/// After Apply: what the doctor accepted and the server did not write. The
-/// draft is closed, so it can only be entered by hand.
+/// After Apply: what the doctor accepted and the server did not write. It is
+/// entered by hand.
 class _NotSavedList extends StatelessWidget {
   const _NotSavedList({required this.items, this.onGoToField});
 
@@ -1363,6 +1365,32 @@ class _Choice extends StatelessWidget {
 
 /// Reading the pages again takes time and an AI use, so one press is not
 /// enough to lose the draft.
+/// Apply; asks first what becomes of the values that were not accepted.
+Future<void> _apply(BuildContext context, AiDraftReviewCubit cubit) async {
+  final rest = cubit.state.restCount;
+  if (rest == 0) {
+    await cubit.apply();
+    return;
+  }
+  final answer = await askNLLeave(
+    context,
+    title: rest == 1
+        ? context.tr('1 value was not accepted')
+        : context
+              .tr('{n} values were not accepted')
+              .replaceAll('{n}', '$rest'),
+    message: context.tr(
+      'Keep the rest here to review later, or save what you accepted and delete the rest.',
+    ),
+    save: context.tr('Keep the rest for later'),
+    stay: context.tr('Back to the review'),
+    leave: context.tr('Delete the rest'),
+    leaveIcon: Icons.delete_outline_rounded,
+  );
+  if (cubit.isClosed || answer == null || answer == NLLeave.stay) return;
+  await cubit.apply(keepRest: answer == NLLeave.save);
+}
+
 Future<void> _askDiscard(
   BuildContext context,
   AiDraftReviewCubit cubit,

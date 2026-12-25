@@ -144,6 +144,16 @@ class AiEdit {
 
   String get text => other ?? AiDraftItem._plain(value);
 
+  /// Back from what [toJson] gave.
+  static AiEdit? fromJson(Object? raw) => switch (raw) {
+    null => null,
+    {'value': final Object value, 'other': final String other} => AiEdit(
+      value,
+      other: other,
+    ),
+    _ => AiEdit(raw),
+  };
+
   /// What `edited` takes for an answer.
   Object toJson() => other == null ? value : {'value': value, 'other': other};
 }
@@ -556,6 +566,7 @@ class AiDraft {
     this.sections = const [],
     this.medications = const [],
     this.warnings = const [],
+    this.savedFiles = const {},
   });
 
   /// A photo or PDF was not read to its end: rows at its end are missing.
@@ -597,8 +608,13 @@ class AiDraft {
   bool get foundNothing =>
       status == AiDraftStatus.ready && medications.isEmpty && items.isEmpty;
 
+  /// Of [files], those an earlier Apply already put on the patient.
+  final Set<String> savedFiles;
+
   /// The photos and PDFs the doctor asked to keep on the patient.
-  Set<String> get keptFiles => {for (final f in files) ?f.id};
+  Set<String> get keptFiles => {
+    for (final f in files) ?f.id,
+  }.difference(savedFiles);
 
   bool get isSpoken => inputType == 'audio' || inputType == 'guided';
 
@@ -646,6 +662,9 @@ class AiDraft {
                 .toList()
           : const [],
       warnings: _codes(d['warnings']),
+      savedFiles: d['applied'] is Map
+          ? _codes(d['applied']['files']).toSet()
+          : const {},
     );
   }
 }
@@ -743,6 +762,7 @@ class AiDraftDecision {
     this.stopDates = const {},
     this.replace = const {},
     this.files = const {},
+    this.keepRest = false,
   });
 
   /// Item ids: a question id, or a reading key ("71.0").
@@ -768,6 +788,9 @@ class AiDraftDecision {
 
   /// Draft file ids to keep on the patient.
   final Set<String> files;
+
+  /// What was not accepted stays in the draft, for another day.
+  final bool keepRest;
 
   static Object _qid(String itemId) {
     final q = itemId.split('.').first;
@@ -804,6 +827,7 @@ class AiDraftDecision {
         for (final e in stopDates.entries) e.key: dayText(e.value),
       },
     'accepted_files': files.toList(),
+    if (keepRest) 'keep_rest': true,
   };
 
   static String _hour(DateTime d) =>
