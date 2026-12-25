@@ -26,10 +26,14 @@ class AddPatientV4Screen extends StatelessWidget {
     this.pickConsentPhoto,
     this.pickCenter,
     this.notice,
+    this.onKeep,
   });
 
   /// Shown above the steps, e.g. the data assistant banner.
   final Widget? notice;
+
+  /// Keeps what is typed as a draft on this device.
+  final Future<void> Function()? onKeep;
 
   /// The new file's id.
   final ValueChanged<String> onCreated;
@@ -65,7 +69,7 @@ class AddPatientV4Screen extends StatelessWidget {
       builder: (context, state) {
         final wide = MediaQuery.sizeOf(context).width >= wideWidth;
         final cubit = context.read<AddPatientV4Cubit>();
-        final steps = [
+        final steps = <Widget>[
           _IdentityStep(onOpenExisting: (id) => _openExisting(context, id)),
           const _RegistriesStep(),
           _ConsentStep(
@@ -73,7 +77,12 @@ class AddPatientV4Screen extends StatelessWidget {
             pickConsentPhoto: pickConsentPhoto,
             pickCenter: pickCenter,
           ),
-        ];
+        ].map(
+          (step) => KeyedSubtree(
+            key: ValueKey('add-draft-${step.runtimeType}-${state.restored}'),
+            child: step,
+          ),
+        ).toList();
         final titles = [
           context.tr('Patient'),
           context.tr('Registries'),
@@ -86,8 +95,13 @@ class AddPatientV4Screen extends StatelessWidget {
         Widget guarded(Widget page) => LeaveGuard(
           unsaved: state.hasTyped,
           message: context.tr(
-            'This patient is not saved yet. If you leave now, what you typed is lost.',
+            onKeep == null
+                ? 'This patient is not saved yet. If you leave now, what you typed is lost.'
+                : kIsWeb
+                ? 'This patient is not saved yet. A draft stays here until you close this browser tab, without the consent photo.'
+                : 'This patient is not saved yet. A draft stays on this phone for 7 days, without the consent photo.',
           ),
+          onKeep: onKeep,
           onBack: () {
             if (wide || cubit.state.step.index == 0) return false;
             cubit.back();

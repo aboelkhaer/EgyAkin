@@ -3418,5 +3418,13 @@
   "What you wrote here is not sent.": "ما كتبته هنا لم يُرسل.",
   "The group is not made yet.": "لم تُنشأ المجموعة بعد.",
   "Nothing was sent to the doctors you chose.": "لم يُرسل شيء إلى الأطباء الذين اخترتهم.",
-  "The changes you made are lost.": "ستضيع التغييرات التي أجريتها."
+  "The changes you made are lost.": "ستضيع التغييرات التي أجريتها.",
+  "Question {n} of {total}, {answered} answered": "السؤال {n} من {total}، وأجبت عن {answered}",
+  "Time: {time}": "الوقت: {time}",
+  "Keep as draft": "احتفظ بها كمسودة",
+  "This patient is not saved yet. A draft stays here until you close this browser tab, without the consent photo.": "المريض لم يُحفظ بعد. المسودة تبقى هنا حتى تغلق هذه الصفحة من المتصفح، بدون صورة الموافقة.",
+  "This patient is not saved yet. A draft stays on this phone for 7 days, without the consent photo.": "المريض لم يُحفظ بعد. المسودة تبقى على هذا الهاتف 7 أيام، بدون صورة الموافقة.",
+  "What was typed for this patient is lost.": "ما كُتب لهذا المريض يضيع.",
+  "Patients kept as drafts": "مرضى محفوظون كمسودات",
+  "No name yet": "بدون اسم بعد"
 }

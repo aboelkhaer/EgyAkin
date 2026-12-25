@@ -47,12 +47,15 @@ Future<bool> askToSaveAndLeave(
   required String message,
   required Future<bool> Function() save,
   VoidCallback? onLeave,
+  String? saveLabel,
+  IconData saveIcon = Icons.check_rounded,
 }) async {
   final answer = await askNLLeave(
     context,
     title: context.tr('Leave without saving?'),
     message: message,
-    save: context.tr('Save and leave'),
+    save: saveLabel ?? context.tr('Save and leave'),
+    saveIcon: saveIcon,
     stay: context.tr('Keep editing'),
     leave: context.tr('Leave without saving'),
   );

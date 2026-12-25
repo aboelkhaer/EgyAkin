@@ -111,6 +111,7 @@ class AddPatientV4State {
     this.fromId = const {},
     this.idFills = 0,
     this.country = egypt,
+    this.restored = 0,
   });
 
   static const egypt = DictionaryItem(
@@ -200,6 +201,10 @@ class AddPatientV4State {
 
   /// The patient's country, where the ID says none ([asksCountry]).
   final DictionaryItem? country;
+
+  /// Grows when a draft is brought back: the text boxes are then made again,
+  /// since each keeps its first value.
+  final int restored;
 
   /// A national ID says its country; a passport, a phone and no ID do not.
   bool get asksCountry =>
@@ -379,6 +384,7 @@ class AddPatientV4State {
     Set<String>? fromId,
     int? idFills,
     DictionaryItem? Function()? country,
+    int? restored,
   }) => AddPatientV4State(
     step: step ?? this.step,
     types: types ?? this.types,
@@ -422,6 +428,7 @@ class AddPatientV4State {
     fromId: fromId ?? this.fromId,
     idFills: idFills ?? this.idFills,
     country: country == null ? this.country : country(),
+    restored: restored ?? this.restored,
   );
 }
 
@@ -531,6 +538,8 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           treeFailed: false,
         ),
       );
+      // A draft brought back before the list came.
+      if (_picked.isNotEmpty) _applyPicked();
     } catch (_) {
       if (!isClosed) emit(state.copyWith(treeFailed: true));
     }
@@ -569,6 +578,106 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
             : null,
       ),
     );
+  }
+
+  // Draft
+
+  /// This patient's own id, also the name of its draft on the device.
+  String get clientId => _clientId;
+
+  /// What the doctor typed and chose, to go on with later. A photo is a
+  /// passing file of the phone, so it is picked again.
+  Map<String, dynamic> toDraft() => {
+    'client_id': _clientId,
+    'type': state.typeKey,
+    'id': state.idValue,
+    'no_id': state.noId,
+    'phone': state.phone,
+    'name': state.name,
+    'age': state.age,
+    'in_months': state.ageInMonths,
+    'born': state.born?.toIso8601String(),
+    'gender': state.gender,
+    'from_id': state.fromId.toList(),
+    'department': state.department,
+    'department_other': state.departmentOther,
+    'picked': _picked.toList(),
+    'consent': state.consent?.name,
+    'guardian_name': state.guardianName,
+    'guardian_relation': state.guardianRelation,
+    if (state.centers.where((c) => c.id == state.centerId).firstOrNull
+        case final center?)
+      'center': {
+        'id': center.id,
+        'name': center.name,
+        'name_ar': center.nameAr,
+        'governorate': center.governorate,
+        'city': center.city,
+        'verified': center.verified,
+      },
+    if (state.country case final country?)
+      'country': {
+        'code': country.code,
+        'label': country.label,
+        'label_ar': country.labelAr,
+      },
+  };
+
+  /// Puts a draft of [toDraft] back; the ID is searched again.
+  void bringBack(Map<String, dynamic> draft) {
+    String text(String key) => draft[key]?.toString() ?? '';
+    Set<String> keys(String key) => {
+      if (draft[key] case final List<dynamic> list)
+        for (final k in list) '$k',
+    };
+    if (text('client_id').isNotEmpty) _clientId = text('client_id');
+    _picked
+      ..clear()
+      ..addAll(keys('picked'));
+    final center = Center.fromJson(draft['center']);
+    final type = text('type');
+    emit(
+      state.copyWith(
+        step: AddPatientV4Step.identity,
+        typeKey: state.types.any((t) => t.key == type) ? type : null,
+        idValue: text('id'),
+        noId: draft['no_id'] == true,
+        lookup: LookupStatus.idle,
+        card: () => null,
+        phone: text('phone'),
+        phoneShared: false,
+        name: text('name'),
+        age: text('age'),
+        ageInMonths: draft['in_months'] == true,
+        born: () => DateTime.tryParse(text('born')),
+        gender: () => draft['gender'] as String?,
+        fromId: keys('from_id'),
+        department: text('department'),
+        departmentOther: draft['department_other'] == true,
+        selected: {..._picked},
+        implied: const {},
+        consent: () => ConsentMethod.values.asNameMap()[text('consent')],
+        guardianName: text('guardian_name'),
+        guardianRelation: text('guardian_relation'),
+        centers: center == null
+            ? null
+            : [
+                center,
+                for (final c in state.centers)
+                  if (c.id != center.id) c,
+              ],
+        centerId: center == null ? null : () => center.id,
+        country: () => DictionaryItem.fromJson(draft['country']),
+        remembered: const {},
+        errors: const {},
+        message: () => null,
+        restored: state.restored + 1,
+      ),
+    );
+    if (state.tree.isNotEmpty) _applyPicked();
+    if (!state.noId && state.type.isComplete(state.idValue)) {
+      unawaited(_lookupId(state.type, state.idValue));
+    }
   }
 
   // Step 1
@@ -851,6 +960,10 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       }
       _picked.add(key);
     }
+    _applyPicked();
+  }
+
+  void _applyPicked() {
     final implied = _impliedByPicked();
     // A stage picked before dialysis was ticked waits behind G5D, and is back
     // when dialysis is taken off.

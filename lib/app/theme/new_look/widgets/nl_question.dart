@@ -52,6 +52,7 @@ Future<NLLeave?> askNLLeave(
   required String stay,
   required String leave,
   IconData leaveIcon = Icons.logout_rounded,
+  IconData saveIcon = Icons.check_rounded,
 }) => _ask(
   context,
   title: title,
@@ -62,7 +63,7 @@ Future<NLLeave?> askNLLeave(
     answer: NLLeave.save,
     key: const ValueKey('nl-question-save'),
     label: save,
-    icon: Icons.check_rounded,
+    icon: saveIcon,
   ),
   second: _no(stay, Icons.edit_outlined),
   third: _yes(leave, leaveIcon),

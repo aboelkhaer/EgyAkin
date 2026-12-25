@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/services/kept_form.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +17,7 @@ import '../../v4_research/presentation/training_page.dart';
 import 'add_patient_v4_cubit.dart';
 import 'add_patient_v4_screen.dart';
 import 'find_patient_screen.dart';
+import 'patient_drafts.dart';
 
 /// [AddPatientApi] over the v4 patient API.
 class PatientApiAddPatient implements AddPatientApi {
@@ -163,6 +165,7 @@ class AddPatientV4Page extends StatelessWidget {
         onCreated: (id) {
           final cubit = context.read<AddPatientV4Cubit>();
           final s = cubit.state;
+          unawaited(KeptForm(patientDraftScope(cubit.clientId)).remove());
           unawaited(
             RememberedAnswers(sl<SharedPreferences>()).remember(doctorId, {
               RememberedAnswers.centerId: s.centerId,
@@ -188,9 +191,15 @@ class AddPatientV4Page extends StatelessWidget {
           openFile(id);
         },
         onOpenExisting: openFile,
-        notice: centersApi != null || sl.isRegistered<CentersApi>()
-            ? AssistantBanner(api: centersApi ?? sl<CentersApi>())
-            : null,
+        notice: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const PatientDraftsNotice(),
+            if (centersApi != null || sl.isRegistered<CentersApi>())
+              AssistantBanner(api: centersApi ?? sl<CentersApi>()),
+          ],
+        ),
+        onKeep: () => keepPatientDraft(context.read<AddPatientV4Cubit>()),
         onPrintConsent: () => launchUrl(
           Uri.parse(PatientApiV4.consentFormUrl),
           mode: LaunchMode.externalApplication,

@@ -18,6 +18,7 @@ class LeaveGuard extends StatefulWidget {
     required this.child,
     this.title,
     this.onBack,
+    this.onKeep,
   });
 
   final bool unsaved;
@@ -32,6 +33,9 @@ class LeaveGuard extends StatefulWidget {
   /// Takes the back press itself, for example to go one step back. Returns
   /// false to leave it to the question.
   final bool Function()? onBack;
+
+  /// Keeps the work on this device: the question then offers "Keep as draft".
+  final Future<void> Function()? onKeep;
 
   @override
   State<LeaveGuard> createState() => _LeaveGuardState();
@@ -74,8 +78,26 @@ class _LeaveGuardState extends State<LeaveGuard> {
     }
   }
 
-  Future<bool> _confirm() => 
-      askToLeave(context, title: widget.title, message: widget.message);
+  Future<bool> _confirm() {
+    final keep = widget.onKeep;
+    if (keep == null) {
+      return askToLeave(
+        context,
+        title: widget.title,
+        message: widget.message,
+      );
+    }
+    return askToSaveAndLeave(
+      context,
+      message: widget.message,
+      saveLabel: context.tr('Keep as draft'),
+      saveIcon: Icons.bookmark_add_outlined,
+      save: () async {
+        await keep();
+        return true;
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) => PopScope<Object?>(

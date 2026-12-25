@@ -3418,5 +3418,13 @@
   "What you wrote here is not sent.": "What you wrote here is not sent.",
   "The group is not made yet.": "The group is not made yet.",
   "Nothing was sent to the doctors you chose.": "Nothing was sent to the doctors you chose.",
-  "The changes you made are lost.": "The changes you made are lost."
+  "The changes you made are lost.": "The changes you made are lost.",
+  "Question {n} of {total}, {answered} answered": "Question {n} of {total}, {answered} answered",
+  "Time: {time}": "Time: {time}",
+  "Keep as draft": "Keep as draft",
+  "This patient is not saved yet. A draft stays here until you close this browser tab, without the consent photo.": "This patient is not saved yet. A draft stays here until you close this browser tab, without the consent photo.",
+  "This patient is not saved yet. A draft stays on this phone for 7 days, without the consent photo.": "This patient is not saved yet. A draft stays on this phone for 7 days, without the consent photo.",
+  "What was typed for this patient is lost.": "What was typed for this patient is lost.",
+  "Patients kept as drafts": "Patients kept as drafts",
+  "No name yet": "No name yet"
 }
