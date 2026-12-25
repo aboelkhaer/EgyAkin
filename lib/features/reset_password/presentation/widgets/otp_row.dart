@@ -1,10 +1,34 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
+import 'package:egy_akin/features/v4_form/domain/number_normalizer.dart';
+
 import '../../../../exports.dart';
 
 /// Invisible marker so soft-keyboard backspace still fires [onChanged]
 /// when the OTP box looks empty.
 const String _otpMarker = '\u200b';
+
+/// Digits only, Arabic ones as 0–9, with the marker kept.
+class _CodeDigits extends TextInputFormatter {
+  const _CodeDigits();
+
+  static final _other = RegExp('[^0-9$_otpMarker]');
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = NumberNormalizer.latinDigits(
+      newValue.text,
+    ).replaceAll(_other, '');
+    if (text == newValue.text) return newValue;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+}
 
 class OTPRow extends StatefulWidget {
   final Key formKey;
@@ -25,6 +49,9 @@ class OTPRow extends StatefulWidget {
   /// focus and backspace behave the same either way.
   final bool newLook;
 
+  /// The fourth digit is in, or Enter was pressed.
+  final VoidCallback? onDone;
+
   const OTPRow({
     super.key,
     required this.formKey,
@@ -41,6 +68,7 @@ class OTPRow extends StatefulWidget {
     required this.thirdOTPValidator,
     required this.fourthOTPValidator,
     this.newLook = false,
+    this.onDone,
   });
 
   @override
@@ -138,6 +166,11 @@ class _OTPRowState extends State<OTPRow> {
       return;
     }
 
+    if (cleaned.length >= 4) {
+      _fill(cleaned.substring(cleaned.length - 4));
+      return;
+    }
+
     final digit = cleaned.substring(cleaned.length - 1);
     _setMarked(controller, digit: digit);
     onChanged(digit);
@@ -146,7 +179,39 @@ class _OTPRowState extends State<OTPRow> {
     } else {
       // Last OTP field filled — dismiss keyboard.
       FocusManager.instance.primaryFocus?.unfocus();
+      _done();
     }
+  }
+
+  /// A pasted or suggested code: one digit in each box.
+  void _fill(String code) {
+    for (final (i, (controller, onChanged)) in [
+      (_pin1Controller, widget.firstOTPOnChanged),
+      (_pin2Controller, widget.secondOTPOnChanged),
+      (_pin3Controller, widget.thirdOTPOnChanged),
+      (_pin4Controller, widget.fourthOTPOnChanged),
+    ].indexed) {
+      _setMarked(controller, digit: code[i]);
+      onChanged(code[i]);
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    _done();
+  }
+
+  /// Once the page has drawn the last digit, and only with all four in.
+  void _done() {
+    final done = widget.onDone;
+    if (done == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final full = [
+        _pin1Controller,
+        _pin2Controller,
+        _pin3Controller,
+        _pin4Controller,
+      ].every((c) => _digitOf(c.text).isNotEmpty);
+      if (full) done();
+    });
   }
 
   String? _wrapValidator(String? Function(String?) validator, String? value) {
@@ -304,12 +369,11 @@ class _OTPRowState extends State<OTPRow> {
         onChanged: onChanged,
         validator: (value) => _wrapValidator(validator, value),
         textAlign: TextAlign.center,
-        // Marker + digit.
-        maxLength: 2,
+        // A longer text is a pasted code.
+        maxLength: null,
         style: Theme.of(context).textTheme.titleLarge,
         inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[\d\u200b]')),
-          LengthLimitingTextInputFormatter(2),
+          const _CodeDigits(),
         ],
       ),
     );
@@ -338,7 +402,8 @@ class _OTPRowState extends State<OTPRow> {
         keyboardType: TextInputType.number,
         textInputAction: textInputAction,
         textAlign: TextAlign.center,
-        maxLength: 2,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        onFieldSubmitted: (_) => _done(),
         cursorColor: c.accent,
         style: const TextStyle(
           fontFamily: NewLookFonts.mono,
@@ -347,8 +412,7 @@ class _OTPRowState extends State<OTPRow> {
           height: 1.2,
         ).copyWith(color: c.text),
         inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[\d\u200b]')),
-          LengthLimitingTextInputFormatter(2),
+          const _CodeDigits(),
         ],
         onChanged: onChanged,
         validator: (value) => _wrapValidator(validator, value),

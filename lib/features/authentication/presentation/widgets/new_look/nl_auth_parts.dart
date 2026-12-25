@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/services/native_theme_sync.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -232,7 +233,10 @@ class NLSocialButtons extends StatelessWidget {
           minHeight: 0,
           fontSize: context.nlType.small.fontSize ?? 14,
           onTap: () => launchURL(
-            url: 'https://egyakin.com/policy',
+            url: WebsiteLinks.url(
+              WebsiteLinks.policy,
+              languageCode: context.currentLocale?.languageCode,
+            ),
             onError: (error) => showErrorDialog(context, error),
           ),
         ),

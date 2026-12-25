@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -138,9 +139,10 @@ class _NLCaseSheetCardState extends State<NLCaseSheetCard>
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    final arabic = context.currentLocale?.languageCode == 'ar';
     const mono = TextStyle(
       fontFamily: NewLookFonts.mono,
-      fontFamilyFallback: [NewLookFonts.sans],
+      fontFamilyFallback: [NewLookFonts.sans, NewLookFonts.arabic],
       fontWeight: FontWeight.w500,
     );
     return Transform.rotate(
@@ -174,15 +176,15 @@ class _NLCaseSheetCardState extends State<NLCaseSheetCard>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('CASE SHEET · AKI',
+                      Text(context.tr('CASE SHEET · AKI'),
                           style: mono.copyWith(
                               fontSize: 12,
-                              letterSpacing: 1,
+                              letterSpacing: arabic ? 0 : 1,
                               color: c.paperMuted)),
-                      Text('EXAMPLE',
+                      Text(context.tr('EXAMPLE'),
                           style: mono.copyWith(
                               fontSize: 12,
-                              letterSpacing: 1,
+                              letterSpacing: arabic ? 0 : 1,
                               color: c.paperMuted)),
                     ],
                   ),
@@ -212,7 +214,7 @@ class _NLCaseSheetCardState extends State<NLCaseSheetCard>
                     children: [
                       Expanded(
                         child: Text(
-                          'Cr 4.8 → 1.1 mg/dL · day 1 → 7',
+                          'Cr 4.8 → 1.1 mg/dL · ${context.tr('day 1 → 7')}',
                           style: mono.copyWith(
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
@@ -222,7 +224,7 @@ class _NLCaseSheetCardState extends State<NLCaseSheetCard>
                       Opacity(
                         opacity: pop,
                         child: _Pill(
-                          text: 'Complete recovery',
+                          text: context.tr('Complete recovery'),
                           fg: NewLookColors.light.success,
                           bg: NewLookColors.light.successFill,
                         ),
@@ -299,12 +301,13 @@ class _Paper extends StatelessWidget {
   }
 }
 
-TextStyle _monoSmall(Color color) => TextStyle(
+TextStyle _monoSmall(BuildContext context, Color color) => TextStyle(
       fontFamily: NewLookFonts.mono,
-      fontFamilyFallback: const [NewLookFonts.sans],
+      fontFamilyFallback: const [NewLookFonts.sans, NewLookFonts.arabic],
       fontSize: 11,
       fontWeight: FontWeight.w500,
-      letterSpacing: .9,
+      // Space between Arabic letters breaks the word.
+      letterSpacing: context.currentLocale?.languageCode == 'ar' ? 0 : .9,
       color: color,
     );
 
@@ -343,8 +346,8 @@ class NLCaseSheetMini extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('CASE SHEET · AKI', style: _monoSmall(c.paperMuted)),
-                Text('DAY 7', style: _monoSmall(c.paperMuted)),
+                Text(context.tr('CASE SHEET · AKI'), style: _monoSmall(context, c.paperMuted)),
+                Text(context.tr('DAY 7'), style: _monoSmall(context, c.paperMuted)),
               ],
             ),
             const SizedBox(height: 8),
@@ -367,11 +370,11 @@ class NLCaseSheetMini extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                item('Cause', 'Pre-renal'),
+                item(context.tr('Cause'), context.tr('Pre-renal')),
                 const SizedBox(width: 8),
-                item('Dialysis', 'HD · 3'),
+                item(context.tr('Dialysis'), 'HD · 3'),
                 const SizedBox(width: 8),
-                item('Outcome', 'Recovered', NewLookColors.light.success),
+                item(context.tr('Outcome'), context.tr('Recovered'), NewLookColors.light.success),
               ],
             ),
           ],
@@ -433,14 +436,14 @@ class NLLabReportIllustration extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('LAB REPORT · READ FROM PHOTO',
-                        style: _monoSmall(c.paperMuted)),
-                    row('Creatinine', '2.4 mg/dL'),
-                    row('Potassium', '5.8 mEq/L'),
-                    row('Urea', '96 mg/dL'),
+                    Text(context.tr('LAB REPORT · READ FROM PHOTO'),
+                        style: _monoSmall(context, c.paperMuted)),
+                    row(context.tr('Creatinine'), '2.4 mg/dL'),
+                    row(context.tr('Potassium'), '5.8 mEq/L'),
+                    row(context.tr('Urea'), '96 mg/dL'),
                     const SizedBox(height: 10),
                     _Pill(
-                      text: '✓ 3 values filled · review',
+                      text: context.tr('✓ 3 values filled · review'),
                       fg: NewLookColors.light.success,
                       bg: NewLookColors.light.successFill,
                     ),

@@ -80,7 +80,7 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
           context: context,
         );
       },
-      error: (message) => setState(() => _error = message),
+      error: (message) => setState(() => _error = context.tr(message)),
     );
   }
 
@@ -102,7 +102,15 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
       email: _email,
       codeField: _CodeFields(
         cubit: cubit,
-        onPinChanged: (i, v) => setState(() => _updatePin(cubit, i, v)),
+        onPinChanged: (i, v) => setState(() {
+          _error = null;
+          _updatePin(cubit, i, v);
+        }),
+        onDone: () {
+          if (isLoading || cubit.isConfirmingOtp) return;
+          _clearError();
+          cubit.sendOTPForEmailVerification();
+        },
       ),
       codeComplete: cubit.isOTPDone,
       codeNotSent: cubit.codeNotSent,
@@ -154,15 +162,21 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
 
 /// The four code boxes.
 class _CodeFields extends StatelessWidget {
-  const _CodeFields({required this.cubit, required this.onPinChanged});
+  const _CodeFields({
+    required this.cubit,
+    required this.onPinChanged,
+    required this.onDone,
+  });
 
   final EmailVerificationCubit cubit;
   final void Function(int index, String value) onPinChanged;
+  final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     return OTPRow(
       newLook: true,
+      onDone: onDone,
       formKey: cubit.emailVerificationOTPFormKey,
       firstOTPFocusNode: cubit.firstOTPFocusNode,
       firstOTPOnChanged: (value) => onPinChanged(1, value),

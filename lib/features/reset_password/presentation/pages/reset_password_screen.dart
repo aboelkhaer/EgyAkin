@@ -62,7 +62,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 ResetPasswordResult(cubit.email.trim(), changed: true),
               );
             },
-            error: (message) => setState(() => _error = message),
+            error: (message) => setState(() => _error = context.tr(message)),
             orElse: () {},
           );
         },
@@ -182,7 +182,13 @@ class _ResetForm extends StatelessWidget {
           );
 
     final Widget stepBody = switch (step) {
-      1 => SecondStep(onEdited: onEdited),
+      1 => SecondStep(
+        onEdited: () {
+          clearError();
+          onEdited();
+        },
+        onSubmit: () => _submit(context),
+      ),
       2 => ThirdStep(onSubmit: () => _submit(context)),
       _ => FirstStep(onSubmit: () => _submit(context), onEdited: onEdited),
     };

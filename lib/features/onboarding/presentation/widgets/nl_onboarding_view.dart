@@ -46,6 +46,7 @@ class _NLOnboardingViewState extends State<NLOnboardingView> {
   }
 
   void _next() => _goTo(_index + 1);
+  void _back() => _goTo(_index - 1);
   void _skip() => _goTo(NLOnboardingView.slideCount - 1);
 
   Future<void> _markWelcomed() async {
@@ -91,6 +92,7 @@ class _NLOnboardingViewState extends State<NLOnboardingView> {
                     index: i,
                     onNext: _next,
                     onSkip: _skip,
+                    onBack: _back,
                     onCreateAccount: () => _open(AppRoutes.register),
                     onSignIn: () => _open(AppRoutes.signIn),
                   );
@@ -113,6 +115,7 @@ class _Slide {
     required this.index,
     required this.onNext,
     required this.onSkip,
+    required this.onBack,
     required this.onCreateAccount,
     required this.onSignIn,
   });
@@ -120,6 +123,7 @@ class _Slide {
   final int index;
   final VoidCallback onNext;
   final VoidCallback onSkip;
+  final VoidCallback onBack;
   final VoidCallback onCreateAccount;
   final VoidCallback onSignIn;
 
@@ -183,6 +187,18 @@ class _Slide {
     color: color,
     weight: FontWeight.w500,
   );
+
+  /// Null on the first slide.
+  Widget? backLink(BuildContext context, {required Color color}) => index == 0
+      ? null
+      : NLLink(
+          key: ValueKey('nl-onboarding-back-$index'),
+          label: context.tr(AppStrings.back),
+          icon: Icons.arrow_back_rounded,
+          onTap: onBack,
+          color: color,
+          weight: FontWeight.w500,
+        );
 
   Widget nextButton(BuildContext context) => NLPrimaryButton(
     key: ValueKey('nl-onboarding-next-$index'),
@@ -291,9 +307,15 @@ class _PhoneSlide extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (slide.isLast) ...[
-                            NLPageDots(
-                              count: NLOnboardingView.slideCount,
-                              index: slide.index,
+                            Row(
+                              children: [
+                                NLPageDots(
+                                  count: NLOnboardingView.slideCount,
+                                  index: slide.index,
+                                ),
+                                const Spacer(),
+                                ?slide.backLink(context, color: c.muted),
+                              ],
                             ),
                             const SizedBox(height: 14),
                           ],
@@ -457,8 +479,17 @@ class _SplitSlide extends StatelessWidget {
                                 slide.nextButton(context),
                                 const SizedBox(width: 12),
                                 slide.skipLink(context, color: c.muted),
+                                const Spacer(),
+                                ?slide.backLink(context, color: c.muted),
                               ],
                             ),
+                          if (slide.isLast) ...[
+                            const SizedBox(height: 12),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: slide.backLink(context, color: c.muted),
+                            ),
+                          ],
                         ],
                       ),
                     ),

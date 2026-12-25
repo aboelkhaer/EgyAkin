@@ -2,10 +2,13 @@ import '../../../../../exports.dart';
 
 /// Reset password, step 2: the 4-digit code.
 class SecondStep extends StatelessWidget {
-  const SecondStep({super.key, this.onEdited});
+  const SecondStep({super.key, this.onEdited, this.onSubmit});
 
   /// A digit changed: the button under the step may turn on or off.
   final VoidCallback? onEdited;
+
+  /// All four digits are in, or Enter was pressed.
+  final VoidCallback? onSubmit;
 
   void _syncOtpDone(ResetPasswordCubit cubit) {
     cubit.isOTPDone = [
@@ -22,6 +25,7 @@ class SecondStep extends StatelessWidget {
     final cubit = ResetPasswordCubit.get(context);
     return OTPRow(
       newLook: true,
+      onDone: onSubmit,
       formKey: cubit.secondStepFormKey,
       firstOTPFocusNode: cubit.firstOTPFocusNode,
       secondOTPFocusNode: cubit.secondOTPFocusNode,

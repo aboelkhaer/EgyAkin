@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
 import 'package:egy_akin/app/shared/functions/first_form_error.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -408,7 +409,7 @@ class _RegisterForm extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             const NLOfflineLine(),
-            NLRegisterStep1(cubit: cubit),
+            NLRegisterStep1(cubit: cubit, onSubmit: onNext),
             const SizedBox(height: 4),
             NLPrimaryButton(
               key: const ValueKey('nl-register-next'),
@@ -478,7 +479,10 @@ class _RegisterForm extends StatelessWidget {
                       minHeight: 0,
                       fontSize: type.small.fontSize ?? 14,
                       onTap: () => launchURL(
-                        url: 'https://egyakin.com/policy',
+                        url: WebsiteLinks.url(
+                          WebsiteLinks.policy,
+                          languageCode: context.currentLocale?.languageCode,
+                        ),
                         onError: (error) => showErrorDialog(context, error),
                       ),
                     ),

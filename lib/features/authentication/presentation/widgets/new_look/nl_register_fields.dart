@@ -218,6 +218,7 @@ class _PasswordPair extends StatefulWidget {
     required this.onConfirmChanged,
     required this.initialConfirm,
     this.passwordField,
+    this.onSubmit,
     this.passwordRequired = true,
     this.confirmRequired = true,
   });
@@ -230,6 +231,9 @@ class _PasswordPair extends StatefulWidget {
   final ValueChanged<String> onPasswordChanged;
   final ValueChanged<String> onConfirmChanged;
   final String initialConfirm;
+
+  /// Enter in the last field.
+  final VoidCallback? onSubmit;
 
   final bool passwordRequired;
   final bool confirmRequired;
@@ -328,6 +332,8 @@ class _PasswordPairState extends State<_PasswordPair> {
             setState(() => _confirm = value);
             widget.onConfirmChanged(value);
           },
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => widget.onSubmit?.call(),
           validator: widget.validateConfirm,
         ),
       ],
@@ -422,7 +428,10 @@ class _HaveAccount extends StatelessWidget {
 
 /// Step 1: name, email, invitation code, password and confirmation.
 class NLRegisterStep1 extends StatelessWidget {
-  const NLRegisterStep1({super.key, required this.cubit});
+  const NLRegisterStep1({super.key, required this.cubit, this.onSubmit});
+
+  /// Enter in the last field.
+  final VoidCallback? onSubmit;
 
   final AuthenticationCubit cubit;
 
@@ -492,6 +501,7 @@ class NLRegisterStep1 extends StatelessWidget {
         if (password != null) ...[
           const SizedBox(height: _fieldGap),
           _PasswordPair(
+            onSubmit: onSubmit,
             cubit: cubit,
             passwordLabel: password.labelFor(lang),
             passwordRequired: password.isRequired,
@@ -613,6 +623,7 @@ class NLRegisterStep1 extends StatelessWidget {
         ..._invite(context),
         const SizedBox(height: _fieldGap),
         _PasswordPair(
+          onSubmit: onSubmit,
           cubit: cubit,
           passwordLabel: context.tr(AppStrings.password),
           confirmLabel: context.tr(AppStrings.confirmPassword),
