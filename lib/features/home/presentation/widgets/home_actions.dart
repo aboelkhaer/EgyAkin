@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/routes/web_address.dart';
+import 'package:egy_akin/features/home/presentation/web_start_page_opener.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
@@ -144,12 +146,35 @@ abstract final class HomeActions {
     if (navigator == null) return;
     final shell = DesktopShellController.instance;
     if (shell.topPageName == routeName) return;
-    if (!shell.homeIsTopPage) {
+    if (shell.homeIsTopPage) {
+      shell.forgetClosedPages();
+    } else {
+      shell.rememberOpenPages();
       navigator.popUntil(
         (route) => RouteLayout.nameOf(route) == AppRoutes.home,
       );
     }
     navigator.pushNamed(routeName, arguments: arguments);
+    shell.holdBack(_reopen);
+  }
+
+  /// The pages that a menu item closed, when the doctor goes back to them.
+  static void _reopen(List<String> addresses) {
+    final context = navigatorKey.currentContext;
+    if (context == null) return;
+    for (final (i, address) in addresses.indexed) {
+      // Some pages open the one under them by themselves: the comments of
+      // "/patient/12/comments" the file, a study My research.
+      final under = switch (addresses.elementAtOrNull(i + 1)) {
+        null => null,
+        final next when next.startsWith('/study/') => WebAddress.myResearch,
+        final next when next.startsWith('/registry/') =>
+          WebAddress.myRegistries,
+        final next => next.substring(0, next.lastIndexOf('/')),
+      };
+      if (address.split('?').first == under) continue;
+      openWebAddress(context, resolveHomeCubit(), Uri.parse(address));
+    }
   }
 
   /// Closes the pages over Home.

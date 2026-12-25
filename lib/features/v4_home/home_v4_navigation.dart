@@ -297,6 +297,23 @@ class HomeV4Navigation {
     );
   }
 
+  /// The patients of one registry over My registries, from its address.
+  Future<void> openRegistry(String key) async {
+    if (!sl.isRegistered<RegistriesApi>()) return;
+    openMyRegistries();
+    try {
+      final registry = (await sl<RegistriesApi>().mine())
+          .where((r) => r.key == key)
+          .firstOrNull;
+      final context = navigatorKey.currentContext;
+      if (registry != null && context != null && context.mounted) {
+        _openRegistryList(context, registry);
+      }
+    } catch (_) {
+      // My registries is open and says what went wrong.
+    }
+  }
+
   void _openRegistryList(
     BuildContext context,
     MyRegistry r, [
@@ -304,9 +321,8 @@ class HomeV4Navigation {
   ]) {
     final base = {'classification': r.key};
     final filtersKey = GlobalKey<PatientFiltersBarState>();
-    // A refresh goes back to the registries, where this list opens from.
     _push(
-      WebAddress.myRegistries,
+      WebAddress.registry(r.key),
       (context) => BlocProvider(
         create: (_) {
           final api = sl<PatientApiV4>();
@@ -348,7 +364,7 @@ class HomeV4Navigation {
     },
   );
 
-  /// One study's own page. A refresh goes back to My research.
+  /// One study's own page.
   Future<void> openStudy(String studyId, {String name = ''}) async =>
       _nav?.push(
         WebAddress.tag(
@@ -372,7 +388,7 @@ class HomeV4Navigation {
               ),
             ),
           ),
-          WebAddress.myResearch,
+          WebAddress.study(studyId),
         ),
       );
 

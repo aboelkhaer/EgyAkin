@@ -15,6 +15,11 @@ class HomePatientsToggle extends StatelessWidget {
   final ValueChanged<bool> onChanged;
   final bool showAllPatientsTab;
 
+  /// The marked patients as one more tab, when the page shows them.
+  final VoidCallback? onMarked;
+  final bool showMarked;
+  final int markedCount;
+
   const HomePatientsToggle({
     super.key,
     required this.isDark,
@@ -23,11 +28,14 @@ class HomePatientsToggle extends StatelessWidget {
     required this.allPatientsCount,
     required this.onChanged,
     this.showAllPatientsTab = true,
+    this.onMarked,
+    this.showMarked = false,
+    this.markedCount = 0,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (!showAllPatientsTab) {
+    if (!showAllPatientsTab && onMarked == null) {
       return _MyPatientsOnlyHeader(
         isDark: isDark,
         count: myPatientsCount,
@@ -46,20 +54,32 @@ class HomePatientsToggle extends StatelessWidget {
             child: _PatientTabChip(
               label: context.tr(AppStrings.myPatients),
               count: myPatientsCount,
-              isSelected: showMyPatients,
+              isSelected: showMyPatients && !showMarked,
               isDark: isDark,
               onTap: () => onChanged(true),
             ),
           ),
-          Expanded(
-            child: _PatientTabChip(
-              label: context.tr(AppStrings.allPatients),
-              count: allPatientsCount,
-              isSelected: !showMyPatients,
-              isDark: isDark,
-              onTap: () => onChanged(false),
+          if (showAllPatientsTab)
+            Expanded(
+              child: _PatientTabChip(
+                label: context.tr(AppStrings.allPatients),
+                count: allPatientsCount,
+                isSelected: !showMyPatients && !showMarked,
+                isDark: isDark,
+                onTap: () => onChanged(false),
+              ),
             ),
-          ),
+          if (onMarked case final onMarked?)
+            Expanded(
+              child: _PatientTabChip(
+                key: const ValueKey('patients-tab-marked'),
+                label: context.tr('Marked'),
+                count: markedCount,
+                isSelected: showMarked,
+                isDark: isDark,
+                onTap: onMarked,
+              ),
+            ),
         ],
       ),
     );
@@ -150,6 +170,7 @@ class _PatientTabChip extends StatelessWidget {
   final VoidCallback onTap;
 
   const _PatientTabChip({
+    super.key,
     required this.label,
     required this.count,
     required this.isSelected,
@@ -184,12 +205,16 @@ class _PatientTabChip extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w700,
-                color: isSelected ? selectedText : look.subtitle,
+            // Three tabs share a phone's width.
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w700,
+                  color: isSelected ? selectedText : look.subtitle,
+                ),
               ),
             ),
             SizedBox(width: 6.w),

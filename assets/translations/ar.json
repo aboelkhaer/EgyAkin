@@ -3426,5 +3426,8 @@
   "This patient is not saved yet. A draft stays on this phone for 7 days, without the consent photo.": "المريض لم يُحفظ بعد. المسودة تبقى على هذا الهاتف 7 أيام، بدون صورة الموافقة.",
   "What was typed for this patient is lost.": "ما كُتب لهذا المريض يضيع.",
   "Patients kept as drafts": "مرضى محفوظون كمسودات",
-  "No name yet": "بدون اسم بعد"
+  "No name yet": "بدون اسم بعد",
+  "Comments ({n})": "التعليقات ({n})",
+  "No comments yet.": "لا توجد تعليقات بعد.",
+  "Your numbers and patients didn't load.": "أرقامك ومرضاك لم تُحمَّل."
 }

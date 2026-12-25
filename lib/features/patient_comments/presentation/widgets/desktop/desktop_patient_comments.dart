@@ -36,10 +36,11 @@ class DesktopPatientComments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppPageBody(
-      title: context.tr(AppStrings.patientComments),
-      subtitle: patientName.isEmpty
-          ? null
-          : AppLink(label: patientName, onTap: onOpenPatient),
+      title: context.tr(AppStrings.comments),
+      subtitle: AppLink(
+        label: patientName.isEmpty ? context.tr('Patient file') : patientName,
+        onTap: onOpenPatient,
+      ),
       maxWidth: maxWidth,
       scrolls: false,
       breadcrumbs: [
@@ -88,7 +89,7 @@ class DesktopPatientComments extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              context.tr(AppStrings.clinicalDiscussion),
+              context.tr(AppStrings.comments),
               style: AppText.cardTitle.copyWith(color: context.tokens.ink),
             ),
           ),

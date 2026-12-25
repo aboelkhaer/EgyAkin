@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
+import 'package:egy_akin/exports.dart' show PostCommunityModel;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -20,6 +21,9 @@ abstract final class WebAddress {
   static const String weeklyChallenge = '/weeklyChallenge';
   static const String leaderboard = '/leaderboard';
 
+  /// What the address bar shows now; the browser tab takes its title from it.
+  static final ValueNotifier<String?> shown = ValueNotifier(null);
+
   static final Expando<String> _addresses = Expando('webAddress');
 
   /// A patient's file, at one tab when [tab] is given.
@@ -27,6 +31,40 @@ abstract final class WebAddress {
       tab == null ? '/patient/$id' : '/patient/$id?tab=$tab';
 
   static String patientLabs(String id) => '/patient/$id/labs';
+
+  static String patientComments(String id) => '/patient/$id/comments';
+
+  static String askAi(String patientId) => '/patient/$patientId/ask-ai';
+
+  static String askDoctor(String patientId) => '/patient/$patientId/ask-doctor';
+
+  /// One consultation; [received] when a colleague asked for it.
+  static String consultation(String id, {required bool received}) =>
+      received ? '/consultation/$id?received=1' : '/consultation/$id';
+
+  /// The patients of one registry.
+  static String registry(String key) => '/registry/$key';
+
+  static String study(String id) => '/study/$id';
+
+  /// The tabs of the community, in the order they show.
+  static const List<String> communityTabs = [
+    'feeds',
+    'trending',
+    'groups',
+    'saved',
+  ];
+
+  static String community(int tab) => tab <= 0 || tab >= communityTabs.length
+      ? AppRoutes.community
+      : '${AppRoutes.community}?tab=${communityTabs[tab]}';
+
+  static String communitySearch(String text) => text.trim().isEmpty
+      ? AppRoutes.communitySearch
+      : Uri(
+          path: AppRoutes.communitySearch,
+          queryParameters: {'q': text.trim()},
+        ).toString();
 
   static String tool(String key) => '/tool/$key';
 
@@ -54,8 +92,37 @@ abstract final class WebAddress {
         final id = _id(args['patientId']);
         return id == null ? null : patient(id, tab: args['openTab'] as String?);
       case AppRoutes.showSingleFeed:
-        final id = _id(args['feedId']);
+        final id =
+            _id(args['feedId']) ??
+            switch (args['feed']) {
+              final PostCommunityModel post => _id(post.id),
+              _ => null,
+            };
         return id == null ? null : '/post/$id';
+      case AppRoutes.comments:
+        final id = _id(args['patientId']);
+        return id == null ? null : patientComments(id);
+      case AppRoutes.consultationFromAi:
+        final id = _id(args['patientId']);
+        return id == null ? null : askAi(id);
+      case AppRoutes.sendConsultation:
+        // Adding doctors to a consultation goes back to it.
+        final about = _id(args['consultationId']);
+        if (about != null) return consultation(about, received: false);
+        final id = _id(args['patientId']);
+        return id == null ? null : askDoctor(id);
+      case AppRoutes.consultationDetails:
+        final id = _id(args['consultationId']);
+        return id == null
+            ? null
+            : consultation(id, received: args['isReceivedConsultation'] == true);
+      case AppRoutes.allDoctorPosts:
+        final id = _id(args['doctorId']);
+        return id == null ? null : '/doctor/$id/posts';
+      case AppRoutes.community:
+        return community(args['initialTab'] is int ? args['initialTab'] : 0);
+      case AppRoutes.communitySearch:
+        return communitySearch('${args['initialValueInSearch'] ?? ''}');
       case AppRoutes.doctorInfoView:
         final id = _id(args['doctorId']);
         return id == null ? null : doctor(id);
@@ -84,8 +151,10 @@ abstract final class WebAddress {
     if (web && route.isCurrent) report(address);
   }
 
-  static void report(String address) =>
-      SystemNavigator.routeInformationUpdated(uri: Uri.parse(address));
+  static void report(String address) {
+    shown.value = address;
+    SystemNavigator.routeInformationUpdated(uri: Uri.parse(address));
+  }
 }
 
 /// The page the browser was opened (or refreshed) on. The app always starts

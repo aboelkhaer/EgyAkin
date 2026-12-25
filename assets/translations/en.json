@@ -3426,5 +3426,8 @@
   "This patient is not saved yet. A draft stays on this phone for 7 days, without the consent photo.": "This patient is not saved yet. A draft stays on this phone for 7 days, without the consent photo.",
   "What was typed for this patient is lost.": "What was typed for this patient is lost.",
   "Patients kept as drafts": "Patients kept as drafts",
-  "No name yet": "No name yet"
+  "No name yet": "No name yet",
+  "Comments ({n})": "Comments ({n})",
+  "No comments yet.": "No comments yet.",
+  "Your numbers and patients didn't load.": "Your numbers and patients didn't load."
 }

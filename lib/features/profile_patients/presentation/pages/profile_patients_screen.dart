@@ -231,7 +231,7 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
           orElse: () => null,
         );
         final markedCount = int.tryParse(
-          widget.homeDataModel.markedPatientsCount ?? '',
+          context.watch<HomeCubit>().homeDataModel.markedPatientsCount ?? '',
         );
         final counts = {
           if (myTotal != null) DesktopPatientScope.my: myTotal,
@@ -384,15 +384,25 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
         final scaffold = HomeDashboardColors.scaffold(isDark);
         final title = _title(context);
 
-        final myCount = int.tryParse(
-              context.read<HomeCubit>().doctorPatientCount ??
+        // What the lists say once they are read; until then, Home's counts.
+        final home = context.watch<HomeCubit>();
+        final myCount = context.watch<ProfilePatientsCubit>().state.maybeWhen(
+              loaded: (response, _) => response.data?.total,
+              orElse: () => null,
+            ) ??
+            int.tryParse(
+              home.doctorPatientCount ??
                   widget.currentDoctorModel.patientsCount ??
                   '0',
             ) ??
             0;
-        final markedCount = int.tryParse(
-              widget.homeDataModel.markedPatientsCount ?? '0',
-            ) ??
+        final markedCount = (_isOwnProfile
+                ? context.watch<MarkedPatientsCubit>().state.maybeWhen(
+                      loaded: (response, _) => response.data?.total,
+                      orElse: () => null,
+                    )
+                : null) ??
+            int.tryParse(home.homeDataModel.markedPatientsCount ?? '0') ??
             0;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(

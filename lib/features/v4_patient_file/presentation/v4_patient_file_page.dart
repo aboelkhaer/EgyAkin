@@ -314,17 +314,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   bool _marking = false;
 
   /// Whose case it is, for the pages that ask about it.
-  String _patientLine(BuildContext context, PatientOverview o) {
-    final registries = [
-      for (final e in o.openRegistries) registryName(context, o.episodes, e),
-    ];
-    return patientLine(
-      context,
-      name: patientNameOf(context, o),
-      age: o.age,
-      registry: registries.isEmpty ? null : registries.join(' · '),
-    );
-  }
+  String _patientLine(BuildContext context, PatientOverview o) =>
+      patientLineOf(context, o);
 
   PatientFileActions _actions(BuildContext context, PatientOverview o) {
     final viewer = widget.viewer;
@@ -370,7 +361,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
 
   /// The file is closed to the doctor now: back to the lists, without it.
   void _leftTeam(BuildContext context) {
-    if (sl.isRegistered<HomeCubit>()) unawaited(sl<HomeCubit>().getHome());
+    if (sl.isRegistered<HomeCubit>()) sl<HomeCubit>().patientsChanged();
     customSnackBar(
       context: context,
       message: context.tr('You left the team of this case.'),

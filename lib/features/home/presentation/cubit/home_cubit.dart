@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/utilities/enums.dart';
 import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'dart:async';
@@ -481,6 +482,17 @@ class HomeCubit extends SafeCubit<HomeState> {
 
   int changesCounter = 0;
 
+  /// Bumped when a patient was added, deleted or left, so the open lists read
+  /// themselves again.
+  final ValueNotifier<int> patientsSignal = ValueNotifier(0);
+
+  /// The doctor's patients are not what Home, the menu and the lists show.
+  void patientsChanged() {
+    if (isClosed) return;
+    patientsSignal.value++;
+    unawaited(getHome(showLoading: false));
+  }
+
   /// Floating bottom nav slides away while Community feed is scrolling down.
   final ValueNotifier<bool> hideFloatingNavBar = ValueNotifier(false);
 
@@ -492,6 +504,20 @@ class HomeCubit extends SafeCubit<HomeState> {
   /// Bumped when Community nav is tapped while already on Community so Feeds
   /// can scroll to top.
   final ValueNotifier<int> communityFeedsScrollToTopSignal = ValueNotifier(0);
+
+  /// A tab of Community to show, from an address; null once it is shown.
+  final ValueNotifier<int?> communityTabSignal = ValueNotifier(null);
+
+  /// What the browser's address bar shows for the open tab of home.
+  String get tabAddress {
+    final index = tabsController.index;
+    if (index == communityTabIndex) return AppRoutes.community;
+    if (index == inboxTabIndex) return AppRoutes.inbox;
+    if (index == notificationsTabIndex) return AppRoutes.notification;
+    if (index == profileTabIndex) return AppRoutes.profile;
+    if (index == patientsTabIndex) return AppRoutes.patients;
+    return AppRoutes.home;
+  }
 
   void requestCommunityFeedsScrollToTop() {
     communityFeedsScrollToTopSignal.value++;
@@ -557,6 +583,24 @@ class HomeCubit extends SafeCubit<HomeState> {
   }
 
   DateTime? _homeReadAt;
+  bool _homeWasRead = false;
+  bool _accountWasRead = false;
+
+  /// Why Home has nothing to show yet: it never loaded for this doctor. Null
+  /// once it did; a later failure keeps the last numbers.
+  String? homeProblem;
+
+  /// The account was never read either, so nothing may be said about its
+  /// e-mail or card.
+  bool accountUnknown = false;
+
+  void _forgetReads() {
+    _homeWasRead = false;
+    _accountWasRead = false;
+    _homeReadAt = null;
+    homeProblem = null;
+    accountUnknown = false;
+  }
 
   /// Back on Home from another page: what waits there may be done by now, so
   /// it is read again without the grey placeholders, once a minute at most.
@@ -617,6 +661,8 @@ class HomeCubit extends SafeCubit<HomeState> {
       // Always refresh account state via /user/me (works for normal + clinical,
       // and still works when the account is blocked).
       final meOk = await _fetchAndApplyUserMe();
+      _accountWasRead = _accountWasRead || meOk;
+      accountUnknown = !_accountWasRead;
       if (isClosed || _endedByUnauth) return;
 
       // Normal users never open Home — skip the heavy /homeNew dashboard call.
@@ -639,6 +685,7 @@ class HomeCubit extends SafeCubit<HomeState> {
       await result.fold<Future<void>>(
         (l) async {
           if (isClosed) return;
+          if (!_homeWasRead) homeProblem = l.message;
           // Keep previous dashboard visible on refresh failure.
           // If /user/me already succeeded, still emit loaded for clinical shell.
           if (alreadyLoaded || meOk) {
@@ -652,6 +699,8 @@ class HomeCubit extends SafeCubit<HomeState> {
         },
         (homeData) async {
           if (isClosed) return;
+          _homeWasRead = true;
+          homeProblem = null;
 
           final unreadRaw = homeData.unreadCount;
           isUnreadNotification =
@@ -742,6 +791,7 @@ class HomeCubit extends SafeCubit<HomeState> {
     } catch (e, st) {
       debugPrint('getHome failed: $e\n$st');
       if (isClosed) return;
+      if (!_homeWasRead) homeProblem = AppStrings.defaultError;
       if (alreadyLoaded) {
         _emitLoaded(homeData: homeDataModel);
       } else {
@@ -1026,6 +1076,7 @@ class HomeCubit extends SafeCubit<HomeState> {
 
     await _clearSignedInSession(onPurpose: onPurpose);
 
+    _forgetReads();
     // Drop stale home payload (e.g. isUserBlocked: true) from this singleton
     // cubit so the next login does not reopen the blocked dialog.
     currentDoctorModel = const DoctorModel();
@@ -1077,6 +1128,7 @@ class HomeCubit extends SafeCubit<HomeState> {
     _endedByUnauth = true;
     try {
       await _clearSignedInSession();
+      _forgetReads();
       currentDoctorModel = const DoctorModel();
       homeDataModel = const HomeModelResponse(
         data: HomeDataModelResponse(

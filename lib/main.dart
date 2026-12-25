@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/web_page_title.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/responsive/desktop_app_shell.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
@@ -391,9 +392,11 @@ class _MyAppState extends State<MyApp> {
                         GlobalCupertinoLocalizations.delegate,
                       ],
                       scrollBehavior: const AppScrollBehavior(),
-                      builder: (context, child) => KeyboardDismisser(
-                        child: WebShellTheme(
-                          child: DesktopAppShell(child: child!),
+                      builder: (context, child) => WebPageTitle(
+                        child: KeyboardDismisser(
+                          child: WebShellTheme(
+                            child: DesktopAppShell(child: child!),
+                          ),
                         ),
                       ),
                       onGenerateInitialRoutes: (initialRoute) => [

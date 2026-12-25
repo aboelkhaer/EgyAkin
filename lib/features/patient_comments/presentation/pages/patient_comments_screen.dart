@@ -164,7 +164,7 @@ class _PatientCommentsScreenState extends State<PatientCommentsScreen> {
                     orElse: () => 0,
                   );
                   final patientLabel = (widget.patientName ?? '').trim().isEmpty
-                      ? context.tr(AppStrings.clinicalDiscussion)
+                      ? context.tr('Patient file')
                       : widget.patientName!;
 
                   return Column(
@@ -181,7 +181,7 @@ class _PatientCommentsScreenState extends State<PatientCommentsScreen> {
                             children: [
                               PatientCommentsHeader(
                                 isDark: isDark,
-                                title: context.tr(AppStrings.patientComments),
+                                title: context.tr(AppStrings.comments),
                                 subtitle: patientLabel,
                                 patientNameTooltip: widget.patientName,
                                 commentCount: commentCount,

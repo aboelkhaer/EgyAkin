@@ -231,7 +231,10 @@ class _HomeTabState extends State<HomeTab> {
 
               // The first steps of a new account, in place of its zeros and
               // empty lists while it has nothing else.
-              final start = GetStarted.of(homeData, currentDoctor);
+              final problem = widget.cubit.homeProblem;
+              final start = problem != null || widget.cubit.accountUnknown
+                  ? null
+                  : GetStarted.of(homeData, currentDoctor);
               final startsEmpty = start?.standsAlone(homeData) ?? false;
               final Widget banners = start == null
                   ? const SizedBox.shrink()
@@ -440,9 +443,18 @@ class _HomeTabState extends State<HomeTab> {
                     )
                   : null;
 
+              // Never loaded: say so, in place of zeros and empty lists.
+              final Widget? failedNotice = problem == null
+                  ? null
+                  : HomeFailedNotice(
+                      message: problem,
+                      onRetry: () => unawaited(widget.cubit.getHome()),
+                    );
+
               // v4 only: a data assistant's Home is the cases they enter for
               // their doctor, in place of a doctor's own numbers and lists.
-              final Widget? assistantHome = PatientApiSwitch.useV4 &&
+              final Widget? assistantHome = failedNotice == null &&
+                      PatientApiSwitch.useV4 &&
                       homeData.dataAssistant == true &&
                       sl.isRegistered<CentersApi>() &&
                       sl.isRegistered<PatientApiV4>()
@@ -480,7 +492,9 @@ class _HomeTabState extends State<HomeTab> {
               ];
 
               final mainSections = <Widget>[
-                if (assistantHome != null)
+                if (failedNotice != null)
+                  failedNotice
+                else if (assistantHome != null)
                   assistantHome
                 else if (!startsEmpty) ...[
                 // What waits, in the order a doctor should see it: critical
@@ -655,7 +669,8 @@ class _HomeTabState extends State<HomeTab> {
                       drafts: _draftsFor(homeData),
                       hasUnreadNotifications: homeCubit.isUnreadNotification ||
                           _parseHomeInt(homeData.unreadCount) > 0,
-                      ownHome: assistantHome ??
+                      ownHome: failedNotice ??
+                          assistantHome ??
                           (startsEmpty ? const SizedBox.shrink() : null),
                       banners: snapshotStudies == null &&
                               weeklyChallenge == null &&

@@ -32,8 +32,7 @@ class PatientCommentsHeader extends StatelessWidget {
     final isArabicName =
         RegExp(r'[\u0600-\u06FF]').hasMatch(patientNameTooltip ?? subtitle);
     final canOpenPatient = onPatientNameTap != null &&
-        subtitle.trim().isNotEmpty &&
-        subtitle != context.tr(AppStrings.clinicalDiscussion);
+        subtitle.trim().isNotEmpty;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,

@@ -14,6 +14,17 @@ class ResetPasswordResult {
   final bool changed;
 }
 
+/// Back to the sign-in page, which is not there when the browser was opened
+/// or refreshed on this one.
+void _backToSignIn(BuildContext context, ResetPasswordResult result) {
+  final navigator = Navigator.of(context);
+  if (navigator.canPop()) {
+    navigator.pop(result);
+  } else {
+    navigator.pushReplacementNamed(AppRoutes.signIn, arguments: result.email);
+  }
+}
+
 /// Reset password in three steps (email, code, new password), in the new
 /// look. Same cubit calls as before; only the screen changed.
 class ResetPasswordScreen extends StatefulWidget {
@@ -42,12 +53,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         listener: (context, state) {
           state.maybeWhen(
             passwordChagedSuccessfully: () {
-              Navigator.of(context).pop(
-                ResetPasswordResult(cubit.email.trim(), changed: true),
-              );
               customSnackBar(
                 message: context.tr(AppStrings.passwordUpdatedSuccessfully),
                 context: context,
+              );
+              _backToSignIn(
+                context,
+                ResetPasswordResult(cubit.email.trim(), changed: true),
               );
             },
             error: (message) => setState(() => _error = message),
@@ -184,7 +196,8 @@ class _ResetForm extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: _BackLink(
             label: context.tr(AppStrings.nlBackToSignIn),
-            onTap: () => Navigator.of(context).maybePop(
+            onTap: () => _backToSignIn(
+              context,
               ResetPasswordResult(cubit.email.trim(), changed: false),
             ),
           ),

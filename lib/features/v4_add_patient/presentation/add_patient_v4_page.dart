@@ -188,6 +188,7 @@ class AddPatientV4Page extends StatelessWidget {
             );
           }
           if (s.photoNotSaved) _photoNotSaved(context, cubit, id);
+          if (sl.isRegistered<HomeCubit>()) sl<HomeCubit>().patientsChanged();
           openFile(id);
         },
         onOpenExisting: openFile,

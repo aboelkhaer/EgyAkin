@@ -311,7 +311,7 @@ Future<void> deletePatientFile(
   unawaited(AppAnalytics.track('patient_file_deleted', const {}));
   if (sl.isRegistered<HomeCubit>()) {
     final home = sl<HomeCubit>();
-    if (!home.isClosed) unawaited(Future.sync(() => home.getHome()));
+    if (!home.isClosed) unawaited(Future.sync(home.patientsChanged));
   }
   if (navigator.mounted) {
     navigator.popUntil(

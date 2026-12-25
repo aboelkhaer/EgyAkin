@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/constants/website_links.dart';
@@ -45,7 +46,11 @@ class DesktopSidebar extends StatelessWidget {
     AppRoutes.patientSectionDetails: DesktopDestination.patients,
     AppRoutes.outcome: DesktopDestination.patients,
     AppRoutes.comments: DesktopDestination.patients,
-    AppRoutes.search: DesktopDestination.patients,
+    WebAddress.followUpDue: DesktopDestination.patients,
+    WebAddress.myRegistries: DesktopDestination.patients,
+    '/registry': DesktopDestination.patients,
+    WebAddress.findPatient: DesktopDestination.patients,
+    WebAddress.caseRequests: DesktopDestination.patients,
     AppRoutes.community: DesktopDestination.community,
     AppRoutes.showSingleFeed: DesktopDestination.community,
     AppRoutes.postDetails: DesktopDestination.community,
@@ -86,7 +91,20 @@ class DesktopSidebar extends StatelessWidget {
     AppRoutes.profilePatients: DesktopDestination.markedPatients,
   };
 
-  /// Which item to highlight for the page on top.
+  /// Which item to highlight: the one of the page on top, or for a page of
+  /// no item (search, a calculator page) of the page it was opened from,
+  /// where [pages] are the open ones from the top down.
+  static DesktopDestination? selectedAmong(
+    Iterable<String> pages, {
+    required HomeCubit homeCubit,
+  }) {
+    for (final page in pages) {
+      final item = selectedFor(topPageName: page, homeCubit: homeCubit);
+      if (item != null) return item;
+    }
+    return null;
+  }
+
   static DesktopDestination? selectedFor({
     required String? topPageName,
     required HomeCubit homeCubit,
@@ -136,8 +154,8 @@ class DesktopSidebar extends StatelessWidget {
               listenable: Listenable.merge([shell, homeCubit.tabsController]),
               builder: (context, _) => _SidebarContent(
                 homeCubit: homeCubit,
-                selected: selectedFor(
-                  topPageName: shell.topPageName,
+                selected: selectedAmong(
+                  shell.openPages,
                   homeCubit: homeCubit,
                 ),
               ),
@@ -163,6 +181,7 @@ class _SidebarContent extends StatelessWidget {
     final shell = DesktopShellController.instance;
     final navigator = navigatorKey.currentState;
     if (navigator == null) return;
+    shell.forgetClosedPages();
     if (!shell.homeIsTopPage) {
       navigator.popUntil(
         (route) => RouteLayout.nameOf(route) == AppRoutes.home,
@@ -438,6 +457,8 @@ class _SidebarContent extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: _side),
               child: _DoctorCard(
                 name: _accountName(doctor, home),
+                image: doctor.image,
+                userId: doctor.id,
                 detail: _doctorDetail(context, doctor, home),
                 selected: selected == DesktopDestination.profile,
                 onTap: () => _open(DesktopDestination.profile, context),
@@ -581,9 +602,13 @@ class _DoctorCard extends StatelessWidget {
     required this.detail,
     required this.selected,
     required this.onTap,
+    this.image,
+    this.userId,
   });
 
   final String name;
+  final String? image;
+  final int? userId;
   final String detail;
   final bool selected;
   final VoidCallback onTap;
@@ -601,7 +626,15 @@ class _DoctorCard extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           child: Row(
             children: [
-              AppInitialsAvatar(name: name, size: 36),
+              ClipOval(
+                child: LocalProfileAvatarImage(
+                  imageUrl: image,
+                  userId: userId,
+                  width: 36,
+                  height: 36,
+                  fallback: AppInitialsAvatar(name: name, size: 36),
+                ),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

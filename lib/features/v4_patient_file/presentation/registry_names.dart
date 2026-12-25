@@ -79,3 +79,16 @@ String patientLine(
 /// The patient's name, or "Patient #45" where the server hides it.
 String patientNameOf(BuildContext context, PatientOverview o) =>
     o.name ?? context.tr('Patient #{id}').replaceAll('{id}', o.id);
+
+/// [patientLine] of a patient's file, with the open registries.
+String patientLineOf(BuildContext context, PatientOverview o) {
+  final registries = [
+    for (final e in o.openRegistries) registryName(context, o.episodes, e),
+  ];
+  return patientLine(
+    context,
+    name: patientNameOf(context, o),
+    age: o.age,
+    registry: registries.isEmpty ? null : registries.join(' · '),
+  );
+}

@@ -68,6 +68,10 @@ class _HomeScreenState extends State<HomeScreen>
     final index = homeCubit.tabsController.index;
     final onInbox = index == homeCubit.inboxTabIndex;
     AppScreenTracker.setInboxTabSelected(onInbox);
+    // Not while home opens the page that the browser was refreshed on.
+    if (kIsWeb && _tabsReady && !WebStartPage.isSet) {
+      WebAddress.update(context, homeCubit.tabAddress);
+    }
     // The tab layout is known only once the local user type has loaded.
     if (_tabsReady) unawaited(AppAnalytics.tab(_tabName(homeCubit, index)));
     if (!sl.isRegistered<InboxCubit>()) return;

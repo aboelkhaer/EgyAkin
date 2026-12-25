@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:flutter/widgets.dart';
 
 /// Null when the page has nothing unsaved; else asks and answers whether
@@ -91,9 +92,92 @@ class DesktopShellController extends ChangeNotifier {
 
   bool get homeIsTopPage => topPageName == AppRoutes.home;
 
+  /// The open pages from the top down, each by its route name or, without
+  /// one, by the start of its address ("/patient").
+  Iterable<String> get openPages sync* {
+    for (final route in _stack.reversed) {
+      if (route is! PageRoute) continue;
+      final name = RouteLayout.nameOf(route);
+      if (name != null) {
+        yield name;
+        continue;
+      }
+      final path = Uri.tryParse(WebAddress.of(route) ?? '')?.pathSegments;
+      if (path != null && path.isNotEmpty) yield '/${path.first}';
+    }
+  }
+
+  /// The pages that a menu item closed, the latest last: Back opens them
+  /// again. Each is a list of addresses, the lowest page first.
+  final List<List<String>> _closed = [];
+  static const _keepClosed = 20;
+
+  Iterable<Route<dynamic>> get _overHome => _stack.where(
+    (r) => r is PageRoute && RouteLayout.nameOf(r) != AppRoutes.home,
+  );
+
+  /// Before a menu item closes the pages over home.
+  void rememberOpenPages() {
+    final pages = [
+      for (final route in _overHome) ?WebAddress.of(route),
+    ];
+    if (pages.isEmpty) return;
+    _closed.add(pages);
+    if (_closed.length > _keepClosed) _closed.removeAt(0);
+  }
+
+  /// Home was chosen: Back starts from there again.
+  void forgetClosedPages() => _closed.clear();
+
+  /// Makes Back on the lowest page over home open what the menu closed,
+  /// with [open] for each address, instead of home.
+  void holdBack(void Function(List<String> addresses) open) {
+    if (_closed.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final lowest = _overHome.firstOrNull;
+      if (_closed.isEmpty || lowest is! ModalRoute || _held[lowest] != null) {
+        return;
+      }
+      final entry = _held[lowest] = _BackToClosed(() {
+        if (_closed.isEmpty) {
+          lowest.navigator?.pop();
+          return;
+        }
+        final pages = _closed.removeLast();
+        // Opening them must not count as another choice in the menu.
+        final before = [..._closed];
+        lowest.navigator?.popUntil(
+          (r) => RouteLayout.nameOf(r) == AppRoutes.home || r.isFirst,
+        );
+        open(pages);
+        _closed
+          ..clear()
+          ..addAll(before);
+        holdBack(open);
+      });
+      lowest.registerPopEntry(entry);
+    });
+  }
+
+  final Expando<_BackToClosed> _held = Expando('backToClosed');
+
   void _changed() {
     // Navigator callbacks can run during a build; notify after it.
     WidgetsBinding.instance.addPostFrameCallback((_) => notifyListeners());
+  }
+}
+
+class _BackToClosed extends PopEntry<Object?> {
+  _BackToClosed(this.onBack);
+
+  final VoidCallback onBack;
+
+  @override
+  final ValueNotifier<bool> canPopNotifier = ValueNotifier(false);
+
+  @override
+  void onPopInvokedWithResult(bool didPop, Object? result) {
+    if (!didPop) onBack();
   }
 }
 

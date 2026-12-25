@@ -39,6 +39,49 @@ class LimitedAccountNotice extends StatelessWidget {
   );
 }
 
+/// Home never loaded: what went wrong, and a way to try again. Nothing is
+/// known about the numbers, so none are shown.
+class HomeFailedNotice extends StatelessWidget {
+  const HomeFailedNotice({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => NewLookTheme(
+    child: Builder(
+      builder: (context) => Column(
+        key: const ValueKey('home-failed'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NLNotice(
+            kind: NLNoticeKind.warning,
+            icon: Icons.sync_problem_rounded,
+            text: [
+              context.tr("Your numbers and patients didn't load."),
+              if (message.trim().isNotEmpty) context.tr(message.trim()),
+            ].join(' '),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('home-failed-retry'),
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(context.tr(AppStrings.tryAgain)),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// On a community account's feed: the way to a doctor account, which
 /// nothing else points to. Closing it is remembered on this device.
 class FollowPatientsCard extends StatefulWidget {

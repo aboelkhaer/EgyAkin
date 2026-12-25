@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_challenge/data/challenge_api.dart';
 import 'package:egy_akin/features/v4_challenge/presentation/challenge_links.dart';
@@ -65,8 +66,10 @@ class _CommunityScreenState extends State<CommunityScreen>
         _homeCubit = context.read<HomeCubit>();
         _homeCubit!.communityFeedsScrollToTopSignal
             .addListener(_onCommunityScrollToTopSignal);
+        _homeCubit!.communityTabSignal.addListener(_showAskedTab);
       } catch (_) {}
     }
+    final startTab = _takeAskedTab() ?? widget.initialTab;
     // Only auto-load when cubit has never fetched — avoids a second
     // getAllFeeds() if create-post already refreshed before opening this tab.
     final shouldLoad = _communityCubit.state.maybeWhen(
@@ -89,11 +92,11 @@ class _CommunityScreenState extends State<CommunityScreen>
     _tabController = TabController(
       length: 4,
       vsync: this,
-      initialIndex: widget.initialTab,
+      initialIndex: startTab,
     )..addListener(_handleTabChange);
 
-    _settledCommunityTab = widget.initialTab;
-    _desktopTabIndex = widget.initialTab.clamp(0, 3);
+    _settledCommunityTab = startTab;
+    _desktopTabIndex = startTab.clamp(0, 3);
     WidgetsBinding.instance.addPostFrameCallback((_) => _measureHeaderBody());
   }
 
@@ -105,8 +108,31 @@ class _CommunityScreenState extends State<CommunityScreen>
         _homeCubit = context.read<HomeCubit>();
         _homeCubit!.communityFeedsScrollToTopSignal
             .addListener(_onCommunityScrollToTopSignal);
+        _homeCubit!.communityTabSignal.addListener(_showAskedTab);
       } catch (_) {}
     }
+  }
+
+  int? _takeAskedTab() {
+    final signal = _homeCubit?.communityTabSignal;
+    final tab = signal?.value;
+    if (tab != null) signal!.value = null;
+    return tab;
+  }
+
+  void _showAskedTab() {
+    final tab = _takeAskedTab();
+    if (tab != null && mounted) _selectDesktopTab(tab);
+  }
+
+  /// The open tab in the browser's address bar.
+  void _reportTab() {
+    final home = _homeCubit;
+    if (!mounted ||
+        (home != null && home.tabsController.index != home.communityTabIndex)) {
+      return;
+    }
+    WebAddress.update(context, WebAddress.community(_tabController.index));
   }
 
   void _measureHeaderBody() {
@@ -120,6 +146,7 @@ class _CommunityScreenState extends State<CommunityScreen>
 
   void _handleTabChange() {
     if (!_tabController.indexIsChanging) {
+      if (_settledCommunityTab != _tabController.index) _reportTab();
       _settledCommunityTab = _tabController.index;
     }
     // Switching community tabs restores chrome (Facebook-like).
@@ -302,6 +329,7 @@ class _CommunityScreenState extends State<CommunityScreen>
 
   @override
   void dispose() {
+    _homeCubit?.communityTabSignal.removeListener(_showAskedTab);
     _homeCubit?.communityFeedsScrollToTopSignal
         .removeListener(_onCommunityScrollToTopSignal);
     _homeCubit?.setHideFloatingNavBar(false);

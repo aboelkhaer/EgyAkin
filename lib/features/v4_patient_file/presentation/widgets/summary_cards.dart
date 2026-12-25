@@ -273,7 +273,7 @@ class DiscussionCard extends StatelessWidget {
     return OverviewCard(
       key: const ValueKey('overview-discussion'),
       icon: Icons.forum_outlined,
-      title: context.tr('Discussion ({n})').replaceAll('{n}', '${d.count}'),
+      title: context.tr('Comments ({n})').replaceAll('{n}', '${d.count}'),
       actionLabel: context.tr(d.count == 0 ? 'Add comment' : 'Open'),
       actionIcon: Icons.add_comment_outlined,
       onAction: onOpen,
@@ -285,7 +285,7 @@ class DiscussionCard extends StatelessWidget {
           children: [
             if (d.count == 0)
               Text(
-                context.tr('No comments yet. Start the discussion.'),
+                context.tr('No comments yet.'),
                 style: type.small.copyWith(color: c.muted),
               ),
             if (d.text != null)

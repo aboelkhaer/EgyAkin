@@ -178,6 +178,7 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
           const SizedBox(width: AppSpace.md),
           AppButton(
             label: context.tr(AppStrings.send),
+            icon: Icons.send_rounded,
             isLoading: isLoading,
             onPressed: canSend ? () => _trySubmit(context) : null,
           ),

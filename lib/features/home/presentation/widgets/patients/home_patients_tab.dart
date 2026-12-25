@@ -12,6 +12,7 @@ import 'package:egy_akin/features/home/presentation/widgets/patients/home_patien
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patients_loading.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/patients_list_header.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/home/presentation/widgets/account_notices.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_list.dart';
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
@@ -57,7 +58,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
   late final ScrollController _allScrollController;
 
   /// App-wide marked list (never closed here), fetched on first visit to
-  /// the desktop Marked tab.
+  /// the Marked tab.
   MarkedPatientsCubit? _markedCubit;
 
   static const String _finalSubmitFilterId = '9901';
@@ -81,6 +82,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     widget.cubit.withoutOutcomeFilterSignal
         .addListener(_onWithoutOutcomeFilterRequested);
     widget.cubit.draftsFilterSignal.addListener(_onDraftsFilterRequested);
+    widget.cubit.patientsSignal.addListener(_onPatientsChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Prefer an explicit home-section filter request over a normal load.
       final draftsSignal = widget.cubit.draftsFilterSignal.value;
@@ -101,6 +103,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     widget.cubit.withoutOutcomeFilterSignal
         .removeListener(_onWithoutOutcomeFilterRequested);
     widget.cubit.draftsFilterSignal.removeListener(_onDraftsFilterRequested);
+    widget.cubit.patientsSignal.removeListener(_onPatientsChanged);
     _myScrollController.removeListener(_onScroll);
     _allScrollController.removeListener(_onScroll);
     _myScrollController.dispose();
@@ -220,6 +223,24 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     _filterCubit.loadMorePatients();
   }
 
+  /// Read again without the grey placeholders; the other list when it opens.
+  void _onPatientsChanged() {
+    if (!mounted) return;
+    if (_usingFilteredResults) {
+      _myPatientsLoaded = false;
+      _allPatientsLoaded = false;
+      unawaited(
+        _filterCubit.applyPatientFilters(_showMyOnly ? 'true' : 'false'),
+      );
+    } else if (_showMyOnly) {
+      _allPatientsLoaded = false;
+      unawaited(_loadMyPatients(force: true, showLoading: false));
+    } else {
+      _myPatientsLoaded = false;
+      unawaited(_loadAllPatients(force: true, showLoading: false));
+    }
+  }
+
   Future<void> _onRefreshMyPatients() async {
     setState(() => _refreshes++);
     if (_usingFilteredResults && _showMyOnly) {
@@ -315,6 +336,12 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
   }
 
   void _onToggleChanged(bool showMyPatients) {
+    if (_showMarked) {
+      _onDesktopScope(
+        showMyPatients ? DesktopPatientScope.my : DesktopPatientScope.all,
+      );
+      return;
+    }
     if (!_canViewAllPatients) return;
     if (showMyPatients == _showMyPatients) return;
     final wasFiltered = _usingFilteredResults;
@@ -972,6 +999,16 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                     );
                   }
 
+                  if (_showMarked) {
+                    return _buildPhoneMarked(
+                      context,
+                      isDark: isDark,
+                      primary: primary,
+                      myCount: myCount,
+                      allCount: allCount,
+                    );
+                  }
+
                   return Material(
                     color: HomeDashboardColors.scaffold(isDark),
                     child: MaxWidthBox(
@@ -999,6 +1036,10 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                   allPatientsCount: allCount,
                                   showAllPatientsTab: _canViewAllPatients,
                                   onChanged: _onToggleChanged,
+                                  markedCount: _markedCount(),
+                                  onMarked: () => _onDesktopScope(
+                                    DesktopPatientScope.marked,
+                                  ),
                                 ),
                                 SizedBox(height: 6.h),
                                 PatientsListHeader(
@@ -1170,6 +1211,99 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
       ),
     );
   }
+
+  /// How many are marked: what the list says once it is read, else Home.
+  int _markedCount() {
+    final marked = _markedCubit;
+    final listed = marked == null || marked.isClosed
+        ? null
+        : marked.state.maybeWhen(
+            loaded: (response, _) => response.data?.total,
+            orElse: () => null,
+          );
+    return listed ??
+        int.tryParse(widget.cubit.homeDataModel.markedPatientsCount ?? '') ??
+        0;
+  }
+
+  /// Phone: the marked patients, a tab beside "My patients".
+  Widget _buildPhoneMarked(
+    BuildContext context, {
+    required bool isDark,
+    required Color primary,
+    required int myCount,
+    required int allCount,
+  }) => Material(
+    color: HomeDashboardColors.scaffold(isDark),
+    child: MaxWidthBox(
+      maxWidth: ContentWidth.wide,
+      child: BlocBuilder<MarkedPatientsCubit, MarkedPatientsState>(
+        bloc: _marked,
+        builder: (context, state) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
+              child: HomePatientsToggle(
+                isDark: isDark,
+                showMyPatients: _showMyOnly,
+                myPatientsCount: myCount,
+                allPatientsCount: allCount,
+                showAllPatientsTab: _canViewAllPatients,
+                onChanged: _onToggleChanged,
+                showMarked: true,
+                markedCount: _markedCount(),
+                onMarked: () {},
+              ),
+            ),
+            Expanded(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (moved) {
+                  if (moved.metrics.extentAfter < 200) _loadNextPage();
+                  return false;
+                },
+                child: _PatientsRefreshList(
+                  key: const PageStorageKey('marked_patients_list'),
+                  isDark: isDark,
+                  primary: primary,
+                  onRefresh: _marked.getMarkedPatients,
+                  isInitialLoading: state.maybeWhen(
+                    loading: () => true,
+                    initial: () => true,
+                    orElse: () => false,
+                  ),
+                  patients: state.maybeWhen(
+                    loaded: (response, _) =>
+                        response.data?.data ?? const <PatientHomeDataModel>[],
+                    orElse: () => const <PatientHomeDataModel>[],
+                  ),
+                  showLoadMoreFooter: state.maybeWhen(
+                    loaded: (_, isSeeMore) => isSeeMore,
+                    orElse: () => false,
+                  ),
+                  showClearFilters: false,
+                  whenEmpty: state.maybeWhen(
+                    error: (message) => Padding(
+                      padding: EdgeInsets.only(top: 24.h),
+                      child: HomeFailedNotice(
+                        message: message,
+                        onRetry: _marked.getMarkedPatients,
+                      ),
+                    ),
+                    orElse: () => const NothingYet.marked(),
+                  ),
+                  onOpenPatient: _openPatientSections,
+                  onOpenOutcome: _openOutcome,
+                  onOpenComments: _openComments,
+                  onOpenDoctor: _openDoctorProfile,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   // ---------------------------------------------------------------------------
   // Desktop (≥ 900px): one page with My / All / Marked and a table.
@@ -1532,8 +1666,11 @@ class _SortingStatusBanner extends StatelessWidget {
 class _PatientsRefreshList extends StatelessWidget {
   final bool isDark;
   final Color primary;
-  final ScrollController scrollController;
+  final ScrollController? scrollController;
   final Future<void> Function() onRefresh;
+
+  /// In place of "no patients yet".
+  final Widget? whenEmpty;
   final bool isInitialLoading;
   final List<PatientHomeDataModel> patients;
   final bool showLoadMoreFooter;
@@ -1553,8 +1690,9 @@ class _PatientsRefreshList extends StatelessWidget {
     super.key,
     required this.isDark,
     required this.primary,
-    required this.scrollController,
+    this.scrollController,
     required this.onRefresh,
+    this.whenEmpty,
     required this.isInitialLoading,
     required this.patients,
     required this.showLoadMoreFooter,
@@ -1612,7 +1750,8 @@ class _PatientsRefreshList extends StatelessWidget {
                   return HomePatientsLoadingList(isDark: isDark);
                 }
                 if (!showClearFilters) {
-                  return NothingYet.patients(onAddPatient: onAddPatient);
+                  return whenEmpty ??
+                      NothingYet.patients(onAddPatient: onAddPatient);
                 }
                 return SizedBox(
                   height: MediaQuery.sizeOf(context).height * 0.5,
