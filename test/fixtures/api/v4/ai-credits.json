@@ -82,8 +82,9 @@
                 "reason": "admin_grant",
                 "feature": null,
                 "patient_id": null,
+                "patient_name": null,
                 "expires_at": null,
-                "created_at": "2026-12-18T21:40:47.000000Z"
+                "created_at": "2026-12-25T13:33:44.000000Z"
             },
             {
                 "id": 2,
@@ -92,8 +93,9 @@
                 "reason": "spend",
                 "feature": "case_consultation",
                 "patient_id": 1,
+                "patient_name": null,
                 "expires_at": null,
-                "created_at": "2026-12-18T21:40:47.000000Z"
+                "created_at": "2026-12-25T13:33:44.000000Z"
             },
             {
                 "id": 1,
@@ -102,8 +104,9 @@
                 "reason": "monthly_allowance",
                 "feature": null,
                 "patient_id": null,
+                "patient_name": null,
                 "expires_at": "2026-12-31T22:00:00.000000Z",
-                "created_at": "2026-12-18T21:40:47.000000Z"
+                "created_at": "2026-12-25T13:33:44.000000Z"
             }
         ]
     },

@@ -43,10 +43,13 @@ class _Api implements ReportApi {
   @override
   Future<ReportShare> share(
     String patientId, {
+    ReportLinkChannel channel = ReportLinkChannel.link,
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   }) async {
     calls.add('share ${scope?.wire} ${lang?.wire}');
     return const ReportShare(url: 'https://egyakin.test/r/1');
@@ -60,6 +63,8 @@ class _Api implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   }) async {
     calls.add('email $to ${scope?.wire} ${lang?.wire}');
     return null;
@@ -130,7 +135,7 @@ void main() {
       await cubit.load();
       await cubit.choose(ReportLang.ar);
       await cubit.choose(ReportLang.ar); // same: no reload
-      await cubit.link('pdf');
+      await cubit.link(ReportLinkChannel.link);
       await cubit.email('a@b.co');
       expect(api.calls, [
         'report file en',

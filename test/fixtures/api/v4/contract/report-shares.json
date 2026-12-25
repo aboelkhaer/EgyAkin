@@ -5,6 +5,9 @@
             "id": 142,
             "channel": "link",
             "status": "active",
+            "audience": "doctor",
+            "hide_name": true,
+            "sent_to": "Dr. Karim Fouad",
             "code": "142-7F3KQ9ZD",
             "episode": {
                 "id": 7,
@@ -22,6 +25,9 @@
             "id": 140,
             "channel": "link",
             "status": "revoked",
+            "audience": "doctor",
+            "hide_name": true,
+            "sent_to": null,
             "code": "140-7F3KQ9ZD",
             "episode": null,
             "shared_by": {
@@ -36,6 +42,9 @@
             "id": 121,
             "channel": "email",
             "status": "expired",
+            "audience": "patient",
+            "hide_name": false,
+            "sent_to": null,
             "code": "121-7F3KQ9ZD",
             "episode": null,
             "shared_by": {
@@ -50,6 +59,9 @@
             "id": 118,
             "channel": "link",
             "status": "stopped",
+            "audience": "doctor",
+            "hide_name": true,
+            "sent_to": null,
             "code": "118-7F3KQ9ZD",
             "episode": null,
             "shared_by": {

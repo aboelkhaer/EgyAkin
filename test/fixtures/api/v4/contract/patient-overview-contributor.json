@@ -192,6 +192,7 @@
         },
         "has_doctor": true,
         "has_asked": false,
+        "consultation_until": null,
         "features": {
             "medications": true,
             "treatment_templates": true,

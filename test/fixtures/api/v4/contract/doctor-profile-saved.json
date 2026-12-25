@@ -138,6 +138,7 @@
             "public_profile": true,
             "can_publish": true,
             "public_url": "https://egyakin.com/doctors/mona-fathy",
+            "preview_url": "https://egyakin.com/doctors/preview/71?expires=1798200000&signature=0f4a",
             "privacy": {
                 "about": "app",
                 "positions": "app",

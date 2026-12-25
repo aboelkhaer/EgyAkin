@@ -9,6 +9,7 @@ import 'package:egy_akin/features/v4_ai_entry/data/pending_ai_draft.dart';
 import 'package:egy_akin/features/v4_ai_entry/domain/ai_draft.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/ai_draft_review_cubit.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/ai_draft_review_page.dart';
+import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,6 +40,10 @@ class _Api implements AiDraftApi {
   Object? applyError;
   AiApplyResult applyResult = AiApplyResult.unknown;
   Object? draftError;
+
+  @override
+  Future<AiQueue> waiting(String patientId, {String? episodeId}) async =>
+      const AiQueue();
 
   @override
   Future<AiDraft> create(
@@ -147,8 +152,8 @@ void main() {
     expect(i1.isReading, isTrue);
     expect(i1.valueText, '3.2');
     expect(i1.date, DateTime(2026, 12, 1));
-    // The server keeps a reading's value as extracted: not editable.
-    expect(i1.editable, isFalse);
+    // An older server does not say which box a list is picked from.
+    expect(i1.editable, isTrue);
     final conflict = d.items.firstWhere((i) => i.id == '80');
     expect(conflict.savedText, 'Normal');
     expect(conflict.editable, isFalse);
@@ -208,6 +213,31 @@ void main() {
     expect(unsure.doubtful, isTrue);
     expect(d.warnings, [AiDraft.readingIncomplete]);
     expect(d.incomplete, isTrue);
+    // Every value has the box it is corrected in.
+    expect(d.items.every((i) => i.editable), isTrue);
+    expect(unsure.input!.values, ['Sepsis', 'Nephrotoxic medicine', 'Others']);
+    expect(r0.input!.type, FormQuestionType.string);
+    expect(r0.isImpossible('250'), isTrue);
+    expect(r0.isImpossible('2.5'), isFalse);
+    expect(d.files.single.isPhoto, isTrue);
+    expect(d.files.single.url, startsWith('https://'));
+  });
+
+  test('the drafts that wait, and what the next reading takes (contract)', () {
+    final queue = AiQueue.fromResponse(
+      jsonDecode(
+        File(
+          'test/fixtures/api/v4/contract/patient-ai-drafts-waiting.json',
+        ).readAsStringSync(),
+      ),
+    );
+    final d = queue.waiting.single;
+    expect((d.id, d.answers, d.medications, d.files), ('41', 3, 2, 1));
+    expect(d.createdAt, isNotNull);
+    final next = queue.next!;
+    expect((next.free, next.creditCost, next.balance), (false, 1, 8));
+    expect((next.freeDaily, next.freeLeftToday), (5, 2));
+    expect(next.isShort, isFalse);
   });
 
   test('an older draft with no flags or warnings still parses', () {
@@ -779,7 +809,7 @@ void main() {
     }).single;
 
     expect(item.valueText, '60 %');
-    expect(item.wrongUnit, isFalse);
+    expect(item.mustCorrect, isFalse);
   });
 
   test('a value in another unit cannot be accepted as it stands', () async {
@@ -805,10 +835,10 @@ void main() {
     final cubit = AiDraftReviewCubit(api, '45');
     await cubit.open(draft: AiDraft.fromResponse(api.body));
     final reading = cubit.state.draft!.items.firstWhere((i) => i.id == '71.0');
-    expect(reading.wrongUnit, isTrue);
+    expect(reading.mustCorrect, isTrue);
     expect(reading.valueText, '3.2 mmol/L');
 
-    // Not by a tick, not with its section, and a reading has no edit.
+    // Not by a tick, and not with its section.
     cubit.toggle('71.0', true);
     cubit.toggle('91', true);
     cubit.acceptSection('31');
@@ -822,7 +852,19 @@ void main() {
     // The doctor's own number, in the question's unit, is theirs to save.
     cubit.edit('91', '2');
     expect(cubit.state.accepted, {'90', '91'});
-    expect(cubit.state.edited, {'91': '2'});
+    expect(cubit.state.edited['91']!.toJson(), '2');
+
+    // The same for a reading, which keeps its own key.
+    cubit.edit('71.0', '3.1');
+    expect(cubit.state.accepted, {'90', '91', '71.0'});
+    await cubit.apply();
+    final body2 = api.applied!.toJson();
+    expect(body2['edited'], {'91': '2'});
+    expect(body2['edited_readings'], {'71.0': '3.1'});
+
+    // Back to what was read: it can't stay ticked.
+    cubit.restore('71.0');
+    expect(cubit.state.accepted, {'90', '91'});
     await cubit.close();
   });
 
@@ -908,8 +950,182 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('ai-edit-save')));
     await tester.pumpAndSettle();
     expect(find.text('AKI on CKD'), findsOneWidget);
-    expect(cubit.state.edited, {'90': 'AKI on CKD'});
+    expect(cubit.state.edited['90']!.toJson(), 'AKI on CKD');
     expect(cubit.state.accepted, {'90'});
+    await cubit.close();
+  });
+
+  /// The contract draft, open for a long time.
+  Map<String, dynamic> contractBody() {
+    final body =
+        jsonDecode(
+              File(
+                'test/fixtures/api/v4/contract/patient-ai-draft.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    (body['data'] as Map)['expires_at'] = '2099-01-01T00:00:00Z';
+    return body;
+  }
+
+  Finder key(String value) => find.byKey(ValueKey(value));
+
+  Future<void> press(WidgetTester tester, String value) async {
+    await tester.ensureVisible(key(value));
+    await tester.pumpAndSettle();
+    await tester.tap(key(value));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a value outside what is possible is corrected in its own box, '
+      'not ticked', (tester) async {
+    final body = contractBody();
+    final lab =
+        (((body['data'] as Map)['sections'] as List)[1] as Map)['items']
+            as List;
+    (((lab.first as Map)['readings'] as List).first as Map)
+      ..['value'] = '250'
+      ..['flags'] = ['out_of_range'];
+    final api = _Api(body: body);
+    final cubit = AiDraftReviewCubit(api, '45');
+    await cubit.open(draft: AiDraft.fromResponse(body));
+    await _pump(
+      tester,
+      BlocProvider.value(value: cubit, child: const AiDraftReviewPage()),
+    );
+    expect(key('ai-accept-71.0'), findsNothing);
+    await press(tester, 'ai-correct-71.0');
+    expect(key('ai-edit-sheet'), findsOneWidget);
+    final box = find.descendant(
+      of: key('ai-edit-field'),
+      matching: find.byType(EditableText),
+    );
+    // Still impossible: it can't be used.
+    await tester.enterText(box, '300');
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<NLPrimaryButton>(key('ai-edit-save')).onPressed,
+      isNull,
+    );
+    await tester.enterText(box, '2.5');
+    await tester.pumpAndSettle();
+    await press(tester, 'ai-edit-save');
+    expect(cubit.state.accepted, {'71.0'});
+    expect(key('ai-accept-71.0'), findsOneWidget);
+    expect(key('ai-corrected-71.0'), findsOneWidget);
+    expect(key('ai-flag-71.0-out_of_range'), findsNothing);
+    await press(tester, 'ai-edit-71.0');
+    await press(tester, 'ai-edit-restore');
+    expect(cubit.state.accepted, isEmpty);
+    expect(tester.takeException(), isNull);
+    await cubit.close();
+  }, variant: _looks);
+
+  testWidgets('chips filter the list, and one press accepts what needs no '
+      'check', (tester) async {
+    final body = contractBody();
+    final api = _Api(body: body);
+    final cubit = AiDraftReviewCubit(api, '45');
+    await cubit.open(draft: AiDraft.fromResponse(body));
+    await _pump(
+      tester,
+      BlocProvider.value(value: cubit, child: const AiDraftReviewPage()),
+    );
+    expect(key('ai-apply-why'), findsOneWidget);
+    await press(tester, 'ai-show-conflicts');
+    expect(key('ai-item-22'), findsOneWidget);
+    expect(key('ai-item-20'), findsNothing);
+    expect(key('ai-medications'), findsNothing);
+    await press(tester, 'ai-show-medicines');
+    expect(key('ai-medications'), findsOneWidget);
+    expect(key('ai-item-22'), findsNothing);
+    await press(tester, 'ai-show-all');
+
+    // Not the conflict, the undated reading or the stopped medicine.
+    await press(tester, 'ai-accept-all');
+    expect(cubit.state.accepted, {'20', '71.0'});
+    expect(cubit.state.medications, {'m1'});
+    expect(key('ai-accept-all'), findsNothing);
+    expect(key('ai-apply-why'), findsNothing);
+    await cubit.close();
+  }, variant: _looks);
+
+  testWidgets('a skipped reading says so and can come back', (tester) async {
+    final api = _Api();
+    final cubit = AiDraftReviewCubit(api, '45');
+    await cubit.open(draft: AiDraft.fromResponse(api.body));
+    await _pump(
+      tester,
+      BlocProvider.value(value: cubit, child: const AiDraftReviewPage()),
+    );
+    await press(tester, 'ai-skip-71.1');
+    expect(key('ai-skipped-71.1'), findsOneWidget);
+    expect(key('ai-date-71.1'), findsNothing);
+    await press(tester, 'ai-unskip-71.1');
+    expect(key('ai-skipped-71.1'), findsNothing);
+    expect(key('ai-date-71.1'), findsOneWidget);
+    await cubit.close();
+  }, variant: _looks);
+
+  test('a reading keeps its hour, and a stopped medicine its day or none', () async {
+    final body = contractBody();
+    final api = _Api(body: body);
+    final cubit = AiDraftReviewCubit(api, '45');
+    await cubit.open(draft: AiDraft.fromResponse(body));
+    cubit.setDate('71.1', DateTime(2026, 12, 10, 18, 5), timed: true);
+    cubit.toggleMedication('m2', true);
+    await cubit.apply();
+    var sent = api.applied!.toJson();
+    expect(sent['reading_dates'], {'71.1': '2026-12-10 18:05'});
+    expect(sent.containsKey('stop_dates'), isFalse);
+
+    cubit.setDate('71.1', DateTime(2026, 12, 9));
+    cubit.setStopDate('m2', DateTime(2026, 11, 2));
+    await cubit.apply();
+    sent = api.applied!.toJson();
+    expect(sent['reading_dates'], {'71.1': '2026-12-09'});
+    expect(sent['stop_dates'], {'m2': '2026-11-02'});
+    await cubit.close();
+  });
+
+  testWidgets('a stopped medicine with no date says so, and never a made-up '
+      'day', (tester) async {
+    final body = contractBody();
+    final cubit = AiDraftReviewCubit(_Api(body: body), '45');
+    await cubit.open(draft: AiDraft.fromResponse(body));
+    await _pump(
+      tester,
+      BlocProvider.value(value: cubit, child: const AiDraftReviewPage()),
+    );
+    expect(find.text('Stopped, date unknown'), findsOneWidget);
+    expect(key('ai-med-stop-date-m2'), findsOneWidget);
+    cubit.setStopDate('m2', DateTime(2026, 11, 2));
+    await tester.pumpAndSettle();
+    expect(findDated('Stopped on 2 Nov 2026'), findsOneWidget);
+    await press(tester, 'ai-med-stop-unknown-m2');
+    expect(find.text('Stopped, date unknown'), findsOneWidget);
+    await cubit.close();
+  }, variant: _looks);
+
+  testWidgets('what was not saved opens the field it belongs to', (
+    tester,
+  ) async {
+    final api = _Api()
+      ..applyResult = const AiApplyResult(skipped: {'71.0': 'out_of_range'});
+    final cubit = AiDraftReviewCubit(api, '45');
+    await cubit.open(draft: AiDraft.fromResponse(api.body));
+    cubit.toggle('71.0', true);
+    await cubit.apply();
+    AiNotSaved? went;
+    await _pump(
+      tester,
+      BlocProvider.value(
+        value: cubit,
+        child: AiDraftReviewPage(onGoToField: (i) => went = i),
+      ),
+    );
+    await press(tester, 'ai-not-saved-go-71.0');
+    expect((went?.sectionId, went?.questionId), ('31', '71'));
     await cubit.close();
   });
 

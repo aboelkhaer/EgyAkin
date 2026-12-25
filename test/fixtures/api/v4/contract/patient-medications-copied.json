@@ -17,6 +17,7 @@
             "start_date": "2026-06-01",
             "end_date": null,
             "ongoing": true,
+            "stopped_undated": false,
             "duration_text": null,
             "indication_icd10": "I10",
             "indication_label": "Essential (primary) hypertension",

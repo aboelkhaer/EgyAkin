@@ -43,6 +43,8 @@ Map<String, dynamic> _report({bool masked = false, bool canShare = true}) => {
 };
 
 class _Api implements ReportApi {
+  final links = <({ReportLinkChannel channel, String? to, bool hidden})>[];
+  ({String? to, bool hidden})? emailed;
   final calls = <String>[];
   Map<String, dynamic> body = _report();
   bool failShare = false;
@@ -94,12 +96,16 @@ class _Api implements ReportApi {
   @override
   Future<ReportShare> share(
     String patientId, {
+    ReportLinkChannel channel = ReportLinkChannel.link,
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   }) async {
     calls.add('share ${scope?.wire} ${lang?.wire} ${audience?.wire}');
+    links.add((channel: channel, to: sentTo, hidden: hideName));
     if (failShare) throw const PatientApiException(PatientApiFailure.forbidden);
     return ReportShare.fromResponse({
       'data': {
@@ -118,8 +124,11 @@ class _Api implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   }) async {
     calls.add('email $to ${scope?.wire} ${lang?.wire} ${audience?.wire}');
+    emailed = (to: sentTo, hidden: hideName);
     if (failEmail) throw const PatientApiException(PatientApiFailure.offline);
     return DateTime(2026, 12, 25);
   }
@@ -201,7 +210,7 @@ void main() {
       await cubit.saveNote('Stop NSAIDs');
       expect(cubit.state.note, NoteSave.saved);
       expect(cubit.state.report!.note, 'Stop NSAIDs');
-      await cubit.link('copy');
+      await cubit.link(ReportLinkChannel.copy);
       await cubit.email('p@example.com');
       expect(events, ['report_shared copy', 'report_shared email']);
 
@@ -399,6 +408,29 @@ void main() {
       expect(files, ['report_45.pdf %PDF-']);
       expect(api.calls.last, 'pdf null file en doctor');
       expect(api.calls.where((c) => c.startsWith('share')), hasLength(links));
+    }, variant: looks);
+
+    testWidgets('a link keeps whom it is for and can leave the name out', (
+      tester,
+    ) async {
+      final api = _Api();
+      await pump(tester, api, shared: [], copied: []);
+      await tap(tester, 'report-save');
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('report-sent-to')),
+          matching: find.byType(EditableText),
+        ),
+        ' Dr. Karim ',
+      );
+      await tap(tester, 'report-hide-name');
+      await tap(tester, 'report-copy');
+      await tap(tester, 'report-share');
+      expect(api.links, [
+        (channel: ReportLinkChannel.copy, to: 'Dr. Karim', hidden: true),
+        // The next link is for somebody else.
+        (channel: ReportLinkChannel.link, to: null, hidden: true),
+      ]);
     }, variant: looks);
 
     testWidgets("a refused PDF shows the server's words", (tester) async {

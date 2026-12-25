@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_ai/data/ai_api.dart' show AiRefusal;
+import 'package:egy_akin/features/v4_ai_entry/data/ai_activity.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/ai_draft_api.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/ai_inputs.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/pending_ai_draft.dart';
@@ -35,6 +37,13 @@ class _Api implements AiDraftApi {
       {'prompt': 'Medicines at discharge?', 'section_id': 51},
     ],
   });
+
+  /// What [waiting] answers; null fails as an older server does.
+  AiQueue? queue;
+
+  @override
+  Future<AiQueue> waiting(String patientId, {String? episodeId}) async =>
+      queue ?? (throw Exception('older server'));
 
   @override
   Future<AiDraft> create(
@@ -231,7 +240,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('add-data-episode')), findsOneWidget);
     expect(find.byKey(const ValueKey('add-data-guided')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('add-data-save-files')));
+    // The switch is about photos and files: not for a pasted note.
+    expect(find.byKey(const ValueKey('add-data-save-files')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('add-data-paste')));
     await tester.pumpAndSettle();
     final send = find.byKey(const ValueKey('add-data-send'));
@@ -248,7 +258,6 @@ void main() {
     expect(input.text, 'Admitted with AKI.');
     expect(input.inputType, 'text');
     expect(input.episodeId, '7');
-    expect(input.saveFiles, isFalse);
     expect(store.ids['45'], '12');
     expect(result?.id, '12');
     expect(events['ai_draft_started'], {'input_type': 'text', 'files': 0});
@@ -442,7 +451,11 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('open')));
     await tester.pumpAndSettle();
-    expect(find.text('Allow the microphone to record.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('recording-problem')), findsOneWidget);
+    // Another way is one press away.
+    await tester.tap(find.byKey(const ValueKey('recording-paste')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('add-data-text')), findsOneWidget);
   });
 
   testWidgets('guided discharge: checklist, Stop in sight, review', (
@@ -776,4 +789,128 @@ void main() {
     expect(api.calls, contains('discard 12'));
     expect(find.byKey(const ValueKey('ai-pending-banner')), findsNothing);
   });
+
+  AddDataSheet pasteSheet(_Api api, {AiActivity? activity}) => AddDataSheet(
+    api: api,
+    patientId: '45',
+    option: AddDataOption.paste,
+    store: MemoryPendingAiDraftStore(),
+    activity: activity,
+    recorder: _Recorder.new,
+    picker: _Picker(),
+  );
+
+  Future<void> pasteAndSend(WidgetTester tester, {int presses = 1}) async {
+    await tester.enterText(
+      find.byKey(const ValueKey('add-data-text')),
+      'Admitted with AKI.',
+    );
+    await tester.pump();
+    final send = find.byKey(const ValueKey('add-data-send'));
+    for (var i = 0; i < presses; i++) {
+      await tester.tap(send, warnIfMissed: false);
+    }
+    await tester.pump();
+  }
+
+  testWidgets('a double press sends once', (tester) async {
+    final api = _Api()..hold = Completer<void>();
+    await _pump(tester, Scaffold(body: pasteSheet(api)));
+    await pasteAndSend(tester, presses: 2);
+    expect(api.inputs, hasLength(1));
+    api.hold!.complete();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the price stands beside Send before it is taken', (
+    tester,
+  ) async {
+    for (final (next, text) in [
+      (
+        const AiNextPrice(free: true, freeDaily: 5, freeLeftToday: 2),
+        'Free today: 2 of 5 left',
+      ),
+      (
+        const AiNextPrice(creditCost: 1, balance: 8),
+        'Takes 1 credit · you have 8',
+      ),
+    ]) {
+      final api = _Api()..queue = AiQueue(next: next);
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, Scaffold(body: pasteSheet(api)));
+      expect(find.text(text), findsOneWidget);
+    }
+    // An older server does not say: nothing is guessed.
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, Scaffold(body: pasteSheet(_Api())));
+    expect(find.byKey(const ValueKey('ai-price')), findsNothing);
+  });
+
+  testWidgets('no credits left: the one card says why, and the note stays', (
+    tester,
+  ) async {
+    final api = _Api()
+      ..refusal = const AiRefusal(
+        code: AiRefusal.noCredits,
+        message: 'You have no AI credits left.',
+      );
+    await _pump(tester, Scaffold(body: pasteSheet(api)));
+    await pasteAndSend(tester);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ai-refusal-card')), findsOneWidget);
+    expect(find.text('You have no AI credits left.'), findsOneWidget);
+    // The same answer again would only be refused again.
+    expect(find.byKey(const ValueKey('add-data-retry')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('add-data-change')));
+    await tester.pumpAndSettle();
+    expect(find.text('Admitted with AKI.'), findsOneWidget);
+  });
+
+  testWidgets('the file lists every draft that waits, from any device, and '
+      'says what became of a reading nobody watched', (tester) async {
+    final api = _Api()
+      ..queue = AiQueue(
+        waiting: [
+          AiWaiting(
+            id: '41',
+            answers: 3,
+            medications: 2,
+            files: 1,
+            createdAt: DateTime(2026, 12, 19, 9),
+          ),
+          const AiWaiting(id: '40'),
+        ],
+      );
+    final activity = AiActivity();
+    final opened = <String>[];
+    await _pump(
+      tester,
+      Scaffold(
+        body: PendingAiDraftBanner(
+          store: MemoryPendingAiDraftStore(),
+          patientId: '45',
+          api: api,
+          activity: activity,
+          onReview: (id) async => opened.add(id),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('ai-pending-41')), findsOneWidget);
+    expect(find.textContaining('3 values'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('ai-pending-review-40')));
+    expect(opened, ['40']);
+
+    activity.started();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('ai-still-reading')), findsOneWidget);
+    activity.finished(unseenFailure: Exception('x'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ai-still-reading')), findsNothing);
+    expect(find.byKey(const ValueKey('ai-reading-failed')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('ai-reading-failed-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ai-reading-failed')), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, variant: _looks);
 }

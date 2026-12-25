@@ -1,12 +1,18 @@
 {
     "value": true,
     "message": "Consultation request sent successfully",
-    "response": "Summary\nWoman of 64 with CKD G3b and a creatinine rising over a week.\n\nPossible causes to consider\nPre-renal from poor intake\nProgression of CKD\n\nTests to consider\nUrine ACR to grade albuminuria.\n\nPoints for the treating doctor\nReview nephrotoxic medicines.",
+    "response": "Answer to your question\nConsider waiting for the urine ACR first.\n\nSummary\nWoman of 64 with CKD G3b and a creatinine rising over a week.\n\nPossible causes to consider\nPre-renal from poor intake\nProgression of CKD\n\nTests to consider\nUrine ACR to grade albuminuria.\n\nPoints for the treating doctor\nReview nephrotoxic medicines.",
     "trial_count": 4,
     "consultation": {
         "id": 812,
         "cached": false,
+        "asked": "Is a biopsy worth it now?",
         "sections": [
+            {
+                "key": "answer",
+                "title": "Answer to your question",
+                "body": "Consider waiting for the urine ACR first."
+            },
             {
                 "key": "summary",
                 "title": "Summary",

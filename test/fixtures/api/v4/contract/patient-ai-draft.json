@@ -26,7 +26,18 @@
                         "duplicates_skipped": 0,
                         "evidence": "came with fever and low urine",
                         "confidence": 0.9,
-                        "flags": []
+                        "flags": [],
+                        "input": {
+                            "type": "string",
+                            "keyboard_type": null,
+                            "input_format": null,
+                            "dictionary_key": null,
+                            "unit": null,
+                            "values": null,
+                            "option_labels": null,
+                            "hard_min": null,
+                            "hard_max": null
+                        }
                     },
                     {
                         "question_id": 22,
@@ -47,7 +58,22 @@
                         "confidence": 0.55,
                         "flags": [
                             "low_confidence"
-                        ]
+                        ],
+                        "input": {
+                            "type": "select",
+                            "keyboard_type": null,
+                            "input_format": null,
+                            "dictionary_key": null,
+                            "unit": null,
+                            "values": [
+                                "Sepsis",
+                                "Nephrotoxic medicine",
+                                "Others"
+                            ],
+                            "option_labels": null,
+                            "hard_min": null,
+                            "hard_max": null
+                        }
                     }
                 ]
             },
@@ -93,7 +119,18 @@
                         "duplicates_skipped": 1,
                         "evidence": "creatinine 2.5 yesterday",
                         "confidence": 0.95,
-                        "flags": []
+                        "flags": [],
+                        "input": {
+                            "type": "repeatable",
+                            "keyboard_type": "number",
+                            "input_format": null,
+                            "dictionary_key": null,
+                            "unit": "mg/dL",
+                            "values": null,
+                            "option_labels": null,
+                            "hard_min": 0.1,
+                            "hard_max": 30
+                        }
                     }
                 ]
             }
@@ -139,7 +176,8 @@
                 "name": "labs.jpg",
                 "kind": "lab_report",
                 "question_id": 145,
-                "date": "2026-12-12"
+                "date": "2026-12-12",
+                "url": "https://api.egyakin.com/api/v3/medical-reports/labs.jpg?expires=1767096000&signature=5c2b…"
             }
         ],
         "warnings": [

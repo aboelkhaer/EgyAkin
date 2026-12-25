@@ -162,7 +162,6 @@ void main() {
       AppStrings.aiConsentAskAi,
       AppStrings.aiConsentAllowed,
       AppStrings.aiMenuNotice,
-      AppStrings.aiCardHint,
       AppStrings.communityRules,
       AppStrings.communityRulesIntro,
       AppStrings.communityRulePatients,

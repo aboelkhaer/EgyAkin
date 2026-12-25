@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart' show DioException, RequestOptions, Response;
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_ai_entry/presentation/add_data_sheet.dart'
+    show AddDataOption;
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_summary.dart';
@@ -20,6 +22,7 @@ class _Repo implements PatientFileRepository {
     this.closedBecause,
     this.withSummary = false,
     this.aiEntry = false,
+    this.submitted = false,
   });
   final String overviewFixture;
   bool fail;
@@ -28,6 +31,9 @@ class _Repo implements PatientFileRepository {
   final String? closedBecause;
   final bool withSummary;
   final bool aiEntry;
+
+  /// Every registry of the file is submitted.
+  final bool submitted;
 
   @override
   Future<PatientSummary> summary(String patientId) async {
@@ -57,6 +63,11 @@ class _Repo implements PatientFileRepository {
     final body = _fixture(overviewFixture) as Map;
     if (aiEntry) {
       (body['data'] as Map)['features'] = {'ai_entry': true};
+    }
+    if (submitted) {
+      for (final e in (body['data'] as Map)['episodes'] as List) {
+        (e as Map)['status'] = 'submitted';
+      }
     }
     return PatientOverview.fromResponse(body);
   }
@@ -92,8 +103,7 @@ Future<PatientFileCubit> _pump(
   ValueChanged<PatientEpisode>? onFillMissing,
   ValueChanged<String>? onOpenEpisode,
   ValueChanged<SummaryToDo>? onOpenToDo,
-  VoidCallback? onAddData,
-  bool offerAddData = false,
+  ValueChanged<AddDataOption?>? onAddDataWith,
   List<PatientFileTab> tabs = const [],
   String? labsTabKey,
   VoidCallback? onAllLabs,
@@ -131,8 +141,7 @@ Future<PatientFileCubit> _pump(
                 onFillMissing: onFillMissing ?? (_) {},
                 onOpenEpisode: onOpenEpisode ?? (_) {},
                 onOpenToDo: onOpenToDo,
-                onAddData: onAddData,
-                offerAddData: offerAddData,
+                onAddDataWith: onAddDataWith,
                 tabs: tabs,
                 labsTabKey: labsTabKey,
                 onAllLabs: onAllLabs,
@@ -359,29 +368,27 @@ void main() {
     expect(find.byKey(const ValueKey('attention-minimum')), findsOneWidget);
   }, variant: _looks);
 
-  testWidgets('Add data banner only after create with AI entry on', (
+  testWidgets('"Add with AI" is offered once, and not after the final submit', (
     tester,
   ) async {
-    var opened = 0;
-    await _pump(
-      tester,
-      _Repo('patient-overview.json'),
-      offerAddData: true,
-      onAddData: () => opened++,
-    );
-    expect(find.byKey(const ValueKey('add-data-banner')), findsNothing);
-
-    await _pump(
-      tester,
-      _Repo('patient-overview.json', aiEntry: true),
-      offerAddData: true,
-      onAddData: () => opened++,
-    );
-    expect(find.byKey(const ValueKey('add-data-banner')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('add-data-banner-open')));
-    await tester.pumpAndSettle();
-    expect(opened, 1);
-    expect(find.byKey(const ValueKey('add-data-banner')), findsNothing);
+    final button = find.text('Add with AI');
+    final opened = <AddDataOption?>[];
+    for (final (aiEntry, submitted, shown) in [
+      (false, false, findsNothing),
+      (true, false, findsOneWidget),
+      (true, true, findsNothing),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        _Repo('patient-overview.json', aiEntry: aiEntry, submitted: submitted),
+        onAddDataWith: opened.add,
+      );
+      expect(button, shown, reason: '$aiEntry $submitted');
+      expect(find.byKey(const ValueKey('add-data-banner')), findsNothing);
+      if (shown == findsOneWidget) await tester.tap(button);
+    }
+    expect(opened, [null]);
   }, variant: _looks);
 
   testWidgets('journey timeline: done, suggested, due; tap opens episode', (

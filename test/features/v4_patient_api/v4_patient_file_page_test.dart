@@ -112,10 +112,13 @@ class _Report implements ReportApi {
   @override
   Future<ReportShare> share(
     String patientId, {
+    ReportLinkChannel channel = ReportLinkChannel.link,
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   }) => throw UnimplementedError();
 
   @override
@@ -126,6 +129,8 @@ class _Report implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   }) => throw UnimplementedError();
 
   @override
@@ -859,17 +864,16 @@ void main() {
 
     await pump(false);
     expect(find.byKey(const ValueKey('patient-file-add-data')), findsNothing);
-    expect(find.byKey(const ValueKey('overview-quick-paste')), findsNothing);
 
     store.ids['45'] = 'd9';
     await pump(true);
     expect(find.byKey(const ValueKey('patient-file-add-data')), findsOneWidget);
     expect(find.byKey(const ValueKey('ai-pending-banner')), findsOneWidget);
-    final quick = find.byKey(const ValueKey('overview-quick-paste'));
-    await tester.ensureVisible(quick);
-    await tester.tap(quick);
+    // One place to add from.
+    expect(find.text('Add with AI'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('patient-file-add-data')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('add-data-paste-step')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-data-sheet')), findsOneWidget);
   }, variant: desktopWidths);
 
   testWidgets('Review insights dismiss only with features.insights', (

@@ -18,7 +18,7 @@ class _Api implements AiApi {
       AiCredits.fromResponse(_f('ai-credits.json'));
 
   @override
-  Future<AiConsultation> consult(String patientId) async =>
+  Future<AiConsultation> consult(String patientId, {String? question}) async =>
       AiConsultation.fromResponse(_f('contract/ai-consultation.json'));
 }
 
@@ -56,9 +56,13 @@ void main() {
       _f('contract/ai-consultation.json'),
     );
     expect(answer.cached, isFalse);
-    expect(answer.sections.map((s) => s.key), AiSection.keys);
+    expect(answer.asked, 'Is a biopsy worth it now?');
+    expect(answer.sections.map((s) => s.key), [
+      AiSection.answer,
+      ...AiSection.keys,
+    ]);
 
-    // History keeps only the text: the same four sections come back.
+    // History keeps only the text: the same sections come back.
     final parsed = AiSection.parseText(
       '${_f('contract/ai-consultation.json')['response']}',
     )!;

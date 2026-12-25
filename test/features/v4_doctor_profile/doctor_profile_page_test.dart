@@ -543,6 +543,15 @@ void main() {
       );
     });
 
+    testWidgets('the public page can be looked at before it is turned on', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapKey(tester, 'visibility-preview');
+      expect(links.calls.last, startsWith('url https://'));
+      expect(links.calls.last, contains('/doctors/preview/'));
+    });
+
     testWidgets('a part is hidden and shown one at a time', (tester) async {
       await open(tester);
       expect(isOn(tester, 'visibility-research-switch'), isFalse);

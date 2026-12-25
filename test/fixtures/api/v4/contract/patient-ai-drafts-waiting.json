@@ -1,0 +1,24 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 41,
+            "episode_id": 3311,
+            "input_type": "mixed",
+            "answers": 3,
+            "medications": 2,
+            "files": 1,
+            "created_at": "2026-12-19T09:00:00.000000Z",
+            "expires_at": "2026-12-26T09:00:00.000000Z"
+        }
+    ],
+    "meta": {
+        "next": {
+            "free": false,
+            "credit_cost": 1,
+            "balance": 8,
+            "free_daily": 5,
+            "free_left_today": 2
+        }
+    }
+}

@@ -5,6 +5,9 @@
         "id": 140,
         "channel": "link",
         "status": "revoked",
+        "audience": "doctor",
+        "hide_name": true,
+        "sent_to": null,
         "code": "140-7F3KQ9ZD",
         "episode": null,
         "shared_by": {

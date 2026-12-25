@@ -4,6 +4,7 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
 import 'package:egy_akin/features/v4_research/presentation/certificate_card.dart';
+import 'package:egy_akin/features/v4_research/presentation/contributor_opt_in_card.dart';
 import 'package:egy_akin/features/v4_research/presentation/notification_settings_page.dart';
 import 'package:egy_akin/features/v4_research/presentation/training_page.dart';
 import 'package:egy_akin/features/v4_research/presentation/video/training_video.dart';
@@ -281,7 +282,7 @@ void main() {
     );
   });
 
-  testWidgets('certificate: progress, request, download, share, opt-in', (
+  testWidgets('certificate: progress, request, download, share', (
     tester,
   ) async {
     final api = _Api();
@@ -333,7 +334,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('certificate-share')));
     await tester.pumpAndSettle();
     expect(shared, ['https://egyakin.com/certificates/K7Q2M9X4TB']);
+    // The public name is chosen on "Who sees my profile".
+    expect(find.byKey(const ValueKey('contributor-opt-in')), findsNothing);
+  }, variant: desktopWidths);
 
+  testWidgets('my name on the contributors page: saved at once, back if it '
+      'fails', (tester) async {
+    final api = _Api();
+    await pumpDesktop(tester, Scaffold(body: ContributorOptInCard(api: api)));
+    await tester.pumpAndSettle();
     final optIn = find.byKey(const ValueKey('contributor-opt-in'));
     expect(tester.widget<Switch>(optIn).value, isFalse);
     await tester.tap(optIn);

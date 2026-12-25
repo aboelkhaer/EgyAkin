@@ -47,6 +47,16 @@ class _Api implements ReportLinksApi {
       revokedAt: DateTime(2026, 12, 19),
     );
   }
+
+  @override
+  Future<List<ReportLink>> stopAll(String patientId) async {
+    calls.add('stop all $patientId');
+    if (stopError case final error?) throw error;
+    return [
+      for (final item in _data('report-shares-all-revoked')! as List)
+        ReportLink.fromJson(item)!,
+    ];
+  }
 }
 
 void main() {
@@ -151,6 +161,29 @@ void main() {
       expect(api.calls.last, 'stop 7 142');
       expect(find.text('Stop'), findsNothing);
       expect(find.text('The link no longer opens the report.'), findsOneWidget);
+    });
+
+    testWidgets('all the working links stop at once', (tester) async {
+      await pump(tester);
+      // One working link has its own Stop.
+      expect(key('report-links-stop-all'), findsNothing);
+      api.answer = [
+        ..._shares(),
+        ReportLink.fromJson({'id': 150, 'status': 'active', 'channel': 'copy'})!,
+      ];
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester);
+      await tester.tap(key('report-links-stop-all'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2 links still open'), findsOneWidget);
+      await tester.tap(key('nl-question-yes'));
+      await tester.pumpAndSettle();
+      expect(api.calls.last, 'stop all 7');
+      expect(find.text('Stop'), findsNothing);
+      expect(
+        find.text('None of the links opens the report now.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a link that could not be stopped still offers Stop', (
