@@ -7,9 +7,8 @@ import '../registry_names.dart';
 /// Parts drawn on the dark panel of the patient file's header. The panel is
 /// dark in light and dark mode, so they use the `panel…` colours only.
 
-/// "AKI · Stage 2 · beta".
-String episodeLabel(PatientEpisode e) =>
-    [e.name, ?e.stageLabel, ?e.badge].join(' · ');
+/// "AKI · Stage 2".
+String episodeLabel(PatientEpisode e) => [e.name, ?e.stageLabel].join(' · ');
 
 /// Icon button, 44 px or more to tap.
 class PanelIconButton extends StatelessWidget {
@@ -277,7 +276,7 @@ class PanelChip extends StatelessWidget {
     PatientEpisode e,
   ) => PanelChip(
     label: [
-      registryName(context, all, e, badge: true),
+      registryName(context, all, e),
       if (e.status == EpisodeStatus.submitted) context.tr('Submitted'),
       if (e.status == EpisodeStatus.ended) context.tr('Ended'),
     ].join(' · '),

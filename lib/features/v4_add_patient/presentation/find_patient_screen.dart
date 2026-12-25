@@ -43,6 +43,7 @@ class FindPatientScreen extends StatelessWidget {
           key: ValueKey('find-id-${s.typeKey}'),
           label: s.type.nameFor(lang),
           initialValue: s.idValue,
+          autofocus: true,
           onChanged: cubit.setId,
         );
         final Widget? result = switch (s.lookup) {

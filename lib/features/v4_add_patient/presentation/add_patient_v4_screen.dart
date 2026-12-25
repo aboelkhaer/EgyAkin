@@ -156,7 +156,9 @@ class AddPatientV4Screen extends StatelessWidget {
               child: NLPrimaryButton(
                 key: ValueKey(last ? 'add-create' : 'add-next'),
                 label: context.tr(last ? 'Create file' : 'Next'),
-                icon: Icons.note_add_outlined,
+                icon: last
+                    ? Icons.note_add_outlined
+                    : Icons.arrow_forward_rounded,
                 loading: state.creating,
                 onPressed: !valid
                     ? null
@@ -180,7 +182,9 @@ class AddPatientV4Screen extends StatelessWidget {
                         : () => Navigator.of(context).maybePop(),
                   ),
                   Expanded(
+                    // A new one for each step, so it opens at its top.
                     child: SingleChildScrollView(
+                      key: ValueKey('add-step-$i'),
                       padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
                       child: Center(
                         child: ConstrainedBox(
@@ -363,7 +367,7 @@ class _MissingLine extends StatelessWidget {
     if (state.creating) return const SizedBox.shrink();
     final lang = context.currentLocale?.languageCode ?? 'en';
     final step = this.step;
-    final padding = EdgeInsets.only(bottom: step == null ? 0 : 8);
+    final padding = EdgeInsets.only(bottom: step == null ? 12 : 8);
     if (state.lookup == LookupStatus.found) {
       return Padding(
         padding: padding,
@@ -422,6 +426,13 @@ class _DesktopAddPatient extends StatefulWidget {
 
 class _DesktopAddPatientState extends State<_DesktopAddPatient> {
   final _cards = [GlobalKey(), GlobalKey(), GlobalKey()];
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   void _jump(int i) {
     final target = _cards[i].currentContext;
@@ -453,16 +464,26 @@ class _DesktopAddPatientState extends State<_DesktopAddPatient> {
         onPressed: state.canCreate ? widget.onCreate : null,
       ),
     );
-    return Scaffold(
+    /// Tab goes through the form, then the button, then the list of steps.
+    Widget tabOrder(double order, Widget child) => FocusTraversalOrder(
+      order: NumericFocusOrder(order),
+      child: FocusTraversalGroup(child: child),
+    );
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Scaffold(
       backgroundColor: c.background,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(gutter, 24, gutter, 16),
-            child: NLDesktopPageHeader(
-              title: context.tr('New patient'),
-              actions: [create],
+            child: tabOrder(
+              2,
+              NLDesktopPageHeader(
+                title: context.tr('New patient'),
+                actions: [create],
+              ),
             ),
           ),
           if (message != null)
@@ -476,11 +497,19 @@ class _DesktopAddPatientState extends State<_DesktopAddPatient> {
               ),
             ),
           Expanded(
-            child: Row(
+            // One scroll bar, at the edge of the window.
+            child: Scrollbar(
+              controller: _scroll,
+              child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(
+                context,
+              ).copyWith(scrollbars: false),
+              child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: SingleChildScrollView(
+                  child: tabOrder(1, SingleChildScrollView(
+                    controller: _scroll,
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       gutter,
                       8,
@@ -520,11 +549,11 @@ class _DesktopAddPatientState extends State<_DesktopAddPatient> {
                         ],
                       ],
                     ),
-                  ),
+                  )),
                 ),
                 SizedBox(
                   width: 300,
-                  child: SingleChildScrollView(
+                  child: tabOrder(3, SingleChildScrollView(
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       0,
                       8,
@@ -534,6 +563,8 @@ class _DesktopAddPatientState extends State<_DesktopAddPatient> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // Under the button that waits for it.
+                        _MissingLine(state: state),
                         NLCard(
                           key: const ValueKey('add-steps-panel'),
                           padding: const EdgeInsets.all(16),
@@ -551,16 +582,17 @@ class _DesktopAddPatientState extends State<_DesktopAddPatient> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        _MissingLine(state: state),
                       ],
                     ),
-                  ),
+                  )),
                 ),
               ],
             ),
+            ),
+            ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -817,36 +849,26 @@ class _IdentityStep extends StatelessWidget {
       context.tr('ID type'),
       style: type.label.copyWith(color: c.text),
     );
-    final idType = DropdownButtonFormField<String>(
-      key: const ValueKey('add-id-type'),
-      initialValue: s.typeKey,
-      isExpanded: true,
-      dropdownColor: c.surface,
-      style: type.body.copyWith(color: c.text),
-      decoration: InputDecoration(
-        isDense: true,
-        filled: true,
-        fillColor: c.field,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-          borderSide: BorderSide(color: c.fieldBorder),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-          borderSide: BorderSide(color: c.fieldBorder),
+    final idType = IgnorePointer(
+      ignoring: s.noId,
+      child: Opacity(
+        opacity: s.noId ? 0.5 : 1,
+        child: NLSegmented(
+          key: const ValueKey('add-id-type'),
+          options: [for (final t in s.types) t.nameFor(lang)],
+          selected: s.types.indexWhere((t) => t.key == s.typeKey),
+          onSelect: (i) => cubit.setType(s.types[i].key),
         ),
       ),
-      items: [
-        for (final t in s.types)
-          DropdownMenuItem(value: t.key, child: Text(t.nameFor(lang))),
-      ],
-      onChanged: s.noId ? null : (k) => k == null ? null : cubit.setType(k),
     );
     final idField = IdNumberField.of(
       s.type,
       key: ValueKey('add-id-${s.typeKey}'),
       label: s.type.nameFor(lang),
       required: true,
+      // Ready to type on a computer; on a phone the keyboard would hide the
+      // page.
+      autofocus: wide,
       initialValue: s.idValue,
       onChanged: cubit.setId,
       error: s.errors['identifier.value'],
@@ -906,10 +928,20 @@ class _IdentityStep extends StatelessWidget {
       kind: NLNoticeKind.info,
       icon: Icons.info_outline_rounded,
     );
-    final logged = NLNotice(
-      text: context.tr('ID searches are logged.'),
-      kind: NLNoticeKind.info,
-      icon: Icons.lock_outline_rounded,
+    // Only beside the ID: without one nothing is searched.
+    final logged = Row(
+      key: const ValueKey('add-id-logged'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.lock_outline_rounded, size: 18, color: c.muted),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            context.tr('ID searches are logged.'),
+            style: type.small.copyWith(color: c.muted),
+          ),
+        ),
+      ],
     );
     final name = NLTextField(
       key: const ValueKey('add-name'),
@@ -1094,7 +1126,7 @@ class _IdentityStep extends StatelessWidget {
                 : idField,
           ),
           if (s.phoneIsId && phoneShared != null) ...[gap(8), phoneShared],
-          if (!s.noId) ...[gap(8), noIdBox],
+          if (!s.noId) ...[gap(8), pair(noIdBox, logged)],
           ...found,
           gap(20),
           pair(
@@ -1123,11 +1155,7 @@ class _IdentityStep extends StatelessWidget {
             ),
             if (country != null) ...[gap(), pair(country, const SizedBox())],
           ],
-          gap(20),
-          pair(
-            s.noId ? noIdNotice : logged,
-            s.noId ? logged : const SizedBox(),
-          ),
+          if (s.noId) ...[gap(20), noIdNotice],
         ],
       );
     }
@@ -1139,14 +1167,12 @@ class _IdentityStep extends StatelessWidget {
         gap(6),
         idType,
         gap(),
-        if (!s.noId) idField,
+        if (!s.noId) ...[idField, gap(8), logged],
         if (s.phoneIsId && phoneShared != null) ...[gap(8), phoneShared],
         gap(8),
         noIdBox,
         ...found,
         if (s.noId) ...[gap(), noIdNotice],
-        gap(),
-        logged,
         gap(20),
         name,
         ?nameError,
@@ -1326,19 +1352,9 @@ class _RegistriesStep extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                n.nameFor(lang),
-                                style: type.label.copyWith(color: c.text),
-                              ),
-                            ),
-                            if (n.badge != null) ...[
-                              const SizedBox(width: 6),
-                              AutoFilledPill(label: n.badge!),
-                            ],
-                          ],
+                        Text(
+                          n.nameFor(lang),
+                          style: type.label.copyWith(color: c.text),
                         ),
                         if (impliedBy != null)
                           Text(
@@ -1358,7 +1374,7 @@ class _RegistriesStep extends StatelessWidget {
                                   '{names}',
                                   n.implies
                                       .map((k) => names[k] ?? k)
-                                      .join(', '),
+                                      .join(lang == 'ar' ? '، ' : ', '),
                                 ),
                             style: type.small.copyWith(
                               fontSize: 12,
@@ -1443,15 +1459,6 @@ class _RegistriesStep extends StatelessWidget {
         // Shown only when the admin makes the control group visible (the
         // server then sends it).
         if (s.tree.any((n) => n.kind == 'control')) ...[
-          const SizedBox(height: 8),
-          Text(
-            context.tr('Control group'),
-            key: const ValueKey('add-control-heading'),
-            style: type.label.copyWith(
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
-          ),
           const SizedBox(height: 8),
           group(s.tree.where((n) => n.kind == 'control')),
         ],
@@ -1716,12 +1723,12 @@ class _ConsentStep extends StatelessWidget {
             child: TextButton.icon(
               key: const ValueKey('consent-print'),
               onPressed: onPrintConsent,
-              icon: Icon(Icons.print_outlined, size: 18, color: c.primary),
+              icon: Icon(Icons.print_outlined, size: 18, color: c.accent),
               label: Text(
                 context.tr('Print the consent form'),
                 style: type.small.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: c.primary,
+                  color: c.accent,
                 ),
               ),
             ),

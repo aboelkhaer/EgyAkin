@@ -26,6 +26,7 @@ class IdNumberField extends StatefulWidget {
     this.keyboardType = TextInputType.number,
     this.suffixIcon,
     this.enabled = true,
+    this.autofocus = false,
   });
 
   /// The rules of [type], which come from the server.
@@ -39,6 +40,7 @@ class IdNumberField extends StatefulWidget {
     String? initialValue,
     Widget? suffixIcon,
     bool enabled = true,
+    bool autofocus = false,
   }) {
     final letters = type.key == IdentifierType.passportKey;
     return IdNumberField(
@@ -61,6 +63,7 @@ class IdNumberField extends StatefulWidget {
           : TextInputType.number,
       suffixIcon: suffixIcon,
       enabled: enabled,
+      autofocus: autofocus,
       onChanged: onChanged,
     );
   }
@@ -90,6 +93,7 @@ class IdNumberField extends StatefulWidget {
   final TextInputType keyboardType;
   final Widget? suffixIcon;
   final bool enabled;
+  final bool autofocus;
 
   @override
   State<IdNumberField> createState() => _IdNumberFieldState();
@@ -165,6 +169,7 @@ class _IdNumberFieldState extends State<IdNumberField> {
             controller: _controller,
             focusNode: _focus,
             enabled: widget.enabled,
+            autofocus: widget.autofocus,
             ltr: true,
             keyboardType: widget.keyboardType,
             enableSuggestions: false,

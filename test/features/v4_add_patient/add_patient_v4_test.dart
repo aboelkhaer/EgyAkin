@@ -1106,12 +1106,15 @@ void main() {
       expect(tester.takeException(), isNull);
     }, variant: looks);
 
-    testWidgets('control group listed under its heading when sent', (
+    testWidgets('control group is one choice after the registries when sent', (
       tester,
     ) async {
       final hidden = _Api();
       await pump(tester, hidden);
-      expect(find.byKey(const ValueKey('add-control-heading')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('registry-option-control_healthy')),
+        findsNothing,
+      );
 
       final api = _Api()..withControl = true;
       final (cubit, _, _) = await pump(tester, api);
@@ -1124,7 +1127,7 @@ void main() {
         await tester.pumpAndSettle();
         await tap(tester, 'add-next');
       }
-      expect(find.byKey(const ValueKey('add-control-heading')), findsOneWidget);
+      expect(find.text('Control group'), findsNothing);
       await tap(tester, 'registry-option-control_healthy');
       expect(cubit.state.selected, contains('control_healthy'));
       expect(tester.takeException(), isNull);

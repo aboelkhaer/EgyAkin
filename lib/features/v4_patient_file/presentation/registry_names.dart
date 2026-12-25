@@ -13,13 +13,11 @@ String registryName(
   Iterable<PatientEpisode> all,
   PatientEpisode e, {
   bool stage = true,
-  bool badge = false,
 }) {
   final start = _startOf(context, all, e);
   return [
     if (stage) registryWithStage(context, all, e) else e.name,
     ?start,
-    if (badge) ?e.badge,
   ].join(' · ');
 }
 

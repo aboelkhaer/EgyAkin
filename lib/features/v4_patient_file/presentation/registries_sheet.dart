@@ -392,9 +392,7 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
               final open = _activeOf(n.key);
               return ChoiceRow(
                 key: ValueKey('registries-pick-${n.key}'),
-                title: n.badge == null
-                    ? n.nameFor(_lang)
-                    : '${n.nameFor(_lang)} · ${n.badge}',
+                title: n.nameFor(_lang),
                 detail: _pickDetail(context, n, open),
                 selected: false,
                 trailing: open == null
