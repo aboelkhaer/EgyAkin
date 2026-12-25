@@ -45,10 +45,6 @@ class _Save extends Fake implements SaveOrUnsavePostUsecase {}
 
 class _Delete extends Fake implements DeletePostInFeedsUsecase {}
 
-class _Vote extends Fake implements AddVoteAndUnvoteUsecase {}
-
-class _Option extends Fake implements AddOptionOnPollUsecase {}
-
 GetPostsCommunityModelResponse _feed(String text, {int lastPage = 1}) =>
     GetPostsCommunityModelResponse(
       data: GetPostsCommunityDataModelResponse(
@@ -58,15 +54,7 @@ GetPostsCommunityModelResponse _feed(String text, {int lastPage = 1}) =>
     );
 
 CommunityCubit _community(_AllFeeds all, FollowingFeed? following) =>
-    CommunityCubit(
-      all,
-      _Like(),
-      _Save(),
-      _Delete(),
-      _Vote(),
-      _Option(),
-      followingFeed: following,
-    );
+    CommunityCubit(all, _Like(), _Save(), _Delete(), followingFeed: following);
 
 List<String?> _texts(CommunityCubit cubit) => cubit.state.maybeWhen(
   loaded: (response, _, __, ___, ____, _____) => [

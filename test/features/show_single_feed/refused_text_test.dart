@@ -56,10 +56,6 @@ class _Like extends Fake
 
 class _Delete extends Fake implements DeleteCommentOnPostInCommunityUsecase {}
 
-class _Vote extends Fake implements AddVoteAndUnvoteUsecase {}
-
-class _Option extends Fake implements AddOptionOnPollUsecase {}
-
 class _Post extends Fake implements GetPostByIdUsecase {}
 
 class _Image extends Fake implements CreatePostWithImageInCommunityUsecase {}
@@ -137,8 +133,6 @@ void main() {
             _RefusedComment(),
             _Delete(),
             replies,
-            _Vote(),
-            _Option(),
             _Post(),
           );
           addTearDown(cubit.close);

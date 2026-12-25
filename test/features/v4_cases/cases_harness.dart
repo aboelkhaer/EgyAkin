@@ -88,7 +88,6 @@ class FakeCasesApi implements CasesApi {
   Object? weekError;
   Object? voteError;
   Object? answerError;
-  bool voteStays = true;
   Completer<void>? hold;
   WeekCase? week = WeekCase.fromJson(contract('case-of-week.json')['data']);
   List<WeekCasePage> past = [
@@ -143,11 +142,11 @@ class FakeCasesApi implements CasesApi {
   }
 
   @override
-  Future<bool> vote(int pollId, int optionId) async {
-    calls.add('vote $pollId $optionId');
+  Future<int?> vote(int pollId, int optionId, {required bool voted}) async {
+    calls.add('vote $pollId $optionId $voted');
     await hold?.future;
     if (voteError case final error?) throw error;
-    return voteStays;
+    return voted ? optionId : null;
   }
 }
 

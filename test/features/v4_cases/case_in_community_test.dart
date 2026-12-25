@@ -87,10 +87,13 @@ void main() {
     expect(find.text('63%'), findsOneWidget);
     await tapKey(tester, 'week-option-401');
     expect(find.text('29%'), findsOneWidget);
-    api.voteStays = false;
     await tapKey(tester, 'week-option-401');
     expect(find.textContaining('%'), findsNothing);
-    expect(api.calls, ['vote 88 402', 'vote 88 401', 'vote 88 401']);
+    expect(api.calls, [
+      'vote 88 402 true',
+      'vote 88 401 true',
+      'vote 88 401 false',
+    ]);
   });
 
   testWidgets('a refused vote is undone and says why', (tester) async {
@@ -108,7 +111,7 @@ void main() {
       isTrue,
     );
     await tapKey(tester, 'week-option-401');
-    expect(api.calls, ['vote 88 401']);
+    expect(api.calls, ['vote 88 401 true']);
   });
 
   testWidgets('another doctor on the same phone starts without that vote', (

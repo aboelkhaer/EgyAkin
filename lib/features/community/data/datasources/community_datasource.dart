@@ -19,14 +19,6 @@ abstract class CommunityDatasource {
   Future<GetTrendingTabInCommunityModelResponse> getTrendingPostsInCommunity(
       int page);
 
-  Future<AddVoteAndUnvoteModelResponse> addVoteForPollInPosts(
-    String pollId,
-    int optionId,
-  );
-  Future<AddOptionInPollModelResponse> addOptionOnPoll(
-    String pollId,
-    String option,
-  );
   Future<GetPollVotersModelResponse> getPollVoters(
     String pollId,
     String optionId,
@@ -76,18 +68,6 @@ class CommunityDatasourceImpl implements CommunityDatasource {
   Future<GetTrendingTabInCommunityModelResponse> getTrendingPostsInCommunity(
       int page) async {
     return await _apiServices.getTrendingPostsInCommunity(page);
-  }
-
-  @override
-  Future<AddVoteAndUnvoteModelResponse> addVoteForPollInPosts(
-      String pollId, int optionId) async {
-    return await _apiServices.addVoteForPollInPosts(pollId, optionId);
-  }
-
-  @override
-  Future<AddOptionInPollModelResponse> addOptionOnPoll(
-      String pollId, String option) async {
-    return await _apiServices.addOptionOnPoll(pollId, option);
   }
 
   @override

@@ -37,8 +37,6 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
       this._addLikeOnPostUsecase,
       this._saveOrUnsavePostUsecase,
       this._deleteGroupInCommunityUsecase,
-      this._addVoteAndUnvoteUsecase,
-      this._addOptionOnPollUsecase,
       this._acceptOrDeclineMemberInGroupUsecase)
       : super(const GroupDetailsInCommunityState.initial()) {
     listenForBlockedDoctors();
@@ -51,13 +49,9 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
   final AddLikeOnPostUsecase _addLikeOnPostUsecase;
   final SaveOrUnsavePostUsecase _saveOrUnsavePostUsecase;
   final DeleteGroupInCommunityUsecase _deleteGroupInCommunityUsecase;
-  final AddVoteAndUnvoteUsecase _addVoteAndUnvoteUsecase;
-  final AddOptionOnPollUsecase _addOptionOnPollUsecase;
   final AcceptOrDeclineMemberInGroupUsecase
       _acceptOrDeclineMemberInGroupUsecase;
 
-  final Map<int, Set<int>> postSelectedOptions = {};
-  final Map<int, int?> postSelectedOption = {};
 
   int changeCounter = 1;
   bool isLoadingMoreForScroll = false;
@@ -237,23 +231,6 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
         );
       },
     );
-  }
-
-  refreshScreen() {
-    changeCounter = changeCounter + 1;
-    emit(state.maybeMap(
-      orElse: () => state,
-      loaded: (value) => GroupDetailsInCommunityState.loaded(
-        value.groupDetails,
-        '',
-        '',
-        value.isDeleteGroupLoading,
-        value.isDeleteGroupLoaded,
-        changeCounter,
-        value.isSeeMore,
-        value.isAcceptOrDeclineGroupInvitation,
-      ),
-    ));
   }
 
   void leaveGroup(String groupId) async {
@@ -738,192 +715,6 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
       CommunityGroupsLocalSync.removeGroup(groupId);
       _notifySocialGroupInboxRemoved(groupId);
     });
-  }
-
-  void addVoteAndUnVote(
-    String pollId,
-    int optionId,
-  ) async {
-    emit(
-      state.maybeMap(
-        orElse: () => state,
-        loaded: (value) {
-          // Update the posts in the group details
-          final updatedPosts =
-              value.groupDetails.data?.posts?.data?.map((post) {
-            if (post.poll?.id.toString() == pollId) {
-              final poll = post.poll!;
-              final isMultipleChoice = poll.allowMultipleChoice ?? false;
-
-              int? previouslyVotedOptionId;
-              if (!isMultipleChoice) {
-                // Find the previously voted option (for single-choice polls)
-                previouslyVotedOptionId = poll.options!
-                    .firstWhere(
-                      (opt) => opt.isVoted ?? false,
-                      orElse: () => const PollOptionsModelResponse(id: -1),
-                    )
-                    .id;
-              }
-
-              // Update the poll options
-              final updatedOptions = poll.options!.map((option) {
-                if (option.id == optionId) {
-                  // Toggle the vote for the selected option
-                  return option.copyWith(
-                    votesCount: (option.votesCount ?? 0) +
-                        (option.isVoted == true ? -1 : 1),
-                    isVoted: !(option.isVoted ?? false),
-                  );
-                } else if (!isMultipleChoice &&
-                    option.id == previouslyVotedOptionId) {
-                  // Reduce the vote count for the previously voted option (single-choice polls)
-                  return option.copyWith(
-                    votesCount: (option.votesCount ?? 0) - 1,
-                    isVoted: false,
-                  );
-                }
-                return option; // No change for other options
-              }).toList();
-
-              // Update the poll with the new options
-              final updatedPoll = poll.copyWith(options: updatedOptions);
-
-              // Return the updated post
-              return post.copyWith(poll: updatedPoll);
-            }
-            return post; // No change for other posts
-          }).toList();
-
-          // Update the posts in the group details response
-          final updatedPostsResponse = value.groupDetails.data?.posts?.copyWith(
-            data: updatedPosts,
-          );
-
-          // Update the group details with the new posts
-          final updatedGroupDetails = value.groupDetails.data?.copyWith(
-            posts: updatedPostsResponse,
-          );
-
-          // Update the state with the new group details
-          return GroupDetailsInCommunityState.loaded(
-            value.groupDetails.copyWith(data: updatedGroupDetails),
-            '',
-            '',
-            false,
-            false,
-            value.changeCounter,
-            value.isSeeMore,
-            false,
-          );
-        },
-      ),
-    );
-
-    // Make the API call to update the vote
-    final result = await _addVoteAndUnvoteUsecase.execute(
-      AddVoteAndUnvoteUsecaseInput(
-        pollId: pollId,
-        optionId: optionId,
-      ),
-    );
-
-    result.fold(
-      (l) {
-        // Handle failure (e.g., show an error message)
-      },
-      (r) async {
-        // Optionally re-fetch data from the server if needed
-      },
-    );
-  }
-
-  addOptionOnPoll(
-    String pollId,
-    String option,
-  ) async {
-    final result = await _addOptionOnPollUsecase.execute(
-      AddOptionOnPollUsecaseInput(
-        pollId: pollId,
-        option: option,
-      ),
-    );
-
-    result.fold(
-      (l) {
-        emit(
-          state.maybeMap(
-            orElse: () => state,
-            loaded: (value) => GroupDetailsInCommunityState.loaded(
-              value.groupDetails,
-              'Failed to add option', // Snackbar message for failure
-              '', // No dialog message
-              value.isDeleteGroupLoading,
-              value.isDeleteGroupLoaded,
-              value.changeCounter,
-              value.isSeeMore, false,
-            ),
-          ),
-        );
-      },
-      (newOptionResponse) async {
-        if (newOptionResponse.data == null) return;
-
-        PollOptionsModelResponse newOption = PollOptionsModelResponse(
-          id: newOptionResponse.data!.id,
-          pollId: int.parse(newOptionResponse.data!.pollId.toString()),
-          optionText: newOptionResponse.data!.option.toString(),
-          createdAt: newOptionResponse.data!.createdAt,
-          updatedAt: newOptionResponse.data!.updatedAt,
-          votesCount: 0, // Default votes count for new option
-          isVoted: false,
-        );
-
-        emit(
-          state.maybeMap(
-            orElse: () => state,
-            loaded: (value) {
-              // Ensure groupDetails and posts exist
-              final updatedPosts =
-                  value.groupDetails.data?.posts?.data?.map((post) {
-                if (post.poll?.id.toString() == pollId) {
-                  return post.copyWith(
-                    poll: post.poll?.copyWith(
-                      options: [
-                        ...(post.poll?.options ?? []), // Keep old options
-                        newOption, // Append new option
-                      ],
-                    ),
-                  );
-                }
-                return post;
-              }).toList();
-
-              // Create a new instance of GetGroupDetailsInCommunityModelResponse with updated posts
-              final updatedGroupDetails =
-                  GetGroupDetailsInCommunityModelResponse(
-                data: value.groupDetails.data?.copyWith(
-                  posts: value.groupDetails.data?.posts?.copyWith(
-                    data: updatedPosts,
-                  ),
-                ),
-              );
-
-              return GroupDetailsInCommunityState.loaded(
-                updatedGroupDetails,
-                '',
-                '', // No dialog message
-                value.isDeleteGroupLoading,
-                value.isDeleteGroupLoaded,
-                value.changeCounter +
-                    1, // Increment changeCounter to trigger UI update
-                value.isSeeMore, false,
-              );
-            },
-          ),
-        );
-      },
-    );
   }
 
   changeIsHasInvitationsValue() {

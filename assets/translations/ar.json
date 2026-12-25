@@ -2862,5 +2862,19 @@
   "Delete the poll from your post?": "هل تريد حذف الاستطلاع من منشورك؟",
   "Its question and choices are lost. Your text stays.": "سيضيع السؤال والاختيارات. النص الذي كتبته يبقى.",
   "Delete this recommendation?": "هل تريد حذف هذه التوصية؟",
-  "It leaves the file. This cannot be undone.": "سيُحذف من ملف المريض، ولا يمكن التراجع عن ذلك."
+  "It leaves the file. This cannot be undone.": "سيُحذف من ملف المريض، ولا يمكن التراجع عن ذلك.",
+  "Votes are secret. Only the numbers show.": "التصويت سري، ولا تظهر إلا الأعداد.",
+  "Names show in this poll: other doctors can see what you chose.": "الأسماء ظاهرة في هذا التصويت: يستطيع الأطباء الآخرون رؤية اختيارك.",
+  "This choice is already there.": "هذا الاختيار موجود بالفعل.",
+  "Only doctors who can see the case can vote.": "التصويت متاح فقط للأطباء الذين يمكنهم رؤية الحالة.",
+  "You can choose more than one.": "يمكنك اختيار أكثر من واحد.",
+  "See who chose this": "من اختار هذا",
+  "1 doctor voted": "صوّت طبيب واحد",
+  "2 doctors voted": "صوّت طبيبان",
+  "{count} doctors voted": "عدد الأطباء الذين صوّتوا: {count}",
+  "Show names": "إظهار الأسماء",
+  "Doctors see who chose what.": "يرى الأطباء من اختار ماذا.",
+  "Votes are secret, from you too.": "التصويت سري، حتى عنك أنت.",
+  "Text, or a question in the poll": "نص، أو سؤال في التصويت",
+  "The poll stays as it is, because doctors vote on these words. You can change your text.": "يبقى التصويت كما هو لأن الأطباء يصوّتون على هذه الكلمات. يمكنك تعديل النص الخاص بك."
 }

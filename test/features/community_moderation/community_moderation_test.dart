@@ -81,10 +81,6 @@ class _Save extends Fake implements SaveOrUnsavePostUsecase {}
 
 class _Delete extends Fake implements DeletePostInFeedsUsecase {}
 
-class _Vote extends Fake implements AddVoteAndUnvoteUsecase {}
-
-class _Option extends Fake implements AddOptionOnPollUsecase {}
-
 class _LikeComment extends Fake
     implements AddLikeOrUnlikeOnCommentInCommunityUsecase {}
 
@@ -99,16 +95,10 @@ class _Reply extends Fake implements CreateReplyOnCommentInCommunityUsecase {}
 class _PostById extends Fake implements GetPostByIdUsecase {}
 
 CommunityCubit _community(_Feeds feeds) =>
-    CommunityCubit(feeds, _Like(), _Save(), _Delete(), _Vote(), _Option());
+    CommunityCubit(feeds, _Like(), _Save(), _Delete());
 
-SavedPostsCubit _saved(List<PostCommunityModel> posts) => SavedPostsCubit(
-  _Saved(posts),
-  _Like(),
-  _Save(),
-  _Delete(),
-  _Vote(),
-  _Option(),
-);
+SavedPostsCubit _saved(List<PostCommunityModel> posts) =>
+    SavedPostsCubit(_Saved(posts), _Like(), _Save(), _Delete());
 
 ShowSingleFeedCubit _single(List<CommentModelInCommunity> comments) =>
     ShowSingleFeedCubit(
@@ -117,8 +107,6 @@ ShowSingleFeedCubit _single(List<CommentModelInCommunity> comments) =>
       _CreateComment(),
       _DeleteComment(),
       _Reply(),
-      _Vote(),
-      _Option(),
       _PostById(),
     );
 

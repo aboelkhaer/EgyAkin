@@ -67,10 +67,6 @@ class _F5 extends Fake implements DeleteGroupInCommunityUsecase {
   }
 }
 
-class _F6 extends Fake implements AddVoteAndUnvoteUsecase {}
-
-class _F7 extends Fake implements AddOptionOnPollUsecase {}
-
 class _F8 extends Fake implements AcceptOrDeclineMemberInGroupUsecase {}
 
 Future<void> _pump(
@@ -89,8 +85,6 @@ Future<void> _pump(
     _F3(),
     _F4(),
     delete ?? _F5(),
-    _F6(),
-    _F7(),
     _F8(),
   );
   addTearDown(cubit.close);

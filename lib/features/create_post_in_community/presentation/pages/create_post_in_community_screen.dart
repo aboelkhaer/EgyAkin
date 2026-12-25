@@ -4,6 +4,7 @@ import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
+import 'package:egy_akin/features/community/presentation/poll_rules.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/pages/create_poll_screen.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/widgets/build_setting_item.dart';
@@ -137,6 +138,19 @@ class _CreatePostInCommunityScreenState
     );
   }
 
+  /// The poll of the post being edited: shown, but it can't change.
+  PollModel? get _publishedPoll {
+    final poll = _isCase ? null : widget.feed?.poll;
+    if (poll == null) return null;
+    return PollModel(
+      question: poll.question,
+      options: [for (final o in poll.options ?? const []) o.optionText ?? ''],
+      allowMultipleChoices: poll.allowMultipleChoice,
+      allowAddOptions: poll.allowAddOptions,
+      showNames: poll.showNames,
+    );
+  }
+
   Future<void> _deletePoll() async {
     final confirmed = await askToDelete(
       context,
@@ -233,9 +247,9 @@ class _CreatePostInCommunityScreenState
             destination:
                 '${context.tr(inGroup ? AppStrings.postingIn : AppStrings.publishingTo)} $destination',
             isEdit: isEdit,
-            isPublishedPoll: widget.feed?.poll != null && !_isCase,
+            isPublishedPoll: _publishedPoll != null,
             textOnly: _isCase,
-            poll: _poll,
+            poll: _publishedPoll ?? _poll,
             textDirection: _textDirectionNotifier,
             onTextChanged: (value) => _onTextChanged(cubit, value),
             onCreatePoll: _createPoll,
@@ -483,11 +497,12 @@ class _CreatePostInCommunityScreenState
                                       );
                                     },
                                   ),
-                                  if (_poll != null) ...[
+                                  if (_publishedPoll ?? _poll case final poll?) ...[
                                     SizedBox(height: 16.h),
                                     _BallotCard(
                                       palette: palette,
-                                      poll: _poll!,
+                                      poll: poll,
+                                      isPublished: _publishedPoll != null,
                                       onEdit: _createPoll,
                                       onDelete: _deletePoll,
                                     ),
@@ -1484,12 +1499,16 @@ class _CharacterMeter extends StatelessWidget {
 class _BallotCard extends StatelessWidget {
   final _StudioPalette palette;
   final PollModel poll;
+
+  /// Already posted: shown as it is.
+  final bool isPublished;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _BallotCard({
     required this.palette,
     required this.poll,
+    required this.isPublished,
     required this.onEdit,
     required this.onDelete,
   });
@@ -1526,18 +1545,22 @@ class _BallotCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              _MiniIconBtn(
-                palette: palette,
-                icon: Icons.edit_outlined,
-                onTap: onEdit,
-              ),
-              SizedBox(width: 6.w),
-              _MiniIconBtn(
-                palette: palette,
-                icon: Icons.delete_outline_rounded,
-                onTap: onDelete,
-                danger: true,
-              ),
+              if (isPublished)
+                Icon(Icons.lock_outline, size: 16.sp, color: palette.muted)
+              else ...[
+                _MiniIconBtn(
+                  palette: palette,
+                  icon: Icons.edit_outlined,
+                  onTap: onEdit,
+                ),
+                SizedBox(width: 6.w),
+                _MiniIconBtn(
+                  palette: palette,
+                  icon: Icons.delete_outline_rounded,
+                  onTap: onDelete,
+                  danger: true,
+                ),
+              ],
             ],
           ),
           if (poll.question?.isNotEmpty ?? false) ...[
@@ -1600,8 +1623,15 @@ class _BallotCard extends StatelessWidget {
                                                     ),
                                                   );
                                                 })),
-          if ((poll.allowMultipleChoices ?? false) ||
-              (poll.allowAddOptions ?? false)) ...[
+          if (isPublished)
+            Text(
+              context.tr(PollRules.published),
+              key: const ValueKey('poll-published'),
+              style: TextStyle(fontSize: 12.sp, color: palette.muted),
+            )
+          else if ((poll.allowMultipleChoices ?? false) ||
+              (poll.allowAddOptions ?? false) ||
+              (poll.showNames ?? false)) ...[
             SizedBox(height: 4.h),
             if (poll.allowMultipleChoices ?? false)
                                                         buildSettingItem(
@@ -1612,6 +1642,11 @@ class _BallotCard extends StatelessWidget {
                                                         buildSettingItem(
                 icon: Icons.add_circle_outline,
                 label: context.tr(AppStrings.allowAddOptions),
+              ),
+            if (poll.showNames ?? false)
+              buildSettingItem(
+                icon: Icons.visibility_outlined,
+                label: context.tr(PollRules.showNames),
               ),
           ],
         ],
@@ -1805,36 +1840,8 @@ class _StudioDock extends StatelessWidget {
 
             // A case keeps its words only: no pictures, no poll of its own.
             final isCase = feed?.casePost?.isCase ?? false;
-            final ready = cubit.hasSomethingToPost;
-            if (feed != null && feed!.poll != null && !isCase) {
-              if (isKeyboardVisible) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [submitListener],
-                );
-              }
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  submitListener,
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 18.h),
-                    color: palette.sheet,
-                                    child: Text(
-                      context.tr(AppStrings.yourPollHasBeenPublished),
-                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w600,
-                        color: palette.muted,
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            }
-
+            final isPublishedPoll = feed?.poll != null && !isCase;
+            final ready = cubit.hasSomethingToPost(poll);
             // Keep the writing area clear while typing (phone).
             if (!desktop && isKeyboardVisible) {
               return Column(
@@ -1892,7 +1899,7 @@ class _StudioDock extends StatelessWidget {
                                     ),
                                     if (!hasImages) const SizedBox(width: 8),
                                   ],
-                                  if (!hasImages)
+                                  if (!hasImages && !isPublishedPoll)
                                     _DesktopToolButton(
                                       palette: palette,
                                       icon: Icons.how_to_vote_outlined,
@@ -1951,7 +1958,7 @@ class _StudioDock extends StatelessWidget {
                             )
                           : Column(
                               children: [
-                                if (!isCase) Row(
+                                if (!isCase && !isPublishedPoll) Row(
                                   children: [
                                     if (!hasPoll) ...[
                                       _ToolChip(
@@ -1969,7 +1976,7 @@ class _StudioDock extends StatelessWidget {
                                       ),
                                       if (!hasImages) SizedBox(width: 8.w),
                                     ],
-                                    if (!hasImages)
+                                    if (!hasImages && !isPublishedPoll)
                                       _ToolChip(
                                         palette: palette,
                                         icon: Icons.how_to_vote_outlined,
@@ -1978,15 +1985,17 @@ class _StudioDock extends StatelessWidget {
                                       ),
                                   ],
                                 ),
-                                SizedBox(height: 12.h),
+                                if (!isPublishedPoll) SizedBox(height: 12.h),
                                 if (!ready && !isUploadPostLoading)
                                   Align(
                                     alignment: AlignmentDirectional.centerStart,
                                     child: NLMissingLine(
                                       [
                                         context.tr(
-                                          isCase || hasPoll
+                                          isCase
                                               ? AppStrings.content
+                                              : hasPoll
+                                              ? PollRules.textOrQuestion
                                               : 'Text or a photo',
                                         ),
                                       ],

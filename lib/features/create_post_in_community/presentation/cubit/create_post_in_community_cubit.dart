@@ -126,14 +126,14 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
     editableFeed = editableFeed!.copyWith(poll: editableFeedPoll);
   }
 
-  /// A post needs words or a picture, the same rule as [submitPost]. A poll
-  /// goes with words.
-  bool get hasSomethingToPost {
+  /// A post needs words, a picture or a poll with its question.
+  bool hasSomethingToPost([PollModel? poll]) {
     final feed = editableFeed;
-    if (imagesPicked.isNotEmpty) return true;
+    if (imagesPicked.isNotEmpty || (poll?.hasQuestion ?? false)) return true;
     if (feed == null) return postContent.trim().isNotEmpty;
     return (feed.content ?? '').trim().isNotEmpty ||
-        (feed.mediaPath?.isNotEmpty ?? false);
+        (feed.mediaPath?.isNotEmpty ?? false) ||
+        (feed.poll?.question ?? '').trim().isNotEmpty;
   }
 
   int changeCounter = 0;
@@ -343,62 +343,32 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
     String? groupId,
     PollModel? pollModel,
   ) async {
+    if (!hasSomethingToPost(pollModel)) {
+      customSnackBar(
+        context: context,
+        message: LocalizationService.instance
+            .translate(AppStrings.writeSomethingToPublish),
+      );
+      return;
+    }
     if (editableFeed == null) {
       // For new posts
-      if (imagesPicked.isEmpty && postContent.trim() == '') {
-        customSnackBar(
-          context: context,
-          message: LocalizationService.instance
-              .translate(AppStrings.writeSomethingToPublish),
-        );
-        return;
-      }
       if (imagesPicked.isNotEmpty) {
         await createPostWithImageInCommunity(groupId); // Handle multiple images
         return;
       }
-      if (imagesPicked.isEmpty && postContent != '') {
-        await createPostWithTextInCommunity(
-            groupId, pollModel ?? const PollModel());
-        return;
-      }
+      await createPostWithTextInCommunity(
+          groupId, pollModel ?? const PollModel());
     } else {
       // For editing posts
-      if (imagesPicked.isEmpty &&
-          editableFeed!.content!.trim() == '' &&
-          editableFeed!.mediaPath!.isEmpty) {
-        customSnackBar(
-          context: context,
-          message: LocalizationService.instance
-              .translate(AppStrings.writeSomethingToPublish),
-        );
-        return;
-      }
       if (imagesPicked.isNotEmpty ||
-          editableFeed!.existingMediaPath!.isNotEmpty) {
+          (editableFeed!.existingMediaPath?.isNotEmpty ?? false)) {
         await editPostWithImageInCommunity(
             groupId, context); // Handle multiple images
         return;
       }
-      // if (pollModel != null) {
-      //   createPostWithTextInCommunity(groupId, pollModel);
-      // }
-      if (imagesPicked.isEmpty &&
-          editableFeed!.content != null &&
-          editableFeed!.content != '' &&
-          editableFeed!.mediaPath!.isNotEmpty) {
-        await editPostWithTextInCommunity(
-            groupId, null, pollModel ?? const PollModel());
-        return;
-      }
-      if (imagesPicked.isEmpty &&
-          editableFeed!.content != null &&
-          editableFeed!.content != '' &&
-          editableFeed!.mediaPath!.isEmpty) {
-        await editPostWithTextInCommunity(groupId,
-            pollModel == null ? 'text' : null, pollModel ?? const PollModel());
-        return;
-      }
+      await editPostWithTextInCommunity(groupId,
+          pollModel == null ? 'text' : null, pollModel ?? const PollModel());
     }
   }
 

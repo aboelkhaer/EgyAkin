@@ -1,30 +1,28 @@
-// class PollModel {
-//   final String question;
-//   final List<String> options;
-//   final bool allowMultipleChoices;
-//   final bool allowAddOptions;
+/// A new poll, as the form makes it and the server takes it.
+class PollModel {
+  const PollModel({
+    this.question,
+    this.options,
+    this.allowMultipleChoices,
+    this.allowAddOptions,
+    this.showNames,
+  });
 
-//   PollModel({
-//     required this.question,
-//     required this.options,
-//     this.allowMultipleChoices = false,
-//     this.allowAddOptions = false,
-//   });
-// }
+  final String? question;
+  final List<String>? options;
+  final bool? allowMultipleChoices;
+  final bool? allowAddOptions;
 
-// ignore_for_file: invalid_annotation_target
-import 'package:freezed_annotation/freezed_annotation.dart';
-part 'poll_model.freezed.dart';
-part 'poll_model.g.dart';
+  /// Doctors see who chose what. Otherwise the votes are secret.
+  final bool? showNames;
 
-@freezed
-class PollModel with _$PollModel {
-  const factory PollModel({
-    String? question,
-    List<String>? options,
-    @JsonKey(name: 'allow_multiple_choice') bool? allowMultipleChoices,
-    @JsonKey(name: 'allow_add_options') bool? allowAddOptions,
-  }) = _PollModel;
-  factory PollModel.fromJson(Map<String, dynamic> json) =>
-      _$PollModelFromJson(json);
+  bool get hasQuestion => (question ?? '').trim().isNotEmpty;
+
+  Map<String, dynamic> toJson() => {
+    'question': question,
+    'options': options,
+    'allow_multiple_choice': allowMultipleChoices,
+    'allow_add_options': allowAddOptions,
+    'show_names': showNames,
+  };
 }

@@ -86,10 +86,6 @@ class _DeleteComment extends Fake
 
 class _Reply extends Fake implements CreateReplyOnCommentInCommunityUsecase {}
 
-class _Vote extends Fake implements AddVoteAndUnvoteUsecase {}
-
-class _Option extends Fake implements AddOptionOnPollUsecase {}
-
 class _Post extends Fake implements GetPostByIdUsecase {}
 
 class _Realtime extends Fake implements ChatRealtimeService {
@@ -242,8 +238,6 @@ void main() {
         create,
         _DeleteComment(),
         _Reply(),
-        _Vote(),
-        _Option(),
         _Post(),
       );
       addTearDown(cubit.close);

@@ -507,8 +507,6 @@ class AppStrings {
   static const String poll = 'Poll';
   static const String allowMultipleChoices = 'Allow multiple choices';
   static const String allowAddOptions = 'Allow members to add options';
-  static const String yourPollHasBeenPublished =
-      'Your poll has already been published.';
   static const String gallery = 'Gallery';
   static const String camera = 'Camera';
   static const String document = 'Document';

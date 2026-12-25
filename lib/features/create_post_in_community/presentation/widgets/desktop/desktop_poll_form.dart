@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/community/presentation/poll_rules.dart';
 
 /// Create or edit a poll, as a dialog over the post composer.
 class DesktopPollForm extends StatelessWidget {
@@ -16,6 +17,8 @@ class DesktopPollForm extends StatelessWidget {
     required this.onRemoveOption,
     required this.onAllowAddOptions,
     required this.onAllowMultipleChoices,
+    required this.showNames,
+    required this.onShowNames,
     required this.onSubmit,
   });
 
@@ -29,6 +32,8 @@ class DesktopPollForm extends StatelessWidget {
   final ValueChanged<int> onRemoveOption;
   final ValueChanged<bool> onAllowAddOptions;
   final ValueChanged<bool> onAllowMultipleChoices;
+  final bool showNames;
+  final ValueChanged<bool> onShowNames;
   final VoidCallback onSubmit;
 
   /// The options still without text; the question is optional.
@@ -39,8 +44,6 @@ class DesktopPollForm extends StatelessWidget {
   ];
 
   static const double width = 560;
-  static const int maxOptions = 6;
-  static const int maxOptionLength = 60;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +96,7 @@ class DesktopPollForm extends StatelessWidget {
                   ),
                 ),
                 AppStatusPill(
-                  label: '${options.length} / $maxOptions',
+                  label: '${options.length} / ${PollRules.maxOptions}',
                   tone: AppStatusTone.primary,
                 ),
               ],
@@ -104,7 +107,7 @@ class DesktopPollForm extends StatelessWidget {
                 padding: const EdgeInsets.only(top: AppSpace.sm),
                 child: _optionRow(context, i),
               ),
-            if (options.length < maxOptions)
+            if (options.length < PollRules.maxOptions)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Padding(
@@ -130,6 +133,13 @@ class DesktopPollForm extends StatelessWidget {
               AppStrings.allowMultipleChoices,
               allowMultipleChoices,
               onAllowMultipleChoices,
+            ),
+            _switchRow(
+              context,
+              PollRules.showNames,
+              showNames,
+              onShowNames,
+              hint: PollRules.showNamesHint(showNames),
             ),
             ListenableBuilder(
               listenable: Listenable.merge(options),
@@ -173,9 +183,11 @@ class DesktopPollForm extends StatelessWidget {
             title: '${context.tr(AppStrings.option)} ${i + 1} *',
             textFormFieldController: options[i],
             textInputType: TextInputType.text,
-            maxLength: maxOptionLength,
+            maxLength: PollRules.maxOptionLength,
             validator: (value) => (value ?? '').trim().isEmpty
                 ? context.tr(AppStrings.pleaseEnterAnOption)
+                : PollRules.has(options.take(i).map((o) => o.text), value!)
+                ? context.tr(PollRules.alreadyThere)
                 : null,
           ),
         ),
@@ -193,19 +205,30 @@ class DesktopPollForm extends StatelessWidget {
     BuildContext context,
     String label,
     bool value,
-    ValueChanged<bool> onChanged,
-  ) {
+    ValueChanged<bool> onChanged, {
+    String? hint,
+  }) {
     final t = context.tokens;
     return MergeSemantics(
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              context.tr(label),
-              style: AppText.table.copyWith(
-                color: t.ink,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.tr(label),
+                  style: AppText.table.copyWith(
+                    color: t.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (hint != null)
+                  Text(
+                    context.tr(hint),
+                    style: AppText.secondary.copyWith(color: t.muted),
+                  ),
+              ],
             ),
           ),
           Switch(

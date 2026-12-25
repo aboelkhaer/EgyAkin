@@ -5,6 +5,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 
+import '../../../community/presentation/widgets/poll_option_tile.dart';
 import '../../../v4_patient_api/patient_api_exception.dart';
 import '../../data/case_models.dart';
 import '../../data/cases_api.dart';
@@ -25,6 +26,7 @@ class WeekPollView extends StatefulWidget {
     required this.doctorId,
     required this.week,
     required this.options,
+    this.locked = false,
   });
 
   final CasesApi api;
@@ -35,6 +37,9 @@ class WeekPollView extends StatefulWidget {
 
   /// With the counts the server sent.
   final List<WeekOption> options;
+
+  /// This doctor can't see the case, so can't vote on it.
+  final bool locked;
 
   @override
   State<WeekPollView> createState() => _WeekPollViewState();
@@ -119,12 +124,15 @@ class _WeekPollViewState extends State<WeekPollView> {
           for (final option in options)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: _Option(
-                option: option,
+              child: PollOptionTile(
+                key: ValueKey('week-option-${option.id}'),
+                text: option.text,
+                isMine: option.isMine,
                 share: counts && total > 0 ? option.votes / total : null,
                 right: answer != null && answer.optionId == option.id,
                 onTap:
                     _open &&
+                        !widget.locked &&
                         poll != null &&
                         !WeekVotes.isSending(widget.doctorId, poll)
                     ? () => unawaited(_vote(option, options))
@@ -155,128 +163,15 @@ class _WeekPollViewState extends State<WeekPollView> {
     }
     final reveal = _week.revealAt;
     return [
-      if (!voted) context.tr('Vote to see how others voted.'),
+      if (widget.locked)
+        context.tr('Only doctors who can see the case can vote.')
+      else if (!voted)
+        context.tr('Vote to see how others voted.'),
       if (reveal != null)
         context
             .tr('The answer shows on {date}.')
             .replaceAll('{date}', weekMoment(context, reveal)),
     ].join(' ');
-  }
-}
-
-class _Option extends StatelessWidget {
-  const _Option({
-    required this.option,
-    required this.right,
-    this.share,
-    this.onTap,
-  });
-
-  final WeekOption option;
-
-  /// Of all votes; null while the counts are hidden.
-  final double? share;
-  final bool right;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final chosen = context.nlSelected;
-    final line = right
-        ? c.success
-        : option.isMine
-        ? chosen.line
-        : c.border;
-    final fill = right
-        ? c.successFill
-        : option.isMine
-        ? chosen.fill
-        : c.segmentTrack;
-    final percent = share == null ? null : '${(share! * 100).round()}%';
-    return Semantics(
-      button: onTap != null,
-      selected: option.isMine,
-      label: [
-        option.text,
-        ?percent,
-        if (option.isMine) context.tr('Your vote'),
-        if (right) context.tr('Right answer'),
-      ].join(', '),
-      excludeSemantics: true,
-      child: Material(
-        color: c.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-          side: BorderSide(
-            color: line,
-            width: option.isMine || right ? 1.5 : 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: ValueKey('week-option-${option.id}'),
-          onTap: onTap,
-          child: Stack(
-            children: [
-              if (share case final share? when share > 0)
-                Positioned.fill(
-                  child: FractionallySizedBox(
-                    alignment: AlignmentDirectional.centerStart,
-                    widthFactor: share.clamp(0.0, 1.0),
-                    child: ColoredBox(color: fill),
-                  ),
-                ),
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: NewLookMetrics.minTap,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    children: [
-                      if (right || option.isMine) ...[
-                        if (right)
-                          Icon(
-                            Icons.check_circle_rounded,
-                            size: 18,
-                            color: line,
-                          )
-                        else
-                          const NLRadioMark(selected: true, size: 18),
-                        const SizedBox(width: 8),
-                      ],
-                      Expanded(
-                        child: NLOwnText(
-                          option.text,
-                          style: context.nlType.small.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: c.text,
-                          ),
-                        ),
-                      ),
-                      if (percent != null) ...[
-                        const SizedBox(width: 8),
-                        Text(
-                          percent,
-                          style: context.nlType.small.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: c.text,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

@@ -289,54 +289,6 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                                         currentDoctorModel:
                                             widget.currentDoctorModel,
                                         highlightWord: _cubit.searchValue,
-                                        viewPollWidget: ViewPollWidget(
-                                          poll: feed.poll,
-                                          currentDoctorModel:
-                                              widget.currentDoctorModel,
-                                          homeDataModel: widget.homeDataModel,
-                                          selectedOptions: _cubit
-                                                  .postSelectedOptions[
-                                                      feed.id] ??
-                                              {},
-                                          onAddOption:
-                                              (pollId, option) async {
-                                            await _cubit.addOptionOnPoll(
-                                                pollId, option);
-                                          },
-                                          initiallyExpanded: false,
-                                          selectedOption: _cubit
-                                              .postSelectedOption[feed.id],
-                                          onOptionSelected: (optionId) {
-                                            _cubit.postSelectedOption[
-                                                feed.id!] = optionId;
-                                            _cubit.addVoteAndUnVote(
-                                              feed.poll!.id.toString(),
-                                              optionId!,
-                                            );
-                                            _cubit.refreshScreen();
-                                          },
-                                          onOptionToggled:
-                                              (optionId, isSelected) {
-                                            _cubit.postSelectedOptions[
-                                                feed.id!] ??= {};
-                                            _cubit.addVoteAndUnVote(
-                                              feed.poll!.id.toString(),
-                                              optionId,
-                                            );
-                                            if (isSelected) {
-                                              _cubit
-                                                  .postSelectedOptions[
-                                                      feed.id!]!
-                                                  .add(optionId);
-                                            } else {
-                                              _cubit
-                                                  .postSelectedOptions[
-                                                      feed.id!]!
-                                                  .remove(optionId);
-                                            }
-                                            _cubit.refreshScreen();
-                                          },
-                                        ),
                                         onLikeAndUnlikeAdditional: () {
                                           cubit.addLikeOrUnlikeOnPost(
                                             feed.id.toString(),

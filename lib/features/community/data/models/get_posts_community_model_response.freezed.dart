@@ -1286,6 +1286,17 @@ mixin _$PollModelResponse {
   bool? get allowAddOptions => throw _privateConstructorUsedError;
   @JsonKey(name: 'allow_multiple_choice')
   bool? get allowMultipleChoice => throw _privateConstructorUsedError;
+
+  /// Doctors can see who chose what. False or missing: the votes are
+  /// secret.
+  @JsonKey(name: 'show_names')
+  bool? get showNames => throw _privateConstructorUsedError;
+
+  /// Doctors who voted, each counted once.
+  @JsonKey(name: 'voters_count', fromJson: _parseInt)
+  int? get votersCount => throw _privateConstructorUsedError;
+  @JsonKey(readValue: _readOrder, includeToJson: false)
+  int? get readOrder => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   String? get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: 'updated_at')
@@ -1312,6 +1323,9 @@ abstract class $PollModelResponseCopyWith<$Res> {
       String? question,
       @JsonKey(name: 'allow_add_options') bool? allowAddOptions,
       @JsonKey(name: 'allow_multiple_choice') bool? allowMultipleChoice,
+      @JsonKey(name: 'show_names') bool? showNames,
+      @JsonKey(name: 'voters_count', fromJson: _parseInt) int? votersCount,
+      @JsonKey(readValue: _readOrder, includeToJson: false) int? readOrder,
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
       List<PollOptionsModelResponse>? options});
@@ -1336,6 +1350,9 @@ class _$PollModelResponseCopyWithImpl<$Res, $Val extends PollModelResponse>
     Object? question = freezed,
     Object? allowAddOptions = freezed,
     Object? allowMultipleChoice = freezed,
+    Object? showNames = freezed,
+    Object? votersCount = freezed,
+    Object? readOrder = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? options = freezed,
@@ -1365,6 +1382,18 @@ class _$PollModelResponseCopyWithImpl<$Res, $Val extends PollModelResponse>
           ? _value.allowMultipleChoice
           : allowMultipleChoice // ignore: cast_nullable_to_non_nullable
               as bool?,
+      showNames: freezed == showNames
+          ? _value.showNames
+          : showNames // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      votersCount: freezed == votersCount
+          ? _value.votersCount
+          : votersCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      readOrder: freezed == readOrder
+          ? _value.readOrder
+          : readOrder // ignore: cast_nullable_to_non_nullable
+              as int?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -1396,6 +1425,9 @@ abstract class _$$PollModelResponseImplCopyWith<$Res>
       String? question,
       @JsonKey(name: 'allow_add_options') bool? allowAddOptions,
       @JsonKey(name: 'allow_multiple_choice') bool? allowMultipleChoice,
+      @JsonKey(name: 'show_names') bool? showNames,
+      @JsonKey(name: 'voters_count', fromJson: _parseInt) int? votersCount,
+      @JsonKey(readValue: _readOrder, includeToJson: false) int? readOrder,
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
       List<PollOptionsModelResponse>? options});
@@ -1418,6 +1450,9 @@ class __$$PollModelResponseImplCopyWithImpl<$Res>
     Object? question = freezed,
     Object? allowAddOptions = freezed,
     Object? allowMultipleChoice = freezed,
+    Object? showNames = freezed,
+    Object? votersCount = freezed,
+    Object? readOrder = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? options = freezed,
@@ -1447,6 +1482,18 @@ class __$$PollModelResponseImplCopyWithImpl<$Res>
           ? _value.allowMultipleChoice
           : allowMultipleChoice // ignore: cast_nullable_to_non_nullable
               as bool?,
+      showNames: freezed == showNames
+          ? _value.showNames
+          : showNames // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      votersCount: freezed == votersCount
+          ? _value.votersCount
+          : votersCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      readOrder: freezed == readOrder
+          ? _value.readOrder
+          : readOrder // ignore: cast_nullable_to_non_nullable
+              as int?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -1473,6 +1520,9 @@ class _$PollModelResponseImpl implements _PollModelResponse {
       this.question,
       @JsonKey(name: 'allow_add_options') this.allowAddOptions,
       @JsonKey(name: 'allow_multiple_choice') this.allowMultipleChoice,
+      @JsonKey(name: 'show_names') this.showNames,
+      @JsonKey(name: 'voters_count', fromJson: _parseInt) this.votersCount,
+      @JsonKey(readValue: _readOrder, includeToJson: false) this.readOrder,
       @JsonKey(name: 'created_at') this.createdAt,
       @JsonKey(name: 'updated_at') this.updatedAt,
       final List<PollOptionsModelResponse>? options})
@@ -1497,6 +1547,20 @@ class _$PollModelResponseImpl implements _PollModelResponse {
   @override
   @JsonKey(name: 'allow_multiple_choice')
   final bool? allowMultipleChoice;
+
+  /// Doctors can see who chose what. False or missing: the votes are
+  /// secret.
+  @override
+  @JsonKey(name: 'show_names')
+  final bool? showNames;
+
+  /// Doctors who voted, each counted once.
+  @override
+  @JsonKey(name: 'voters_count', fromJson: _parseInt)
+  final int? votersCount;
+  @override
+  @JsonKey(readValue: _readOrder, includeToJson: false)
+  final int? readOrder;
   @override
   @JsonKey(name: 'created_at')
   final String? createdAt;
@@ -1515,7 +1579,7 @@ class _$PollModelResponseImpl implements _PollModelResponse {
 
   @override
   String toString() {
-    return 'PollModelResponse(id: $id, content: $content, feedPostId: $feedPostId, question: $question, allowAddOptions: $allowAddOptions, allowMultipleChoice: $allowMultipleChoice, createdAt: $createdAt, updatedAt: $updatedAt, options: $options)';
+    return 'PollModelResponse(id: $id, content: $content, feedPostId: $feedPostId, question: $question, allowAddOptions: $allowAddOptions, allowMultipleChoice: $allowMultipleChoice, showNames: $showNames, votersCount: $votersCount, readOrder: $readOrder, createdAt: $createdAt, updatedAt: $updatedAt, options: $options)';
   }
 
   @override
@@ -1533,6 +1597,12 @@ class _$PollModelResponseImpl implements _PollModelResponse {
                 other.allowAddOptions == allowAddOptions) &&
             (identical(other.allowMultipleChoice, allowMultipleChoice) ||
                 other.allowMultipleChoice == allowMultipleChoice) &&
+            (identical(other.showNames, showNames) ||
+                other.showNames == showNames) &&
+            (identical(other.votersCount, votersCount) ||
+                other.votersCount == votersCount) &&
+            (identical(other.readOrder, readOrder) ||
+                other.readOrder == readOrder) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -1550,6 +1620,9 @@ class _$PollModelResponseImpl implements _PollModelResponse {
       question,
       allowAddOptions,
       allowMultipleChoice,
+      showNames,
+      votersCount,
+      readOrder,
       createdAt,
       updatedAt,
       const DeepCollectionEquality().hash(_options));
@@ -1577,6 +1650,11 @@ abstract class _PollModelResponse implements PollModelResponse {
       final String? question,
       @JsonKey(name: 'allow_add_options') final bool? allowAddOptions,
       @JsonKey(name: 'allow_multiple_choice') final bool? allowMultipleChoice,
+      @JsonKey(name: 'show_names') final bool? showNames,
+      @JsonKey(name: 'voters_count', fromJson: _parseInt)
+      final int? votersCount,
+      @JsonKey(readValue: _readOrder, includeToJson: false)
+      final int? readOrder,
       @JsonKey(name: 'created_at') final String? createdAt,
       @JsonKey(name: 'updated_at') final String? updatedAt,
       final List<PollOptionsModelResponse>? options}) = _$PollModelResponseImpl;
@@ -1600,6 +1678,20 @@ abstract class _PollModelResponse implements PollModelResponse {
   @override
   @JsonKey(name: 'allow_multiple_choice')
   bool? get allowMultipleChoice;
+  @override
+
+  /// Doctors can see who chose what. False or missing: the votes are
+  /// secret.
+  @JsonKey(name: 'show_names')
+  bool? get showNames;
+  @override
+
+  /// Doctors who voted, each counted once.
+  @JsonKey(name: 'voters_count', fromJson: _parseInt)
+  int? get votersCount;
+  @override
+  @JsonKey(readValue: _readOrder, includeToJson: false)
+  int? get readOrder;
   @override
   @JsonKey(name: 'created_at')
   String? get createdAt;

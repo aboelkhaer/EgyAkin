@@ -45,10 +45,6 @@ class _Save extends Fake implements SaveOrUnsavePostUsecase {}
 
 class _Delete extends Fake implements DeletePostInFeedsUsecase {}
 
-class _Vote extends Fake implements AddVoteAndUnvoteUsecase {}
-
-class _Option extends Fake implements AddOptionOnPollUsecase {}
-
 class _Feeds extends Fake implements GetAllFeedsUsecase {}
 
 class _Trending extends Fake implements TrendingCubit {
@@ -106,22 +102,8 @@ void main() {
   }
 
   testWidgets('saved posts: title, posts and the right column', (tester) async {
-    final cubit = SavedPostsCubit(
-      _Saved(),
-      _Like(),
-      _Save(),
-      _Delete(),
-      _Vote(),
-      _Option(),
-    );
-    final community = CommunityCubit(
-      _Feeds(),
-      _Like(),
-      _Save(),
-      _Delete(),
-      _Vote(),
-      _Option(),
-    );
+    final cubit = SavedPostsCubit(_Saved(), _Like(), _Save(), _Delete());
+    final community = CommunityCubit(_Feeds(), _Like(), _Save(), _Delete());
     addTearDown(cubit.close);
     addTearDown(community.close);
     await pumpDesktop(
@@ -148,14 +130,7 @@ void main() {
   testWidgets('doctor posts: named title and the empty message', (
     tester,
   ) async {
-    final cubit = AllDoctorPostsCubit(
-      _Doctor(),
-      _Like(),
-      _Save(),
-      _Delete(),
-      _Vote(),
-      _Option(),
-    );
+    final cubit = AllDoctorPostsCubit(_Doctor(), _Like(), _Save(), _Delete());
     addTearDown(cubit.close);
     await pumpDesktop(
       tester,

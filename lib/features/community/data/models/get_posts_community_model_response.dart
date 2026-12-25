@@ -83,6 +83,12 @@ class PostCommunityModel with _$PostCommunityModel {
       _$PostCommunityModelFromJson(json);
 }
 
+int _pollsRead = 0;
+
+/// Numbers the polls in the order the server's answers came, so the newest
+/// answer about a poll can be told from an older page.
+int _readOrder(Map<dynamic, dynamic> json, String key) => ++_pollsRead;
+
 @freezed
 class PollModelResponse with _$PollModelResponse {
   const factory PollModelResponse({
@@ -92,6 +98,14 @@ class PollModelResponse with _$PollModelResponse {
     String? question,
     @JsonKey(name: 'allow_add_options') bool? allowAddOptions,
     @JsonKey(name: 'allow_multiple_choice') bool? allowMultipleChoice,
+
+    /// Doctors can see who chose what. False or missing: the votes are
+    /// secret.
+    @JsonKey(name: 'show_names') bool? showNames,
+
+    /// Doctors who voted, each counted once.
+    @JsonKey(name: 'voters_count', fromJson: _parseInt) int? votersCount,
+    @JsonKey(readValue: _readOrder, includeToJson: false) int? readOrder,
     @JsonKey(name: 'created_at') String? createdAt,
     @JsonKey(name: 'updated_at') String? updatedAt,
     List<PollOptionsModelResponse>? options,

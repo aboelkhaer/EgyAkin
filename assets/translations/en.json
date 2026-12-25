@@ -2848,5 +2848,19 @@
   "Delete the poll from your post?": "Delete the poll from your post?",
   "Its question and choices are lost. Your text stays.": "Its question and choices are lost. Your text stays.",
   "Delete this recommendation?": "Delete this recommendation?",
-  "It leaves the file. This cannot be undone.": "It leaves the file. This cannot be undone."
+  "It leaves the file. This cannot be undone.": "It leaves the file. This cannot be undone.",
+  "Votes are secret. Only the numbers show.": "Votes are secret. Only the numbers show.",
+  "Names show in this poll: other doctors can see what you chose.": "Names show in this poll: other doctors can see what you chose.",
+  "This choice is already there.": "This choice is already there.",
+  "Only doctors who can see the case can vote.": "Only doctors who can see the case can vote.",
+  "You can choose more than one.": "You can choose more than one.",
+  "See who chose this": "See who chose this",
+  "1 doctor voted": "1 doctor voted",
+  "2 doctors voted": "2 doctors voted",
+  "{count} doctors voted": "{count} doctors voted",
+  "Show names": "Show names",
+  "Doctors see who chose what.": "Doctors see who chose what.",
+  "Votes are secret, from you too.": "Votes are secret, from you too.",
+  "Text, or a question in the poll": "Text, or a question in the poll",
+  "The poll stays as it is, because doctors vote on these words. You can change your text.": "The poll stays as it is, because doctors vote on these words. You can change your text."
 }

@@ -428,8 +428,6 @@ export 'package:egy_akin/features/create_post_in_community/data/models/poll_mode
 export 'package:egy_akin/app/shared/functions/hint_dialog.dart';
 export 'package:egy_akin/features/all_doctor_posts/presentation/cubit/all_doctor_posts_cubit.dart';
 export 'package:egy_akin/features/all_doctor_posts/presentation/cubit/all_doctor_posts_state.dart';
-export 'package:egy_akin/features/community/domain/usecases/add_option_on_poll_usecase.dart';
-export 'package:egy_akin/features/community/domain/usecases/add_vote_and_unvote_usecase.dart';
 export 'package:egy_akin/features/show_single_feed/domain/usecases/create_reply_on_comment_in_community_usecase.dart';
 export 'package:egy_akin/features/all_doctor_posts/data/datasources/all_doctor_posts_datasource.dart';
 export 'package:egy_akin/features/all_doctor_posts/data/repositories/all_doctor_posts_repo_impl.dart';

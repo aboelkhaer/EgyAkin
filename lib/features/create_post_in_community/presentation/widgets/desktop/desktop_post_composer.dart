@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/community/presentation/poll_rules.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
@@ -126,6 +127,7 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                     padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
                     child: _PollPreview(
                       poll: widget.poll!,
+                      isPublished: widget.isPublishedPoll,
                       onEdit: widget.onCreatePoll,
                       onDelete: widget.onDeletePoll,
                     ),
@@ -197,96 +199,90 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
     required bool hasImages,
   }) {
     final t = context.tokens;
-    final Widget content;
-    if (widget.isPublishedPoll) {
-      content = Text(
-        context.tr(AppStrings.yourPollHasBeenPublished),
-        style: AppText.secondary.copyWith(color: t.muted),
-      );
-    } else {
-      final hasPoll = widget.poll != null;
-      content = Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpace.md,
-        runSpacing: AppSpace.sm,
-        children: [
-          Wrap(
-            children: [
-              if (!hasPoll && !widget.textOnly) ...[
-                AppButton(
-                  key: const ValueKey('composer-gallery'),
-                  label: context.tr(AppStrings.gallery),
-                  icon: Icons.image_outlined,
-                  variant: AppButtonVariant.text,
-                  size: AppButtonSize.small,
-                  isLoading: picking,
-                  onPressed: () => cubit.pickImageAndShowIt(false, context),
-                ),
-                AppButton(
-                  label: context.tr(AppStrings.camera),
-                  icon: Icons.photo_camera_outlined,
-                  variant: AppButtonVariant.text,
-                  size: AppButtonSize.small,
-                  onPressed: picking
-                      ? null
-                      : () => cubit.pickImageAndShowIt(true, context),
-                ),
-              ],
-              if (!hasImages && !widget.textOnly)
-                AppButton(
-                  key: const ValueKey('composer-poll'),
-                  label: context.tr(AppStrings.poll),
-                  icon: Icons.how_to_vote_outlined,
-                  variant: AppButtonVariant.text,
-                  size: AppButtonSize.small,
-                  onPressed: picking ? null : widget.onCreatePoll,
-                ),
-            ],
-          ),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 10,
-            runSpacing: AppSpace.sm,
-            children: [
-              ListenableBuilder(
-                listenable: _text,
-                builder: (_, __) => Text(
-                  '${_text.text.length} / ${DesktopPostComposer.maxLength}',
-                  style: AppText.secondary.copyWith(color: t.muted),
-                ),
-              ),
-              if (!publishing && !cubit.hasSomethingToPost)
-                NLMissingLine([
-                  context.tr(
-                    widget.textOnly || hasPoll
-                        ? AppStrings.content
-                        : 'Text or a photo',
-                  ),
-                ]),
-              AppButton.secondary(
-                label: context.tr(AppStrings.cancel),
-                onPressed: widget.onCancel,
+    final hasPoll = widget.poll != null;
+    final content = Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpace.md,
+      runSpacing: AppSpace.sm,
+      children: [
+        Wrap(
+          children: [
+            if (!hasPoll && !widget.textOnly) ...[
+              AppButton(
+                key: const ValueKey('composer-gallery'),
+                label: context.tr(AppStrings.gallery),
+                icon: Icons.image_outlined,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.small,
+                isLoading: picking,
+                onPressed: () => cubit.pickImageAndShowIt(false, context),
               ),
               AppButton(
-                key: const ValueKey('composer-submit'),
-                label: context.tr(
-                  publishing
-                      ? (widget.isEdit
-                            ? AppStrings.savingEllipsis
-                            : AppStrings.publishingEllipsis)
-                      : (widget.isEdit ? AppStrings.save : AppStrings.addPost),
-                ),
-                isLoading: publishing,
-                onPressed: picking || !cubit.hasSomethingToPost
+                label: context.tr(AppStrings.camera),
+                icon: Icons.photo_camera_outlined,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.small,
+                onPressed: picking
                     ? null
-                    : widget.onSubmit,
+                    : () => cubit.pickImageAndShowIt(true, context),
               ),
             ],
-          ),
-        ],
-      );
-    }
+            if (!hasImages && !widget.textOnly && !widget.isPublishedPoll)
+              AppButton(
+                key: const ValueKey('composer-poll'),
+                label: context.tr(AppStrings.poll),
+                icon: Icons.how_to_vote_outlined,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.small,
+                onPressed: picking ? null : widget.onCreatePoll,
+              ),
+          ],
+        ),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 10,
+          runSpacing: AppSpace.sm,
+          children: [
+            ListenableBuilder(
+              listenable: _text,
+              builder: (_, __) => Text(
+                '${_text.text.length} / ${DesktopPostComposer.maxLength}',
+                style: AppText.secondary.copyWith(color: t.muted),
+              ),
+            ),
+            if (!publishing && !cubit.hasSomethingToPost(widget.poll))
+              NLMissingLine([
+                context.tr(
+                  widget.textOnly
+                      ? AppStrings.content
+                      : hasPoll
+                      ? PollRules.textOrQuestion
+                      : 'Text or a photo',
+                ),
+              ]),
+            AppButton.secondary(
+              label: context.tr(AppStrings.cancel),
+              onPressed: widget.onCancel,
+            ),
+            AppButton(
+              key: const ValueKey('composer-submit'),
+              label: context.tr(
+                publishing
+                    ? (widget.isEdit
+                          ? AppStrings.savingEllipsis
+                          : AppStrings.publishingEllipsis)
+                    : (widget.isEdit ? AppStrings.save : AppStrings.addPost),
+              ),
+              isLoading: publishing,
+              onPressed: picking || !cubit.hasSomethingToPost(widget.poll)
+                  ? null
+                  : widget.onSubmit,
+            ),
+          ],
+        ),
+      ],
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
@@ -478,11 +474,15 @@ class _UploadMode extends StatelessWidget {
 class _PollPreview extends StatelessWidget {
   const _PollPreview({
     required this.poll,
+    required this.isPublished,
     required this.onEdit,
     required this.onDelete,
   });
 
   final PollModel poll;
+
+  /// Already posted: shown as it is.
+  final bool isPublished;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -493,6 +493,7 @@ class _PollPreview extends StatelessWidget {
       if (poll.allowMultipleChoices ?? false)
         context.tr(AppStrings.allowMultipleChoices),
       if (poll.allowAddOptions ?? false) context.tr(AppStrings.allowAddOptions),
+      if (poll.showNames ?? false) context.tr(PollRules.showNames),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -519,19 +520,23 @@ class _PollPreview extends StatelessWidget {
                   ),
                 ),
               ),
-              AppButton(
-                label: context.tr(AppStrings.edit),
-                variant: AppButtonVariant.text,
-                size: AppButtonSize.small,
-                onPressed: onEdit,
-              ),
-              const SizedBox(width: AppSpace.sm),
-              AppButton(
-                label: context.tr(AppStrings.delete),
-                variant: AppButtonVariant.danger,
-                size: AppButtonSize.small,
-                onPressed: onDelete,
-              ),
+              if (isPublished)
+                Icon(Icons.lock_outline, size: 18, color: t.muted)
+              else ...[
+                AppButton(
+                  label: context.tr(AppStrings.edit),
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  onPressed: onEdit,
+                ),
+                const SizedBox(width: AppSpace.sm),
+                AppButton(
+                  label: context.tr(AppStrings.delete),
+                  variant: AppButtonVariant.danger,
+                  size: AppButtonSize.small,
+                  onPressed: onDelete,
+                ),
+              ],
             ],
           ),
           for (final option in poll.options ?? const <String>[])
@@ -544,7 +549,14 @@ class _PollPreview extends StatelessWidget {
               ),
               child: Text(option, style: AppText.table.copyWith(color: t.ink)),
             ),
-          if (settings.isNotEmpty) ...[
+          if (isPublished) ...[
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              context.tr(PollRules.published),
+              key: const ValueKey('poll-published'),
+              style: AppText.secondary.copyWith(color: t.muted),
+            ),
+          ] else if (settings.isNotEmpty) ...[
             const SizedBox(height: AppSpace.sm),
             Text(
               settings.join(' · '),

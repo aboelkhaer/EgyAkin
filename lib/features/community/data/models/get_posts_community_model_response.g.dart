@@ -122,6 +122,9 @@ _$PollModelResponseImpl _$$PollModelResponseImplFromJson(
       question: json['question'] as String?,
       allowAddOptions: json['allow_add_options'] as bool?,
       allowMultipleChoice: json['allow_multiple_choice'] as bool?,
+      showNames: json['show_names'] as bool?,
+      votersCount: _parseInt(json['voters_count']),
+      readOrder: (_readOrder(json, 'readOrder') as num?)?.toInt(),
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
       options: (json['options'] as List<dynamic>?)
@@ -139,6 +142,8 @@ Map<String, dynamic> _$$PollModelResponseImplToJson(
       'question': instance.question,
       'allow_add_options': instance.allowAddOptions,
       'allow_multiple_choice': instance.allowMultipleChoice,
+      'show_names': instance.showNames,
+      'voters_count': instance.votersCount,
       'created_at': instance.createdAt,
       'updated_at': instance.updatedAt,
       'options': instance.options,

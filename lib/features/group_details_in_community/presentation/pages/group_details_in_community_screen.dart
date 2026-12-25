@@ -600,7 +600,6 @@ class _GroupDetailsInCommunityScreenState
                                     delegate: SliverChildBuilderDelegate(
                                       (context, index) {
                                         final post = posts[index];
-                                        _primePoll(cubit, post);
                                         return Padding(
                                           padding:
                                               EdgeInsets.only(bottom: 12.h),
@@ -704,7 +703,6 @@ class _GroupDetailsInCommunityScreenState
                     for (final post in posts)
                       Builder(
                         builder: (context) {
-                          _primePoll(cubit, post);
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16),
                             child: _postCard(cubit, post),
@@ -759,31 +757,6 @@ class _GroupDetailsInCommunityScreenState
       currentDoctorModel: widget.currentDoctorModel,
       isGroupPosts: true,
       showPostFrom: ShowPostFromEnum.groupDetails.name,
-      viewPollWidget: ViewPollWidget(
-        poll: post.poll,
-        currentDoctorModel: widget.currentDoctorModel,
-        homeDataModel: widget.homeDataModel,
-        selectedOptions: cubit.postSelectedOptions[post.id] ?? {},
-        onAddOption: (pollId, option) async {
-          await _cubit.addOptionOnPoll(pollId, option);
-        },
-        selectedOption: cubit.postSelectedOption[post.id],
-        onOptionSelected: (optionId) {
-          cubit.postSelectedOption[post.id!] = optionId;
-          cubit.addVoteAndUnVote(post.poll!.id.toString(), optionId!);
-          cubit.refreshScreen();
-        },
-        onOptionToggled: (optionId, isSelected) {
-          cubit.postSelectedOptions[post.id!] ??= {};
-          cubit.addVoteAndUnVote(post.poll!.id.toString(), optionId);
-          if (isSelected) {
-            cubit.postSelectedOptions[post.id!]!.add(optionId);
-          } else {
-            cubit.postSelectedOptions[post.id!]!.remove(optionId);
-          }
-          cubit.refreshScreen();
-        },
-      ),
       onLikeAndUnlikeAdditional: () {
         cubit.addLikeOrUnlikeOnPost(
           post.id.toString(),
@@ -798,30 +771,6 @@ class _GroupDetailsInCommunityScreenState
       },
       onDeleteAdditional: () => cubit.deletePost(post.id.toString()),
     );
-  }
-
-  void _primePoll(GroupDetailsInCommunityCubit cubit, PostCommunityModel post) {
-    final poll = post.poll;
-    if (poll == null || post.id == null) return;
-    if (poll.allowMultipleChoice == true &&
-        !cubit.postSelectedOptions.containsKey(post.id)) {
-      cubit.postSelectedOptions[post.id!] = {
-        ...poll.options
-                ?.where((o) => o.isVoted ?? false)
-                .map((o) => o.id!)
-                .toSet() ??
-            {},
-      };
-    }
-    if (poll.allowMultipleChoice == false &&
-        !cubit.postSelectedOption.containsKey(post.id)) {
-      cubit.postSelectedOption[post.id!] = poll.options
-          ?.firstWhere(
-            (o) => o.isVoted ?? false,
-            orElse: () => const PollOptionsModelResponse(id: -1),
-          )
-          .id;
-    }
   }
 }
 

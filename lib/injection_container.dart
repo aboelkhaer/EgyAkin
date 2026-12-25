@@ -88,6 +88,7 @@ import 'features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'features/v4_patient_file/data/patient_file_repository.dart';
 import 'features/v4_form/data/national_id_repository.dart';
 import 'features/web_tools/data/web_tools_repository.dart';
+import 'features/community/data/polls_api.dart';
 
 GetIt sl = GetIt.instance;
 
@@ -110,7 +111,7 @@ HomeCubit resolveHomeCubit() {
 ShowSingleFeedCubit resolveShowSingleFeedCubit() {
   if (!sl.isRegistered<ShowSingleFeedCubit>()) {
     sl.registerLazySingleton(
-      () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+      () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl()),
     );
   }
   final current = sl<ShowSingleFeedCubit>();
@@ -118,7 +119,7 @@ ShowSingleFeedCubit resolveShowSingleFeedCubit() {
 
   sl.unregister<ShowSingleFeedCubit>();
   sl.registerLazySingleton(
-    () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+    () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl()),
   );
   return sl<ShowSingleFeedCubit>();
 }
@@ -140,7 +141,7 @@ ConsultationCubit resolveConsultationCubit() {
 SavedPostsCubit resolveSavedPostsCubit() {
   if (!sl.isRegistered<SavedPostsCubit>()) {
     sl.registerLazySingleton(
-      () => SavedPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+      () => SavedPostsCubit(sl(), sl(), sl(), sl()),
     );
   }
   final current = sl<SavedPostsCubit>();
@@ -148,7 +149,7 @@ SavedPostsCubit resolveSavedPostsCubit() {
 
   sl.unregister<SavedPostsCubit>();
   sl.registerLazySingleton(
-    () => SavedPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+    () => SavedPostsCubit(sl(), sl(), sl(), sl()),
   );
   return sl<SavedPostsCubit>();
 }
@@ -197,8 +198,6 @@ CommunityCubit _newCommunityCubit() => CommunityCubit(
       sl(),
       sl(),
       sl(),
-      sl(),
-      sl(),
       followingFeed: (page) => sl<DoctorProfileApi>().followingFeed(page),
     );
 
@@ -226,7 +225,7 @@ void resetCommunitySessionCubits() {
 
   reset<CommunityCubit>(_newCommunityCubit);
   reset<TrendingCubit>(() => TrendingCubit(sl()));
-  reset<GroupsCubit>(() => GroupsCubit(sl(), sl(), sl(), sl(), sl(), sl()));
+  reset<GroupsCubit>(() => GroupsCubit(sl(), sl(), sl(), sl()));
   reset<MyGroupsInCommunityCubit>(() => MyGroupsInCommunityCubit(sl(), sl()));
   reset<AllGroupsInCommunityCubit>(() => AllGroupsInCommunityCubit(sl(), sl()));
   reset<GroupDetailsInCommunityCubit>(
@@ -238,20 +237,18 @@ void resetCommunitySessionCubits() {
       sl(),
       sl(),
       sl(),
-      sl(),
-      sl(),
     ),
   );
   reset<CommunitySearchCubit>(
-    () => CommunitySearchCubit(sl(), sl(), sl(), sl(), sl()),
+    () => CommunitySearchCubit(sl(), sl(), sl()),
   );
   reset<MarkedPatientsCubit>(() => MarkedPatientsCubit(sl()));
   reset<SavedPostsCubit>(
-    () => SavedPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+    () => SavedPostsCubit(sl(), sl(), sl(), sl()),
   );
   reset<ConsultationCubit>(() => ConsultationCubit(sl(), sl()));
   reset<ShowSingleFeedCubit>(
-    () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+    () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl()),
   );
 }
 
@@ -392,17 +389,15 @@ Future<void> diInit() async {
   sl.registerFactory(() => ConsultationDetailsCubit(sl(), sl(), sl()));
   sl.registerLazySingleton(_newCommunityCubit);
   sl.registerLazySingleton(
-    () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+    () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl()),
   );
   sl.registerFactory(() => ConsultationFromAICubit(sl(), sl()));
   sl.registerFactory(() => CreatePostInCommunityCubit(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton(
-    () => GroupsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+    () => GroupsCubit(sl(), sl(), sl(), sl()),
   );
   sl.registerLazySingleton(
     () => GroupDetailsInCommunityCubit(
-      sl(),
-      sl(),
       sl(),
       sl(),
       sl(),
@@ -421,13 +416,13 @@ Future<void> diInit() async {
   );
   sl.registerLazySingleton(() => TrendingCubit(sl()));
   sl.registerLazySingleton(
-    () => CommunitySearchCubit(sl(), sl(), sl(), sl(), sl()),
+    () => CommunitySearchCubit(sl(), sl(), sl()),
   );
   sl.registerLazySingleton(
-    () => SavedPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+    () => SavedPostsCubit(sl(), sl(), sl(), sl()),
   );
   sl.registerLazySingleton(
-    () => AllDoctorPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+    () => AllDoctorPostsCubit(sl(), sl(), sl(), sl()),
   );
   sl.registerFactory(() => GroupsInvitationsCubit(sl(), sl(), sl()));
   sl.registerLazySingleton(() => MarkedPatientsCubit(sl()));
@@ -619,6 +614,7 @@ Future<void> diInit() async {
   );
   sl.registerLazySingleton<PatientApiV4>(() => PatientApiV4(sl()));
   sl.registerLazySingleton<CasesApi>(() => DioCasesApi(sl()));
+  sl.registerLazySingleton<PollsApi>(() => DioPollsApi(sl()));
   sl.registerLazySingleton<CentersApi>(() => PatientApiCenters(sl()));
   sl.registerLazySingleton<MedicationsApi>(() => DioMedicationsApi(sl()));
   sl.registerLazySingleton<LabTrendsApi>(() => DioLabTrendsApi(sl()));
@@ -1115,16 +1111,6 @@ Future<void> diInit() async {
   }
   if (!GetIt.I.isRegistered<GetSavedPostsUsecase>()) {
     sl.registerFactory<GetSavedPostsUsecase>(() => GetSavedPostsUsecase(sl()));
-  }
-  if (!GetIt.I.isRegistered<AddVoteAndUnvoteUsecase>()) {
-    sl.registerFactory<AddVoteAndUnvoteUsecase>(
-      () => AddVoteAndUnvoteUsecase(sl()),
-    );
-  }
-  if (!GetIt.I.isRegistered<AddOptionOnPollUsecase>()) {
-    sl.registerFactory<AddOptionOnPollUsecase>(
-      () => AddOptionOnPollUsecase(sl()),
-    );
   }
   if (!GetIt.I.isRegistered<UpdateGroupTextsInCommunityUsecase>()) {
     sl.registerFactory<UpdateGroupTextsInCommunityUsecase>(

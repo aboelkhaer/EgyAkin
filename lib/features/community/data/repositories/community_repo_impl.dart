@@ -132,42 +132,6 @@ class CommunityRepositoryImpl extends CommunityRepository {
   }
 
   @override
-  Future<Either<Failure, AddVoteAndUnvoteModelResponse>> addVoteForPollInPosts(
-      String pollId, int optionId) async {
-    if (await networkInfo.isConnected) {
-      try {
-        await Future.delayed(const Duration(
-            milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
-        final response =
-            await communityDatasource.addVoteForPollInPosts(pollId, optionId);
-        return Right(response);
-      } catch (error) {
-        debugPrint(error.toString());
-        return Left(ErrorHandler.handle(error).failure);
-      }
-    }
-    return Left(DataSource.noInternetConnection.getFailure());
-  }
-
-  @override
-  Future<Either<Failure, AddOptionInPollModelResponse>> addOptionOnPoll(
-      String pollId, String option) async {
-    if (await networkInfo.isConnected) {
-      try {
-        await Future.delayed(const Duration(
-            milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
-        final response =
-            await communityDatasource.addOptionOnPoll(pollId, option);
-        return Right(response);
-      } catch (error) {
-        debugPrint(error.toString());
-        return Left(ErrorHandler.handle(error).failure);
-      }
-    }
-    return Left(DataSource.noInternetConnection.getFailure());
-  }
-
-  @override
   Future<Either<Failure, GetPollVotersModelResponse>> getPollVoters(
     String pollId,
     String optionId,

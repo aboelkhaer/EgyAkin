@@ -10,9 +10,7 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
       this._getSavedPostsUsecase,
       this._addLikeOnPostUsecase,
       this._saveOrUnsavePostUsecase,
-      this._deletePostInFeedsUsecase,
-      this._addVoteAndUnvoteUsecase,
-      this._addOptionOnPollUsecase)
+      this._deletePostInFeedsUsecase)
       : super(const SavedPostsState.initial()) {
     listenForBlockedDoctors();
   }
@@ -29,15 +27,11 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
   final AddLikeOnPostUsecase _addLikeOnPostUsecase;
   final SaveOrUnsavePostUsecase _saveOrUnsavePostUsecase;
   final DeletePostInFeedsUsecase _deletePostInFeedsUsecase;
-  final AddVoteAndUnvoteUsecase _addVoteAndUnvoteUsecase;
-  final AddOptionOnPollUsecase _addOptionOnPollUsecase;
   ScrollController? scrollController;
 
   int currentPage = 1;
   bool isLoadingMoreForScroll = false;
   bool isLastPage = false;
-  final Map<int, Set<int>> postSelectedOptions = {};
-  final Map<int, int?> postSelectedOption = {};
 
   int changeCounter = 0;
   String _doctorId = '';
@@ -483,200 +477,5 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
       },
     );
     postIdDeleted = '';
-  }
-
-  void addVoteAndUnVote(
-    String pollId,
-    int optionId,
-  ) async {
-    emit(
-      state.maybeMap(
-        orElse: () => state,
-        loaded: (value) {
-          // Update the posts with the new poll data
-          final updatedPosts = value.response.data!.data!.map((post) {
-            if (post.poll?.id.toString() == pollId) {
-              final poll = post.poll!;
-              final isMultipleChoice = poll.allowMultipleChoice ?? false;
-
-              int? previouslyVotedOptionId;
-              if (!isMultipleChoice) {
-                // Find the previously voted option (for single-choice polls)
-                previouslyVotedOptionId = poll.options!
-                    .firstWhere(
-                      (opt) => opt.isVoted ?? false,
-                      orElse: () => const PollOptionsModelResponse(id: -1),
-                    )
-                    .id;
-              }
-
-              // Update the poll options
-              final updatedOptions = poll.options!.map((option) {
-                if (option.id == optionId) {
-                  // Toggle new vote
-                  return option.copyWith(
-                    votesCount: (option.votesCount ?? 0) +
-                        (option.isVoted == true ? -1 : 1),
-                    isVoted: !(option.isVoted ?? false),
-                  );
-                } else if (!isMultipleChoice &&
-                    option.id == previouslyVotedOptionId) {
-                  // Reduce previous vote count for single-choice polls
-                  return option.copyWith(
-                    votesCount: (option.votesCount ?? 0) - 1,
-                    isVoted: false,
-                  );
-                }
-                return option;
-              }).toList();
-
-              // Update the poll with the new options
-              final updatedPoll = poll.copyWith(options: updatedOptions);
-              return post.copyWith(poll: updatedPoll);
-            }
-            return post;
-          }).toList();
-
-          // Create a new `randomPosts` object with the updated posts
-          final updatedRandomPosts = value.response.data!.copyWith(
-            data: updatedPosts,
-          );
-
-          // Create a new `GetGroupsTabModelResponse` with the updated data
-          final updatedResponse = value.response.copyWith(
-            data: updatedRandomPosts,
-          );
-
-          // Emit the new state with the updated response
-          return SavedPostsState.loaded(
-            updatedResponse,
-            '',
-            '',
-            value.isDeletePostLoading,
-            value.isDeletePostLoaded,
-            value.isSeeMore,
-            changeCounter,
-          );
-        },
-      ),
-    );
-
-    // Make the API call to update the vote
-    final result = await _addVoteAndUnvoteUsecase.execute(
-      AddVoteAndUnvoteUsecaseInput(
-        pollId: pollId,
-        optionId: optionId,
-      ),
-    );
-
-    result.fold(
-      (l) {
-        // Handle failure (e.g., show an error message)
-      },
-      (r) async {
-        // Optionally re-fetch data from the server if needed
-      },
-    );
-  }
-
-  refreshScreen() {
-    changeCounter = changeCounter + 1;
-    emit(state.maybeMap(
-      orElse: () => state,
-      loaded: (value) => SavedPostsState.loaded(
-        value.response,
-        '',
-        '',
-        value.isDeletePostLoading,
-        value.isDeletePostLoaded,
-        value.isSeeMore,
-        changeCounter,
-      ),
-    ));
-  }
-
-  addOptionOnPoll(
-    String pollId,
-    String option,
-  ) async {
-    final result = await _addOptionOnPollUsecase.execute(
-      AddOptionOnPollUsecaseInput(
-        pollId: pollId,
-        option: option,
-      ),
-    );
-
-    result.fold(
-      (l) {
-        emit(
-          state.maybeMap(
-            orElse: () => state,
-            loaded: (value) => SavedPostsState.loaded(
-              value.response,
-              l.message, // Snackbar message for failure
-              '', // No dialog message
-              value.isDeletePostLoading,
-              value.isDeletePostLoaded,
-              value.isSeeMore,
-              value.changeCounter +
-                  1, // Increment changeCounter to trigger UI update
-            ),
-          ),
-        );
-      },
-      (newOptionResponse) async {
-        if (newOptionResponse.data == null) return;
-
-        PollOptionsModelResponse newOption = PollOptionsModelResponse(
-          id: newOptionResponse.data!.id,
-          pollId: int.parse(newOptionResponse.data!.pollId.toString()),
-          optionText: newOptionResponse.data!.option.toString(),
-          createdAt: newOptionResponse.data!.createdAt,
-          updatedAt: newOptionResponse.data!.updatedAt,
-          votesCount: 0, // Default votes count for new option
-          isVoted: false,
-        );
-
-        emit(
-          state.maybeMap(
-            orElse: () => state,
-            loaded: (value) {
-              // Ensure response and data exist
-              final updatedPosts = value.response.data?.data?.map((post) {
-                if (post.poll?.id.toString() == pollId) {
-                  return post.copyWith(
-                    poll: post.poll?.copyWith(
-                      options: [
-                        ...(post.poll?.options ?? []), // Keep old options
-                        newOption, // Append new option
-                      ],
-                    ),
-                  );
-                }
-                return post;
-              }).toList();
-
-              // Create a new instance of GetAllDoctorPostsModelResponse with updated posts
-              final updatedResponse = GetSavedPostsModelResponse(
-                data: value.response.data?.copyWith(
-                  data: updatedPosts,
-                ),
-              );
-
-              return SavedPostsState.loaded(
-                updatedResponse,
-                '', // Snackbar message for success
-                '', // No dialog message
-                value.isDeletePostLoading,
-                value.isDeletePostLoaded,
-                value.isSeeMore,
-                value.changeCounter +
-                    1, // Increment changeCounter to trigger UI update
-              );
-            },
-          ),
-        );
-      },
-    );
   }
 }

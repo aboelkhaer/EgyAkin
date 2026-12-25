@@ -37,10 +37,6 @@ class _Delete extends Fake implements DeleteCommentOnPostInCommunityUsecase {}
 
 class _Reply extends Fake implements CreateReplyOnCommentInCommunityUsecase {}
 
-class _Vote extends Fake implements AddVoteAndUnvoteUsecase {}
-
-class _Option extends Fake implements AddOptionOnPollUsecase {}
-
 class _Post extends Fake implements GetPostByIdUsecase {}
 
 class _F1 extends Fake implements CreatePostWithImageInCommunityUsecase {}
@@ -75,8 +71,6 @@ void main() {
       _Refused(),
       _Delete(),
       _Reply(),
-      _Vote(),
-      _Option(),
       _Post(),
     );
     addTearDown(cubit.close);
@@ -157,7 +151,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(AppStrings.gallery), findsNothing);
       expect(find.text(AppStrings.poll), findsNothing);
-      expect(find.text(AppStrings.yourPollHasBeenPublished), findsNothing);
+      expect(find.byKey(const ValueKey('poll-published')), findsNothing);
       expect(find.text(AppStrings.save), findsWidgets);
     });
   }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:egy_akin/features/community/presentation/poll_rules.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 
 import '../../../../app/theme/new_look/new_look.dart';
@@ -29,6 +30,7 @@ class _CreatePollScreenState extends State<CreatePollScreen>
   final List<TextEditingController> _optionControllers = [];
   bool _allowMultipleChoices = false;
   bool _allowAddOptions = false;
+  bool _showNames = false;
   late final AnimationController _enterCtrl;
   late final Animation<double> _fadeIn;
   late final Animation<Offset> _slideIn;
@@ -43,6 +45,7 @@ class _CreatePollScreenState extends State<CreatePollScreen>
       _allowMultipleChoices =
           widget.existingPoll!.allowMultipleChoices ?? false;
       _allowAddOptions = widget.existingPoll!.allowAddOptions ?? false;
+      _showNames = widget.existingPoll!.showNames ?? false;
       for (final option in widget.existingPoll!.options ?? []) {
         _optionControllers.add(TextEditingController(text: option));
       }
@@ -75,7 +78,7 @@ class _CreatePollScreenState extends State<CreatePollScreen>
   }
 
   void _addOption() {
-    if (_optionControllers.length >= 6) return;
+    if (_optionControllers.length >= PollRules.maxOptions) return;
     setState(() {
       _optionControllers.add(TextEditingController());
     });
@@ -96,16 +99,22 @@ class _CreatePollScreenState extends State<CreatePollScreen>
             '${context.tr(AppStrings.option)} ${i + 1}',
       ];
 
+  bool _isRepeated(int index) => PollRules.has(
+        _optionControllers.take(index).map((c) => c.text),
+        _optionControllers[index].text,
+      );
+
   void _submitPoll() {
     if (!_formKey.currentState!.validate()) return;
 
     final poll = PollModel(
-      question: _questionController.text,
+      question: _questionController.text.trim(),
       options: _optionControllers
           .map((controller) => controller.text.trim())
           .toList(),
       allowMultipleChoices: _allowMultipleChoices,
       allowAddOptions: _allowAddOptions,
+      showNames: _showNames,
     );
 
     widget.onPollCreated(poll);
@@ -127,6 +136,8 @@ class _CreatePollScreenState extends State<CreatePollScreen>
         onAllowAddOptions: (value) => setState(() => _allowAddOptions = value),
         onAllowMultipleChoices: (value) =>
             setState(() => _allowMultipleChoices = value),
+        showNames: _showNames,
+        onShowNames: (value) => setState(() => _showNames = value),
         onSubmit: _submitPoll,
       );
     }
@@ -267,7 +278,7 @@ class _CreatePollScreenState extends State<CreatePollScreen>
                                                 BorderRadius.circular(999),
                                           ),
                                           child: Text(
-                                            '${_optionControllers.length} / 6',
+                                            '${_optionControllers.length} / ${PollRules.maxOptions}',
                                             style: TextStyle(
                                               fontSize: 10.sp,
                                               fontWeight: FontWeight.w700,
@@ -289,6 +300,7 @@ class _CreatePollScreenState extends State<CreatePollScreen>
                                           palette: palette,
                                           index: index,
                                           controller: _optionControllers[index],
+                                          isRepeated: () => _isRepeated(index),
                                           canRemove:
                                               _optionControllers.length > 2,
                                           onRemove: () => _removeOption(index),
@@ -300,7 +312,8 @@ class _CreatePollScreenState extends State<CreatePollScreen>
                                         ),
                                       ),
                                     ),
-                                    if (_optionControllers.length < 6)
+                                    if (_optionControllers.length <
+                                        PollRules.maxOptions)
                                       _AddOptionButton(
                                         palette: palette,
                                         label:
@@ -346,6 +359,29 @@ class _CreatePollScreenState extends State<CreatePollScreen>
                                               () =>
                                                   _allowMultipleChoices = value,
                                             );
+                                          },
+                                        ),
+                                        Divider(
+                                          height: 1,
+                                          color: palette.line.withOpacity(0.7),
+                                        ),
+                                        _SettingToggle(
+                                          key: const ValueKey(
+                                            'poll-show-names',
+                                          ),
+                                          palette: palette,
+                                          icon: Icons.visibility_outlined,
+                                          title: context.tr(
+                                            PollRules.showNames,
+                                          ),
+                                          subtitle: context.tr(
+                                            PollRules.showNamesHint(
+                                              _showNames,
+                                            ),
+                                          ),
+                                          value: _showNames,
+                                          onChanged: (value) {
+                                            setState(() => _showNames = value);
                                           },
                                         ),
                                       ],
@@ -659,13 +695,14 @@ class _QuestionSheet extends StatelessWidget {
 }
 
 class _OptionRow extends StatelessWidget {
-  static const int maxOptionLength = 60;
-
   final _PollPalette palette;
   final int index;
   final TextEditingController controller;
   final bool canRemove;
   final VoidCallback onRemove;
+
+  /// An earlier choice says the same.
+  final bool Function() isRepeated;
   final String optionLabel;
   final String validatorMessage;
 
@@ -675,6 +712,7 @@ class _OptionRow extends StatelessWidget {
     required this.controller,
     required this.canRemove,
     required this.onRemove,
+    required this.isRepeated,
     required this.optionLabel,
     required this.validatorMessage,
   });
@@ -719,7 +757,7 @@ class _OptionRow extends StatelessWidget {
               key: ValueKey('option_$index'),
               controller: controller,
               maxLines: 1,
-              maxLength: maxOptionLength,
+              maxLength: PollRules.maxOptionLength,
               onTapOutside: (_) => FocusScope.of(context).unfocus(),
               style: TextStyle(
                 color: palette.ink,
@@ -748,11 +786,12 @@ class _OptionRow extends StatelessWidget {
                 if (value == null || value.trim().isEmpty) {
                   return validatorMessage;
                 }
-                if (value.trim().length > maxOptionLength) {
+                if (value.trim().length > PollRules.maxOptionLength) {
                   return context
                       .tr(AppStrings.optionMaxLength)
-                      .replaceAll('{count}', '$maxOptionLength');
+                      .replaceAll('{count}', '${PollRules.maxOptionLength}');
                 }
+                if (isRepeated()) return context.tr(PollRules.alreadyThere);
                 return null;
               },
             ),
@@ -898,13 +937,16 @@ class _SettingToggle extends StatelessWidget {
   final _PollPalette palette;
   final IconData icon;
   final String title;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   const _SettingToggle({
+    super.key,
     required this.palette,
     required this.icon,
     required this.title,
+    this.subtitle,
     required this.value,
     required this.onChanged,
   });
@@ -926,13 +968,23 @@ class _SettingToggle extends StatelessWidget {
           ),
           SizedBox(width: 8.w),
           Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-                color: palette.ink,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: palette.ink,
+                  ),
+                ),
+                if (subtitle case final subtitle?)
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 11.sp, color: palette.muted),
+                  ),
+              ],
             ),
           ),
           Transform.scale(

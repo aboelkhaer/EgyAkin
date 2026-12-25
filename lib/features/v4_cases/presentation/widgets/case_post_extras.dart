@@ -64,6 +64,7 @@ class CasePostExtras extends StatelessWidget {
                 api: api,
                 doctorId: currentDoctorModel.id ?? 0,
                 week: week,
+                locked: post.locked,
                 options: [
                   for (final o
                       in feed.poll!.options ??

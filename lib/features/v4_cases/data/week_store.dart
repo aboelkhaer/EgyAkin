@@ -46,10 +46,10 @@ abstract final class WeekVotes {
   }) async {
     final poll = (doctorId, pollId);
     if (!_sending.add(poll)) return;
-    _set(poll, optionId == current ? null : optionId);
+    final voted = optionId != current;
+    _set(poll, voted ? optionId : null);
     try {
-      final voted = await api.vote(pollId, optionId);
-      _mine[poll] = voted ? optionId : null;
+      _mine[poll] = await api.vote(pollId, optionId, voted: voted);
     } catch (_) {
       _mine[poll] = current;
       rethrow;

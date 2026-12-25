@@ -22,31 +22,6 @@ class FeedContentInCommunity extends StatelessWidget {
     ShowSingleFeedCubit cubit = ShowSingleFeedCubit.get(context);
     bool isArabic =
         RegExp(r'[\u0600-\u06FF]').hasMatch(feed.content.toString());
-    final poll =
-        feed.poll; // Store poll in a variable to avoid multiple null checks
-
-    if (poll != null) {
-      // Ensure initial values are set in postSelectedOptions
-      if (poll.allowMultipleChoice == true &&
-          !cubit.postSelectedOptions.containsKey(feed.id)) {
-        cubit.postSelectedOptions[feed.id!] = {
-          ...poll.options
-                  ?.where((option) => option.isVoted ?? false)
-                  .map((option) => option.id!)
-                  .toSet() ??
-              {}
-        };
-      }
-
-      // Ensure initial value for single-choice poll
-      if (poll.allowMultipleChoice == false &&
-          !cubit.postSelectedOption.containsKey(feed.id)) {
-        cubit.postSelectedOption[feed.id!] = poll.options
-            ?.firstWhere((option) => option.isVoted ?? false,
-                orElse: () => const PollOptionsModelResponse(id: -1))
-            .id;
-      }
-    }
     return Column(
       crossAxisAlignment:
           isArabic ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -95,77 +70,13 @@ class FeedContentInCommunity extends StatelessWidget {
           whole: true,
         ),
         //! Poll
-        if (!CasePostExtras.replacesPoll(feed)) BlocBuilder<ShowSingleFeedCubit, ShowSingleFeedState>(
-          builder: (context, state) {
-            return state.maybeWhen(
-              orElse: () {
-                return ViewPollWidget(
-                  poll: feed.poll,
-                  currentDoctorModel: currentDoctorModel,
-                  homeDataModel: homeDataModel,
-                  selectedOptions: cubit.postSelectedOptions[feed.id] ?? {},
-                  initiallyExpanded: true,
-                  selectedOption: cubit.postSelectedOption[feed.id],
-                  onOptionSelected: (optionId) {},
-                  onOptionToggled: (optionId, isSelected) {},
-                );
-              },
-              loaded: (
-                commentsResponse,
-                changeCounter,
-                updatedFeed,
-                isSendCommentLoading,
-                isSendCommentLoaded,
-                message,
-                highlightedCommentId,
-                isDeleteCommentLoading,
-                isDeleteCommentLoaded,
-                isSendReplyLoading,
-                isSendReplyLoaded,
-                isSeeMore,
-              ) {
-                if (updatedFeed.poll == null) {
-                  return const SizedBox.shrink();
-                }
-                return ViewPollWidget(
-                  poll: updatedFeed.poll,
-                  currentDoctorModel: currentDoctorModel,
-                  homeDataModel: homeDataModel,
-                  selectedOptions:
-                      cubit.postSelectedOptions[updatedFeed.id] ?? {},
-                  initiallyExpanded: true,
-                  onAddOption: (pollId, option) async {
-                    await cubit.addOptionOnPoll(
-                        pollId, option); // Call your function here
-                  },
-                  selectedOption: cubit.postSelectedOption[updatedFeed.id],
-                  onOptionSelected: (optionId) {
-                    cubit.postSelectedOption[updatedFeed.id!] = optionId;
-                    cubit.addVoteAndUnVote(
-                      updatedFeed.poll!.id.toString(),
-                      optionId!,
-                    );
-                    cubit.refreshScreen();
-                  },
-                  onOptionToggled: (optionId, isSelected) {
-                    cubit.postSelectedOptions[updatedFeed.id!] ??= {};
-                    cubit.addVoteAndUnVote(
-                      updatedFeed.poll!.id.toString(),
-                      optionId,
-                    );
-                    if (isSelected) {
-                      cubit.postSelectedOptions[updatedFeed.id!]!.add(optionId);
-                    } else {
-                      cubit.postSelectedOptions[updatedFeed.id!]!
-                          .remove(optionId);
-                    }
-                    cubit.refreshScreen();
-                  },
-                );
-              },
-            );
-          },
-        ),
+        if (!CasePostExtras.replacesPoll(feed))
+          ViewPollWidget(
+            feed: feed,
+            currentDoctorModel: currentDoctorModel,
+            homeDataModel: homeDataModel,
+            whole: true,
+          ),
         feed.mediaPath == null || feed.mediaPath!.isEmpty
             ? const SizedBox.shrink()
             : ImagesInSinglePost(

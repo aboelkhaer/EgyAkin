@@ -32,10 +32,6 @@ class _Delete extends Fake implements DeleteCommentOnPostInCommunityUsecase {}
 
 class _Reply extends Fake implements CreateReplyOnCommentInCommunityUsecase {}
 
-class _Vote extends Fake implements AddVoteAndUnvoteUsecase {}
-
-class _Option extends Fake implements AddOptionOnPollUsecase {}
-
 class _Post extends Fake implements GetPostByIdUsecase {}
 
 const _feed = PostCommunityModel(
@@ -52,8 +48,6 @@ Future<_Comments> _pump(WidgetTester tester, {bool darkRtl = false}) async {
     _Create(),
     _Delete(),
     _Reply(),
-    _Vote(),
-    _Option(),
     _Post(),
   );
   addTearDown(cubit.close);

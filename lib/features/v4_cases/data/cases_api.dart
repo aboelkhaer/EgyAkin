@@ -26,9 +26,9 @@ abstract class CasesApi {
   /// Agrees to show my case, or refuses it or takes it back.
   Future<WeekRequest> answerRequest(int id, {required bool agree});
 
-  /// Votes, or removes the vote when [optionId] is already mine. Answers
-  /// whether the vote is there now.
-  Future<bool> vote(int pollId, int optionId);
+  /// Votes for [optionId], or takes the vote back when [voted] is false.
+  /// Answers the choice that is mine now, as the server has it.
+  Future<int?> vote(int pollId, int optionId, {required bool voted});
 
   static const identifyingText = 'identifying_text';
 }
@@ -118,14 +118,18 @@ class DioCasesApi implements CasesApi {
       );
 
   @override
-  Future<bool> vote(int pollId, int optionId) async {
+  Future<int?> vote(int pollId, int optionId, {required bool voted}) async {
     final body = await _send(
       'POST',
       '/polls/$pollId/vote',
-      body: {'option_id': optionId},
+      body: {'option_id': optionId, 'voted': voted},
     );
-    return !'${body is Map ? body['message'] : ''}'.toLowerCase().contains(
-      'removed',
-    );
+    final poll = _data(body);
+    final options = poll is Map ? poll['options'] : null;
+    if (options is! List) return voted ? optionId : null;
+    for (final o in options) {
+      if (o is Map && o['is_voted'] == true) return int.tryParse('${o['id']}');
+    }
+    return null;
   }
 }

@@ -580,40 +580,6 @@ class _ResultsFeed extends StatelessWidget {
                       showPostFrom: ShowPostFromEnum.searchTab.name,
                       currentDoctorModel: currentDoctorModel,
                       highlightWord: highlightWord,
-                      viewPollWidget: ViewPollWidget(
-                        poll: feed.poll,
-                        currentDoctorModel: currentDoctorModel,
-                        homeDataModel: homeDataModel,
-                        selectedOptions:
-                            cubit.postSelectedOptions[feed.id] ?? {},
-                        onAddOption: (pollId, option) async {
-                          await cubit.addOptionOnPoll(pollId, option);
-                        },
-                        initiallyExpanded: false,
-                        selectedOption: cubit.postSelectedOption[feed.id],
-                        onOptionSelected: (optionId) {
-                          cubit.postSelectedOption[feed.id!] = optionId;
-                          cubit.addVoteAndUnVote(
-                            feed.poll!.id.toString(),
-                            optionId!,
-                          );
-                          cubit.refreshScreen();
-                        },
-                        onOptionToggled: (optionId, isSelected) {
-                          cubit.postSelectedOptions[feed.id!] ??= {};
-                          cubit.addVoteAndUnVote(
-                            feed.poll!.id.toString(),
-                            optionId,
-                          );
-                          if (isSelected) {
-                            cubit.postSelectedOptions[feed.id!]!.add(optionId);
-                          } else {
-                            cubit.postSelectedOptions[feed.id!]!
-                                .remove(optionId);
-                          }
-                          cubit.refreshScreen();
-                        },
-                      ),
                       onLikeAndUnlikeAdditional: () {
                         cubit.addLikeOrUnlikeOnPost(
                           feed.id.toString(),

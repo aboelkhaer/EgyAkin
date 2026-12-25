@@ -24,10 +24,6 @@ class _Save extends Fake implements SaveOrUnsavePostUsecase {}
 
 class _Delete extends Fake implements DeletePostInFeedsUsecase {}
 
-class _Vote extends Fake implements AddVoteAndUnvoteUsecase {}
-
-class _Option extends Fake implements AddOptionOnPollUsecase {}
-
 void main() {
   late CommunityCubit cubit;
   late FakeDoctorProfileApi api;
@@ -41,8 +37,6 @@ void main() {
       _Like(),
       _Save(),
       _Delete(),
-      _Vote(),
-      _Option(),
       followingFeed: (_) async {
         if (followingError case final error?) throw error;
         return _empty;

@@ -1,64 +1,85 @@
-import 'package:egy_akin/features/agreements/agreements.dart';
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
-import 'package:egy_akin/features/poll_voters/presentation/widgets/desktop/desktop_poll_voters.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_cubit.dart';
 import 'package:egy_akin/features/poll_voters/presentation/pages/poll_voters_screen.dart';
-import '../../../../exports.dart';
-import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/features/poll_voters/presentation/widgets/desktop/desktop_poll_voters.dart';
+import 'package:egy_akin/features/v4_cases/presentation/widgets/case_parts.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 
+import '../../../../exports.dart';
+import '../../data/polls_api.dart';
+import '../poll_rules.dart';
+import '../poll_votes.dart';
+import 'poll_option_tile.dart';
+
+/// The poll of a post. The same card in the feed, a search, the saved posts,
+/// a doctor's posts, a group and the post's own page: it votes and adds
+/// choices by itself, and what is chosen is always the server's answer.
 class ViewPollWidget extends StatefulWidget {
-  final PollModelResponse? poll;
-  final Set<int> selectedOptions;
-  final int? selectedOption;
-  final Function(int? optionId) onOptionSelected;
-  final Function(int optionId, bool isSelected) onOptionToggled;
-  final bool initiallyExpanded;
-  final Function(String pollId, String option)? onAddOption;
+  const ViewPollWidget({
+    super.key,
+    required this.feed,
+    required this.currentDoctorModel,
+    required this.homeDataModel,
+    this.whole = false,
+    this.api,
+  });
+
+  /// Draws nothing for a post without a poll.
+  final PostCommunityModel feed;
   final DoctorModel currentDoctorModel;
   final HomeModelResponse homeDataModel;
 
-  const ViewPollWidget({
-    super.key,
-    required this.poll,
-    required this.selectedOptions,
-    required this.selectedOption,
-    required this.onOptionSelected,
-    required this.onOptionToggled,
-    this.initiallyExpanded = false,
-    this.onAddOption,
-    required this.currentDoctorModel,
-    required this.homeDataModel,
-  });
+  /// The post's own page shows every choice.
+  final bool whole;
+  final PollsApi? api;
 
   @override
   State<ViewPollWidget> createState() => _ViewPollWidgetState();
 }
 
-class _ViewPollWidgetState extends State<ViewPollWidget>
-    with SingleTickerProviderStateMixin {
-  static const int maxOptionLength = 60;
+class _ViewPollWidgetState extends State<ViewPollWidget> {
+  final TextEditingController _newOption = TextEditingController();
+  bool _adding = false;
+  late bool _all = widget.whole;
 
-  late bool showAllOptions;
-  final TextEditingController _newOptionController = TextEditingController();
-  bool _isAddingOption = false;
-  late final AnimationController _enterCtrl;
+  /// Why the last vote or choice was not saved.
+  PatientApiException? _voteProblem;
+  String? _addProblem;
+
+  PollsApi get _api => widget.api ?? sl<PollsApi>();
+  int get _doctorId => widget.currentDoctorModel.id ?? 0;
+
+  /// Whoever can't see the case can't vote on it.
+  bool get _locked => widget.feed.casePost?.locked ?? false;
 
   @override
   void initState() {
     super.initState();
-    showAllOptions = widget.initiallyExpanded;
-    _enterCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 780),
-    )..forward();
+    _newOption.addListener(_clearAddProblem);
+  }
+
+  @override
+  void didUpdateWidget(ViewPollWidget old) {
+    super.didUpdateWidget(old);
+    if (old.feed.poll?.id != widget.feed.poll?.id) {
+      _newOption.clear();
+      _voteProblem = null;
+      _all = widget.whole;
+    }
   }
 
   @override
   void dispose() {
-    _newOptionController.dispose();
-    _enterCtrl.dispose();
+    _newOption.dispose();
     super.dispose();
+  }
+
+  void _clearAddProblem() {
+    if (_addProblem != null) setState(() => _addProblem = null);
   }
 
   Future<bool> _ensurePermission(
@@ -79,52 +100,64 @@ class _ViewPollWidgetState extends State<ViewPollWidget>
     return false;
   }
 
-  Future<void> _addNewOption() async {
-    final text = _newOptionController.text.trim();
-    if (text.isEmpty) return;
-
+  Future<void> _vote(PollModelResponse poll, int optionId, bool voted) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final allowed = await _ensurePermission(
-      AppPermissions.addPollOption,
-      AppStrings.youDontHavePermissionToAddPollOptions,
+      AppPermissions.votePoll,
+      AppStrings.youDontHavePermissionToVoteInPolls,
     );
     if (!allowed || !mounted) return;
-    if (!await Agreements.ensure(context, Agreement.communityRules) ||
-        !mounted) {
+    setState(() => _voteProblem = null);
+    try {
+      await PollVotes.vote(
+        _api,
+        doctorId: _doctorId,
+        poll: poll,
+        optionId: optionId,
+        voted: voted,
+      );
+    } on PatientApiException catch (e) {
+      if (mounted) setState(() => _voteProblem = e);
+    }
+  }
+
+  Future<void> _addOption(PollModelResponse poll) async {
+    final text = _newOption.text.trim();
+    if (text.isEmpty || _adding) return;
+    if (PollRules.has([
+      for (final o in poll.options ?? const <PollOptionsModelResponse>[])
+        o.optionText ?? '',
+    ], text)) {
+      setState(() => _addProblem = context.tr(PollRules.alreadyThere));
       return;
     }
-
-    setState(() => _isAddingOption = true);
-
-    await widget.onAddOption!(widget.poll!.id.toString(), text);
-
-    if (!mounted) return;
-    setState(() {
-      _isAddingOption = false;
-      _newOptionController.clear();
-    });
+    setState(() => _adding = true);
+    try {
+      final allowed = await _ensurePermission(
+        AppPermissions.addPollOption,
+        AppStrings.youDontHavePermissionToAddPollOptions,
+      );
+      if (!allowed || !mounted) return;
+      if (!await Agreements.ensure(context, Agreement.communityRules) ||
+          !mounted) {
+        return;
+      }
+      await PollVotes.addOption(
+        _api,
+        doctorId: _doctorId,
+        pollId: poll.id!,
+        text: text,
+      );
+      if (mounted) _newOption.clear();
+    } on PatientApiException catch (e) {
+      // The text stays, so it can be changed and sent again.
+      if (mounted) setState(() => _addProblem = caseProblemText(context, e));
+    } finally {
+      if (mounted) setState(() => _adding = false);
+    }
   }
 
-  Future<void> _voteSingle(int? optionId) async {
-    final allowed = await _ensurePermission(
-      AppPermissions.votePoll,
-      AppStrings.youDontHavePermissionToVoteInPolls,
-    );
-    if (!allowed) return;
-    widget.onOptionSelected(optionId);
-  }
-
-  Future<void> _voteMulti(int optionId, bool selected) async {
-    final allowed = await _ensurePermission(
-      AppPermissions.votePoll,
-      AppStrings.youDontHavePermissionToVoteInPolls,
-    );
-    if (!allowed) return;
-    widget.onOptionToggled(optionId, selected);
-  }
-
-  Future<void> _openVoters(PollOptionsModelResponse option) async {
-    if ((option.votesCount ?? 0) <= 0) return;
-
+  Future<void> _openVoters(PollModelResponse poll, int optionId) async {
     final allowed = await _ensurePermission(
       AppPermissions.viewPollVoters,
       AppStrings.youDontHavePermissionToViewPollVoters,
@@ -135,8 +168,8 @@ class _ViewPollWidgetState extends State<ViewPollWidget>
       return BlocProvider(
         create: (context) => PollVotersCubit(sl()),
         child: PollVotersScreen(
-          pollId: widget.poll!.id.toString(),
-          optionId: option.id.toString(),
+          pollId: '${poll.id}',
+          optionId: '$optionId',
           currentDoctorModel: widget.currentDoctorModel,
           homeDataModel: widget.homeDataModel,
         ),
@@ -154,643 +187,188 @@ class _ViewPollWidgetState extends State<ViewPollWidget>
     showCustomBottomSheet(context: context, builder: voters);
   }
 
-  void _unfocus() => FocusManager.instance.primaryFocus?.unfocus();
-
   @override
   Widget build(BuildContext context) {
-    if (widget.poll == null) return const SizedBox.shrink();
-
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = HomeDashboardColors.primary(isDark);
-        final optionsList = widget.poll!.options ?? const [];
-        final optionsToShow =
-            showAllOptions ? optionsList : optionsList.take(2).toList();
-        final totalVotes = optionsList.fold<int>(
-          0,
-          (sum, opt) => sum + (opt.votesCount ?? 0),
-        );
-        final allowMultiple = widget.poll?.allowMultipleChoice ?? false;
-        // Multi-choice: one person can vote on many options, so summing
-        // votes overcounts members. Max option votes ≈ unique voters.
-        final memberCount = allowMultiple
-            ? optionsList.fold<int>(
-                0,
-                (max, opt) =>
-                    (opt.votesCount ?? 0) > max ? (opt.votesCount ?? 0) : max,
-              )
-            : totalVotes;
-        final leadingVotes = optionsList.fold<int>(
-          0,
-          (max, opt) =>
-              (opt.votesCount ?? 0) > max ? (opt.votesCount ?? 0) : max,
-        );
-
-        return GestureDetector(
-          onTap: _unfocus,
-          behavior: HitTestBehavior.deferToChild,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
-            child: FadeTransition(
-              opacity: CurvedAnimation(
-                parent: _enterCtrl,
-                curve: const Interval(0, 0.45, curve: Curves.easeOut),
-              ),
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.06),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(
-                    parent: _enterCtrl,
-                    curve: const Interval(0, 0.55, curve: Curves.easeOutCubic),
-                  ),
-                ),
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: HomeDashboardColors.cardBg(isDark),
-                    borderRadius: BorderRadius.circular(18.r),
-                    border: Border.all(
-                      color: isDark
-                          ? Colors.white.withOpacity(0.08)
-                          : const Color(0xFFEFE9DE),
-                    ),
-                    boxShadow: isDark
-                        ? null
-                        : [
-                            BoxShadow(
-                              color: primary.withOpacity(0.09),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _PollHeader(
-                        isDark: isDark,
-                        primary: primary,
-                        question: widget.poll?.question,
-                        memberCount: memberCount,
-                      ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 12.h),
-                        child: Column(
-                          children: [
-                            ...optionsToShow.asMap().entries.map((entry) {
-                              final globalIndex = showAllOptions
-                                  ? entry.key
-                                  : optionsList.indexOf(entry.value);
-                              final option = entry.value;
-                              final votes = option.votesCount ?? 0;
-                              final percentage =
-                                  totalVotes > 0 ? votes / totalVotes : 0.0;
-                              final selected = allowMultiple
-                                  ? widget.selectedOptions.contains(option.id)
-                                  : widget.selectedOption == option.id;
-                              final isLeading = totalVotes > 0 &&
-                                  votes > 0 &&
-                                  votes == leadingVotes;
-                              final start =
-                                  (0.18 + entry.key * 0.1).clamp(0.0, 0.75);
-                              final end = (start + 0.35).clamp(0.0, 1.0);
-
-                              return _StaggeredItem(
-                                animation: _enterCtrl,
-                                start: start,
-                                end: end,
-                                child: Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom:
-                                        entry.key == optionsToShow.length - 1
-                                            ? 0
-                                            : 8.h,
-                                  ),
-                                  child: _PollOptionTile(
-                                    isDark: isDark,
-                                    primary: primary,
-                                    index: globalIndex < 0
-                                        ? entry.key
-                                        : globalIndex,
-                                    label: option.optionText ?? '',
-                                    votes: votes,
-                                    percentage: percentage,
-                                    selected: selected,
-                                    isLeading: isLeading,
-                                    allowMultiple: allowMultiple,
-                                    onTap: () {
-                                      _unfocus();
-                                      if (option.id == null) return;
-                                      if (allowMultiple) {
-                                        _voteMulti(option.id!, !selected);
-                                      } else {
-                                        _voteSingle(option.id);
-                                      }
-                                    },
-                                    onVotesTap: () {
-                                      _unfocus();
-                                      _openVoters(option);
-                                    },
-                                  ),
-                                ),
-                              );
-                            }),
-                            if ((widget.poll?.allowAddOptions ?? false) &&
-                                (optionsList.length == 2 ||
-                                    showAllOptions)) ...[
-                              SizedBox(height: 10.h),
-                              _AddOptionRow(
-                                isDark: isDark,
-                                primary: primary,
-                                controller: _newOptionController,
-                                isAdding: _isAddingOption,
-                                maxLength: maxOptionLength,
-                                onAdd: _addNewOption,
-                              ),
-                            ],
-                            if (optionsList.length > 2) ...[
-                              SizedBox(height: 10.h),
-                              _ExpandToggle(
-                                isDark: isDark,
-                                primary: primary,
-                                expanded: showAllOptions,
-                                remaining: optionsList.length - 2,
-                                onTap: () {
-                                  _unfocus();
-                                  setState(() {
-                                    showAllOptions = !showAllOptions;
-                                  });
-                                },
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _StaggeredItem extends StatelessWidget {
-  final Animation<double> animation;
-  final double start;
-  final double end;
-  final Widget child;
-
-  const _StaggeredItem({
-    required this.animation,
-    required this.start,
-    required this.end,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: Interval(start, end, curve: Curves.easeOutCubic),
-    );
-    return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.12),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
+    final loaded = widget.feed.poll;
+    if (loaded?.id == null) return const SizedBox.shrink();
+    return NewLookTheme(
+      child: ValueListenableBuilder(
+        valueListenable: PollVotes.changes,
+        builder: (context, _, _) =>
+            _card(context, PollVotes.latest(_doctorId, loaded!)),
       ),
     );
   }
-}
 
-class _PollHeader extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-  final String? question;
-  final int memberCount;
-
-  const _PollHeader({
-    required this.isDark,
-    required this.primary,
-    required this.question,
-    required this.memberCount,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _card(BuildContext context, PollModelResponse poll) {
+    final c = context.nl;
+    final small = context.nlType.small;
+    final options = [
+      for (final o in poll.options ?? const <PollOptionsModelResponse>[])
+        if (o.id != null) o,
+    ];
+    final many = poll.allowMultipleChoice ?? false;
+    final names = poll.showNames ?? false;
+    final voters = poll.votersCount ?? 0;
+    final shown = _all
+        ? options
+        : options.take(PollRules.maxOptions).toList();
     return Padding(
-      padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
+      key: ValueKey('poll-${poll.id}'),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
-              Container(
-                width: 34.r,
-                height: 34.r,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: AppColors.brandGradientColors(context),
-                  ),
-                  borderRadius: BorderRadius.circular(11.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primary.withOpacity(0.28),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  Icons.how_to_vote_rounded,
-                  color: Colors.white,
-                  size: 18.sp,
-                ),
-              ),
-              SizedBox(width: 10.w),
+              Icon(Icons.how_to_vote_outlined, size: 18, color: c.accent),
+              const SizedBox(width: 8),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.tr(AppStrings.poll).toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.2,
-                        color: primary,
-                      ),
-                    ),
-                    if (question?.isNotEmpty ?? false) ...[
-                      SizedBox(height: 2.h),
-                      Text(
-                        question!,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                          fontFamily: 'IBMPlexSansArabic',
-                          color: HomeDashboardColors.title(isDark),
-                        ),
-                      ),
-                    ],
-                  ],
+                child: Text(
+                  context.tr(AppStrings.poll),
+                  style: small.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: c.accent,
+                  ),
                 ),
-              ),
-              TweenAnimationBuilder<double>(
-                tween: Tween<double>(end: memberCount.toDouble()),
-                duration: const Duration(milliseconds: 500),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) {
-                  return Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 6.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: primary.withOpacity(isDark ? 0.18 : 0.09),
-                      borderRadius: BorderRadius.circular(20.r),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.people_alt_rounded,
-                          size: 13.sp,
-                          color: primary,
-                        ),
-                        SizedBox(width: 4.w),
-                        Text(
-                          '${value.round()}',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w800,
-                            color: primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
               ),
             ],
           ),
+          if (poll.question case final question? when question.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            NLOwnText(
+              question,
+              style: context.nlType.label.copyWith(color: c.text),
+            ),
+          ],
+          const SizedBox(height: 6),
+          _Line(
+            key: const ValueKey('poll-privacy'),
+            icon: names ? Icons.visibility_outlined : Icons.lock_outline,
+            text: [
+              context.tr(names ? PollRules.namesShow : PollRules.secret),
+              if (many) context.tr('You can choose more than one.'),
+            ].join(' '),
+          ),
+          const SizedBox(height: 10),
+          for (final option in shown)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: PollOptionTile(
+                      key: ValueKey('poll-option-${option.id}'),
+                      text: option.optionText ?? '',
+                      isMine: option.isVoted ?? false,
+                      share: voters > 0
+                          ? (option.votesCount ?? 0) / voters
+                          : 0,
+                      multiple: many,
+                      alwaysMark: true,
+                      onTap: _locked
+                          ? null
+                          : () => unawaited(
+                              _vote(
+                                poll,
+                                option.id!,
+                                !(option.isVoted ?? false),
+                              ),
+                            ),
+                    ),
+                  ),
+                  if (names && (option.votesCount ?? 0) > 0)
+                    IconButton(
+                      key: ValueKey('poll-voters-${option.id}'),
+                      tooltip: context.tr('See who chose this'),
+                      icon: Icon(Icons.people_alt_outlined, color: c.accent),
+                      onPressed: () =>
+                          unawaited(_openVoters(poll, option.id!)),
+                    ),
+                ],
+              ),
+            ),
+          if (options.length > shown.length)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: NLLink(
+                key: const ValueKey('poll-more'),
+                label:
+                    '${context.tr(AppStrings.seeMore)} '
+                    '(+${options.length - shown.length})',
+                onTap: () => setState(() => _all = true),
+              ),
+            ),
+          if (_voteProblem case final problem?)
+            NLFieldMessage(text: caseProblemText(context, problem)),
+          if (_locked)
+            _Line(
+              key: const ValueKey('poll-locked'),
+              icon: Icons.lock_outline,
+              text: context.tr(PollRules.locked),
+            ),
+          Text(
+            pollVotersText(context, voters),
+            key: const ValueKey('poll-count'),
+            style: small.copyWith(color: c.muted),
+          ),
+          if ((poll.allowAddOptions ?? false) && !_locked) ...[
+            const SizedBox(height: 10),
+            _AddOptionRow(
+              isDark: context.nl.isDark,
+              primary: HomeDashboardColors.primary(context.nl.isDark),
+              controller: _newOption,
+              isAdding: _adding,
+              maxLength: PollRules.maxOptionLength,
+              onAdd: () => unawaited(_addOption(poll)),
+            ),
+            if (_addProblem case final problem?)
+              NLFieldMessage(
+                key: const ValueKey('poll-add-problem'),
+                text: problem,
+              ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _PollOptionTile extends StatefulWidget {
-  final bool isDark;
-  final Color primary;
-  final int index;
-  final String label;
-  final int votes;
-  final double percentage;
-  final bool selected;
-  final bool isLeading;
-  final bool allowMultiple;
-  final VoidCallback onTap;
-  final VoidCallback onVotesTap;
+/// "1 doctor voted".
+String pollVotersText(BuildContext context, int voters) => switch (voters) {
+  0 => context.tr('No votes yet'),
+  1 => context.tr('1 doctor voted'),
+  2 => context.tr('2 doctors voted'),
+  _ => context.tr('{count} doctors voted').replaceAll('{count}', '$voters'),
+};
 
-  const _PollOptionTile({
-    required this.isDark,
-    required this.primary,
-    required this.index,
-    required this.label,
-    required this.votes,
-    required this.percentage,
-    required this.selected,
-    required this.isLeading,
-    required this.allowMultiple,
-    required this.onTap,
-    required this.onVotesTap,
-  });
+class _Line extends StatelessWidget {
+  const _Line({super.key, required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
 
   @override
-  State<_PollOptionTile> createState() => _PollOptionTileState();
-}
-
-class _PollOptionTileState extends State<_PollOptionTile> {
-  @override
-  Widget build(BuildContext context) {
-    final pct = (widget.percentage * 100).round();
-    final selected = widget.selected;
-    final isLeading = widget.isLeading;
-    final primary = widget.primary;
-    final isDark = widget.isDark;
-    final accent = isLeading && !selected
-        ? const Color(0xFFC96A12)
-        : primary;
-
-    final track = isDark
-        ? Colors.white.withOpacity(0.05)
-        : const Color(0xFFF6F2EA);
-    final fillColors = selected
-        ? [primary.withOpacity(isDark ? 0.42 : 0.26), primary.withOpacity(0.08)]
-        : isLeading
-            ? [
-                const Color(0xFFC96A12).withOpacity(isDark ? 0.32 : 0.18),
-                const Color(0xFFC96A12).withOpacity(0.06),
-              ]
-            : [
-                primary.withOpacity(isDark ? 0.22 : 0.12),
-                primary.withOpacity(0.03),
-              ];
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: widget.onTap,
-        borderRadius: BorderRadius.circular(14.r),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(
-                color: selected
-                    ? primary
-                    : isLeading
-                        ? const Color(0xFFC96A12).withOpacity(0.5)
-                        : HomeDashboardColors.border(isDark).withOpacity(0.75),
-                width: 1.2,
-              ),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: primary.withOpacity(isDark ? 0.22 : 0.14),
-                        blurRadius: 14,
-                        offset: const Offset(0, 5),
-                      ),
-                    ]
-                  : null,
-            ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(13.r),
-            child: Stack(
-              children: [
-                Positioned.fill(child: ColoredBox(color: track)),
-                Positioned.fill(
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(
-                      end: widget.percentage.clamp(0.0, 1.0),
-                    ),
-                    duration: const Duration(milliseconds: 650),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, _) {
-                      return Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FractionallySizedBox(
-                          widthFactor: value == 0 ? 0.001 : value,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(colors: fillColors),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(10.w, 10.h, 10.w, 10.h),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        _IndexChip(
-                          index: widget.index,
-                          selected: selected,
-                          isLeading: isLeading,
-                          primary: primary,
-                          isDark: isDark,
-                        ),
-                        SizedBox(width: 8.w),
-                        Expanded(
-                          child: Text(
-                            widget.label,
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              // Keep weight stable so wrap count doesn't jump
-                              // when selection changes.
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
-                              fontFamily: 'IBMPlexSansArabic',
-                              color: HomeDashboardColors.title(isDark),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        // Fixed trailing slot so % never reflows option text.
-                        SizedBox(
-                          width: 72.w,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              GestureDetector(
-                                onTap: widget.votes > 0
-                                    ? widget.onVotesTap
-                                    : null,
-                                child: Container(
-                                  width: 42.w,
-                                  alignment: Alignment.center,
-                                  padding: EdgeInsets.symmetric(vertical: 4.h),
-                                  decoration: BoxDecoration(
-                                    color: (selected || widget.votes > 0)
-                                        ? accent.withOpacity(
-                                            isDark ? 0.22 : 0.12,
-                                          )
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(20.r),
-                                  ),
-                                  child: Text(
-                                    '$pct%',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w800,
-                                      color: selected ||
-                                              widget.votes > 0 ||
-                                              isLeading
-                                          ? accent
-                                          : HomeDashboardColors.subtitle(
-                                              isDark,
-                                            ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 8.w),
-                              _SelectionMark(
-                                selected: selected,
-                                allowMultiple: widget.allowMultiple,
-                                primary: primary,
-                                isDark: isDark,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(icon, size: 16, color: context.nl.muted),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: context.nlType.small.copyWith(color: context.nl.muted),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _IndexChip extends StatelessWidget {
-  final int index;
-  final bool selected;
-  final bool isLeading;
-  final Color primary;
-  final bool isDark;
-
-  const _IndexChip({
-    required this.index,
-    required this.selected,
-    required this.isLeading,
-    required this.primary,
-    required this.isDark,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final label = (index + 1).toString().padLeft(2, '0');
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 240),
-      width: 28.r,
-      height: 28.r,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: selected
-            ? primary
-            : isLeading
-                ? const Color(0xFFC96A12)
-                : (isDark
-                    ? Colors.white.withOpacity(0.07)
-                    : Colors.white.withOpacity(0.9)),
-        borderRadius: BorderRadius.circular(9.r),
-        border: selected || isLeading
-            ? null
-            : Border.all(
-                color: HomeDashboardColors.border(isDark).withOpacity(0.85),
-              ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 10.sp,
-          fontWeight: FontWeight.w800,
-          color: selected || isLeading
-              ? Colors.white
-              : HomeDashboardColors.subtitle(isDark),
-        ),
-      ),
-    );
-  }
-}
-
-class _SelectionMark extends StatelessWidget {
-  final bool selected;
-  final bool allowMultiple;
-  final Color primary;
-  final bool isDark;
-
-  const _SelectionMark({
-    required this.selected,
-    required this.allowMultiple,
-    required this.primary,
-    required this.isDark,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutBack,
-      width: 18.r,
-      height: 18.r,
-      decoration: BoxDecoration(
-        color: selected ? primary : Colors.transparent,
-        shape: allowMultiple ? BoxShape.rectangle : BoxShape.circle,
-        borderRadius: allowMultiple ? BorderRadius.circular(5.r) : null,
-        border: Border.all(
-          color: selected
-              ? primary
-              : HomeDashboardColors.subtitle(isDark).withOpacity(0.4),
-          width: 1.5,
-        ),
-      ),
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 180),
-        child: selected
-            ? Icon(
-                allowMultiple ? Icons.check_rounded : Icons.circle,
-                key: const ValueKey('on'),
-                size: allowMultiple ? 12.sp : 7.sp,
-                color: Colors.white,
-              )
-            : const SizedBox.shrink(key: ValueKey('off')),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }
 
 class _AddOptionRow extends StatefulWidget {
@@ -1101,70 +679,6 @@ class _AddOptionRowState extends State<_AddOptionRow>
           ),
           SizedBox(width: 6.w),
         ],
-      ),
-    );
-  }
-}
-
-class _ExpandToggle extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-  final bool expanded;
-  final int remaining;
-  final VoidCallback onTap;
-
-  const _ExpandToggle({
-    required this.isDark,
-    required this.primary,
-    required this.expanded,
-    required this.remaining,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final label = expanded
-        ? context.tr(AppStrings.seeLess)
-        : '${context.tr(AppStrings.seeMore)} (+$remaining)';
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(vertical: 8.h),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: primary.withOpacity(0.18)),
-            color: primary.withOpacity(isDark ? 0.12 : 0.05),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: primary,
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(width: 4.w),
-              AnimatedRotation(
-                turns: expanded ? 0.5 : 0,
-                duration: const Duration(milliseconds: 220),
-                child: Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 18.sp,
-                  color: primary,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

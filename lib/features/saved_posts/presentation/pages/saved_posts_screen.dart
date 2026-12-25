@@ -159,41 +159,6 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                     ),
                               itemBuilder: (context, index) {
                                 var feed = posts[index];
-                                final poll = feed
-                                    .poll; // Store poll in a variable to avoid multiple null checks
-
-                                if (poll != null &&
-                                    feed.id != null &&
-                                    _cubit != null) {
-                                  // Ensure initial values are set in postSelectedOptions
-                                  if (poll.allowMultipleChoice == true &&
-                                      !_cubit!.postSelectedOptions
-                                          .containsKey(feed.id)) {
-                                    _cubit!.postSelectedOptions[feed.id!] = {
-                                      ...?poll.options
-                                          ?.where((option) =>
-                                              (option.isVoted ?? false) &&
-                                              option.id != null)
-                                          .map((option) => option.id!)
-                                          .toSet()
-                                    };
-                                  }
-
-                                  // Ensure initial value for single-choice poll
-                                  if (poll.allowMultipleChoice == false &&
-                                      !_cubit!.postSelectedOption
-                                          .containsKey(feed.id)) {
-                                    _cubit!.postSelectedOption[feed.id!] = poll
-                                        .options
-                                        ?.where(
-                                            (option) => option.isVoted ?? false)
-                                        .map((option) => option.id)
-                                        .firstWhere(
-                                          (id) => id != null,
-                                          orElse: () => -1,
-                                        );
-                                  }
-                                }
                                 return PostCard(
                                   feed: feed,
                                   homeDataModel: widget.homeDataModel,
@@ -201,47 +166,6 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                   showPostFrom:
                                       ShowPostFromEnum.savedPosts.name,
                                   currentDoctorModel: widget.currentDoctorModel,
-                                  viewPollWidget: ViewPollWidget(
-                                    poll: feed.poll,
-                                    currentDoctorModel:
-                                        widget.currentDoctorModel,
-                                    homeDataModel: widget.homeDataModel,
-                                    selectedOptions:
-                                        _cubit!.postSelectedOptions[feed.id] ??
-                                            {},
-                                    onAddOption: (pollId, option) async {
-                                      await _cubit!.addOptionOnPoll(pollId,
-                                          option); // Call your function here
-                                    },
-                                    initiallyExpanded: false,
-                                    selectedOption:
-                                        _cubit!.postSelectedOption[feed.id],
-                                    onOptionSelected: (optionId) {
-                                      _cubit!.postSelectedOption[feed.id!] =
-                                          optionId;
-                                      _cubit!.addVoteAndUnVote(
-                                        feed.poll!.id.toString(),
-                                        optionId!,
-                                      );
-                                      _cubit!.refreshScreen();
-                                    },
-                                    onOptionToggled: (optionId, isSelected) {
-                                      _cubit!.postSelectedOptions[feed.id!] ??=
-                                          {};
-                                      _cubit!.addVoteAndUnVote(
-                                        feed.poll!.id.toString(),
-                                        optionId,
-                                      );
-                                      if (isSelected) {
-                                        _cubit!.postSelectedOptions[feed.id!]!
-                                            .add(optionId);
-                                      } else {
-                                        _cubit!.postSelectedOptions[feed.id!]!
-                                            .remove(optionId);
-                                      }
-                                      _cubit!.refreshScreen();
-                                    },
-                                  ),
                                   onLikeAndUnlikeAdditional: () {
                                     cubit.addLikeOrUnlikeOnPost(
                                       feed.id.toString(),

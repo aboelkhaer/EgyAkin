@@ -27,14 +27,6 @@ abstract class CommunityRepository {
   Future<Either<Failure, GetTrendingTabInCommunityModelResponse>>
       getTrendingPostsInCommunity(int page);
 
-  Future<Either<Failure, AddVoteAndUnvoteModelResponse>> addVoteForPollInPosts(
-    String pollId,
-    int optionId,
-  );
-  Future<Either<Failure, AddOptionInPollModelResponse>> addOptionOnPoll(
-    String pollId,
-    String option,
-  );
   Future<Either<Failure, GetPollVotersModelResponse>> getPollVoters(
     String pollId,
     String optionId,
