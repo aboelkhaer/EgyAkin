@@ -196,15 +196,16 @@ class LabsTableView extends StatelessWidget {
                         fontSize: 14,
                       ),
                     ),
-                    NLPrimaryButton(
-                      key: const ValueKey('labs-add'),
-                      icon: Icons.add_rounded,
-                      label: context.tr('Add reading'),
-                      onPressed: () => _add(context),
-                      expand: false,
-                      arrow: false,
-                      height: 40,
-                      fontSize: 14,
+                    IntrinsicWidth(
+                      child: NLPrimaryButton(
+                        key: const ValueKey('labs-add'),
+                        icon: Icons.add_rounded,
+                        label: context.tr('Add reading'),
+                        onPressed: () => _add(context),
+                        arrow: false,
+                        height: 40,
+                        fontSize: 14,
+                      ),
                     ),
                   ],
                 ),
@@ -264,7 +265,7 @@ class LabsTableView extends StatelessWidget {
                   children: [
                     NLOwnText(
                       r.nameWithoutUnit,
-                      maxLines: 1,
+                      maxLines: r.extra ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: type.small.copyWith(
                         fontWeight: FontWeight.w600,
@@ -534,12 +535,17 @@ class _DateColumnsState extends State<_DateColumns> {
   @override
   Widget build(BuildContext context) {
     final scrolls = _overflow > 1;
+    final besideNames = Directionality.of(context) == TextDirection.rtl
+        ? math.max(0.0, widget.viewport - widget.count * widget.width)
+        : 0.0;
     // Only the dates on screen are built: a long stay has thousands of cells.
     final list = ListView.builder(
       key: const ValueKey('labs-dates'),
       controller: _scroll,
       scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.zero,
+      // A few dates stay beside the lab names, which an Arabic page has on
+      // the right.
+      padding: EdgeInsets.only(left: besideNames),
       itemExtent: widget.width,
       itemCount: widget.count,
       itemBuilder: (context, i) => Align(
