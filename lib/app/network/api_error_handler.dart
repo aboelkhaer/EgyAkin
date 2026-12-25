@@ -142,8 +142,9 @@ Failure _handleError(DioException error) {
         }
         String message = plainServerMessage(said) ??
             switch (error.response!.statusCode) {
-              // Read by the sign-out and "too many requests" checks.
-              401 || 429 => error.response!.statusMessage ?? '',
+              // Read by the sign-out checks.
+              401 => error.response!.statusMessage ?? '',
+              429 => 'Too many tries. Wait a minute, then try again.',
               _ => AppStrings.defaultError,
             };
         if (_isServerUpdating(error.response!)) {
