@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_tile.dart';
+import 'package:egy_akin/features/v4_case_team/presentation/case_requests_page.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
@@ -326,6 +327,10 @@ class CheckNotificationType extends StatelessWidget {
           // request or question), which My research shows. One without it,
           // about a patient, is a reminder of their file.
           onTap: () {
+            if (notificationModel.opens == 'case_requests') {
+              unawaited(openCaseRequests(context));
+              return;
+            }
             final patientId = notificationModel.patient?.id;
             if (notificationModel.typeId == null && patientId != null) {
               _openPatientFile(patientId);

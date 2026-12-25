@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart' show DioException, RequestOptions, Response;
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
@@ -16,11 +17,15 @@ class _Repo implements PatientFileRepository {
   _Repo(
     this.overviewFixture, {
     this.fail = false,
+    this.closedBecause,
     this.withSummary = false,
     this.aiEntry = false,
   });
   final String overviewFixture;
   bool fail;
+
+  /// The server's words when this doctor may not open the file.
+  final String? closedBecause;
   final bool withSummary;
   final bool aiEntry;
 
@@ -38,6 +43,17 @@ class _Repo implements PatientFileRepository {
   @override
   Future<PatientOverview> overview(String patientId) async {
     if (fail) throw Exception('offline');
+    if (closedBecause != null) {
+      final request = RequestOptions(path: '/patients/$patientId');
+      throw DioException(
+        requestOptions: request,
+        response: Response(
+          requestOptions: request,
+          statusCode: 403,
+          data: {'value': false, 'message': closedBecause},
+        ),
+      );
+    }
     final body = _fixture(overviewFixture) as Map;
     if (aiEntry) {
       (body['data'] as Map)['features'] = {'ai_entry': true};
@@ -240,6 +256,20 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('patient-file-retry')));
     await tester.pumpAndSettle();
     expect(find.text('Ahmed Ali'), findsOneWidget);
+  }, variant: _looks);
+
+  testWidgets('a file closed to this doctor says why, without a retry', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _Repo(
+        'patient-overview.json',
+        closedBecause: 'You cannot open this patient.',
+      ),
+    );
+    expect(find.text('You cannot open this patient.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('patient-file-retry')), findsNothing);
   }, variant: _looks);
 
   testWidgets('summary cards: kidney function, trends, discussion, server to do', (

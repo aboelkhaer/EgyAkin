@@ -43,6 +43,7 @@ _$RegisterInviteInfoImpl _$$RegisterInviteInfoImplFromJson(
       consultationIds: (json['consultation_ids'] as List<dynamic>?)
           ?.map((e) => (e as num).toInt())
           .toList(),
+      message: json['message'] as String?,
     );
 
 Map<String, dynamic> _$$RegisterInviteInfoImplToJson(
@@ -52,6 +53,7 @@ Map<String, dynamic> _$$RegisterInviteInfoImplToJson(
       'trusted': instance.trusted,
       'syndicate_verified': instance.syndicateVerified,
       'consultation_ids': instance.consultationIds,
+      'message': instance.message,
     };
 
 _$DoctorModelImpl _$$DoctorModelImplFromJson(Map<String, dynamic> json) =>

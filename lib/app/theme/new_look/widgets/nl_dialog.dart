@@ -151,6 +151,7 @@ class NLDialog extends StatelessWidget {
                               label: primaryLabel!,
                               icon: primaryLeading!,
                               loading: primaryLoading,
+                              destructive: primaryDestructive,
                               onPressed: onPrimary,
                             ),
                     ],
@@ -184,12 +185,14 @@ class _LeadingPrimary extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.loading,
+    required this.destructive,
     required this.onPressed,
   });
 
   final String label;
   final IconData icon;
   final bool loading;
+  final bool destructive;
   final VoidCallback? onPressed;
 
   @override
@@ -209,7 +212,10 @@ class _LeadingPrimary extends StatelessWidget {
           borderRadius: BorderRadius.circular(NewLookMetrics.radius),
           clipBehavior: Clip.antiAlias,
           child: Ink(
-            decoration: BoxDecoration(gradient: c.primaryGradient),
+            decoration: BoxDecoration(
+              color: destructive ? c.destructive : null,
+              gradient: destructive ? null : c.primaryGradient,
+            ),
             child: InkWell(
             onTap: loading ? null : onPressed,
             child: Row(

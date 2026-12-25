@@ -12,6 +12,10 @@ Future<void> showSendConsultationConfirmDialog({
   required String confirmLabel,
   required ValueChanged<String> onNoteChanged,
   required VoidCallback onConfirm,
+  IconData confirmIcon = Icons.send_rounded,
+  bool noteRequired = false,
+  String initialNote = '',
+  bool hasEmailInvites = false,
 }) {
   if (context.isDesktopLayout) {
     return showAppDialog<void>(
@@ -20,6 +24,10 @@ Future<void> showSendConsultationConfirmDialog({
         isConsultation: isConsultation,
         selectedCount: selectedCount,
         confirmLabel: confirmLabel,
+        confirmIcon: confirmIcon,
+        noteRequired: noteRequired,
+        initialNote: initialNote,
+        hasEmailInvites: hasEmailInvites,
         onNoteChanged: onNoteChanged,
         onConfirm: onConfirm,
       ),
@@ -37,6 +45,10 @@ Future<void> showSendConsultationConfirmDialog({
         isConsultation: isConsultation,
         selectedCount: selectedCount,
         confirmLabel: confirmLabel,
+        confirmIcon: confirmIcon,
+        noteRequired: noteRequired,
+        initialNote: initialNote,
+        hasEmailInvites: hasEmailInvites,
         onNoteChanged: onNoteChanged,
         onConfirm: onConfirm,
       );
@@ -60,11 +72,44 @@ Future<void> showSendConsultationConfirmDialog({
   );
 }
 
+/// What the box of the last step asks for: the question of a new
+/// consultation, or a note for doctors who join one.
+({String title, String help, String hint}) consultationNoteTexts(
+  BuildContext context, {
+  required bool noteRequired,
+  required bool hasEmailInvites,
+}) {
+  final mail = hasEmailInvites
+      ? ' ${context.tr('It is also in the e-mail invitation, so do not write the patient’s name.')}'
+      : '';
+  return noteRequired
+      ? (
+          title: context.tr('Your question'),
+          help:
+              '${context.tr('The doctors you chose read it with the patient’s data.')}$mail',
+          hint: context.tr('What do you want to ask them?'),
+        )
+      : (
+          title: context.tr('A note for them (optional)'),
+          help:
+              '${context.tr('Everyone in the consultation reads it.')}$mail',
+          hint: context.tr('For example: what is new since your question'),
+        );
+}
+
 class _SendConsultationConfirmDialog extends StatefulWidget {
   final bool isDark;
   final bool isConsultation;
   final int selectedCount;
   final String confirmLabel;
+  final IconData confirmIcon;
+
+  /// The confirm button waits for the text.
+  final bool noteRequired;
+
+  /// What was typed before the box was closed or the sending failed.
+  final String initialNote;
+  final bool hasEmailInvites;
   final ValueChanged<String> onNoteChanged;
   final VoidCallback onConfirm;
 
@@ -73,6 +118,10 @@ class _SendConsultationConfirmDialog extends StatefulWidget {
     required this.isConsultation,
     required this.selectedCount,
     required this.confirmLabel,
+    required this.confirmIcon,
+    required this.noteRequired,
+    required this.initialNote,
+    required this.hasEmailInvites,
     required this.onNoteChanged,
     required this.onConfirm,
   });
@@ -89,7 +138,7 @@ class _SendConsultationConfirmDialogState
   @override
   void initState() {
     super.initState();
-    _noteController = TextEditingController();
+    _noteController = TextEditingController(text: widget.initialNote);
   }
 
   @override
@@ -104,10 +153,17 @@ class _SendConsultationConfirmDialogState
     final primary = HomeDashboardColors.primary(isDark);
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     final title = widget.isConsultation
-        ? context.tr(AppStrings.consultation)
+        ? (widget.noteRequired
+              ? context.tr('Your question')
+              : context.tr('A note for them (optional)'))
         : context.tr(AppStrings.invitation);
+    final note = consultationNoteTexts(
+      context,
+      noteRequired: widget.noteRequired,
+      hasEmailInvites: widget.hasEmailInvites,
+    );
     final description = widget.isConsultation
-        ? context.tr(AppStrings.writeNoteForChosenDoctors)
+        ? note.help
         : context.tr(AppStrings.youAreDone);
 
     return Material(
@@ -239,9 +295,7 @@ class _SendConsultationConfirmDialogState
                             horizontal: 12.w,
                             vertical: 12.h,
                           ),
-                          hintText: context.tr(
-                            AppStrings.addShortClinicalNoteOptional,
-                          ),
+                          hintText: note.hint,
                           hintStyle: TextStyle(
                             fontSize: 12.sp,
                             color: HomeDashboardColors.subtitle(isDark),
@@ -274,7 +328,8 @@ class _SendConsultationConfirmDialogState
                         Expanded(
                           child: SizedBox(
                             height: 40.h,
-                            child: OutlinedButton(
+                            child: OutlinedButton.icon(
+                              icon: Icon(Icons.close_rounded, size: 16.sp),
                               onPressed: () => Navigator.of(context).pop(),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor:
@@ -286,7 +341,7 @@ class _SendConsultationConfirmDialogState
                                   borderRadius: BorderRadius.circular(12.r),
                                 ),
                               ),
-                              child: Text(
+                              label: Text(
                                 context.tr(AppStrings.cancel),
                                 style: TextStyle(
                                   fontSize: 12.sp,
@@ -300,11 +355,20 @@ class _SendConsultationConfirmDialogState
                         Expanded(
                           child: SizedBox(
                             height: 40.h,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                                widget.onConfirm();
-                              },
+                            child: ValueListenableBuilder<TextEditingValue>(
+                              valueListenable: _noteController,
+                              builder: (context, value, _) =>
+                                  ElevatedButton.icon(
+                              key: const ValueKey('send-confirm'),
+                              icon: Icon(widget.confirmIcon, size: 16.sp),
+                              onPressed: widget.isConsultation &&
+                                      widget.noteRequired &&
+                                      value.text.trim().isEmpty
+                                  ? null
+                                  : () {
+                                      Navigator.of(context).pop();
+                                      widget.onConfirm();
+                                    },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: primary,
                                 foregroundColor: Colors.white,
@@ -313,13 +377,14 @@ class _SendConsultationConfirmDialogState
                                   borderRadius: BorderRadius.circular(12.r),
                                 ),
                               ),
-                              child: Text(
+                              label: Text(
                                 widget.confirmLabel,
                                 style: TextStyle(
                                   fontSize: 12.sp,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
+                            ),
                             ),
                           ),
                         ),

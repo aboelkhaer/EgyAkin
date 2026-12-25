@@ -36,6 +36,14 @@ class DoctorModelInConsultationModelResponse
     String? role,
     String? status,
     String? isVerified,
+
+    /// Joined from an e-mail invitation; their card is not checked yet.
+    @JsonKey(name: 'is_invited') bool? isInvited,
+
+    /// The open consultation this doctor already has about the patient.
+    @JsonKey(name: 'open_consultation_id', fromJson: _parseId)
+    int? openConsultationId,
+    @JsonKey(name: 'asked_at') String? askedAt,
   }) = _DoctorModelInConsultationModelResponse;
   factory DoctorModelInConsultationModelResponse.fromJson(
           Map<String, dynamic> json) =>

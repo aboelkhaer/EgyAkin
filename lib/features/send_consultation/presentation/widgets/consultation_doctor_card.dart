@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
+import 'doctor_row_action.dart';
 
 class ConsultationDoctorCard extends StatelessWidget {
   final bool isDark;
@@ -12,6 +13,9 @@ class ConsultationDoctorCard extends StatelessWidget {
   final VoidCallback onOpenProfile;
   final ValueChanged<bool>? onSelectionChanged;
 
+  /// In place of the tick, on a doctor who is already asked.
+  final DoctorRowAction? action;
+
   const ConsultationDoctorCard({
     super.key,
     required this.isDark,
@@ -22,12 +26,14 @@ class ConsultationDoctorCard extends StatelessWidget {
     required this.onOpenProfile,
     this.isCurrentUser = false,
     this.onSelectionChanged,
+    this.action,
   });
 
   @override
   Widget build(BuildContext context) {
     final primary = HomeDashboardColors.primary(isDark);
-    final checked = isSelected || isExistingMember;
+    final checked = isSelected;
+    final canTick = action == null && !isExistingMember;
     final name = doctorName(
       firstName: doctor.firstName,
       lastName: doctor.lastName,
@@ -123,6 +129,51 @@ class ConsultationDoctorCard extends StatelessWidget {
                           ),
                         ),
                       ],
+                      if (doctor.isInvited == true) ...[
+                        SizedBox(height: 2.h),
+                        Text(
+                          context.tr('Invited'),
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w600,
+                            color: HomeDashboardColors.subtitle(isDark),
+                          ),
+                        ),
+                      ],
+                      if (action?.note != null) ...[
+                        SizedBox(height: 4.h),
+                        Text(
+                          action!.note!,
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w600,
+                            color: HomeDashboardColors.subtitle(isDark),
+                          ),
+                        ),
+                      ],
+                      if (action?.onTap != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            key: ValueKey('row-action-${doctor.id}'),
+                            onPressed: action!.onTap,
+                            style: TextButton.styleFrom(
+                              foregroundColor: isExistingMember
+                                  ? HomeDashboardColors.danger
+                                  : primary,
+                              padding: EdgeInsetsDirectional.only(end: 10.w),
+                              minimumSize: const Size(48, 40),
+                            ),
+                            icon: Icon(action!.icon, size: 16.sp),
+                            label: Text(
+                              action!.label,
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
                       if (isExistingMember && !isCurrentUser) ...[
                         SizedBox(height: 4.h),
                         Text(
@@ -158,7 +209,7 @@ class ConsultationDoctorCard extends StatelessWidget {
                       ),
                     ),
                   )
-                else
+                else if (canTick)
                   _SelectionControl(
                     isDark: isDark,
                     checked: checked,

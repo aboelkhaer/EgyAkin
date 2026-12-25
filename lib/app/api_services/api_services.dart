@@ -255,8 +255,9 @@ abstract class ApiServices {
 
   @POST('${ApiEndPoint.consultationDoctorSearch}/{searchContent}')
   Future<GetConsultationSearchModelResponse> consultationDoctorSearch(
-    @Path('searchContent') String searchContent,
-  );
+    @Path('searchContent') String searchContent, {
+    @Query('about_patient_id') String? aboutPatientId,
+  });
 
   /// Doctors who can still be invited into [groupId]. Same response shape as
   /// [consultationDoctorSearch], so it parses into the same model.

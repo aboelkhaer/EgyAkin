@@ -15,6 +15,7 @@ class GetConsultationSearchUsecase
     return await repository.consultationDoctorSearch(
       searchContent: input.searchContent,
       groupId: input.groupId,
+      aboutPatientId: input.aboutPatientId,
     );
   }
 }
@@ -26,6 +27,9 @@ class GetConsultationSearchUsecaseInput {
   /// invited — are left out of the results.
   final String? groupId;
 
+  /// Set while asking about a patient, so doctors already asked are marked.
+  final String? aboutPatientId;
+
   GetConsultationSearchUsecaseInput(
-      {required this.searchContent, this.groupId});
+      {required this.searchContent, this.groupId, this.aboutPatientId});
 }

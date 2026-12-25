@@ -46,6 +46,10 @@ mixin _$GetConsultationDetailsModelResponse {
   @JsonKey(name: 'is_open')
   bool? get isOpen => throw _privateConstructorUsedError;
 
+  /// Whether the server takes a reply from this doctor.
+  @JsonKey(name: 'can_reply')
+  bool? get canReply => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $GetConsultationDetailsModelResponseCopyWith<
@@ -74,9 +78,8 @@ abstract class $GetConsultationDetailsModelResponseCopyWith<$Res> {
       @JsonKey(name: 'doctor_lname') String? doctorLastName,
       @JsonKey(name: 'patient_info') PatientHomeDataModel? patientModel,
       List<DoctorsConsultationDetailsModelResponse>? consultationDoctors,
-      @JsonKey(name: 'is_open') bool? isOpen});
-
-  $PatientHomeDataModelCopyWith<$Res>? get patientModel;
+      @JsonKey(name: 'is_open') bool? isOpen,
+      @JsonKey(name: 'can_reply') bool? canReply});
 }
 
 /// @nodoc
@@ -106,6 +109,7 @@ class _$GetConsultationDetailsModelResponseCopyWithImpl<$Res,
     Object? patientModel = freezed,
     Object? consultationDoctors = freezed,
     Object? isOpen = freezed,
+    Object? canReply = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -160,19 +164,11 @@ class _$GetConsultationDetailsModelResponseCopyWithImpl<$Res,
           ? _value.isOpen
           : isOpen // ignore: cast_nullable_to_non_nullable
               as bool?,
+      canReply: freezed == canReply
+          ? _value.canReply
+          : canReply // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  $PatientHomeDataModelCopyWith<$Res>? get patientModel {
-    if (_value.patientModel == null) {
-      return null;
-    }
-
-    return $PatientHomeDataModelCopyWith<$Res>(_value.patientModel!, (value) {
-      return _then(_value.copyWith(patientModel: value) as $Val);
-    });
   }
 }
 
@@ -198,10 +194,8 @@ abstract class _$$GetConsultationDetailsModelResponseImplCopyWith<$Res>
       @JsonKey(name: 'doctor_lname') String? doctorLastName,
       @JsonKey(name: 'patient_info') PatientHomeDataModel? patientModel,
       List<DoctorsConsultationDetailsModelResponse>? consultationDoctors,
-      @JsonKey(name: 'is_open') bool? isOpen});
-
-  @override
-  $PatientHomeDataModelCopyWith<$Res>? get patientModel;
+      @JsonKey(name: 'is_open') bool? isOpen,
+      @JsonKey(name: 'can_reply') bool? canReply});
 }
 
 /// @nodoc
@@ -230,6 +224,7 @@ class __$$GetConsultationDetailsModelResponseImplCopyWithImpl<$Res>
     Object? patientModel = freezed,
     Object? consultationDoctors = freezed,
     Object? isOpen = freezed,
+    Object? canReply = freezed,
   }) {
     return _then(_$GetConsultationDetailsModelResponseImpl(
       id: freezed == id
@@ -284,6 +279,10 @@ class __$$GetConsultationDetailsModelResponseImplCopyWithImpl<$Res>
           ? _value.isOpen
           : isOpen // ignore: cast_nullable_to_non_nullable
               as bool?,
+      canReply: freezed == canReply
+          ? _value.canReply
+          : canReply // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -305,7 +304,8 @@ class _$GetConsultationDetailsModelResponseImpl
       @JsonKey(name: 'doctor_lname') this.doctorLastName,
       @JsonKey(name: 'patient_info') this.patientModel,
       final List<DoctorsConsultationDetailsModelResponse>? consultationDoctors,
-      @JsonKey(name: 'is_open') this.isOpen})
+      @JsonKey(name: 'is_open') this.isOpen,
+      @JsonKey(name: 'can_reply') this.canReply})
       : _consultationDoctors = consultationDoctors;
 
   factory _$GetConsultationDetailsModelResponseImpl.fromJson(
@@ -358,9 +358,14 @@ class _$GetConsultationDetailsModelResponseImpl
   @JsonKey(name: 'is_open')
   final bool? isOpen;
 
+  /// Whether the server takes a reply from this doctor.
+  @override
+  @JsonKey(name: 'can_reply')
+  final bool? canReply;
+
   @override
   String toString() {
-    return 'GetConsultationDetailsModelResponse(id: $id, doctorId: $doctorId, patientId: $patientId, consultMessage: $consultMessage, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, patientName: $patientName, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, patientModel: $patientModel, consultationDoctors: $consultationDoctors, isOpen: $isOpen)';
+    return 'GetConsultationDetailsModelResponse(id: $id, doctorId: $doctorId, patientId: $patientId, consultMessage: $consultMessage, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, patientName: $patientName, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, patientModel: $patientModel, consultationDoctors: $consultationDoctors, isOpen: $isOpen, canReply: $canReply)';
   }
 
   @override
@@ -390,7 +395,9 @@ class _$GetConsultationDetailsModelResponseImpl
                 other.patientModel == patientModel) &&
             const DeepCollectionEquality()
                 .equals(other._consultationDoctors, _consultationDoctors) &&
-            (identical(other.isOpen, isOpen) || other.isOpen == isOpen));
+            (identical(other.isOpen, isOpen) || other.isOpen == isOpen) &&
+            (identical(other.canReply, canReply) ||
+                other.canReply == canReply));
   }
 
   @JsonKey(ignore: true)
@@ -409,7 +416,8 @@ class _$GetConsultationDetailsModelResponseImpl
       doctorLastName,
       patientModel,
       const DeepCollectionEquality().hash(_consultationDoctors),
-      isOpen);
+      isOpen,
+      canReply);
 
   @JsonKey(ignore: true)
   @override
@@ -442,8 +450,9 @@ abstract class _GetConsultationDetailsModelResponse
       @JsonKey(name: 'doctor_lname') final String? doctorLastName,
       @JsonKey(name: 'patient_info') final PatientHomeDataModel? patientModel,
       final List<DoctorsConsultationDetailsModelResponse>? consultationDoctors,
-      @JsonKey(name: 'is_open')
-      final bool? isOpen}) = _$GetConsultationDetailsModelResponseImpl;
+      @JsonKey(name: 'is_open') final bool? isOpen,
+      @JsonKey(name: 'can_reply')
+      final bool? canReply}) = _$GetConsultationDetailsModelResponseImpl;
 
   factory _GetConsultationDetailsModelResponse.fromJson(
           Map<String, dynamic> json) =
@@ -486,6 +495,11 @@ abstract class _GetConsultationDetailsModelResponse
   @JsonKey(name: 'is_open')
   bool? get isOpen;
   @override
+
+  /// Whether the server takes a reply from this doctor.
+  @JsonKey(name: 'can_reply')
+  bool? get canReply;
+  @override
   @JsonKey(ignore: true)
   _$$GetConsultationDetailsModelResponseImplCopyWith<
           _$GetConsultationDetailsModelResponseImpl>
@@ -514,6 +528,14 @@ mixin _$DoctorsConsultationDetailsModelResponse {
   String? get workingplace => throw _privateConstructorUsedError;
   bool? get isVerified => throw _privateConstructorUsedError;
   String? get reply => throw _privateConstructorUsedError;
+
+  /// Taken off the consultation; what they wrote stays.
+  @JsonKey(name: 'is_removed')
+  bool? get isRemoved => throw _privateConstructorUsedError;
+
+  /// Joined from an e-mail invitation; their card is not checked yet.
+  @JsonKey(name: 'is_invited')
+  bool? get isInvited => throw _privateConstructorUsedError;
   String? get status => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   String? get createdAt => throw _privateConstructorUsedError;
@@ -545,6 +567,8 @@ abstract class $DoctorsConsultationDetailsModelResponseCopyWith<$Res> {
       String? workingplace,
       bool? isVerified,
       String? reply,
+      @JsonKey(name: 'is_removed') bool? isRemoved,
+      @JsonKey(name: 'is_invited') bool? isInvited,
       String? status,
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt});
@@ -574,6 +598,8 @@ class _$DoctorsConsultationDetailsModelResponseCopyWithImpl<$Res,
     Object? workingplace = freezed,
     Object? isVerified = freezed,
     Object? reply = freezed,
+    Object? isRemoved = freezed,
+    Object? isInvited = freezed,
     Object? status = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
@@ -615,6 +641,14 @@ class _$DoctorsConsultationDetailsModelResponseCopyWithImpl<$Res,
           ? _value.reply
           : reply // ignore: cast_nullable_to_non_nullable
               as String?,
+      isRemoved: freezed == isRemoved
+          ? _value.isRemoved
+          : isRemoved // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      isInvited: freezed == isInvited
+          ? _value.isInvited
+          : isInvited // ignore: cast_nullable_to_non_nullable
+              as bool?,
       status: freezed == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -650,6 +684,8 @@ abstract class _$$DoctorsConsultationDetailsModelResponseImplCopyWith<$Res>
       String? workingplace,
       bool? isVerified,
       String? reply,
+      @JsonKey(name: 'is_removed') bool? isRemoved,
+      @JsonKey(name: 'is_invited') bool? isInvited,
       String? status,
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt});
@@ -677,6 +713,8 @@ class __$$DoctorsConsultationDetailsModelResponseImplCopyWithImpl<$Res>
     Object? workingplace = freezed,
     Object? isVerified = freezed,
     Object? reply = freezed,
+    Object? isRemoved = freezed,
+    Object? isInvited = freezed,
     Object? status = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
@@ -718,6 +756,14 @@ class __$$DoctorsConsultationDetailsModelResponseImplCopyWithImpl<$Res>
           ? _value.reply
           : reply // ignore: cast_nullable_to_non_nullable
               as String?,
+      isRemoved: freezed == isRemoved
+          ? _value.isRemoved
+          : isRemoved // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      isInvited: freezed == isInvited
+          ? _value.isInvited
+          : isInvited // ignore: cast_nullable_to_non_nullable
+              as bool?,
       status: freezed == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -748,6 +794,8 @@ class _$DoctorsConsultationDetailsModelResponseImpl
       this.workingplace,
       this.isVerified,
       this.reply,
+      @JsonKey(name: 'is_removed') this.isRemoved,
+      @JsonKey(name: 'is_invited') this.isInvited,
       this.status,
       @JsonKey(name: 'created_at') this.createdAt,
       @JsonKey(name: 'updated_at') this.updatedAt});
@@ -779,6 +827,16 @@ class _$DoctorsConsultationDetailsModelResponseImpl
   final bool? isVerified;
   @override
   final String? reply;
+
+  /// Taken off the consultation; what they wrote stays.
+  @override
+  @JsonKey(name: 'is_removed')
+  final bool? isRemoved;
+
+  /// Joined from an e-mail invitation; their card is not checked yet.
+  @override
+  @JsonKey(name: 'is_invited')
+  final bool? isInvited;
   @override
   final String? status;
   @override
@@ -790,7 +848,7 @@ class _$DoctorsConsultationDetailsModelResponseImpl
 
   @override
   String toString() {
-    return 'DoctorsConsultationDetailsModelResponse(id: $id, consultationId: $consultationId, doctorId: $doctorId, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, doctorImage: $doctorImage, workingplace: $workingplace, isVerified: $isVerified, reply: $reply, status: $status, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'DoctorsConsultationDetailsModelResponse(id: $id, consultationId: $consultationId, doctorId: $doctorId, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, doctorImage: $doctorImage, workingplace: $workingplace, isVerified: $isVerified, reply: $reply, isRemoved: $isRemoved, isInvited: $isInvited, status: $status, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -814,6 +872,10 @@ class _$DoctorsConsultationDetailsModelResponseImpl
             (identical(other.isVerified, isVerified) ||
                 other.isVerified == isVerified) &&
             (identical(other.reply, reply) || other.reply == reply) &&
+            (identical(other.isRemoved, isRemoved) ||
+                other.isRemoved == isRemoved) &&
+            (identical(other.isInvited, isInvited) ||
+                other.isInvited == isInvited) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
@@ -834,6 +896,8 @@ class _$DoctorsConsultationDetailsModelResponseImpl
       workingplace,
       isVerified,
       reply,
+      isRemoved,
+      isInvited,
       status,
       createdAt,
       updatedAt);
@@ -867,6 +931,8 @@ abstract class _DoctorsConsultationDetailsModelResponse
           final String? workingplace,
           final bool? isVerified,
           final String? reply,
+          @JsonKey(name: 'is_removed') final bool? isRemoved,
+          @JsonKey(name: 'is_invited') final bool? isInvited,
           final String? status,
           @JsonKey(name: 'created_at') final String? createdAt,
           @JsonKey(name: 'updated_at') final String? updatedAt}) =
@@ -899,6 +965,16 @@ abstract class _DoctorsConsultationDetailsModelResponse
   bool? get isVerified;
   @override
   String? get reply;
+  @override
+
+  /// Taken off the consultation; what they wrote stays.
+  @JsonKey(name: 'is_removed')
+  bool? get isRemoved;
+  @override
+
+  /// Joined from an e-mail invitation; their card is not checked yet.
+  @JsonKey(name: 'is_invited')
+  bool? get isInvited;
   @override
   String? get status;
   @override

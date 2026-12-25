@@ -70,6 +70,9 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
 
   bool get _isOpen => details.isOpen ?? true;
 
+  /// Only the doctors in the consultation answer; the server says who.
+  bool get _canReply => _isOpen && (details.canReply ?? true);
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -93,7 +96,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
             ],
           ),
         ),
-        if (_isOpen) _composer(context),
+        if (_canReply) _composer(context),
       ],
     );
   }
@@ -117,7 +120,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
               children: [_replies(context, replies)],
             ),
           ),
-          if (_isOpen) _composer(context),
+          if (_canReply) _composer(context),
         ],
       ),
     );
@@ -154,7 +157,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (_isOpen) _composer(context),
+                          if (_canReply) _composer(context),
                         ],
                       ),
                     );
@@ -193,7 +196,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
     ].map((v) => (v ?? '').trim()).where((v) => v.isNotEmpty).join(' ');
     final name = patientName.trim().isNotEmpty
         ? patientName.trim()
-        : (details.patientName ?? '').trim();
+        : (details.patientName ?? details.patientModel?.name ?? '').trim();
     final hospital = (details.patientModel?.hospital ?? '').trim();
     final asked = [
       if (owner.isNotEmpty) '${context.tr(AppStrings.askedBy)} Dr. $owner',
@@ -318,7 +321,8 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
     const shown = 6;
     final names = [
       for (final d in doctors)
-        doctorName(
+        if (d.isRemoved != true)
+          doctorName(
           firstName: d.doctorFirstName ?? '',
           lastName: d.doctorLastName ?? '',
           role: d.isVerified.toString(),
@@ -466,6 +470,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
               const SizedBox(width: AppSpace.md),
               AppButton(
                 label: context.tr(AppStrings.send),
+                icon: Icons.send_rounded,
                 isLoading: isSending,
                 onPressed: hasText && !isSending ? onSend : null,
               ),
@@ -567,6 +572,15 @@ class _ReplyRow extends StatelessWidget {
                       ),
                     ),
                     if (reply.isVerified == true) const VerificationIcon(),
+                    if (reply.isRemoved == true)
+                      AppStatusPill(
+                        label: context.tr('No longer in the consultation'),
+                      )
+                    else if (reply.isInvited == true)
+                      AppStatusPill(
+                        label: context.tr('Invited'),
+                        tone: AppStatusTone.info,
+                      ),
                     if (time.isNotEmpty)
                       Text(
                         time,

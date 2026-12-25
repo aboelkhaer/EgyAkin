@@ -224,6 +224,16 @@ mixin _$DoctorModelInConsultationModelResponse {
   String? get status => throw _privateConstructorUsedError;
   String? get isVerified => throw _privateConstructorUsedError;
 
+  /// Joined from an e-mail invitation; their card is not checked yet.
+  @JsonKey(name: 'is_invited')
+  bool? get isInvited => throw _privateConstructorUsedError;
+
+  /// The open consultation this doctor already has about the patient.
+  @JsonKey(name: 'open_consultation_id', fromJson: _parseId)
+  int? get openConsultationId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'asked_at')
+  String? get askedAt => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $DoctorModelInConsultationModelResponseCopyWith<
@@ -254,7 +264,11 @@ abstract class $DoctorModelInConsultationModelResponseCopyWith<$Res> {
       String? score,
       String? role,
       String? status,
-      String? isVerified});
+      String? isVerified,
+      @JsonKey(name: 'is_invited') bool? isInvited,
+      @JsonKey(name: 'open_consultation_id', fromJson: _parseId)
+      int? openConsultationId,
+      @JsonKey(name: 'asked_at') String? askedAt});
 }
 
 /// @nodoc
@@ -286,6 +300,9 @@ class _$DoctorModelInConsultationModelResponseCopyWithImpl<$Res,
     Object? role = freezed,
     Object? status = freezed,
     Object? isVerified = freezed,
+    Object? isInvited = freezed,
+    Object? openConsultationId = freezed,
+    Object? askedAt = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -348,6 +365,18 @@ class _$DoctorModelInConsultationModelResponseCopyWithImpl<$Res,
           ? _value.isVerified
           : isVerified // ignore: cast_nullable_to_non_nullable
               as String?,
+      isInvited: freezed == isInvited
+          ? _value.isInvited
+          : isInvited // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      openConsultationId: freezed == openConsultationId
+          ? _value.openConsultationId
+          : openConsultationId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      askedAt: freezed == askedAt
+          ? _value.askedAt
+          : askedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -376,7 +405,11 @@ abstract class _$$DoctorModelInConsultationModelResponseImplCopyWith<$Res>
       String? score,
       String? role,
       String? status,
-      String? isVerified});
+      String? isVerified,
+      @JsonKey(name: 'is_invited') bool? isInvited,
+      @JsonKey(name: 'open_consultation_id', fromJson: _parseId)
+      int? openConsultationId,
+      @JsonKey(name: 'asked_at') String? askedAt});
 }
 
 /// @nodoc
@@ -407,6 +440,9 @@ class __$$DoctorModelInConsultationModelResponseImplCopyWithImpl<$Res>
     Object? role = freezed,
     Object? status = freezed,
     Object? isVerified = freezed,
+    Object? isInvited = freezed,
+    Object? openConsultationId = freezed,
+    Object? askedAt = freezed,
   }) {
     return _then(_$DoctorModelInConsultationModelResponseImpl(
       id: freezed == id
@@ -469,6 +505,18 @@ class __$$DoctorModelInConsultationModelResponseImplCopyWithImpl<$Res>
           ? _value.isVerified
           : isVerified // ignore: cast_nullable_to_non_nullable
               as String?,
+      isInvited: freezed == isInvited
+          ? _value.isInvited
+          : isInvited // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      openConsultationId: freezed == openConsultationId
+          ? _value.openConsultationId
+          : openConsultationId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      askedAt: freezed == askedAt
+          ? _value.askedAt
+          : askedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -492,7 +540,11 @@ class _$DoctorModelInConsultationModelResponseImpl
       this.score,
       this.role,
       this.status,
-      this.isVerified});
+      this.isVerified,
+      @JsonKey(name: 'is_invited') this.isInvited,
+      @JsonKey(name: 'open_consultation_id', fromJson: _parseId)
+      this.openConsultationId,
+      @JsonKey(name: 'asked_at') this.askedAt});
 
   factory _$DoctorModelInConsultationModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -534,9 +586,22 @@ class _$DoctorModelInConsultationModelResponseImpl
   @override
   final String? isVerified;
 
+  /// Joined from an e-mail invitation; their card is not checked yet.
+  @override
+  @JsonKey(name: 'is_invited')
+  final bool? isInvited;
+
+  /// The open consultation this doctor already has about the patient.
+  @override
+  @JsonKey(name: 'open_consultation_id', fromJson: _parseId)
+  final int? openConsultationId;
+  @override
+  @JsonKey(name: 'asked_at')
+  final String? askedAt;
+
   @override
   String toString() {
-    return 'DoctorModelInConsultationModelResponse(id: $id, firstName: $firstName, lastName: $lastName, email: $email, phone: $phone, specialty: $specialty, workingplace: $workingplace, image: $image, syndicateCard: $syndicateCard, isSyndicateCardRequired: $isSyndicateCardRequired, patientsCount: $patientsCount, score: $score, role: $role, status: $status, isVerified: $isVerified)';
+    return 'DoctorModelInConsultationModelResponse(id: $id, firstName: $firstName, lastName: $lastName, email: $email, phone: $phone, specialty: $specialty, workingplace: $workingplace, image: $image, syndicateCard: $syndicateCard, isSyndicateCardRequired: $isSyndicateCardRequired, patientsCount: $patientsCount, score: $score, role: $role, status: $status, isVerified: $isVerified, isInvited: $isInvited, openConsultationId: $openConsultationId, askedAt: $askedAt)';
   }
 
   @override
@@ -567,7 +632,12 @@ class _$DoctorModelInConsultationModelResponseImpl
             (identical(other.role, role) || other.role == role) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.isVerified, isVerified) ||
-                other.isVerified == isVerified));
+                other.isVerified == isVerified) &&
+            (identical(other.isInvited, isInvited) ||
+                other.isInvited == isInvited) &&
+            (identical(other.openConsultationId, openConsultationId) ||
+                other.openConsultationId == openConsultationId) &&
+            (identical(other.askedAt, askedAt) || other.askedAt == askedAt));
   }
 
   @JsonKey(ignore: true)
@@ -588,7 +658,10 @@ class _$DoctorModelInConsultationModelResponseImpl
       score,
       role,
       status,
-      isVerified);
+      isVerified,
+      isInvited,
+      openConsultationId,
+      askedAt);
 
   @JsonKey(ignore: true)
   @override
@@ -610,21 +683,26 @@ class _$DoctorModelInConsultationModelResponseImpl
 abstract class _DoctorModelInConsultationModelResponse
     implements DoctorModelInConsultationModelResponse {
   const factory _DoctorModelInConsultationModelResponse(
-      {@JsonKey(fromJson: _parseId) final int? id,
-      @JsonKey(name: 'name') final String? firstName,
-      @JsonKey(name: 'lname') final String? lastName,
-      final String? email,
-      final String? phone,
-      final String? specialty,
-      final String? workingplace,
-      final String? image,
-      @JsonKey(name: 'syndicate_card') final String? syndicateCard,
-      final String? isSyndicateCardRequired,
-      @JsonKey(name: 'patients_count') final String? patientsCount,
-      final String? score,
-      final String? role,
-      final String? status,
-      final String? isVerified}) = _$DoctorModelInConsultationModelResponseImpl;
+          {@JsonKey(fromJson: _parseId) final int? id,
+          @JsonKey(name: 'name') final String? firstName,
+          @JsonKey(name: 'lname') final String? lastName,
+          final String? email,
+          final String? phone,
+          final String? specialty,
+          final String? workingplace,
+          final String? image,
+          @JsonKey(name: 'syndicate_card') final String? syndicateCard,
+          final String? isSyndicateCardRequired,
+          @JsonKey(name: 'patients_count') final String? patientsCount,
+          final String? score,
+          final String? role,
+          final String? status,
+          final String? isVerified,
+          @JsonKey(name: 'is_invited') final bool? isInvited,
+          @JsonKey(name: 'open_consultation_id', fromJson: _parseId)
+          final int? openConsultationId,
+          @JsonKey(name: 'asked_at') final String? askedAt}) =
+      _$DoctorModelInConsultationModelResponseImpl;
 
   factory _DoctorModelInConsultationModelResponse.fromJson(
           Map<String, dynamic> json) =
@@ -665,6 +743,19 @@ abstract class _DoctorModelInConsultationModelResponse
   String? get status;
   @override
   String? get isVerified;
+  @override
+
+  /// Joined from an e-mail invitation; their card is not checked yet.
+  @JsonKey(name: 'is_invited')
+  bool? get isInvited;
+  @override
+
+  /// The open consultation this doctor already has about the patient.
+  @JsonKey(name: 'open_consultation_id', fromJson: _parseId)
+  int? get openConsultationId;
+  @override
+  @JsonKey(name: 'asked_at')
+  String? get askedAt;
   @override
   @JsonKey(ignore: true)
   _$$DoctorModelInConsultationModelResponseImplCopyWith<

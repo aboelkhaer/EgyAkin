@@ -1,7 +1,10 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 
+import '../../../../app/services/deep_link_handler.dart';
 import '../../../../exports.dart';
+import '../../../v4_invites/data/consultation_invite_api.dart';
+import '../../../v4_invites/presentation/consultation_invite_notice.dart';
 import '../widgets/new_look/nl_auth_parts.dart';
 import '../widgets/new_look/nl_auth_shell.dart';
 
@@ -19,6 +22,9 @@ class _SignInScreenState extends State<SignInScreen> {
   /// succeeds.
   NLSocialProvider? _pending;
 
+  /// The invitation to a consultation this sign-in came from.
+  String? _invitation;
+
   /// Last sign-in error, shown under the password field.
   String? _error;
 
@@ -28,6 +34,14 @@ class _SignInScreenState extends State<SignInScreen> {
     NLLastUsedStore.read().then((value) {
       if (mounted && value != null) setState(() => _lastUsed = value);
     });
+    unawaited(_readInvitation());
+  }
+
+  /// The home screen joins the consultation once the person is signed in.
+  Future<void> _readInvitation() async {
+    final token = await DeepLinkHandler().getPendingInviteToken();
+    if (!mounted || token == null || token.isEmpty) return;
+    setState(() => _invitation = token);
   }
 
   void _clearError() {
@@ -75,6 +89,7 @@ class _SignInScreenState extends State<SignInScreen> {
             form: _SignInForm(
               loading: loading,
               error: _error,
+              invitation: _invitation,
               lastUsed: _lastUsed,
               onEdited: _clearError,
               onSocialStart: (provider) {
@@ -94,6 +109,7 @@ class _SignInForm extends StatefulWidget {
     required this.loading,
     required this.error,
     required this.lastUsed,
+    required this.invitation,
     required this.onEdited,
     required this.onSocialStart,
   });
@@ -101,6 +117,7 @@ class _SignInForm extends StatefulWidget {
   final bool loading;
   final String? error;
   final NLSocialProvider? lastUsed;
+  final String? invitation;
   final VoidCallback onEdited;
   final ValueChanged<NLSocialProvider> onSocialStart;
 
@@ -189,6 +206,13 @@ class _SignInFormState extends State<_SignInForm> {
             ),
           ],
           const SizedBox(height: 18),
+          if (widget.invitation case final token?
+              when sl.isRegistered<ConsultationInviteApi>())
+            ConsultationInviteNotice(
+              api: sl<ConsultationInviteApi>(),
+              token: token,
+              onEnded: () => DeepLinkHandler().clearPendingInviteToken(),
+            ),
           const NLOfflineLine(),
           Form(
             key: cubit.signInFormKey,

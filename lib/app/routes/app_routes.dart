@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/account_deletion/data/account_deletion_api.dart';
 import 'package:egy_akin/features/account_deletion/presentation/delete_account_page.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
+import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
 import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
 import 'package:egy_akin/features/v4_research/data/my_research_api.dart'
@@ -191,7 +192,7 @@ class RouteGenerator {
   }
 
   static final RegExp _deepLinkRoute =
-      RegExp(r'^/(\d+|post/\d+|invite/[^/]+/?)$');
+      RegExp(r'^/(\d+|post/\d+|invite/[^/]+/?|tools/invite/[^/]+/?)$');
 
   /// A browser can open (or refresh) the app on any route, but routes need
   /// arguments only an in-app push provides. Start at splash unless the URL is
@@ -228,6 +229,19 @@ class RouteGenerator {
         DeepLinkHandler().storePendingInviteToken(token);
         debugPrint(
             '=== ROUTE GENERATOR: Invite deep link stored, redirecting to splash ===');
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider<SplashCubit>(
+            create: (context) => di.sl<SplashCubit>()..loadData(),
+            child: const SplashScreen(),
+          ),
+        );
+      }
+      // A center's invite, opened in the browser: /tools/invite/{token}
+      if (routeName.startsWith('/tools/invite/')) {
+        final token = CenterInviteLink.extractToken(
+          Uri.parse('https://egyakin.com$routeName'),
+        );
+        if (token != null) CenterInviteLink.store(token);
         return MaterialPageRoute(
           builder: (_) => BlocProvider<SplashCubit>(
             create: (context) => di.sl<SplashCubit>()..loadData(),

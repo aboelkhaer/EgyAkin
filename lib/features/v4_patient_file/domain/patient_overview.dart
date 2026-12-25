@@ -228,6 +228,11 @@ class PatientOverview {
     this.suggestions = const [],
     this.canEdit = true,
     this.canDelete = false,
+    this.canSubmit = true,
+    this.canManageTeam = false,
+    this.caseChat = true,
+    this.hasDoctor = true,
+    this.hasAsked = false,
     this.isMarked = false,
     this.aiEntry = false,
     this.medications = false,
@@ -246,6 +251,22 @@ class PatientOverview {
 
   /// `permissions.delete`: the owner or an admin.
   final bool canDelete;
+
+  /// `permissions.submit`: a colleague on the team fills the case in, its
+  /// doctor submits it.
+  final bool canSubmit;
+
+  /// `permissions.manage_care_team`: adds, removes and hands over.
+  final bool canManageTeam;
+
+  /// `permissions.case_chat`: the viewer is in the case's chat.
+  final bool caseChat;
+
+  /// False when the case's doctor left EGYAKIN or gave the case up.
+  final bool hasDoctor;
+
+  /// The viewer asked for this case and still waits.
+  final bool hasAsked;
 
   /// On the viewer's Marked list.
   final bool isMarked;
@@ -400,6 +421,17 @@ class PatientOverview {
       canDelete:
           data['permissions'] is Map &&
           (data['permissions'] as Map)['delete'] == true,
+      canSubmit:
+          data['permissions'] is! Map ||
+          (data['permissions'] as Map)['submit'] != false,
+      canManageTeam:
+          data['permissions'] is Map &&
+          (data['permissions'] as Map)['manage_care_team'] == true,
+      caseChat:
+          data['permissions'] is! Map ||
+          (data['permissions'] as Map)['case_chat'] != false,
+      hasDoctor: data['has_doctor'] != false,
+      hasAsked: data['has_asked'] == true,
       isMarked: data['is_marked'] == true,
       aiEntry:
           data['features'] is Map &&

@@ -29,6 +29,7 @@ _$GetConsultationDetailsModelResponseImpl
                   e as Map<String, dynamic>))
               .toList(),
           isOpen: json['is_open'] as bool?,
+          canReply: json['can_reply'] as bool?,
         );
 
 Map<String, dynamic> _$$GetConsultationDetailsModelResponseImplToJson(
@@ -47,6 +48,7 @@ Map<String, dynamic> _$$GetConsultationDetailsModelResponseImplToJson(
       'patient_info': instance.patientModel,
       'consultationDoctors': instance.consultationDoctors,
       'is_open': instance.isOpen,
+      'can_reply': instance.canReply,
     };
 
 _$DoctorsConsultationDetailsModelResponseImpl
@@ -62,6 +64,8 @@ _$DoctorsConsultationDetailsModelResponseImpl
           workingplace: json['workingplace'] as String?,
           isVerified: json['isVerified'] as bool?,
           reply: json['reply'] as String?,
+          isRemoved: json['is_removed'] as bool?,
+          isInvited: json['is_invited'] as bool?,
           status: json['status'] as String?,
           createdAt: json['created_at'] as String?,
           updatedAt: json['updated_at'] as String?,
@@ -79,6 +83,8 @@ Map<String, dynamic> _$$DoctorsConsultationDetailsModelResponseImplToJson(
       'workingplace': instance.workingplace,
       'isVerified': instance.isVerified,
       'reply': instance.reply,
+      'is_removed': instance.isRemoved,
+      'is_invited': instance.isInvited,
       'status': instance.status,
       'created_at': instance.createdAt,
       'updated_at': instance.updatedAt,

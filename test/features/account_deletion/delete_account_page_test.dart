@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/account_deletion/data/account_deletion_api.dart';
 import 'package:egy_akin/features/account_deletion/data/apple_reauth.dart';
 import 'package:egy_akin/features/account_deletion/presentation/delete_account_page.dart';
+import 'package:egy_akin/features/v4_case_team/data/case_team_api.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,6 +17,7 @@ class _Api implements AccountDeletionApi {
   PatientApiException? previewError;
   PatientApiException? deleteError;
   final sent = <(String?, String?)>[];
+  String? handoverTo;
 
   @override
   Future<AccountDeletionPreview> preview() async {
@@ -38,7 +40,12 @@ class _Api implements AccountDeletionApi {
   }
 
   @override
-  Future<void> delete({String? password, AppleCode? apple}) async {
+  Future<void> delete({
+    String? password,
+    AppleCode? apple,
+    String? handoverTo,
+  }) async {
+    this.handoverTo = handoverTo;
     sent.add((password, apple?.code));
     final error = deleteError;
     if (error != null) throw error;
@@ -70,6 +77,9 @@ void main() {
           askApple: askApple ?? () async => fail('Apple was asked'),
           prepareApple: () async => prepared++,
           onLeave: ({required deleted}) async => left.add(deleted),
+          findDoctors: (_) async => const [
+            CaseColleague(id: '7', name: 'Mona Samir', specialty: 'ICU'),
+          ],
         ),
       ),
     );
@@ -163,6 +173,41 @@ void main() {
     await tap(tester, _button);
     expect(api.sent, [(null, 'c1')]);
     expect(left, [true]);
+  });
+
+  testWidgets('the cases go to a colleague only when one is chosen', (
+    tester,
+  ) async {
+    final api = _Api(needsPassword: false)
+      ..deleteError = const PatientApiException(PatientApiFailure.offline);
+    await pump(tester, api);
+    expect(find.textContaining('stay with no doctor'), findsOneWidget);
+
+    await tap(tester, find.byKey(const ValueKey('delete-account-colleague')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('colleague-search')),
+        matching: find.byType(EditableText),
+      ),
+      'Mona',
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await tester.tap(find.byKey(const ValueKey('colleague-pick-7')));
+    await tester.pumpAndSettle();
+    expect(find.text('All your cases go to Mona Samir.'), findsOneWidget);
+
+    await tap(tester, _box);
+    await tap(tester, _button);
+    expect(api.handoverTo, '7');
+
+    // Changed their mind: nobody gets them.
+    await tap(
+      tester,
+      find.byKey(const ValueKey('delete-account-no-colleague')),
+    );
+    await tap(tester, _button);
+    expect(api.handoverTo, isNull);
   });
 
   testWidgets('a session the server no longer knows goes to sign-in', (

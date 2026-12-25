@@ -73,19 +73,30 @@ class FindPatientScreen extends StatelessWidget {
                 _Line(
                   key: const ValueKey('find-none'),
                   icon: Icons.person_search_outlined,
-                  text: context.tr('No file has this ID.'),
+                  text: context.tr(
+                    s.type.unique
+                        ? 'No file has this ID.'
+                        : 'No file has this phone number.',
+                  ),
                   strong: true,
                 ),
               const SizedBox(height: 14),
               NLPrimaryButton(
                 key: const ValueKey('find-new'),
-                label: context.tr('New patient with this ID'),
+                icon: Icons.person_add_alt_rounded,
+                label: context.tr(
+                  s.type.unique
+                      ? 'New patient with this ID'
+                      : 'New patient with this phone number',
+                ),
                 onPressed: () => onNewPatient(s.typeKey, s.idValue),
               ),
             ],
           ),
           LookupStatus.throttled => NLNotice(
-            text: context.tr('Too many searches. Try again in a minute.'),
+            text:
+                s.lookupMessage ??
+                context.tr('Too many searches. Try again in a minute.'),
             kind: NLNoticeKind.warning,
             icon: Icons.hourglass_bottom_rounded,
           ),

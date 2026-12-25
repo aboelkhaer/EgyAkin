@@ -384,14 +384,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     if (inviteToken != null && inviteToken.isNotEmpty) {
       if (isAuth) {
-        debugPrint(
-          'Splash: invite link while logged in — show message on home',
-        );
-        await sl<AppPreferences>().setData(
-          AppLocalStrings.pendingInviteConsultationId,
-          '__logged_in_invite__',
-        );
-        if (!mounted) return;
+        // Home joins the consultation with this account and opens it.
         Navigator.pushReplacementNamed(
           context,
           AppRoutes.home,
@@ -399,8 +392,7 @@ class _SplashScreenState extends State<SplashScreen>
         );
         return;
       }
-      if (!mounted) return;
-      Navigator.pushReplacementNamed(context, AppRoutes.register);
+      await _openRegister();
       return;
     }
 
@@ -410,7 +402,7 @@ class _SplashScreenState extends State<SplashScreen>
       final centerToken = await CenterInviteLink.pending();
       if (!mounted) return;
       if (centerToken != null) {
-        Navigator.pushReplacementNamed(context, AppRoutes.register);
+        await _openRegister();
         return;
       }
     }
@@ -421,7 +413,7 @@ class _SplashScreenState extends State<SplashScreen>
       final doctorToken = await DoctorInviteLink.pending();
       if (!mounted) return;
       if (doctorToken != null) {
-        Navigator.pushReplacementNamed(context, AppRoutes.register);
+        await _openRegister();
         return;
       }
     }
@@ -442,6 +434,14 @@ class _SplashScreenState extends State<SplashScreen>
     } else {
       Navigator.pushReplacementNamed(context, AppRoutes.welcome);
     }
+  }
+
+  /// Opened from an invitation: sign up without the first-run slides, which
+  /// would otherwise come up at the next start, over the new account.
+  Future<void> _openRegister() async {
+    await sl<AppPreferences>().setBool(AppLocalStrings.isWelcomed, true);
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, AppRoutes.register);
   }
 
   void _showErrorDialog(String message) {

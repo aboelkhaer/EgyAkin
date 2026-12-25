@@ -16,6 +16,7 @@ import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/des
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_state.dart';
 import 'package:egy_akin/injection_container.dart' as di;
+import 'package:egy_akin/features/v4_case_team/presentation/case_requests_notice.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/v4_research/data/research_api.dart';
 import 'package:egy_akin/features/v4_research/presentation/spss_export_sheet.dart';
@@ -36,6 +37,9 @@ class HomePatientsTab extends StatefulWidget {
 
 class _HomePatientsTabState extends State<HomePatientsTab> {
   bool _showMyPatients = true;
+
+  /// Counts pulls to refresh: the notice about case requests asks again.
+  int _refreshes = 0;
 
   /// Desktop only: the Marked tab is showing.
   bool _showMarked = false;
@@ -216,6 +220,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
   }
 
   Future<void> _onRefreshMyPatients() async {
+    setState(() => _refreshes++);
     if (_usingFilteredResults && _showMyOnly) {
       await _filterCubit.applyPatientFilters('true');
       if (mounted) setState(() {});
@@ -926,27 +931,38 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                       : (_showMyOnly ? mySeeMore : filterSeeMore);
 
                   if (context.isDesktopLayout) {
-                    return _buildDesktop(
-                      context,
-                      patients: patients,
-                      myCount: myCount,
-                      allCount: allCount,
-                      selectedCount: selectedCount,
-                      isLoading: _isSorting ||
-                          isLoadingMyPatients ||
-                          isLoadingFilteredMyPatients ||
-                          isLoadingAllPatients ||
-                          (_usingFilteredResults && isApplyFilterLoading),
-                      hasMore: showLoadMoreFooter ||
-                          (_usingFilteredResults
-                              ? !_filterCubit.isLastPageFilter
-                              : (_showMyOnly
-                                  ? !_myPatientsCubit.isLastPage
-                                  : !_filterCubit.isLastPage)),
-                      isLoadingMore: showLoadMoreFooter,
-                      showExport: showDownloadButton,
-                      isExportLoading: isExportLoading,
-                      isFilterBusy: _preparingFilters || isApplyFilterLoading,
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        CaseRequestsNotice(
+                          key: ValueKey('requests-$_refreshes'),
+                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                        ),
+                        Expanded(
+                          child: _buildDesktop(
+                              context,
+                              patients: patients,
+                              myCount: myCount,
+                              allCount: allCount,
+                              selectedCount: selectedCount,
+                              isLoading: _isSorting ||
+                                  isLoadingMyPatients ||
+                                  isLoadingFilteredMyPatients ||
+                                  isLoadingAllPatients ||
+                                  (_usingFilteredResults && isApplyFilterLoading),
+                              hasMore: showLoadMoreFooter ||
+                                  (_usingFilteredResults
+                                      ? !_filterCubit.isLastPageFilter
+                                      : (_showMyOnly
+                                          ? !_myPatientsCubit.isLastPage
+                                          : !_filterCubit.isLastPage)),
+                              isLoadingMore: showLoadMoreFooter,
+                              showExport: showDownloadButton,
+                              isExportLoading: isExportLoading,
+                              isFilterBusy: _preparingFilters || isApplyFilterLoading,
+                          ),
+                        ),
+                      ],
                     );
                   }
 
@@ -962,6 +978,10 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
+                                CaseRequestsNotice(
+                                  key: ValueKey('requests-$_refreshes'),
+                                  padding: EdgeInsets.only(bottom: 12.h),
+                                ),
                                 _PatientsSearchField(isDark: isDark),
                                 SizedBox(height: 12.h),
                                 HomePatientsToggle(
@@ -1063,6 +1083,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                         primary: primary,
                                         scrollController: _myScrollController,
                                         onRefresh: _onRefreshMyPatients,
+                                        myDoctorId: widget.cubit.currentDoctorModel.id?.toString(),
                                         isInitialLoading: _isSorting ||
                                             isLoadingMyPatients ||
                                             isLoadingFilteredMyPatients,
@@ -1110,6 +1131,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                     primary: primary,
                                     scrollController: _myScrollController,
                                     onRefresh: _onRefreshMyPatients,
+                                    myDoctorId: widget.cubit.currentDoctorModel.id?.toString(),
                                     isInitialLoading: _isSorting ||
                                         isLoadingMyPatients ||
                                         isLoadingFilteredMyPatients,
@@ -1492,6 +1514,9 @@ class _PatientsRefreshList extends StatelessWidget {
   final ValueChanged<PatientHomeDataModel> onOpenComments;
   final ValueChanged<PatientHomeDataModel> onOpenDoctor;
 
+  /// Set in "My patients" only, see [HomePatientCard.myDoctorId].
+  final String? myDoctorId;
+
   const _PatientsRefreshList({
     super.key,
     required this.isDark,
@@ -1506,6 +1531,7 @@ class _PatientsRefreshList extends StatelessWidget {
     required this.onOpenOutcome,
     required this.onOpenComments,
     required this.onOpenDoctor,
+    this.myDoctorId,
   });
 
   Widget _card(BuildContext context, int index) {
@@ -1517,6 +1543,7 @@ class _PatientsRefreshList extends StatelessWidget {
       onOutcomeTap: () => onOpenOutcome(patient),
       onAddCommentTap: () => onOpenComments(patient),
       onDoctorTap: () => onOpenDoctor(patient),
+      myDoctorId: myDoctorId,
     );
   }
 

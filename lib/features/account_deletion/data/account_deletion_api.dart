@@ -56,7 +56,8 @@ abstract class AccountDeletionApi {
   Future<AccountDeletionPreview> preview();
 
   /// Deletes at once; every token of the account is dead afterwards.
-  Future<void> delete({String? password, AppleCode? apple});
+  /// [handoverTo] is the doctor who gets the account's cases.
+  Future<void> delete({String? password, AppleCode? apple, String? handoverTo});
 }
 
 class DioAccountDeletionApi implements AccountDeletionApi {
@@ -85,7 +86,11 @@ class DioAccountDeletionApi implements AccountDeletionApi {
       AccountDeletionPreview.fromResponse(await _send('GET', '/deletion'));
 
   @override
-  Future<void> delete({String? password, AppleCode? apple}) => _send(
+  Future<void> delete({
+    String? password,
+    AppleCode? apple,
+    String? handoverTo,
+  }) => _send(
     'POST',
     '/delete',
     body: {
@@ -93,6 +98,7 @@ class DioAccountDeletionApi implements AccountDeletionApi {
       'password': ?password,
       'apple_authorization_code': ?apple?.code,
       'apple_client_id': ?apple?.clientId,
+      'handover_to': ?handoverTo,
     },
   );
 }

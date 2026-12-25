@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_patient_facts.dart';
+import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
@@ -51,9 +52,36 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
   /// reply is sent.
   final TextEditingController _replyController = TextEditingController();
 
+  /// Where a half-written reply waits, so opening another consultation or
+  /// leaving the page does not lose it.
+  late final Future<KeptDraftSlot?> _kept = sl.isRegistered<KeptDrafts>()
+      ? sl<KeptDrafts>().slot('consultation-reply:${widget.consultationId}')
+      : Future.value();
+  Timer? _keepSoon;
+
+  Future<void> _bringBackReply() async {
+    final kept = (await (await _kept)?.read())?['reply'];
+    if (!mounted || kept is! String || _replyController.text.isNotEmpty) {
+      return;
+    }
+    _replyController.text = kept;
+  }
+
+  void _onReplyTyped() {
+    _keepSoon?.cancel();
+    _keepSoon = Timer(const Duration(milliseconds: 500), _keepReply);
+  }
+
+  Future<void> _keepReply() async {
+    final text = _replyController.text;
+    final slot = await _kept;
+    text.trim().isEmpty ? await slot?.remove() : await slot?.write({'reply': text});
+  }
+
   @override
   void initState() {
     super.initState();
+    unawaited(_bringBackReply());
     context
         .read<ConsultationDetailsCubit>()
         .getConsultationDetails(widget.consultationId.toString());
@@ -61,6 +89,10 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
 
   @override
   void dispose() {
+    if (_keepSoon?.isActive ?? false) {
+      _keepSoon!.cancel();
+      unawaited(_keepReply());
+    }
     _replyController.dispose();
     super.dispose();
   }
@@ -176,6 +208,8 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
         }
         if (isSendedConsultation) {
           _replyController.clear();
+          _keepSoon?.cancel();
+          unawaited(_keepReply());
           cubit.getConsultationDetails(widget.consultationId.toString());
         }
       },
@@ -232,6 +266,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                 isSending: isSendingConsultation,
                 replyController: _replyController,
                 onReplyChanged: (val) {
+                  _onReplyTyped();
                   cubit.newConsultation = val;
                   cubit.newConsultationValueChanged(val);
                 },
@@ -332,54 +367,15 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
           );
         },
       );
+      return;
     }
 
-    if (widget.homeDataModel.verified! &&
-        widget.homeDataModel.isSyndicateCardRequired != 'Required' &&
-        widget.homeDataModel.isSyndicateCardRequired != 'Pending') {
-      cubit.addConsultationReply(
-        consultationId: consultDetails.id.toString(),
-        reply: reply,
-      );
-    } else {
-      if (widget.homeDataModel.isSyndicateCardRequired != 'Required' &&
-          widget.homeDataModel.isSyndicateCardRequired != 'Pending') {
-        showCustomDialog(
-          context: context,
-          title: context.tr(AppStrings.emailVerification),
-          description: context
-              .tr(AppStrings.toAddConsultationYouMustVerifyYourSyndicateCard),
-          noColoredButtonOnTap: () => Navigator.of(context).pop(),
-          coloredButtonText: context.tr(AppStrings.verify),
-          noColoredButtonText: context.tr(AppStrings.cancel),
-          coloredButtonOnTap: () {
-            Navigator.of(context).pop();
-            navigatorKey.currentState?.pushNamed(
-              AppRoutes.emailVerification,
-              arguments: AppRoutesArgs.emailVerificationRouteArgs(
-                currentDoctorModel: widget.currentDoctorModel,
-              ),
-            );
-          },
-        );
-      }
-    }
-
-    if (widget.homeDataModel.verified! &&
-        (widget.homeDataModel.isSyndicateCardRequired == 'Required' ||
-            widget.homeDataModel.isSyndicateCardRequired == 'Pending')) {
-      showCustomDialog(
-        context: context,
-        title: context.tr(AppStrings.syndicateCardVerification),
-        description: context
-            .tr(AppStrings.toAddConsultationYouMustVerifyYourSyndicateCard),
-        noColoredButtonOnTap: () => Navigator.of(context).pop(),
-        coloredButtonText: context.tr(AppStrings.ok),
-        noColoredButtonText: '',
-        isNoColorShow: true,
-        coloredButtonOnTap: () => Navigator.of(context).pop(),
-      );
-    }
+    // Who may answer is the server's word ([canReply]): a doctor invited to
+    // this consultation answers before their card is checked.
+    cubit.addConsultationReply(
+      consultationId: consultDetails.id.toString(),
+      reply: reply,
+    );
   }
 
   @override
@@ -436,6 +432,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                             d.reply != 'No reply available remove this')
                         .toList();
                     final canManageLock = _canManageLock(consultDetails);
+                    final canReply = consultDetails.canReply ?? true;
 
                     return Column(
                       children: [
@@ -445,12 +442,18 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                           primary: primary,
                           titleColor: titleColor,
                           muted: muted,
-                          patientName: widget.patientName,
+                          // Opened from a link or right after sending, there
+                          // is no list row to take the name from.
+                          patientName: widget.patientName.trim().isNotEmpty
+                              ? widget.patientName
+                              : consultDetails.patientName ??
+                                  consultDetails.patientModel?.name ??
+                                  '',
                           isOpen: isOpen,
                           showDoctorsAction: !isLocked,
                           onBack: () => Navigator.of(context).maybePop(),
-                          onDoctorsTap: () {
-                            navigatorKey.currentState?.pushNamed(
+                          onDoctorsTap: () async {
+                            await navigatorKey.currentState?.pushNamed(
                               AppRoutes.sendConsultation,
                               arguments:
                                   AppRoutesArgs.sendConsultationRouteArgs(
@@ -466,6 +469,9 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                     consultDetails.doctorId.toString(),
                               ),
                             );
+                            // Doctors and the note added there show here.
+                            if (!mounted || cubit.isClosed) return;
+                            cubit.getConsultationDetails(widget.consultationId);
                           },
                         ),
                         Expanded(
@@ -477,7 +483,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                   14.w,
                                   8.h,
                                   14.w,
-                                  isOpen ? 100.h : 24.h,
+                                  isOpen && canReply ? 100.h : 24.h,
                                 ),
                                 children: [
                                   if (canManageLock)
@@ -566,7 +572,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                     ),
                                 ],
                               ),
-                              if (isOpen)
+                              if (isOpen && canReply)
                                 Positioned(
                                   left: 0,
                                   right: 0,
@@ -577,6 +583,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                     isSending: isSendingConsultation,
                                     controller: _replyController,
                                     onChanged: (val) {
+                                      _onReplyTyped();
                                       cubit.newConsultation = val;
                                       cubit.newConsultationValueChanged(val);
                                     },
@@ -1072,6 +1079,19 @@ class _ReplyCard extends StatelessWidget {
                         ],
                       ],
                     ),
+                    if (reply.isInvited == true || reply.isRemoved == true)
+                      Text(
+                        context.tr(
+                          reply.isRemoved == true
+                              ? 'No longer in the consultation'
+                              : 'Invited',
+                        ),
+                        style: TextStyle(
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w600,
+                          color: muted,
+                        ),
+                      ),
                     SizedBox(height: 2.h),
                     Text(
                       TimeAgoService.instance.formatTimeAgoFromString(

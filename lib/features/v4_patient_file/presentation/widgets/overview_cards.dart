@@ -453,7 +453,11 @@ class CareTeamCard extends StatelessWidget {
     required this.overview,
     this.onAddStudy,
     this.onAddConsentPhoto,
+    this.team,
   });
+
+  /// The doctors with what may be done about them; the plain list without it.
+  final Widget? team;
 
   final PatientOverview overview;
 
@@ -475,8 +479,11 @@ class CareTeamCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final m in o.careTeam)
-            _Row(
+          if (team case final team?)
+            team
+          else
+            for (final m in o.careTeam)
+              _Row(
               leading: CircleAvatar(
                 radius: 14,
                 backgroundColor: c.segmentTrack,

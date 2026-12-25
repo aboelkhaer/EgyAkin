@@ -31,6 +31,7 @@ class ReviewScreen extends StatefulWidget {
     this.patientLine,
     this.patientName,
     this.registryName,
+    this.canSubmit = true,
   });
 
   /// Under the title: name · age · registry.
@@ -39,6 +40,10 @@ class ReviewScreen extends StatefulWidget {
   /// Who and what is about to be locked, for the question before it.
   final String? patientName;
   final String? registryName;
+
+  /// False for a colleague on the case's team: they fill the case in and its
+  /// doctor submits it.
+  final bool canSubmit;
 
   /// Desktop: the sections being submitted. When it fails the review shows
   /// without them.
@@ -259,6 +264,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             report: report,
             sections: _sections,
             calculated: widget.calculated,
+            canSubmit: widget.canSubmit,
             submitting: _submitting,
             submitError: _submitError,
             onGoToField: widget.onGoToField,
@@ -295,6 +301,7 @@ class _ReviewBody extends StatelessWidget {
     required this.report,
     required this.sections,
     required this.calculated,
+    required this.canSubmit,
     required this.submitting,
     this.submitError,
     required this.onGoToField,
@@ -319,6 +326,7 @@ class _ReviewBody extends StatelessWidget {
   final CompletenessReport report;
   final List<SubmittedSection> sections;
   final List<CalculatedValue> calculated;
+  final bool canSubmit;
   final bool submitting;
 
   /// Why the last submit did not go through.
@@ -447,13 +455,16 @@ class _ReviewBody extends StatelessWidget {
                 onGoToField(firstSection.sectionId, first.questionId),
           ),
           const SizedBox(height: 12),
-          NLSecondaryButton(
-            key: const ValueKey('review-submit-anyway'),
-            icon: Icons.send_outlined,
-            label: context.tr('Submit anyway'),
-            onPressed: submitting ? null : onSubmit,
-          ),
-        ] else if (report.hasIssues)
+          if (canSubmit)
+            NLSecondaryButton(
+              key: const ValueKey('review-submit-anyway'),
+              icon: Icons.send_outlined,
+              label: context.tr('Submit anyway'),
+              onPressed: submitting ? null : onSubmit,
+            ),
+        ] else if (!canSubmit)
+          const SizedBox.shrink()
+        else if (report.hasIssues)
           NLSecondaryButton(
             key: const ValueKey('review-submit-anyway'),
             icon: Icons.send_outlined,
@@ -467,6 +478,15 @@ class _ReviewBody extends StatelessWidget {
             label: context.tr('Final submit'),
             loading: submitting,
             onPressed: submitting ? null : onSubmit,
+          ),
+        if (!canSubmit)
+          NLNotice(
+            key: const ValueKey('review-owner-submits'),
+            text: context.tr(
+              'Only the case’s doctor submits it. Tell them when it is complete.',
+            ),
+            kind: NLNoticeKind.info,
+            icon: Icons.info_outline_rounded,
           ),
       ],
     );

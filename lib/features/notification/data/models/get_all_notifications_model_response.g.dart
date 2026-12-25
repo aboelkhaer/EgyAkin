@@ -91,6 +91,7 @@ _$NotificationsModelImpl _$$NotificationsModelImplFromJson(
           ? null
           : TypeDoctorForNotificationModel.fromJson(
               json['type_doctor'] as Map<String, dynamic>),
+      opens: json['opens'] as String?,
     );
 
 Map<String, dynamic> _$$NotificationsModelImplToJson(
@@ -105,6 +106,7 @@ Map<String, dynamic> _$$NotificationsModelImplToJson(
       'created_at': instance.createdAt,
       'patient': instance.patient,
       'type_doctor': instance.typeDoctor,
+      'opens': instance.opens,
     };
 
 _$TypeDoctorForNotificationModelImpl

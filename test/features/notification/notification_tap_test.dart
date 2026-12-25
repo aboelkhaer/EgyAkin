@@ -1,6 +1,8 @@
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/check_notification_type.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_tile.dart';
+import 'package:egy_akin/features/v4_case_team/data/case_team_api.dart';
+import 'package:egy_akin/features/v4_case_team/presentation/case_requests_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
 import 'package:egy_akin/features/v4_research/presentation/my_research_page.dart';
@@ -19,6 +21,9 @@ class _Notifications extends Cubit<NotificationState>
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
+/// Nothing loads: only where the row goes matters here.
+class _CaseTeam extends Fake implements CaseTeamApi {}
+
 class _Research implements MyResearchApi {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -32,6 +37,7 @@ void main() {
     opened.clear();
     sl
       ..registerSingleton<HomeCubit>(_Home())
+      ..registerSingleton<CaseTeamApi>(_CaseTeam())
       ..registerSingleton<MyResearchApi>(_Research());
     PatientApiSwitch.apply(4);
   });
@@ -129,6 +135,22 @@ void main() {
       ),
     );
     expect(opened, [AppRoutes.patientSections]);
+  });
+
+  testWidgets('a request about a case opens Case requests, not its file', (
+    tester,
+  ) async {
+    await tap(
+      tester,
+      const NotificationsModel(
+        id: 1,
+        type: 'Other',
+        opens: 'case_requests',
+        patient: PatientNotificationModel(id: '12'),
+      ),
+    );
+    expect(opened, isEmpty);
+    expect(find.byType(CaseRequestsPage), findsOneWidget);
   });
 
   testWidgets('a reminder about a patient opens their file', (tester) async {

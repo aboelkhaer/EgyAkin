@@ -3,6 +3,8 @@ import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/features/v4_case_team/data/case_team_api.dart';
+import 'package:egy_akin/features/v4_case_team/presentation/care_team_members.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/submitted_sections_card.dart';
@@ -92,6 +94,7 @@ class V4PatientFilePage extends StatefulWidget {
     this.api,
     this.centersApi,
     this.studiesApi,
+    this.caseTeamApi,
     this.openAt,
     this.initialTab,
     this.openLabsTable = false,
@@ -164,6 +167,9 @@ class V4PatientFilePage extends StatefulWidget {
   final PatientFileRepository? repository;
   final PatientApiV4? api;
   final CentersApi? centersApi;
+
+  /// Invitations and handovers; defaults to the registered one.
+  final CaseTeamApi? caseTeamApi;
 
   /// Studies tile (P5-F3); defaults to the registered one.
   final StudiesApi? studiesApi;
@@ -327,7 +333,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       onAskAi: consult
           ? () => viewer.askAi(patientId, patientLine: line)
           : null,
-      onCaseChat: () => viewer.caseChat(context, o),
+      onCaseChat: o.caseChat ? () => viewer.caseChat(context, o) : null,
       onDiscussCase: viewer.discussCase(o),
       marked: marked,
       onToggleMark: () => unawaited(_toggleMark(context, o, marked: !marked)),
@@ -335,6 +341,36 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           ? () =>
                 unawaited(deletePatientFile(context, api: _client, overview: o))
           : null,
+    );
+  }
+
+  /// The doctors of the case; null leaves the plain list.
+  Widget? _team(BuildContext context, PatientOverview o) {
+    final myId = widget.viewer?.doctor.id;
+    final api =
+        widget.caseTeamApi ??
+        (sl.isRegistered<CaseTeamApi>() ? sl<CaseTeamApi>() : null);
+    if (api == null || myId == null) return null;
+    final file = context.read<PatientFileCubit>();
+    return CareTeamMembers(
+      key: ValueKey('care-team-$patientId'),
+      api: api,
+      overview: o,
+      myId: '$myId',
+      onChanged: () => unawaited(file.refresh()),
+      onLeft: () => _leftTeam(context),
+    );
+  }
+
+  /// The file is closed to the doctor now: back to the lists, without it.
+  void _leftTeam(BuildContext context) {
+    if (sl.isRegistered<HomeCubit>()) unawaited(sl<HomeCubit>().getHome());
+    customSnackBar(
+      context: context,
+      message: context.tr('You left the team of this case.'),
+    );
+    Navigator.of(context).popUntil(
+      (route) => route.settings.name == AppRoutes.home || route.isFirst,
     );
   }
 
@@ -930,6 +966,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               : null,
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
           onAddConsentPhoto: (o) => _addConsentPhoto(context, o),
+          team: (o) => _team(context, o),
           studies: (o) => _studiesTile(context, o),
           actions: (o) => _actions(context, o),
           attention: _attention,
@@ -1578,6 +1615,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           patientLine: line,
           patientName: name,
           registryName: registry,
+          canSubmit:
+              fileState is! PatientFileReady || fileState.overview.canSubmit,
           insightsFooter: insights?.state.footer,
           loadUnlinkedMedicines: insights == null
               ? null

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
+import 'package:egy_akin/features/v4_case_team/presentation/case_requests_page.dart';
 import 'package:egy_akin/features/v4_challenge/presentation/challenge_links.dart';
 import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
@@ -87,6 +88,8 @@ void _open(BuildContext context, HomeCubit cubit, Uri address) {
       v4.openMyResearch();
     case WebAddress.findPatient when useV4:
       v4.openFindPatient(context);
+    case WebAddress.caseRequests when useV4:
+      unawaited(openCaseRequests(null));
     case AppRoutes.addPatient when clinical:
       HomeActions.openAddPatient(
         context: context,

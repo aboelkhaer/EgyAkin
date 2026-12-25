@@ -53,7 +53,11 @@ showCustomDialog(
                     isDarkMode),
             primaryLabel: coloredButtonText,
             onPrimary: isColoredButtonDisable ? null : coloredButtonOnTap,
-            secondaryLabel: isNoColorShow ? noColoredButtonText : null,
+            // Many callers pass an empty label for "one button only".
+            secondaryLabel:
+                isNoColorShow && (noColoredButtonText ?? '').trim().isNotEmpty
+                ? noColoredButtonText
+                : null,
             onSecondary: noColoredButtonOnTap,
           ),
         );

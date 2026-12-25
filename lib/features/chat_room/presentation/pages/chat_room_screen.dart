@@ -16,6 +16,7 @@ import 'package:egy_akin/features/chat/data/models/chat_composer_activity_labels
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/chat_room/presentation/cubit/chat_room_cubit.dart';
+import 'package:egy_akin/features/v4_case_team/presentation/case_chat_readers.dart';
 import 'package:egy_akin/features/chat_room/presentation/cubit/chat_room_state.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_attachment_panel.dart';
@@ -1768,7 +1769,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                 ),
                 child: _selectionMode && selectionHeader != null
                     ? selectionHeader
-                    : roomHeader,
+                    : widget.chatType == ChatApiType.caseGroup
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [roomHeader, const CaseChatReaders()],
+                          )
+                        : roomHeader,
               ),
             );
 

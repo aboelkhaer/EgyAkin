@@ -1600,8 +1600,6 @@ class AppStrings {
       'This consultation is closed. Reopen it to invite doctors.';
   static const String inviteCodeOptional = 'Invitation code (optional)';
   static const String inviteCodeHint = '4-digit code from your email';
-  static const String inviteLinkForNewAccountOnly =
-      'This invitation is for creating a new account. Please sign out and register with the invited email.';
   static const String enterValidEmail = 'Enter a valid email address';
   static const String emailInviteAlreadyAdded =
       'This email is already in your invite list.';

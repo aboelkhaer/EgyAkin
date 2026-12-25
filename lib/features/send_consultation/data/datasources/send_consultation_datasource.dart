@@ -7,10 +7,12 @@ import '../../../../exports.dart';
 
 abstract class SendConsultationDataSource {
   /// [groupId] switches to the group-invite search, which drops anyone the
-  /// group already has or has already invited.
+  /// group already has or has already invited. [aboutPatientId] marks the
+  /// doctors who already have an open consultation about that patient.
   Future<GetConsultationSearchModelResponse> consultationDoctorSearch({
     required String searchContent,
     String? groupId,
+    String? aboutPatientId,
   });
   Future<SendConsultationModelResponse> sendConsultation({
     required String patientId,
@@ -49,11 +51,16 @@ class SendConsultationDataSourceImpl implements SendConsultationDataSource {
 
   @override
   Future<GetConsultationSearchModelResponse> consultationDoctorSearch(
-      {required String searchContent, String? groupId}) async {
+      {required String searchContent,
+      String? groupId,
+      String? aboutPatientId}) async {
     if (groupId != null && groupId.isNotEmpty) {
       return await _apiServices.searchInvitableDoctors(groupId, searchContent);
     }
-    return await _apiServices.consultationDoctorSearch(searchContent);
+    return await _apiServices.consultationDoctorSearch(
+      searchContent,
+      aboutPatientId: aboutPatientId,
+    );
   }
 
   @override
@@ -110,7 +117,9 @@ class SendConsultationDataSourceImpl implements SendConsultationDataSource {
     };
     final trimmed = inviteMessage?.trim();
     if (trimmed != null && trimmed.isNotEmpty) {
-      body['invite_message'] = trimmed;
+      // The longest note the server takes.
+      body['invite_message'] =
+          trimmed.length > 5000 ? trimmed.substring(0, 5000) : trimmed;
     }
     return await _apiServices.inviteExternalConsultation(
       consultationId,

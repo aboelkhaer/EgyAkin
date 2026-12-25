@@ -5,6 +5,8 @@ import 'package:egy_akin/features/home/domain/usecases/get_role_permissions_usec
 import 'package:egy_akin/features/home/domain/usecases/get_user_me_usecase.dart';
 import 'package:egy_akin/features/home/domain/usecases/upload_syndicate_card_usecase.dart';
 import 'package:egy_akin/features/profile/domain/usecases/sign_out_usecase.dart';
+import 'package:egy_akin/features/v4_case_team/data/case_team_api.dart';
+import 'package:egy_akin/features/v4_case_team/presentation/case_requests_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
 import 'package:egy_akin/features/v4_research/presentation/my_research_page.dart';
@@ -59,6 +61,8 @@ class _Home extends HomeCubit {
 }
 
 /// Nothing loads: only where the push goes matters here.
+class _CaseTeam extends Fake implements CaseTeamApi {}
+
 class _Research implements MyResearchApi {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -72,6 +76,7 @@ void main() {
     opened.clear();
     sl
       ..registerSingleton<HomeCubit>(_Home())
+      ..registerSingleton<CaseTeamApi>(_CaseTeam())
       ..registerSingleton<MyResearchApi>(_Research());
     PatientApiSwitch.apply(4);
     NotificationServices().bindNonChatOpener();
@@ -120,6 +125,12 @@ void main() {
       expect(find.byType(MyResearchPage), findsOneWidget);
     });
   }
+
+  testWidgets('a request about a case opens Case requests', (tester) async {
+    await open(tester, {'type': 'case_request', 'patient_id': '12'});
+    expect(opened, isEmpty);
+    expect(find.byType(CaseRequestsPage), findsOneWidget);
+  });
 
   testWidgets('a reminder about a patient opens their file', (tester) async {
     await open(tester, {'type': 'Other', 'patient_id': '12'});

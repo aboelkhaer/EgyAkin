@@ -21,6 +21,9 @@ class GetConsultationDetailsModelResponse
     @JsonKey(name: 'patient_info') PatientHomeDataModel? patientModel,
     List<DoctorsConsultationDetailsModelResponse>? consultationDoctors,
     @JsonKey(name: 'is_open') bool? isOpen,
+
+    /// Whether the server takes a reply from this doctor.
+    @JsonKey(name: 'can_reply') bool? canReply,
   }) = _GetConsultationDetailsModelResponse;
   factory GetConsultationDetailsModelResponse.fromJson(
           Map<String, dynamic> json) =>
@@ -40,6 +43,12 @@ class DoctorsConsultationDetailsModelResponse
     String? workingplace,
     bool? isVerified,
     String? reply,
+
+    /// Taken off the consultation; what they wrote stays.
+    @JsonKey(name: 'is_removed') bool? isRemoved,
+
+    /// Joined from an e-mail invitation; their card is not checked yet.
+    @JsonKey(name: 'is_invited') bool? isInvited,
     String? status,
     @JsonKey(name: 'created_at') String? createdAt,
     @JsonKey(name: 'updated_at') String? updatedAt,

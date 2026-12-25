@@ -20,6 +20,8 @@ import 'package:egy_akin/features/home/presentation/widgets/patients/patients_he
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
 import 'package:egy_akin/features/inbox/presentation/pages/inbox_screen.dart';
+import 'package:egy_akin/features/v4_invites/data/consultation_invite_api.dart';
+import 'package:egy_akin/features/v4_invites/data/consultation_invite_link.dart';
 import 'package:egy_akin/features/v4_invites/data/doctor_invite_api.dart';
 import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
 
@@ -200,6 +202,8 @@ class _HomeScreenState extends State<HomeScreen>
               false;
           if (loaded) {
             ChatPushNavigation.markHomeShellReady();
+            // An invitation opened from a mail while the app was in the back.
+            unawaited(_checkPendingInviteConsultation());
           } else {
             ChatPushNavigation.flushPending();
           }
@@ -331,23 +335,47 @@ class _HomeScreenState extends State<HomeScreen>
     customSnackBar(context: context, message: thanks);
   }
 
+  bool _openingInvite = false;
+
   Future<void> _checkPendingInviteConsultation() async {
-    final raw = await sl<AppPreferences>().getString(
+    if (_openingInvite) return;
+    _openingInvite = true;
+    try {
+      await _openInvitedConsultation();
+    } finally {
+      _openingInvite = false;
+    }
+  }
+
+  /// The consultation of the invitation this account signed up with, or of an
+  /// invitation link opened with an account that exists already.
+  Future<void> _openInvitedConsultation() async {
+    var raw = await sl<AppPreferences>().getString(
           AppLocalStrings.pendingInviteConsultationId,
         ) ??
         '';
-    if (raw.isEmpty || !mounted) return;
-    await sl<AppPreferences>()
-        .removeData(AppLocalStrings.pendingInviteConsultationId);
-    await DeepLinkHandler().clearPendingInviteToken();
-
-    if (raw == '__logged_in_invite__') {
-      customSnackBar(
-        context: context,
-        message: context.tr(AppStrings.inviteLinkForNewAccountOnly),
+    if (raw.isNotEmpty) {
+      await sl<AppPreferences>()
+          .removeData(AppLocalStrings.pendingInviteConsultationId);
+      await DeepLinkHandler().clearPendingInviteToken();
+    } else {
+      if (!sl.isRegistered<ConsultationInviteApi>()) return;
+      final result = await ConsultationInviteLink.accept(
+        sl<ConsultationInviteApi>(),
       );
-      return;
+      if (result == null || !mounted) return;
+      if (result.consultationId == null) {
+        customSnackBar(
+          context: context,
+          message: result.message ?? 'This invitation is not valid any more.',
+        );
+        return;
+      }
+      raw = '${result.consultationId}';
+      // An account without a checked card may answer from now on.
+      unawaited(cubit?.refreshAccountState());
     }
+    if (!mounted) return;
 
     final homeCubit = context.read<HomeCubit>();
     navigatorKey.currentState?.pushNamed(

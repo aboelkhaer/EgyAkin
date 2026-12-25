@@ -8,6 +8,7 @@ import 'package:egy_akin/app/services/push_token_sync.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_delivery_ack.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
+import 'package:egy_akin/features/v4_case_team/presentation/case_requests_page.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/injection_container.dart' as di;
@@ -605,6 +606,10 @@ class NotificationServices {
               isOpen: data['is_open']?.toString() != 'false',
             ),
           );
+          return;
+        case 'case_request':
+          // A colleague asks about a case (invite, hand over, take over).
+          unawaited(openCaseRequests(navigatorKey.currentContext));
           return;
         case 'New Patient':
         case 'Other':

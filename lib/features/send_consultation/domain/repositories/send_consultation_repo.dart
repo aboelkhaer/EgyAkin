@@ -12,6 +12,7 @@ abstract class SendConsultationRepository {
       consultationDoctorSearch({
     required String searchContent,
     String? groupId,
+    String? aboutPatientId,
   });
   Future<Either<Failure, SendConsultationModelResponse>> sendConsultation({
     required String patientId,

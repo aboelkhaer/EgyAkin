@@ -14,6 +14,7 @@ abstract final class WebAddress {
   static const String myRegistries = '/myRegistries';
   static const String myResearch = '/myResearch';
   static const String findPatient = '/findPatient';
+  static const String caseRequests = '/caseRequests';
   static const String weeklyChallenge = '/weeklyChallenge';
   static const String leaderboard = '/leaderboard';
 

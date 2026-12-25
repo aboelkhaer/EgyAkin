@@ -74,6 +74,7 @@ class AddPatientV4State {
     this.idValue = '',
     this.noId = false,
     this.lookup = LookupStatus.idle,
+    this.lookupMessage,
     this.card,
     this.phone = '',
     this.phoneShared = false,
@@ -123,6 +124,9 @@ class AddPatientV4State {
   /// "The patient has no ID": name + age only (server checks near matches).
   final bool noId;
   final LookupStatus lookup;
+
+  /// Why the search was refused, when the server said it (a limit of a day).
+  final String? lookupMessage;
 
   /// The existing file for this ID (lookup), without identity.
   final PatientCard? card;
@@ -297,6 +301,7 @@ class AddPatientV4State {
     String? idValue,
     bool? noId,
     LookupStatus? lookup,
+    String? Function()? lookupMessage,
     PatientCard? Function()? card,
     String? phone,
     bool? phoneShared,
@@ -337,6 +342,9 @@ class AddPatientV4State {
     idValue: idValue ?? this.idValue,
     noId: noId ?? this.noId,
     lookup: lookup ?? this.lookup,
+    lookupMessage: lookupMessage == null
+        ? this.lookupMessage
+        : lookupMessage(),
     card: card == null ? this.card : card(),
     phone: phone ?? this.phone,
     phoneShared: phoneShared ?? this.phoneShared,
@@ -605,6 +613,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           lookup: e.failure == PatientApiFailure.throttled
               ? LookupStatus.throttled
               : LookupStatus.failed,
+          lookupMessage: () => e.message,
         ),
       );
     } catch (_) {

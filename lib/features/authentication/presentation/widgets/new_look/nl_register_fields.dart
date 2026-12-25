@@ -330,6 +330,54 @@ class _PasswordPairState extends State<_PasswordPair> {
   }
 }
 
+/// The code of an invitation e-mail, behind a link: most people have none, and
+/// an empty field made them look for one.
+class _InviteCode extends StatefulWidget {
+  const _InviteCode({required this.cubit});
+
+  final AuthenticationCubit cubit;
+
+  @override
+  State<_InviteCode> createState() => _InviteCodeState();
+}
+
+class _InviteCodeState extends State<_InviteCode> {
+  late bool _open = widget.cubit.registerInviteCode.isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = widget.cubit;
+    if (!_open) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: NLLink(
+          key: const ValueKey('nl-register-invite-open'),
+          label: context.tr('I have an invitation code'),
+          icon: Icons.confirmation_number_outlined,
+          onTap: () => setState(() => _open = true),
+        ),
+      );
+    }
+    return NLTextField(
+      key: const ValueKey('nl-register-invite'),
+      label: context.tr(AppStrings.inviteCodeOptional),
+      hint: context.tr('The 4 digits in the invitation e-mail'),
+      initialValue: cubit.registerInviteCode.isEmpty
+          ? null
+          : cubit.registerInviteCode,
+      enableSuggestions: false,
+      onChanged: (value) {
+        cubit.registerInviteCode = value;
+        cubit.registerFieldErrors.remove('invite_code');
+      },
+      keyboardType: TextInputType.number,
+      inputFormatters: const [LatinDigitsFormatter()],
+      ltr: true,
+      validator: (_) => cubit.registerFieldErrors['invite_code'],
+    );
+  }
+}
+
 /// Step 1: name, email, invitation code, password and confirmation.
 class NLRegisterStep1 extends StatelessWidget {
   const NLRegisterStep1({super.key, required this.cubit});
@@ -343,20 +391,13 @@ class NLRegisterStep1 extends StatelessWidget {
         : _legacy(context);
   }
 
-  Widget _invite(BuildContext context) => NLTextField(
-    key: const ValueKey('nl-register-invite'),
-    label: context.tr(AppStrings.inviteCodeOptional),
-    initialValue: cubit.registerInviteCode.isEmpty
-        ? null
-        : cubit.registerInviteCode,
-    enableSuggestions: false,
-    onChanged: (value) {
-      cubit.registerInviteCode = value;
-    },
-    keyboardType: TextInputType.number,
-    ltr: true,
-    validator: (_) => null,
-  );
+  /// Nothing to type when the invitation's link was opened: it says it all.
+  List<Widget> _invite(BuildContext context) => [
+    if (cubit.registerInviteToken == null) ...[
+      const SizedBox(height: 16),
+      _InviteCode(cubit: cubit),
+    ],
+  ];
 
   Widget _dynamic(BuildContext context) {
     final lang = LocalizationService.instance.currentLanguageCode;
@@ -396,11 +437,14 @@ class NLRegisterStep1 extends StatelessWidget {
         if (names.isNotEmpty) _Pairs(children: names),
         if (email != null) ...[
           const SizedBox(height: 16),
-          NLDynamicField(cubit: cubit, field: email, lang: lang),
+          // Made again when the invitation fills it in.
+          KeyedSubtree(
+            key: ValueKey('email-${cubit.inviteEmail}'),
+            child: NLDynamicField(cubit: cubit, field: email, lang: lang),
+          ),
         ],
         // Invite code stays outside the schema.
-        const SizedBox(height: 16),
-        _invite(context),
+        ..._invite(context),
         for (final w in others) ...[const SizedBox(height: 16), w],
         if (password != null) ...[
           const SizedBox(height: 16),
@@ -495,6 +539,7 @@ class NLRegisterStep1 extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         NLTextField(
+          key: ValueKey('email-${cubit.inviteEmail}'),
           label: context.tr(AppStrings.email),
           required: true,
           initialValue: cubit.registerEmail.isEmpty
@@ -515,8 +560,7 @@ class NLRegisterStep1 extends StatelessWidget {
             (value == null || value.isEmpty) ? cubit.registerEmail : value,
           ),
         ),
-        const SizedBox(height: 16),
-        _invite(context),
+        ..._invite(context),
         const SizedBox(height: 16),
         _PasswordPair(
           cubit: cubit,

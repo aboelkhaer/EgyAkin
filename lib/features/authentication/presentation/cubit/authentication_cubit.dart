@@ -137,6 +137,9 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
   /// A colleague's invite (`/invite/dr-…`), sent as `doctor_token`.
   String? registerDoctorToken;
   bool inviteEmailLocked = false;
+
+  /// The address the invitation went to, once it is filled in for the person.
+  String inviteEmail = '';
   bool isMedicalStatistics = false;
 
   /// Nothing is chosen for the person: the form asks until one is picked.
@@ -169,13 +172,24 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
     refreshScreen();
   }
 
+  /// What was wrong with the invitation at the last sign-up, in the server's
+  /// words. The account is made all the same.
+  String? inviteRefusal;
+
+  /// The link's invitation can't be used any more: sign up without it.
+  void dropInviteToken() {
+    registerInviteToken = null;
+    refreshScreen();
+  }
+
   /// Prefill invite credentials from a deep link (`egyakin://invite/{token}`).
   void applyInviteToken(String token, {String? email}) {
     registerInviteToken = token.trim();
-    if (email != null && email.trim().isNotEmpty) {
+    // Filled in, not locked: the link also works for another address.
+    if (email != null && email.trim().isNotEmpty && registerEmail.isEmpty) {
       registerEmail = email.trim();
       registerValues['email'] = registerEmail;
-      inviteEmailLocked = true;
+      inviteEmail = registerEmail;
     }
     refreshScreen();
   }
@@ -381,7 +395,7 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
         );
         result.fold(
           (l) {
-            _applyRegisterFieldErrors(l.message);
+            _applyRegisterFieldErrors(l);
             emit(AuthenticationState.error(l.message));
           },
           (response) async {
@@ -395,6 +409,7 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
             }
 
             final invite = response.invite;
+            inviteRefusal = invite?.accepted == false ? invite?.message : null;
             if (invite?.accepted == true &&
                 invite?.consultationIds != null &&
                 invite!.consultationIds!.isNotEmpty) {
@@ -427,8 +442,14 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
     }
   }
 
-  void _applyRegisterFieldErrors(String message) {
+  void _applyRegisterFieldErrors(Failure failure) {
     registerFieldErrors.clear();
+    final errors = failure.data?['errors'];
+    final code = errors is Map ? errors['invite_code'] : null;
+    if (code != null) {
+      registerFieldErrors['invite_code'] =
+          code is List && code.isNotEmpty ? '${code.first}' : '$code';
+    }
     refreshScreen();
   }
   //! ---------------

@@ -222,6 +222,10 @@ class HomePatientCard extends StatelessWidget {
   final VoidCallback? onAddCommentTap;
   final VoidCallback? onDoctorTap;
 
+  /// In "My patients": the signed-in doctor's id. A case of another doctor is
+  /// there because it was shared, and says who shared it.
+  final String? myDoctorId;
+
   const HomePatientCard({
     super.key,
     required this.isDark,
@@ -230,6 +234,7 @@ class HomePatientCard extends StatelessWidget {
     this.onOutcomeTap,
     this.onAddCommentTap,
     this.onDoctorTap,
+    this.myDoctorId,
   });
 
   Future<void> _openDoctorProfile(BuildContext context) async {
@@ -300,6 +305,10 @@ class HomePatientCard extends StatelessWidget {
             : HomeLook.of(context).warning);
     final name = _patientName(patient);
     final doctorName = _doctorName(patient);
+    final isShared = myDoctorId != null &&
+        doctorName.isNotEmpty &&
+        patient.doctor?.id != null &&
+        patient.doctor!.id.toString() != myDoctorId;
     final canOpenDoctor = doctorName.isNotEmpty &&
         (onDoctorTap != null ||
             (patient.doctor?.id?.toString().isNotEmpty ?? false));
@@ -451,7 +460,9 @@ class HomePatientCard extends StatelessWidget {
                           child: Row(
                             children: [
                               Icon(
-                                Icons.medical_services_outlined,
+                                isShared
+                                    ? Icons.group_outlined
+                                    : Icons.medical_services_outlined,
                                 size: 14.sp,
                                 color: canOpenDoctor
                                     ? primary
@@ -460,7 +471,13 @@ class HomePatientCard extends StatelessWidget {
                               SizedBox(width: 4.w),
                               Flexible(
                                 child: Text(
-                                  doctorName.isEmpty ? '—' : doctorName,
+                                  isShared
+                                      ? context
+                                          .tr('Shared by {name}')
+                                          .replaceAll('{name}', doctorName)
+                                      : doctorName.isEmpty
+                                          ? '—'
+                                          : doctorName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(

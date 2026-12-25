@@ -54,4 +54,31 @@ void main() {
         tester.widget<Text>(find.text(text)).style?.color;
     expect(ink('24'), isNot(ink('was 62')));
   }, variant: desktopWidths);
+
+  testWidgets('in My patients a shared case says who shared it', (
+    tester,
+  ) async {
+    Future<void> pump(String? me) => pumpDesktop(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: HomePatientCard(
+            isDark: false,
+            myDoctorId: me,
+            patient: const PatientHomeDataModel(
+              id: 7,
+              name: 'Case',
+              doctor: DoctorModel(id: 9, firstName: 'Mona', lastName: 'Samir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await pump('5');
+    expect(find.text('Shared by Mona Samir'), findsOneWidget);
+    await pump('9');
+    expect(find.text('Mona Samir'), findsOneWidget);
+    await pump(null);
+    expect(find.text('Mona Samir'), findsOneWidget);
+  }, variant: desktopWidths);
 }

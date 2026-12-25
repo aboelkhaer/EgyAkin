@@ -13,6 +13,9 @@ class HomePatientsSection extends StatefulWidget {
   final int? allPatientsCount;
   final VoidCallback? onSeeAll;
   final VoidCallback? onAddPatient;
+
+  /// See [HomePatientCard.myDoctorId].
+  final String? myDoctorId;
   final void Function(
     PatientHomeDataModel patient, {
     required bool isAllDataOpen,
@@ -35,6 +38,7 @@ class HomePatientsSection extends StatefulWidget {
     this.allPatientsCount,
     this.onSeeAll,
     this.onAddPatient,
+    this.myDoctorId,
     this.onPatientTap,
     this.onOutcomeTap,
     this.onAddCommentTap,
@@ -102,6 +106,7 @@ class _HomePatientsSectionState extends State<HomePatientsSection> {
               child: HomePatientCard(
                 isDark: widget.isDark,
                 patient: patient,
+                myDoctorId: showMyOnly ? widget.myDoctorId : null,
                 onTap: widget.onPatientTap == null
                     ? null
                     : () => widget.onPatientTap!(

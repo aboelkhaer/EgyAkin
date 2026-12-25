@@ -1539,9 +1539,13 @@ class _ApiServices implements ApiServices {
 
   @override
   Future<GetConsultationSearchModelResponse> consultationDoctorSearch(
-      String searchContent) async {
+    String searchContent, {
+    String? aboutPatientId,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      if (aboutPatientId != null) r'about_patient_id': aboutPatientId,
+    };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<GetConsultationSearchModelResponse>(Options(

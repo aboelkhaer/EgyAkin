@@ -109,6 +109,34 @@ void main() {
     expect(submittedWithMissing, isTrue);
   }, variant: _widths);
 
+  testWidgets('a colleague on the team reviews, its doctor submits', (
+    tester,
+  ) async {
+    for (final report in [
+      _withIssues,
+      const CompletenessReport(percent: 100),
+    ]) {
+      await pumpDesktop(
+        tester,
+        ReviewScreen(
+          key: ValueKey(report.percent),
+          load: () async => report,
+          canSubmit: false,
+          onGoToField: (_, __) {},
+          onSubmit: ({required withMissing}) async => fail('not theirs'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('review-submit-anyway')), findsNothing);
+      expect(find.byKey(const ValueKey('review-final-submit')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('review-owner-submits')),
+        findsOneWidget,
+      );
+    }
+    expect(find.byKey(const ValueKey('review-go-to-field')), findsNothing);
+  }, variant: _widths);
+
   testWidgets('review lists the sections being submitted on the desktop only', (
     tester,
   ) async {

@@ -1,6 +1,8 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/send_consultation/presentation/widgets/doctor_row_action.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/invite_external_doctor_dialog.dart';
+import 'package:egy_akin/features/send_consultation/presentation/widgets/send_consultation_confirm_dialog.dart';
 
 /// A doctor row in [DesktopDoctorPicker].
 class DesktopDoctorPick {
@@ -10,6 +12,7 @@ class DesktopDoctorPick {
     this.isExistingMember = false,
     this.isCurrentUser = false,
     this.onChanged,
+    this.action,
   });
 
   final DoctorModelInConsultationModelResponse doctor;
@@ -21,6 +24,9 @@ class DesktopDoctorPick {
 
   /// Null when the row can't be picked.
   final ValueChanged<bool>? onChanged;
+
+  /// In place of the tick box, on a doctor who is already asked.
+  final DoctorRowAction? action;
 }
 
 String _nameOf(DoctorModelInConsultationModelResponse doctor) => doctorName(
@@ -191,6 +197,7 @@ class DesktopDoctorPicker extends StatelessWidget {
                   AppButton.secondary(
                     key: const ValueKey('picker-search'),
                     label: context.tr(AppStrings.search),
+                    icon: Icons.search_rounded,
                     onPressed: isSearching ? null : onSearch,
                   ),
                 ],
@@ -327,11 +334,13 @@ class DesktopDoctorPicker extends StatelessWidget {
                   ),
                 AppButton.secondary(
                   label: context.tr(AppStrings.cancel),
+                  icon: Icons.close_rounded,
                   onPressed: onCancel,
                 ),
                 AppButton(
                   key: const ValueKey('picker-submit'),
                   label: submitLabel,
+                  icon: Icons.person_add_alt_1_outlined,
                   isLoading: isSending,
                   onPressed: canSubmit ? onSubmit : null,
                 ),
@@ -363,9 +372,12 @@ class _DoctorRow extends StatelessWidget {
     final doctor = pick.doctor;
     final name = _nameOf(doctor);
     final onChanged = pick.onChanged;
-    final checked = pick.isChecked || pick.isExistingMember;
+    final checked = pick.isChecked;
+    final action = pick.action;
+    final canTick = action == null && !pick.isExistingMember;
     final image = doctor.image ?? '';
     final details = [
+      if (action?.note != null) action!.note!,
       doctor.specialty?.trim() ?? '',
       doctor.email?.trim() ?? '',
     ].where((text) => text.isNotEmpty).join(' · ');
@@ -386,7 +398,9 @@ class _DoctorRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (!viewOnly) ...[
+              if (!viewOnly && !canTick)
+                const SizedBox(width: 48)
+              else if (!viewOnly) ...[
                 Checkbox(
                   value: checked && !pick.isCurrentUser,
                   activeColor: t.primary,
@@ -430,6 +444,11 @@ class _DoctorRow extends StatelessWidget {
                             label: context.tr(AppStrings.verified),
                             tone: AppStatusTone.success,
                           ),
+                        if (doctor.isInvited == true)
+                          AppStatusPill(
+                            label: context.tr('Invited'),
+                            tone: AppStatusTone.info,
+                          ),
                         if (pick.isCurrentUser)
                           AppStatusPill(label: context.tr(AppStrings.you)),
                         if (pick.isExistingMember && !viewOnly)
@@ -449,6 +468,16 @@ class _DoctorRow extends StatelessWidget {
                   ],
                 ),
               ),
+              if (action?.onTap != null) ...[
+                const SizedBox(width: AppSpace.md),
+                AppButton.secondary(
+                  key: ValueKey('row-action-${doctor.id}'),
+                  label: action!.label,
+                  icon: action.icon,
+                  size: AppButtonSize.small,
+                  onPressed: action.onTap,
+                ),
+              ],
             ],
           ),
         ),
@@ -527,9 +556,9 @@ class _PickChip extends StatelessWidget {
   }
 }
 
-/// Last step before sending: how many doctors, an optional note for a
+/// Last step before sending: how many doctors, the question or a note for a
 /// consultation, and the confirm button.
-class DesktopSendConfirmDialog extends StatelessWidget {
+class DesktopSendConfirmDialog extends StatefulWidget {
   const DesktopSendConfirmDialog({
     super.key,
     required this.isConsultation,
@@ -537,33 +566,75 @@ class DesktopSendConfirmDialog extends StatelessWidget {
     required this.confirmLabel,
     required this.onNoteChanged,
     required this.onConfirm,
+    this.confirmIcon = Icons.send_rounded,
+    this.noteRequired = false,
+    this.initialNote = '',
+    this.hasEmailInvites = false,
   });
 
   final bool isConsultation;
   final int selectedCount;
   final String confirmLabel;
+  final IconData confirmIcon;
+
+  /// The confirm button waits for the text.
+  final bool noteRequired;
+
+  /// What was typed before the box was closed or the sending failed.
+  final String initialNote;
+  final bool hasEmailInvites;
   final ValueChanged<String> onNoteChanged;
   final VoidCallback onConfirm;
 
   @override
+  State<DesktopSendConfirmDialog> createState() =>
+      _DesktopSendConfirmDialogState();
+}
+
+class _DesktopSendConfirmDialogState extends State<DesktopSendConfirmDialog> {
+  late final _note = TextEditingController(text: widget.initialNote);
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final texts = consultationNoteTexts(
+      context,
+      noteRequired: widget.noteRequired,
+      hasEmailInvites: widget.hasEmailInvites,
+    );
+    final count = widget.selectedCount;
     return AppDialog(
-      title: context.tr(
-        isConsultation ? AppStrings.consultation : AppStrings.invitation,
-      ),
+      title: widget.isConsultation
+          ? texts.title
+          : context.tr(AppStrings.invitation),
       actions: [
         AppButton.secondary(
           label: context.tr(AppStrings.cancel),
+          icon: Icons.close_rounded,
           onPressed: () => Navigator.of(context).pop(),
         ),
-        AppButton(
-          key: const ValueKey('send-confirm'),
-          label: confirmLabel,
-          onPressed: () {
-            Navigator.of(context).pop();
-            onConfirm();
-          },
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _note,
+          builder: (context, value, _) => AppButton(
+            key: const ValueKey('send-confirm'),
+            label: widget.confirmLabel,
+            icon: widget.confirmIcon,
+            onPressed:
+                widget.isConsultation &&
+                    widget.noteRequired &&
+                    value.text.trim().isEmpty
+                ? null
+                : () {
+                    Navigator.of(context).pop();
+                    widget.onConfirm();
+                  },
+          ),
         ),
       ],
       child: Column(
@@ -571,7 +642,7 @@ class DesktopSendConfirmDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '$selectedCount ${context.tr(selectedCount == 1 ? AppStrings.doctorUnit : AppStrings.doctorsUnit)} ${context.tr(AppStrings.selectedLower)}',
+            '$count ${context.tr(count == 1 ? AppStrings.doctorUnit : AppStrings.doctorsUnit)} ${context.tr(AppStrings.selectedLower)}',
             style: AppText.table.copyWith(
               color: t.ink,
               fontWeight: FontWeight.w600,
@@ -579,18 +650,17 @@ class DesktopSendConfirmDialog extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.xs),
           Text(
-            context.tr(
-              isConsultation
-                  ? AppStrings.writeNoteForChosenDoctors
-                  : AppStrings.youAreDone,
-            ),
+            widget.isConsultation
+                ? texts.help
+                : context.tr(AppStrings.youAreDone),
             style: AppText.table.copyWith(color: t.muted),
           ),
-          if (isConsultation) ...[
+          if (widget.isConsultation) ...[
             const SizedBox(height: AppSpace.md),
             CustomTextFormField(
               key: const ValueKey('send-note'),
-              title: context.tr(AppStrings.addShortClinicalNoteOptional),
+              title: texts.hint,
+              textFormFieldController: _note,
               textInputType: TextInputType.multiline,
               minLines: 3,
               maxLines: 6,
@@ -598,7 +668,7 @@ class DesktopSendConfirmDialog extends StatelessWidget {
               inputFormatters: const [],
               autoFocus: true,
               validator: (_) => null,
-              onChanged: onNoteChanged,
+              onChanged: widget.onNoteChanged,
             ),
           ],
         ],

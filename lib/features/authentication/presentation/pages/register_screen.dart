@@ -3,8 +3,10 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/center_invite_notice.dart';
+import 'package:egy_akin/features/v4_invites/data/consultation_invite_api.dart';
 import 'package:egy_akin/features/v4_invites/data/doctor_invite_api.dart';
 import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
+import 'package:egy_akin/features/v4_invites/presentation/consultation_invite_notice.dart';
 import 'package:egy_akin/features/v4_invites/presentation/doctor_invite_notice.dart';
 
 import '../../../../exports.dart';
@@ -30,6 +32,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   /// Center invite token from `/tools/invite/{token}` (P2-F8).
   String? _centerToken;
+
+  /// A consultation's invitation from `/invite/{token}`.
+  String? _consultationToken;
 
   /// A colleague's invite from `/invite/dr-…`.
   String? _doctorToken;
@@ -73,8 +78,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _consumePendingInviteToken() async {
     final token = await DeepLinkHandler().getPendingInviteToken(clear: false);
     if (!mounted || token == null || token.isEmpty) return;
-    final cubit = context.read<AuthenticationCubit>();
-    cubit.applyInviteToken(token);
+    context.read<AuthenticationCubit>().applyInviteToken(token);
+    setState(() => _consultationToken = token);
+  }
+
+  void _consultationInviteEnded() {
+    context.read<AuthenticationCubit>().dropInviteToken();
+    unawaited(DeepLinkHandler().clearPendingInviteToken());
   }
 
   void _next() {
@@ -102,11 +112,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Navigator.of(
                   context,
                 ).pushReplacementNamed(AppRoutes.home, arguments: 0);
+                final refusal = AuthenticationCubit.get(context).inviteRefusal;
+                if (refusal != null) {
+                  customSnackBar(message: refusal, context: context);
+                }
               },
-              error: (message) => customSnackBar(
-                message: context.tr(message),
-                context: context,
-              ),
+              error: (message) {
+                // The invitation code is on the first step.
+                final cubit = AuthenticationCubit.get(context);
+                if (cubit.registerFieldErrors['invite_code'] != null) {
+                  setState(() => _step = 1);
+                  _step1Key.currentState?.validate();
+                }
+                customSnackBar(message: context.tr(message), context: context);
+              },
               orElse: () => null,
             );
           },
@@ -130,6 +149,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
+                  if (_consultationToken case final token?
+                      when sl.isRegistered<ConsultationInviteApi>())
+                    ConsultationInviteNotice(
+                      api: sl<ConsultationInviteApi>(),
+                      token: token,
+                      onOpen: (invitation) => context
+                          .read<AuthenticationCubit>()
+                          .applyInviteToken(token, email: invitation.email),
+                      onEnded: _consultationInviteEnded,
+                      onHaveAccount: () => Navigator.of(
+                        context,
+                      ).pushReplacementNamed(AppRoutes.signIn),
+                    ),
                   if (_doctorToken case final token?
                       when sl.isRegistered<DoctorInviteApi>())
                     DoctorInviteNotice(

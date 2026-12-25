@@ -43,6 +43,9 @@ _$DoctorModelInConsultationModelResponseImpl
           role: json['role'] as String?,
           status: json['status'] as String?,
           isVerified: json['isVerified'] as String?,
+          isInvited: json['is_invited'] as bool?,
+          openConsultationId: _parseId(json['open_consultation_id']),
+          askedAt: json['asked_at'] as String?,
         );
 
 Map<String, dynamic> _$$DoctorModelInConsultationModelResponseImplToJson(
@@ -63,4 +66,7 @@ Map<String, dynamic> _$$DoctorModelInConsultationModelResponseImplToJson(
       'role': instance.role,
       'status': instance.status,
       'isVerified': instance.isVerified,
+      'is_invited': instance.isInvited,
+      'open_consultation_id': instance.openConsultationId,
+      'asked_at': instance.askedAt,
     };

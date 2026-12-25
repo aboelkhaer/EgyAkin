@@ -119,6 +119,30 @@ void main() {
     expect(find.byKey(const ValueKey('send-note')), findsNothing);
   }, variant: desktopWidths);
 
+  testWidgets('consultation: a doctor already asked can not be ticked, and the '
+      'question is needed', (tester) async {
+    final cubit = await pump(tester, consultation: true);
+    search.result = [
+      _doctors.first,
+      _doctors.last.copyWith(openConsultationId: 31, askedAt: '2026-12-20'),
+    ];
+    await searchFor(tester, 'ahmed');
+    expect(find.textContaining('Asked on'), findsOneWidget);
+    expect(find.byKey(const ValueKey('row-action-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('row-action-1')), findsNothing);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    expect(cubit.doctorsChecked.single.id, 1);
+    await tester.tap(find.byKey(const ValueKey('picker-submit')));
+    await tester.pumpAndSettle();
+    AppButton send() =>
+        tester.widget<AppButton>(find.byKey(const ValueKey('send-confirm')));
+    expect(send().onPressed, isNull, reason: 'no question yet');
+    await tester.enterText(find.byKey(const ValueKey('send-note')), 'Dialyse?');
+    await tester.pump();
+    expect(send().onPressed, isNotNull);
+  }, variant: desktopWidths);
+
   testWidgets('consultation: an unknown email joins the invite list', (
     tester,
   ) async {

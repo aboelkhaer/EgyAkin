@@ -27,6 +27,9 @@ class RegisterInviteInfo with _$RegisterInviteInfo {
     bool? trusted,
     @JsonKey(name: 'syndicate_verified') bool? syndicateVerified,
     @JsonKey(name: 'consultation_ids') List<int>? consultationIds,
+
+    /// Why the invitation could not be used, when it was not [accepted].
+    String? message,
   }) = _RegisterInviteInfo;
 
   factory RegisterInviteInfo.fromJson(Map<String, dynamic> json) =>

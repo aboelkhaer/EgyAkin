@@ -331,6 +331,9 @@ mixin _$RegisterInviteInfo {
   @JsonKey(name: 'consultation_ids')
   List<int>? get consultationIds => throw _privateConstructorUsedError;
 
+  /// Why the invitation could not be used, when it was not [accepted].
+  String? get message => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $RegisterInviteInfoCopyWith<RegisterInviteInfo> get copyWith =>
@@ -347,7 +350,8 @@ abstract class $RegisterInviteInfoCopyWith<$Res> {
       {bool? accepted,
       bool? trusted,
       @JsonKey(name: 'syndicate_verified') bool? syndicateVerified,
-      @JsonKey(name: 'consultation_ids') List<int>? consultationIds});
+      @JsonKey(name: 'consultation_ids') List<int>? consultationIds,
+      String? message});
 }
 
 /// @nodoc
@@ -367,6 +371,7 @@ class _$RegisterInviteInfoCopyWithImpl<$Res, $Val extends RegisterInviteInfo>
     Object? trusted = freezed,
     Object? syndicateVerified = freezed,
     Object? consultationIds = freezed,
+    Object? message = freezed,
   }) {
     return _then(_value.copyWith(
       accepted: freezed == accepted
@@ -385,6 +390,10 @@ class _$RegisterInviteInfoCopyWithImpl<$Res, $Val extends RegisterInviteInfo>
           ? _value.consultationIds
           : consultationIds // ignore: cast_nullable_to_non_nullable
               as List<int>?,
+      message: freezed == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -401,7 +410,8 @@ abstract class _$$RegisterInviteInfoImplCopyWith<$Res>
       {bool? accepted,
       bool? trusted,
       @JsonKey(name: 'syndicate_verified') bool? syndicateVerified,
-      @JsonKey(name: 'consultation_ids') List<int>? consultationIds});
+      @JsonKey(name: 'consultation_ids') List<int>? consultationIds,
+      String? message});
 }
 
 /// @nodoc
@@ -419,6 +429,7 @@ class __$$RegisterInviteInfoImplCopyWithImpl<$Res>
     Object? trusted = freezed,
     Object? syndicateVerified = freezed,
     Object? consultationIds = freezed,
+    Object? message = freezed,
   }) {
     return _then(_$RegisterInviteInfoImpl(
       accepted: freezed == accepted
@@ -437,6 +448,10 @@ class __$$RegisterInviteInfoImplCopyWithImpl<$Res>
           ? _value._consultationIds
           : consultationIds // ignore: cast_nullable_to_non_nullable
               as List<int>?,
+      message: freezed == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -448,7 +463,8 @@ class _$RegisterInviteInfoImpl implements _RegisterInviteInfo {
       {this.accepted,
       this.trusted,
       @JsonKey(name: 'syndicate_verified') this.syndicateVerified,
-      @JsonKey(name: 'consultation_ids') final List<int>? consultationIds})
+      @JsonKey(name: 'consultation_ids') final List<int>? consultationIds,
+      this.message})
       : _consultationIds = consultationIds;
 
   factory _$RegisterInviteInfoImpl.fromJson(Map<String, dynamic> json) =>
@@ -472,9 +488,13 @@ class _$RegisterInviteInfoImpl implements _RegisterInviteInfo {
     return EqualUnmodifiableListView(value);
   }
 
+  /// Why the invitation could not be used, when it was not [accepted].
+  @override
+  final String? message;
+
   @override
   String toString() {
-    return 'RegisterInviteInfo(accepted: $accepted, trusted: $trusted, syndicateVerified: $syndicateVerified, consultationIds: $consultationIds)';
+    return 'RegisterInviteInfo(accepted: $accepted, trusted: $trusted, syndicateVerified: $syndicateVerified, consultationIds: $consultationIds, message: $message)';
   }
 
   @override
@@ -488,13 +508,19 @@ class _$RegisterInviteInfoImpl implements _RegisterInviteInfo {
             (identical(other.syndicateVerified, syndicateVerified) ||
                 other.syndicateVerified == syndicateVerified) &&
             const DeepCollectionEquality()
-                .equals(other._consultationIds, _consultationIds));
+                .equals(other._consultationIds, _consultationIds) &&
+            (identical(other.message, message) || other.message == message));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, accepted, trusted,
-      syndicateVerified, const DeepCollectionEquality().hash(_consultationIds));
+  int get hashCode => Object.hash(
+      runtimeType,
+      accepted,
+      trusted,
+      syndicateVerified,
+      const DeepCollectionEquality().hash(_consultationIds),
+      message);
 
   @JsonKey(ignore: true)
   @override
@@ -516,8 +542,8 @@ abstract class _RegisterInviteInfo implements RegisterInviteInfo {
       {final bool? accepted,
       final bool? trusted,
       @JsonKey(name: 'syndicate_verified') final bool? syndicateVerified,
-      @JsonKey(name: 'consultation_ids')
-      final List<int>? consultationIds}) = _$RegisterInviteInfoImpl;
+      @JsonKey(name: 'consultation_ids') final List<int>? consultationIds,
+      final String? message}) = _$RegisterInviteInfoImpl;
 
   factory _RegisterInviteInfo.fromJson(Map<String, dynamic> json) =
       _$RegisterInviteInfoImpl.fromJson;
@@ -532,6 +558,10 @@ abstract class _RegisterInviteInfo implements RegisterInviteInfo {
   @override
   @JsonKey(name: 'consultation_ids')
   List<int>? get consultationIds;
+  @override
+
+  /// Why the invitation could not be used, when it was not [accepted].
+  String? get message;
   @override
   @JsonKey(ignore: true)
   _$$RegisterInviteInfoImplCopyWith<_$RegisterInviteInfoImpl> get copyWith =>

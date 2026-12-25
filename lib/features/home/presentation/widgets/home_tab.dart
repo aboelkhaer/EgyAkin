@@ -579,6 +579,7 @@ class _HomeTabState extends State<HomeTab> {
                 SizedBox(height: 8.h),
                 HomePatientsSection(
                   isDark: isDarkMode,
+                  myDoctorId: currentDoctor.id?.toString(),
                   myPatients: homeData.data?.currentPatients ?? const [],
                   allPatients: homeData.data?.allPatients ?? const [],
                   myPatientsCount: _parseHomeInt(homeData.doctorPatientCount),

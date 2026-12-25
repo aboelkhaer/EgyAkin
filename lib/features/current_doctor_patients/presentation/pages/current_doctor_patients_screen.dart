@@ -285,6 +285,8 @@ class _CurrentDoctorPatientsScreenState
                             child: HomePatientCard(
                               isDark: isDark,
                               patient: patient,
+                              myDoctorId:
+                                  widget.currentDoctorModel.id?.toString(),
                               onOutcomeTap: () {
                                 navigatorKey.currentState?.pushNamed(
                                   AppRoutes.outcome,

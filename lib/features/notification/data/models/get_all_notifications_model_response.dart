@@ -53,6 +53,9 @@ class NotificationsModel with _$NotificationsModel {
     @JsonKey(name: 'created_at') String? createdAt,
     PatientNotificationModel? patient,
     @JsonKey(name: 'type_doctor') TypeDoctorForNotificationModel? typeDoctor,
+
+    /// The page a notice opens when its type does not tell it.
+    String? opens,
   }) = _NotificationsModel;
   factory NotificationsModel.fromJson(Map<String, dynamic> json) =>
       _$NotificationsModelFromJson(json);

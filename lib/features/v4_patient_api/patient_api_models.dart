@@ -182,6 +182,10 @@ class PatientCard {
     this.ownerName,
     this.center,
     this.isOnCareTeam = false,
+    this.isOwner = false,
+    this.canOpen = true,
+    this.hasDoctor = true,
+    this.hasAsked = false,
   });
 
   final String patientId;
@@ -192,6 +196,19 @@ class PatientCard {
   final String? ownerName;
   final Center? center;
   final bool isOnCareTeam;
+
+  /// The doctor's own case: [maskedName] is the full name then.
+  final bool isOwner;
+
+  /// False: the file is closed to the doctor, who can only ask for it. A
+  /// server that doesn't say leaves it to the file itself.
+  final bool canOpen;
+
+  /// False when the case's doctor left EGYAKIN or gave it up.
+  final bool hasDoctor;
+
+  /// The doctor asked for this case and still waits.
+  final bool hasAsked;
 
   static PatientCard? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -210,6 +227,10 @@ class PatientCard {
       ownerName: owner is Map ? _str(owner['name']) : null,
       center: Center.fromJson(raw['center']),
       isOnCareTeam: raw['is_on_care_team'] == true,
+      isOwner: raw['is_owner'] == true,
+      canOpen: raw['can_open'] != false,
+      hasDoctor: raw['has_doctor'] != false,
+      hasAsked: raw['has_asked'] == true,
     );
   }
 }

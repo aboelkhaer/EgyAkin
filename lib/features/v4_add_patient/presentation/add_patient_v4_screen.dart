@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../../v4_case_team/presentation/ask_for_case.dart';
 import '../../v4_centers/presentation/widgets/center_tiles.dart';
 import '../../v4_form/presentation/widgets/auto_filled_pill.dart';
 import '../../v4_form/presentation/widgets/id_number_field.dart';
@@ -237,12 +238,15 @@ class AddPatientV4Screen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               ExistingFileCard(card: card),
-              const SizedBox(height: 16),
-              NLPrimaryButton(
-                key: const ValueKey('duplicate-open'),
-                label: sheetContext.tr('View file'),
-                onPressed: () => Navigator.of(sheetContext).pop(true),
-              ),
+              if (card.canOpen) ...[
+                const SizedBox(height: 16),
+                NLPrimaryButton(
+                  key: const ValueKey('duplicate-open'),
+                  icon: Icons.folder_open_rounded,
+                  label: sheetContext.tr('View file'),
+                  onPressed: () => Navigator.of(sheetContext).pop(true),
+                ),
+              ],
             ],
           ),
         ),
@@ -570,7 +574,8 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// A file found by ID, without identity (lookup, 409, Find patient).
+/// A file found by ID, without identity (lookup, 409, Find patient). A file
+/// that is closed to the doctor has no "View file": they can ask for it.
 class ExistingFileCard extends StatelessWidget {
   const ExistingFileCard({super.key, required this.card, this.onOpen});
 
@@ -610,27 +615,47 @@ class ExistingFileCard extends StatelessWidget {
               ),
             ],
           ),
+          // Only the case's own doctor is sent the full name.
+          if (card.isOwner)
+            if (card.maskedName case final name?) ...[
+              const SizedBox(height: 4),
+              Text(name, style: type.label.copyWith(color: c.text)),
+            ],
           if (details.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(details, style: type.small.copyWith(color: c.text)),
           ],
-          if (card.ownerName != null || card.center != null) ...[
+          if (card.isOwner ||
+              card.ownerName != null ||
+              card.center != null) ...[
             const SizedBox(height: 4),
             Text(
               [
-                if (card.ownerName != null) card.ownerName!,
+                if (card.isOwner)
+                  context.tr('Your patient')
+                else if (card.ownerName != null)
+                  card.ownerName!,
                 if (card.center != null) card.center!.nameFor(lang),
               ].join(' · '),
               style: type.small.copyWith(color: c.muted),
             ),
           ],
-          if (onOpen != null) ...[
+          if (!card.canOpen) ...[
+            const SizedBox(height: 10),
+            AskForCase(
+              patientId: card.patientId,
+              hasDoctor: card.hasDoctor,
+              doctorName: card.ownerName,
+              asked: card.hasAsked,
+            ),
+          ] else if (onOpen != null) ...[
             const SizedBox(height: 10),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: IntrinsicWidth(
                 child: NLSecondaryButton(
                   key: const ValueKey('existing-open'),
+                  icon: Icons.folder_open_rounded,
                   label: context.tr('View file'),
                   height: NewLookMetrics.denseButtonHeight,
                   fontSize: 14,
@@ -735,7 +760,9 @@ class _IdentityStep extends StatelessWidget {
         gap(),
         NLNotice(
           key: const ValueKey('add-throttled'),
-          text: context.tr('Too many searches. Try again in a minute.'),
+          text:
+              s.lookupMessage ??
+              context.tr('Too many searches. Try again in a minute.'),
           kind: NLNoticeKind.warning,
           icon: Icons.hourglass_bottom_rounded,
         ),

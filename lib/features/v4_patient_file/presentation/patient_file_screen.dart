@@ -51,6 +51,7 @@ class PatientFileScreen extends StatefulWidget {
     this.onAskReopen,
     this.onAddStudy,
     this.onAddConsentPhoto,
+    this.team,
     this.initialTab,
     this.onTab,
     this.notice,
@@ -133,6 +134,9 @@ class PatientFileScreen extends StatefulWidget {
 
   /// Uploads the signed consent photo. Null hides the action.
   final ValueChanged<PatientOverview>? onAddConsentPhoto;
+
+  /// The doctors of the Care team card, with what may be done about them.
+  final Widget? Function(PatientOverview o)? team;
 
   /// Shown under the header on every tab, e.g. the data assistant banner.
   final Widget? notice;
@@ -313,9 +317,12 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
         wide,
         const _Skeleton(key: ValueKey('patient-file-skeleton')),
       ),
-      PatientFileFailed() => _waiting(
+      PatientFileFailed(:final refusal) => _waiting(
         wide,
-        _Problem(onRetry: () => context.read<PatientFileCubit>().load()),
+        _Problem(
+          refusal: refusal,
+          onRetry: () => context.read<PatientFileCubit>().load(),
+        ),
       ),
     },
   );
@@ -634,6 +641,7 @@ class _Overview extends StatelessWidget {
           onAddConsentPhoto: screen.onAddConsentPhoto == null || !o.canEdit
               ? null
               : () => screen.onAddConsentPhoto!(o),
+          team: screen.team?.call(o),
         ),
       ?screen.studies?.call(o),
     ];
@@ -707,7 +715,10 @@ class _Skeleton extends StatelessWidget {
 }
 
 class _Problem extends StatelessWidget {
-  const _Problem({required this.onRetry});
+  const _Problem({required this.onRetry, this.refusal});
+
+  /// See [PatientFileFailed.refusal].
+  final String? refusal;
 
   final VoidCallback onRetry;
 
@@ -721,17 +732,21 @@ class _Problem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             NLNotice(
-              text: context.tr("Couldn't load. Try again."),
+              text: refusal ?? context.tr("Couldn't load. Try again."),
               kind: NLNoticeKind.warning,
-              icon: Icons.warning_amber_rounded,
+              icon: refusal == null
+                  ? Icons.warning_amber_rounded
+                  : Icons.lock_outline_rounded,
             ),
-            const SizedBox(height: 12),
-            NLSecondaryButton(
-              key: const ValueKey('patient-file-retry'),
-              icon: Icons.refresh_rounded,
-              label: context.tr('Retry'),
-              onPressed: onRetry,
-            ),
+            if (refusal == null) ...[
+              const SizedBox(height: 12),
+              NLSecondaryButton(
+                key: const ValueKey('patient-file-retry'),
+                icon: Icons.refresh_rounded,
+                label: context.tr('Retry'),
+                onPressed: onRetry,
+              ),
+            ],
           ],
         ),
       ),

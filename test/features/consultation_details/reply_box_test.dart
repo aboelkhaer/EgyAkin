@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 class _Server implements ConsultationDetailsRepository {
   final replies = <(String, String?)>[];
   Completer<Either<Failure, AddConsultationReplyModelResponse>>? reply;
+  bool? canReply;
+  List<DoctorsConsultationDetailsModelResponse> doctors = const [];
   Either<Failure, LockOrUnlockConsultationModelResponse> lock = const Right(
     LockOrUnlockConsultationModelResponse(),
   );
@@ -22,7 +24,8 @@ class _Server implements ConsultationDetailsRepository {
       consultMessage: 'Is it time to start dialysis?',
       isOpen: true,
       createdAt: DateTime.now().toIso8601String(),
-      consultationDoctors: const [],
+      consultationDoctors: doctors,
+      canReply: canReply,
     ),
   );
 
@@ -104,6 +107,59 @@ void main() {
     await cubit.lockOrUnlockConsultation('5', true);
     expect(locked(), isTrue);
   });
+
+  for (final width in [390.0, 1440.0]) {
+    testWidgets('$width: a removed doctor keeps their words; one who may not '
+        'answer has no box', (tester) async {
+      server
+        ..canReply = false
+        ..doctors = const [
+          DoctorsConsultationDetailsModelResponse(
+            id: '1',
+            doctorId: '3',
+            doctorFirstName: 'Mona',
+            doctorLastName: 'Samir',
+            reply: 'Start dialysis today',
+            isRemoved: true,
+          ),
+        ];
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        DesktopShellScope(
+          active: width >= 900,
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+              BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+              BlocProvider<ConsultationDetailsCubit>.value(value: cubit),
+            ],
+            child: ScreenUtilInit(
+              designSize: responsiveDesignSize(Size(width, 900)),
+              builder: (_, __) => const MaterialApp(
+                home: Scaffold(
+                  body: ConsultationDetailsScreen(
+                    currentDoctorModel: DoctorModel(id: 8),
+                    homeDataModel: HomeModelResponse(verified: true),
+                    isReceivedConsultation: true,
+                    consultationId: '5',
+                    patientName: 'Ahmed Samir',
+                    isOpen: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('Start dialysis today'), findsOneWidget);
+      expect(find.text('No longer in the consultation'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('phone: the text stays in the box until the reply is sent', (
     tester,

@@ -31,7 +31,14 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
   final List<DoctorModelInConsultationModelResponse> doctorsChecked = [];
   /// Email invites staged while creating a consultation (no id yet).
   final List<PendingExternalInvite> pendingExternalInvites = [];
+
+  /// The question or note typed for the doctors. It stays until it is sent, so
+  /// closing the box or a failed send never loses it.
   String consultMessage = '';
+
+  /// The consultation that [sendConsultation] just made, for the screen to
+  /// open.
+  String? createdConsultationId;
   ScrollController horizontalScrollController = ScrollController();
   bool isDoctorChecked(DoctorModelInConsultationModelResponse doctor) {
     return doctorsChecked.any((d) => d.id == doctor.id);
@@ -105,8 +112,9 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
   }
 
   /// [groupId] is passed while inviting into a group; leave it null for
-  /// consultation search.
-  getConsultationSearch({String? groupId}) async {
+  /// consultation search. [aboutPatientId] marks the doctors who already have
+  /// an open consultation about that patient.
+  getConsultationSearch({String? groupId, String? aboutPatientId}) async {
     if (searchController.text.trim().isNotEmpty) {
       emit(state.maybeMap(
         orElse: () => state,
@@ -128,6 +136,7 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
         GetConsultationSearchUsecaseInput(
           searchContent: searchController.text,
           groupId: groupId,
+          aboutPatientId: aboutPatientId,
         ),
       );
       // searchController.clear();
@@ -171,6 +180,8 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
   }
 
   sendConsultation(String patientId) async {
+    final question = consultMessage;
+    createdConsultationId = null;
     List<String> doctorsIDS =
         doctorsChecked.map((doctor) => doctor.id.toString()).toList();
     final stagedInvites = List<PendingExternalInvite>.from(
@@ -228,6 +239,7 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
             : AppStrings.invitationSentSuccessfully;
 
         final consultationId = r.resolvedConsultationId;
+        createdConsultationId = consultationId;
         if (stagedInvites.isNotEmpty) {
           if (consultationId == null || consultationId.isEmpty) {
             successMessage = AppStrings.emailInvitesCouldNotAutoSend;
@@ -235,6 +247,7 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
             final failed = await _flushPendingExternalInvites(
               consultationId: consultationId,
               invites: stagedInvites,
+              note: question,
             );
             if (failed.isNotEmpty) {
               successMessage = _notInvitedMessage(
@@ -282,11 +295,14 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
         );
   }
 
-  /// Returns the invites that did not reach their doctor.
+  /// Returns the invites that did not reach their doctor. [note] goes in each
+  /// e-mail; [noteIsIn] when the consultation has it already.
   Future<List<({PendingExternalInvite invite, Failure failure})>>
       _flushPendingExternalInvites({
     required String consultationId,
     required List<PendingExternalInvite> invites,
+    required String note,
+    bool noteIsIn = true,
   }) async {
     final failed = <({PendingExternalInvite invite, Failure failure})>[];
     for (final invite in invites) {
@@ -294,7 +310,7 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
         InviteExternalConsultationUsecaseInput(
           consultationId: consultationId,
           email: invite.email,
-          inviteMessage: invite.inviteMessage,
+          inviteMessage: invite.inviteMessage ?? note,
         ),
       );
 
@@ -302,22 +318,23 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
         (l) async {
           final existingUserId = _existingUserIdFromFailure(l);
           if (l.code == 409 && existingUserId != null) {
+            // The others already have the question or the note.
             final added = await _addDoctorsForConsultationUsecase.execute(
               AddDoctorsForConsultationUsecaseInput(
                 consultationId: consultationId,
-                message: consultMessage,
+                message: noteIsIn ? '' : note,
                 doctorsIDS: [existingUserId.toString()],
               ),
             );
             added.fold(
               (l) => failed.add((invite: invite, failure: l)),
-              (_) {},
+              (_) => noteIsIn = true,
             );
             return;
           }
           failed.add((invite: invite, failure: l));
         },
-        (_) async {},
+        (_) async => noteIsIn = true,
       );
     }
     return failed;
@@ -519,6 +536,7 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
 
   addDoctorsForConsultation(
       String consultationId, List<String> doctorsIDS) async {
+    final note = consultMessage;
     final stagedInvites = List<PendingExternalInvite>.from(
       pendingExternalInvites,
     );
@@ -579,9 +597,12 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
     final failed = await _flushPendingExternalInvites(
       consultationId: consultationId,
       invites: stagedInvites,
+      note: note,
+      noteIsIn: doctorsIDS.isNotEmpty,
     );
-    // Still in the list, so the doctor can send them again.
+    // Still in the list with the note, so the doctor can send them again.
     pendingExternalInvites.addAll(failed.map((f) => f.invite));
+    if (failed.isNotEmpty) consultMessage = note;
 
     // Refresh the members list to show the updated consultation members
     await getMembersForConsultation(consultationId);

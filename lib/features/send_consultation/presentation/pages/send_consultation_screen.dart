@@ -1,10 +1,12 @@
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/send_consultation/data/models/get_members_for_consultation_model_response.dart';
 import 'package:egy_akin/features/send_consultation/presentation/cubit/send_consultation_state.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/consultation_doctor_card.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/desktop/desktop_doctor_picker.dart';
+import 'package:egy_akin/features/send_consultation/presentation/widgets/doctor_row_action.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/selected_doctors_strip.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/invite_external_doctor_dialog.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/send_consultation_bottom_cta.dart';
@@ -65,6 +67,13 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
 
   bool get _isOwner =>
       widget.ownerOfConsultationId == widget.currentDoctorModel.id.toString();
+
+  /// Marks doctors who are already asked about this patient; the server says
+  /// so to the case's doctor only.
+  String? get _aboutPatientId =>
+      widget.isSendConsultation && widget.patientId.trim().isNotEmpty
+      ? widget.patientId
+      : null;
 
   /// First-time create, or owner adding doctors to an existing consultation.
   bool get _showInviteByEmail =>
@@ -138,24 +147,6 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
     return context.tr(AppStrings.readyToInvite);
   }
 
-  List<DoctorModelInConsultationModelResponse> _mergedSelected(
-    SendConsultationCubit cubit,
-    GetMembersForConsultationModelResponse? membersForConsultation,
-  ) {
-    final allDoctors = <DoctorModelInConsultationModelResponse>[
-      ...cubit.doctorsChecked,
-    ];
-
-    if (widget.isForAddNewDoctors && membersForConsultation?.data != null) {
-      for (final member in membersForConsultation!.data!) {
-                                if (!allDoctors.any((d) => d.id == member.id)) {
-                                  allDoctors.add(member);
-                                }
-                              }
-    }
-    return allDoctors;
-  }
-
   bool _isExistingMember(
     DoctorModelInConsultationModelResponse doctor,
     GetMembersForConsultationModelResponse? membersForConsultation,
@@ -192,17 +183,11 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
       return;
     }
 
-    final existing = _isExistingMember(doctor, membersForConsultation);
+    // Already asked: taking them off is its own button, with a question.
+    if (_isExistingMember(doctor, membersForConsultation)) return;
 
     if (value) {
-      if (!existing && !cubit.isDoctorChecked(doctor)) {
-        cubit.doctorsChecked.add(doctor);
-      }
-    } else if (existing) {
-      cubit.removeMemberFromConsultation(
-        widget.consultationId,
-        doctor.id.toString(),
-      );
+      if (!cubit.isDoctorChecked(doctor)) cubit.doctorsChecked.add(doctor);
     } else {
       cubit.doctorsChecked.removeWhere((d) => d.id == doctor.id);
     }
@@ -214,17 +199,101 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
   void _onRemoveFromStrip({
     required SendConsultationCubit cubit,
     required DoctorModelInConsultationModelResponse doctor,
-    required GetMembersForConsultationModelResponse? membersForConsultation,
   }) {
-    if (_isExistingMember(doctor, membersForConsultation)) {
-                                                            cubit.removeMemberFromConsultation(
-        widget.consultationId,
-        doctor.id.toString(),
-      );
-                                                          } else {
-      cubit.doctorsChecked.removeWhere((d) => d.id == doctor.id);
-      cubit.updateScreen();
+    cubit.doctorsChecked.removeWhere((d) => d.id == doctor.id);
+    cubit.updateScreen();
+  }
+
+  Future<void> _removeMember(
+    SendConsultationCubit cubit,
+    DoctorModelInConsultationModelResponse doctor,
+  ) async {
+    final name = doctorName(
+      firstName: doctor.firstName,
+      lastName: doctor.lastName,
+      role: doctor.isSyndicateCardRequired.toString(),
+    );
+    final sure = await askNLQuestion(
+      context,
+      title: context
+          .tr('Remove {name} from the consultation?')
+          .replaceAll('{name}', name),
+      message: context.tr(
+        'They cannot open or answer it any more. What they already wrote stays, with their name.',
+      ),
+      yes: context.tr('Remove from the consultation'),
+      yesIcon: Icons.person_remove_outlined,
+      no: context.tr(AppStrings.cancel),
+      destructive: true,
+    );
+    if (!sure || cubit.isClosed) return;
+    cubit.removeMemberFromConsultation(
+      widget.consultationId,
+      doctor.id.toString(),
+    );
+  }
+
+  /// What a row offers in place of a tick: take a doctor off the
+  /// consultation, or open the one that already asks them.
+  DoctorRowAction? _rowAction({
+    required SendConsultationCubit cubit,
+    required DoctorModelInConsultationModelResponse doctor,
+    required bool isExistingMember,
+  }) {
+    if (doctor.id.toString() == widget.currentDoctorModel.id.toString()) {
+      return null;
     }
+    if (isExistingMember) {
+      return DoctorRowAction(
+        label: context.tr(AppStrings.remove),
+        icon: Icons.person_remove_outlined,
+        onTap: _isOwner ? () => _removeMember(cubit, doctor) : null,
+      );
+    }
+    final open = doctor.openConsultationId;
+    if (open == null || open.toString() == widget.consultationId) return null;
+    return DoctorRowAction(
+      note: _askedText(doctor.askedAt),
+      label: context.tr('Open the consultation'),
+      icon: Icons.forum_outlined,
+      onTap: () => _openConsultation(open.toString()),
+    );
+  }
+
+  String _askedText(String? askedAt) {
+    final date = DateTime.tryParse(askedAt ?? '')?.toLocal();
+    if (date == null) return context.tr('Already asked about this patient');
+    return context
+        .tr('Asked on {date}')
+        .replaceAll('{date}', MaterialLocalizations.of(context).formatShortDate(date));
+  }
+
+  void _openConsultation(String id, {bool replace = false}) {
+    final arguments = AppRoutesArgs.consultationDetailsRouteArgs(
+      homeDataModel: widget.homeDataModel,
+      currentDoctorModel: widget.currentDoctorModel,
+      isReceivedConsultation: false,
+      consultationId: id,
+      patientName: '',
+      isOpen: true,
+    );
+    final navigator = navigatorKey.currentState;
+    if (replace) {
+      navigator?.pushReplacementNamed(
+        AppRoutes.consultationDetails,
+        arguments: arguments,
+      );
+    } else {
+      navigator?.pushNamed(AppRoutes.consultationDetails, arguments: arguments);
+    }
+  }
+
+  /// The question is on its way: show the consultation it made.
+  void _openCreated(SendConsultationCubit cubit) {
+    final id = cubit.createdConsultationId;
+    if (id == null || id.isEmpty || widget.isForAddNewDoctors) return;
+    cubit.createdConsultationId = null;
+    _openConsultation(id, replace: true);
   }
 
   void _showSendDialog(BuildContext context, SendConsultationCubit cubit) {
@@ -244,6 +313,12 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
       isDark: isDark,
       isConsultation: widget.isSendConsultation,
       selectedCount: cubit.totalInviteCount,
+      noteRequired: !widget.isForAddNewDoctors,
+      initialNote: cubit.consultMessage,
+      hasEmailInvites: cubit.pendingExternalInvites.isNotEmpty,
+      confirmIcon: widget.isForAddNewDoctors
+          ? Icons.person_add_alt_1_outlined
+          : Icons.send_rounded,
       confirmLabel: widget.isSendConsultation
           ? (widget.isForAddNewDoctors
               ? context.tr(AppStrings.add)
@@ -278,12 +353,18 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
   }) {
     final isSelf =
         doctor.id.toString() == widget.currentDoctorModel.id.toString();
+    final action = _rowAction(
+      cubit: cubit,
+      doctor: doctor,
+      isExistingMember: isExistingMember,
+    );
     return DesktopDoctorPick(
       doctor: doctor,
       isChecked: cubit.isDoctorChecked(doctor),
       isExistingMember: isExistingMember,
       isCurrentUser: isSelf,
-      onChanged: isSelf || !canPick
+      action: action,
+      onChanged: isSelf || !canPick || action != null
           ? null
           : (value) => _onToggleDoctor(
                 cubit: cubit,
@@ -320,6 +401,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
             if (message.isNotEmpty) {
               customSnackBar(context: context, message: context.tr(message));
             }
+            _openCreated(cubit);
           },
           builder: (context, state) => state.maybeWhen(
             orElse: () => const Center(child: CircularProgressIndicator()),
@@ -373,7 +455,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
             doctor: doctor,
             membersForConsultation: members,
             isExistingMember: true,
-            canPick: _isOwner,
+            canPick: false,
           ),
       ];
     } else if (isSearched) {
@@ -404,6 +486,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
       search: cubit.searchController,
       onSearch: () => cubit.getConsultationSearch(
         groupId: widget.isSendConsultation ? null : widget.groupId,
+        aboutPatientId: _aboutPatientId,
       ),
       onClearSearch: () {
         cubit.searchController.clear();
@@ -420,21 +503,12 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
         cubit: cubit,
         email: query,
       ),
-      selected: _mergedSelected(cubit, members),
+      selected: cubit.doctorsChecked,
       emailInvites: _showInviteByEmail
           ? cubit.pendingExternalInvites
           : const <PendingExternalInvite>[],
-      canRemove: (doctor) {
-        if (doctor.id.toString() == widget.currentDoctorModel.id.toString()) {
-          return false;
-        }
-        return !_isExistingMember(doctor, members) || _isOwner;
-      },
-      onRemove: (doctor) => _onRemoveFromStrip(
-        cubit: cubit,
-        doctor: doctor,
-        membersForConsultation: members,
-      ),
+      canRemove: (_) => true,
+      onRemove: (doctor) => _onRemoveFromStrip(cubit: cubit, doctor: doctor),
       onRemoveEmail: cubit.removePendingExternalInvite,
       onOpenDoctor: _openDoctorProfile,
       canSubmit: cubit.doctorsChecked.isNotEmpty ||
@@ -481,6 +555,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
                   if (message.isNotEmpty) {
                         customSnackBar(context: context, message: context.tr(message));
                       }
+                      _openCreated(cubit);
                     },
                   );
                 },
@@ -529,11 +604,6 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
                           );
                         }
 
-                        final merged = _mergedSelected(
-                          cubit,
-                          membersForConsultation,
-                        );
-
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -549,6 +619,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
                                     groupId: widget.isSendConsultation
                                         ? null
                                         : widget.groupId,
+                                    aboutPatientId: _aboutPatientId,
                                   ),
                                   onClear: () {
                                     cubit.searchController.clear();
@@ -561,30 +632,16 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
                                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                                 child: SelectedDoctorsStrip(
                                   isDark: isDark,
-                                  doctors: merged,
+                                  doctors: cubit.doctorsChecked,
                                   emailInvites: _showInviteByEmail
                                       ? cubit.pendingExternalInvites
                                       : const [],
                                   scrollController:
                                       cubit.horizontalScrollController,
-                                  canRemove: (doctor) {
-                                    if (doctor.id.toString() ==
-                                        widget.currentDoctorModel.id
-                                            .toString()) {
-                                      return false;
-                                    }
-                                    if (_isInviteeViewOnly) return false;
-                                    if (_isExistingMember(
-                                        doctor, membersForConsultation)) {
-                                      return _isOwner;
-                                    }
-                                    return true;
-                                  },
+                                  canRemove: (_) => true,
                                   onRemove: (doctor) => _onRemoveFromStrip(
                                     cubit: cubit,
                                     doctor: doctor,
-                                    membersForConsultation:
-                                        membersForConsultation,
                                   ),
                                   onRemoveEmail:
                                       cubit.removePendingExternalInvite,
@@ -675,16 +732,13 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
             isSelected: cubit.isDoctorChecked(doctor),
             isExistingMember: true,
             isCurrentUser: isSelf,
-            selectionEnabled: _isOwner && !isSelf,
+            selectionEnabled: false,
+            action: _rowAction(
+              cubit: cubit,
+              doctor: doctor,
+              isExistingMember: true,
+            ),
             onOpenProfile: () => _openDoctorProfile(doctor),
-            onSelectionChanged: (_isOwner && !isSelf)
-                ? (value) => _onToggleDoctor(
-                      cubit: cubit,
-                      doctor: doctor,
-                      value: value,
-                      membersForConsultation: membersForConsultation,
-                    )
-                : null,
           );
         },
       );
@@ -723,6 +777,11 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
           final isSelf =
               doctor.id.toString() == widget.currentDoctorModel.id.toString();
           final existing = _isExistingMember(doctor, membersForConsultation);
+          final action = _rowAction(
+            cubit: cubit,
+            doctor: doctor,
+            isExistingMember: existing,
+          );
 
           return ConsultationDoctorCard(
             isDark: isDark,
@@ -730,9 +789,10 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
             isSelected: cubit.isDoctorChecked(doctor),
             isExistingMember: existing,
             isCurrentUser: isSelf,
-            selectionEnabled: !isSelf,
+            selectionEnabled: !isSelf && action == null,
+            action: action,
             onOpenProfile: () => _openDoctorProfile(doctor),
-            onSelectionChanged: isSelf
+            onSelectionChanged: isSelf || action != null
                 ? null
                 : (value) => _onToggleDoctor(
                       cubit: cubit,
