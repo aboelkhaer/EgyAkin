@@ -74,6 +74,8 @@ class ChatOutbox {
 
   static int lettersOf(String text) => text.runes.length;
 
+  static const _signedOut = 'signed_out';
+
   /// Waits between tries while the messages cannot leave the device.
   static const _waits = [2, 5, 15, 30, 60];
 
@@ -199,6 +201,9 @@ class ChatOutbox {
       cancelToken: token,
     );
 
+    // The session ended, the doctor cancelled nothing: a copy the server got
+    // stays, and a kept message goes again under the same id.
+    if (token.cancelError?.error == _signedOut) return;
     if (token.isCancelled) {
       _emit(
         ChatSendEvent(
@@ -316,7 +321,7 @@ class ChatOutbox {
   /// The session is over: what was on its way stops here.
   void stop() {
     for (final token in _tokens.values.toList()) {
-      token.cancel('signed_out');
+      token.cancel(_signedOut);
     }
     _unnamed.clear();
     _tries = 0;

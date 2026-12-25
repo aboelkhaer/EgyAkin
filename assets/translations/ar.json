@@ -2934,5 +2934,8 @@
   "Not sent": "لم تُرسل",
   "Write it again": "اكتبها من جديد",
   "The pictures or files of this message were not kept on this device. Choose them again.": "صور هذه الرسالة أو ملفاتها لم تُحفظ على هذا الجهاز. اخترها مرة أخرى.",
-  "Keep this page open until it is sent. Pictures and files are lost if it is closed or refreshed.": "اترك هذه الصفحة مفتوحة حتى تُرسل الرسالة. الصور والملفات تضيع إذا أُغلقت الصفحة أو أُعيد تحميلها."
+  "Keep this page open until it is sent. Pictures and files are lost if it is closed or refreshed.": "اترك هذه الصفحة مفتوحة حتى تُرسل الرسالة. الصور والملفات تضيع إذا أُغلقت الصفحة أو أُعيد تحميلها.",
+  "Remove this message?": "حذف هذه الرسالة؟",
+  "It was not sent. Its words go back to where you write; its pictures and files do not.": "لم تُرسل هذه الرسالة. يعود نصها إلى خانة الكتابة، أما صورها وملفاتها فلا تعود.",
+  "It was not sent, and its pictures and files are not kept.": "لم تُرسل هذه الرسالة، ولن تُحفظ صورها وملفاتها."
 }

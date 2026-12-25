@@ -12,6 +12,7 @@ import 'package:egy_akin/features/chat_room/presentation/models/chat_message_ite
 import 'package:egy_akin/features/chat_room/presentation/models/chat_pending_send_store.dart';
 import 'package:egy_akin/features/chat_room/presentation/pages/chat_room_screen.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_input_bar.dart';
+import 'package:egy_akin/features/chat_room/presentation/widgets/chat_message_list.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_reply_banner.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/desktop/desktop_inbox_list.dart';
@@ -223,6 +224,19 @@ void main() {
     }
     expect(cubit.editingMessage, isNull);
     expect(server.edited, hasLength(1));
+    expect(text(tester), 'Half');
+    await close(tester);
+  }, variant: desktopWidths);
+
+  testWidgets('a swipe to answer during an edit ends the edit', (tester) async {
+    await open(tester);
+    await tester.enterText(box, 'Half');
+    await edit(tester);
+    final list = tester.widget<ChatMessageList>(find.byType(ChatMessageList));
+    list.onSwipeToReply!(list.messages.single);
+    await tester.pump(const Duration(seconds: 1));
+    expect(cubit.editingMessage, isNull);
+    expect(cubit.replyToMessage, isNotNull);
     expect(text(tester), 'Half');
     await close(tester);
   }, variant: desktopWidths);

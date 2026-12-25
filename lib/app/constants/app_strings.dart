@@ -988,6 +988,11 @@ class AppStrings {
   static const String chatWriteAgain = 'Write it again';
   static const String chatFilesNotKept =
       'The pictures or files of this message were not kept on this device. Choose them again.';
+  static const String chatRemoveUnsentTitle = 'Remove this message?';
+  static const String chatRemoveUnsentWords =
+      'It was not sent. Its words go back to where you write; its pictures and files do not.';
+  static const String chatRemoveUnsentFiles =
+      'It was not sent, and its pictures and files are not kept.';
   static const String chatKeepPageOpen =
       'Keep this page open until it is sent. Pictures and files are lost if it is closed or refreshed.';
   static const String deleteMessageQuestion = 'Delete this message?';

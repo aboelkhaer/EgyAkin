@@ -335,6 +335,27 @@ void main() {
       expect(ChatDrafts.instance.of(_private, 3)!.text, 'Half');
     });
 
+    test('a session that ends while a message is on its way deletes nothing, '
+        'and the message goes again under the same id', () async {
+      network.online = true;
+      server.hold = Completer<void>();
+      write('Hi');
+      await settle();
+      final sending = outbox.flush();
+      await settle();
+      expect(server.sent, hasLength(1));
+      await clearChatSessionOnSignOut(); // No outbox is registered here.
+      outbox.stop();
+      server.hold!.complete();
+      await sending;
+      await settle();
+      expect(server.deleted, isEmpty);
+
+      await queue.ensureLoaded();
+      await outbox.flush();
+      expect(server.sent.map((m) => m.id), ['local_Hi', 'local_Hi']);
+    });
+
     test('another doctor never sees or sends them', () async {
       write('Hi');
       ChatDrafts.instance.keep(_private, 3, const ChatDraft('Half'));

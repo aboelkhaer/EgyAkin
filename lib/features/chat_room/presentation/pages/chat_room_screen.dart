@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
 import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
@@ -280,15 +281,34 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     if (before != null) _writeInBox(before);
   }
 
+  void _startReply(ChatMessageItem message) {
+    if (_isEditing) _endEditing();
+    _chatCubit!.setReplyTo(message);
+  }
+
   /// "Resend" under a message that was not sent. One that would be refused
   /// again gives its words back to the box instead.
-  void _onNotSentTap(ChatMessageItem message) {
+  Future<void> _onNotSentTap(ChatMessageItem message) async {
     final tempId = message.clientTempId;
     if (tempId == null) return;
     final cubit = context.read<ChatRoomCubit>();
     if (message.canResend) {
       unawaited(cubit.resendMessage(tempId));
       return;
+    }
+    // Its words come back to the box; what is attached does not.
+    if (message.attachments.any((a) => a.isLocal) && !message.filesLost) {
+      final hasWords = message.text.trim().isNotEmpty;
+      final sure = await askToDelete(
+        context,
+        title: context.tr(AppStrings.chatRemoveUnsentTitle),
+        message: context.tr(
+          hasWords
+              ? AppStrings.chatRemoveUnsentWords
+              : AppStrings.chatRemoveUnsentFiles,
+        ),
+      );
+      if (!sure || !mounted) return;
     }
     if (_isEditing) _endEditing();
     final words = cubit.takeBackUnsent(tempId);
@@ -1292,8 +1312,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         return;
       case ChatMessageAction.reply:
         if (widget.usesApi) {
-          if (_isEditing) _endEditing();
-          context.read<ChatRoomCubit>().setReplyTo(message);
+          _startReply(message);
         }
         _restoreKeyboardAfterOverlay = false;
         _dismissMessageOverlay(restoreKeyboard: false);
@@ -2094,11 +2113,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                       _onFlashFinished,
                                                   onSwipeToReply: widget.usesApi
                                                       ? (message) {
-                                                          context
-                                                              .read<
-                                                                  ChatRoomCubit>()
-                                                              .setReplyTo(
-                                                                  message);
+                                                          _startReply(message);
                                                           _messageFocusNode
                                                               .requestFocus();
                                                         }
