@@ -41,6 +41,10 @@ class WeekPollView extends StatefulWidget {
   /// This doctor can't see the case, so can't vote on it.
   final bool locked;
 
+  /// With fewer votes than this one vote moves the percentages too much, so
+  /// only the number of voters shows (MEDICAL-DECISIONS, D8).
+  static const int votesForPercentages = 5;
+
   @override
   State<WeekPollView> createState() => _WeekPollViewState();
 }
@@ -128,7 +132,9 @@ class _WeekPollViewState extends State<WeekPollView> {
                 key: ValueKey('week-option-${option.id}'),
                 text: option.text,
                 isMine: option.isMine,
-                share: counts && total > 0 ? option.votes / total : null,
+                share: counts && total >= WeekPollView.votesForPercentages
+                    ? option.votes / total
+                    : null,
                 right: answer != null && answer.optionId == option.id,
                 onTap:
                     _open &&
@@ -137,6 +143,18 @@ class _WeekPollViewState extends State<WeekPollView> {
                         !WeekVotes.isSending(widget.doctorId, poll)
                     ? () => unawaited(_vote(option, options))
                     : null,
+              ),
+            ),
+          if (counts || total > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                (total == 1
+                        ? context.tr('1 vote so far')
+                        : context.tr('{count} votes so far'))
+                    .replaceAll('{count}', '$total'),
+                key: const ValueKey('week-voters'),
+                style: context.nlType.small.copyWith(color: c.muted),
               ),
             ),
           if (_problem case final problem?)

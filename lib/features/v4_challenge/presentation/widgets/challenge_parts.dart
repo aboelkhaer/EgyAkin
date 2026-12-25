@@ -128,3 +128,15 @@ class ChallengeOption extends StatelessWidget {
     );
   }
 }
+
+/// Medical questions stay in English; Arabic pages say so once.
+class QuestionsInEnglish extends StatelessWidget {
+  const QuestionsInEnglish({super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+    context.tr('The questions are in English'),
+    key: const ValueKey('questions-in-english'),
+    style: context.nlType.small.copyWith(color: context.nl.muted),
+  );
+}

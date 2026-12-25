@@ -5,6 +5,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 
+import '../../../v4_account/presentation/points_guide_sheet.dart';
 import '../../../v4_doctor_profile/data/doctor_profile_api.dart';
 import '../../../v4_doctor_profile/presentation/widgets/profile_parts.dart';
 import '../../../v4_patient_api/patient_api_exception.dart';
@@ -246,7 +247,7 @@ class _ChallengePageState extends State<ChallengePage> {
             ),
             const SizedBox(height: 4),
             Text(
-              context.tr('The next one will show on your home page.'),
+              context.tr('The next one will show here and in Community.'),
               textAlign: TextAlign.center,
               style: type.small.copyWith(color: c.muted),
             ),
@@ -328,6 +329,7 @@ class _ChallengePageState extends State<ChallengePage> {
               'The clock starts when you open the questions, and goes on if you leave.',
             ),
             (Icons.looks_one_outlined, 'You can send your answers only once.'),
+            (Icons.star_outline_rounded, 'Each right answer is 1 point.'),
             (
               Icons.menu_book_outlined,
               'The right answers and why show after you send.',
@@ -360,6 +362,7 @@ class _ChallengePageState extends State<ChallengePage> {
             ),
             const SizedBox(height: 8),
           ],
+          const PointsGuideLink(),
           const SizedBox(height: 6),
           NLPrimaryButton(
             key: const ValueKey('challenge-start'),
@@ -418,6 +421,8 @@ class _ChallengePageState extends State<ChallengePage> {
           ],
         ),
       ),
+      if (questions.any((q) => q.isEnglishIn(profileLanguage(context))))
+        const QuestionsInEnglish(),
       for (final (i, question) in questions.indexed)
         ChallengeReviewCard(
           key: ValueKey('challenge-review-${question.id}'),

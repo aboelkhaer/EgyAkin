@@ -4,6 +4,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 
+import '../../../v4_account/presentation/points_guide_sheet.dart';
 import '../../../v4_doctor_profile/data/doctor_profile_api.dart';
 import '../../../v4_doctor_profile/data/doctor_profile_models.dart'
     show ProfileSection;
@@ -119,8 +120,8 @@ class _LeaderboardViewState extends State<LeaderboardView> {
           _mine(context, board),
           const SizedBox(height: 12),
           if (board.top.isEmpty)
-            _empty(context)
-          else
+            _empty(context, board)
+          else ...[
             NLCard(
               padding: const EdgeInsets.all(4),
               child: Column(
@@ -132,12 +133,29 @@ class _LeaderboardViewState extends State<LeaderboardView> {
                 ],
               ),
             ),
+            if (board.hiddenCount > 0) ...[
+              const SizedBox(height: 8),
+              Text(
+                _hiddenText(context, board.hiddenCount),
+                key: const ValueKey('leaderboard-hidden'),
+                style: context.nlType.small.copyWith(color: context.nl.muted),
+              ),
+            ],
+          ],
+          const SizedBox(height: 4),
+          const PointsGuideLink(),
         ],
       ],
     );
   }
 
-  Widget _empty(BuildContext context) => Padding(
+  String _hiddenText(BuildContext context, int count) => count == 1
+      ? context.tr('1 doctor finished with a hidden name')
+      : context
+            .tr('{count} doctors finished with a hidden name')
+            .replaceAll('{count}', '$count');
+
+  Widget _empty(BuildContext context, Leaderboard board) => Padding(
     key: const ValueKey('leaderboard-empty'),
     padding: const EdgeInsets.symmetric(vertical: 24),
     child: Column(
@@ -145,11 +163,13 @@ class _LeaderboardViewState extends State<LeaderboardView> {
         Icon(Icons.emoji_events_outlined, size: 40, color: context.nl.muted),
         const SizedBox(height: 12),
         Text(
-          context.tr(
-            _period == LeaderboardPeriod.week
-                ? 'No results this week yet'
-                : 'No results yet',
-          ),
+          board.hiddenCount > 0
+              ? _hiddenText(context, board.hiddenCount)
+              : context.tr(
+                  _period == LeaderboardPeriod.week
+                      ? 'No results this week yet'
+                      : 'No results yet',
+                ),
           textAlign: TextAlign.center,
           style: context.nlType.label.copyWith(color: context.nl.text),
         ),
@@ -161,7 +181,7 @@ class _LeaderboardViewState extends State<LeaderboardView> {
   Widget _mine(BuildContext context, Leaderboard board) {
     final c = context.nl;
     final type = context.nlType;
-    final rank = board.myRank;
+    final rank = board.hidden ? null : board.myRank;
     final text = board.hidden
         ? context.tr('Your name is hidden, so you have no place here.')
         : rank == null

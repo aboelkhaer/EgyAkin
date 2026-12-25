@@ -311,6 +311,18 @@ class _ShareCasePageState extends State<ShareCasePage> {
         ),
       );
 
+  String _rareNames(BuildContext context, CaseCardPreview preview) => {
+        for (final key in preview.rareKeys)
+          preview.rareNames[key] ??
+              (key.startsWith('medication_')
+                  ? context.tr('a medicine')
+                  : key == CasePart.ageBand ||
+                        key == CasePart.sex ||
+                        key == CasePart.classification
+                  ? context.tr(CasePart.title(key))
+                  : context.tr('another answer')),
+      }.join(context.isRTL ? '، ' : ', ');
+
   /// A text over the limit shows in its counter instead.
   List<String> _missingText(BuildContext context) => [
         if (_content.isEmpty)
@@ -402,9 +414,11 @@ class _ShareCasePageState extends State<ShareCasePage> {
           const SizedBox(height: 10),
           NLNotice(
             key: const ValueKey('share-rare'),
-            text: context.tr(
-              'Some answers were left out because very few patients share them, and they could point to this patient.',
-            ),
+            text: context
+                .tr(
+                  'Left out, because very few patients share them and they could point to this patient: {names}.',
+                )
+                .replaceAll('{names}', _rareNames(context, state.preview!)),
             kind: NLNoticeKind.info,
           ),
         ],
@@ -451,8 +465,16 @@ class _ShareCasePageState extends State<ShareCasePage> {
                   ),
                   Text(
                     context.tr(
-                      'Off: colleagues discuss the case without knowing how it ended.',
+                      !state.choice.includeOutcome
+                          ? 'Off: colleagues discuss the case without knowing how it ended.'
+                          : state.busy ||
+                                state.preview!.card.outcome.isNotEmpty ||
+                                state.preview!.rareKeys.isNotEmpty ||
+                                state.leftOut.isNotEmpty
+                          ? 'On: colleagues see how the case ended.'
+                          : 'No outcome recorded yet',
                     ),
+                    key: const ValueKey('share-outcome-note'),
                     style: type.small.copyWith(color: c.muted),
                   ),
                 ],
@@ -559,6 +581,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
           NLPrimaryButton(
             key: const ValueKey('share-post'),
             label: context.tr('Post to the community'),
+            icon: Icons.send_rounded,
             arrow: false,
             loading: state.posting,
             loadingLabel: context.tr('Posting'),
@@ -575,6 +598,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
             NLSecondaryButton(
               key: const ValueKey('share-edit'),
               label: context.tr('Edit'),
+              leading: Icon(Icons.edit_outlined, size: 20, color: c.text),
               onPressed: state.posting ? null : () => _step(reviewing: false),
             ),
           ],

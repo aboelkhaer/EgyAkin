@@ -53,6 +53,9 @@ class ChallengeQuestion {
 
   bool get isRight => correct != null && myAnswer == correct;
 
+  /// The question has no text in [lang], so it shows in English.
+  bool isEnglishIn(String lang) => lang == 'ar' && textAr == null;
+
   String textFor(String lang) => lang == 'ar' ? textAr ?? text : text;
 
   /// Arabic only when every option has it, so an index always means the
@@ -238,6 +241,7 @@ class Leaderboard {
     this.myPoints = 0,
     this.mySeconds = 0,
     this.hidden = false,
+    this.hiddenCount = 0,
   });
 
   final List<LeaderboardPlace> top;
@@ -250,6 +254,9 @@ class Leaderboard {
   /// I chose not to show my name.
   final bool hidden;
 
+  /// Doctors with a result who do not show their name, me included.
+  final int hiddenCount;
+
   static Leaderboard? fromResponse(dynamic body) {
     final data = _data(body);
     if (data is! Map) return null;
@@ -260,6 +267,7 @@ class Leaderboard {
       myPoints: _int(me['points']) ?? 0,
       mySeconds: _int(me['seconds']) ?? 0,
       hidden: me['hidden'] == true,
+      hiddenCount: _int(data['hidden_count']) ?? 0,
     );
   }
 }

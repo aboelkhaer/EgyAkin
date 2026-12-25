@@ -181,7 +181,7 @@ class _Request extends StatelessWidget {
         NLNoticeKind.success,
       ),
       WeekStatus.live => ('It is showing this week.', NLNoticeKind.success),
-      WeekStatus.revealed => ('Its week is over.', NLNoticeKind.info),
+      WeekStatus.revealed => ('The answer is out.', NLNoticeKind.info),
       WeekStatus.declined => ('You refused.', NLNoticeKind.info),
       WeekStatus.withdrawn => ('You took it back.', NLNoticeKind.info),
     };
@@ -212,7 +212,8 @@ class _Request extends StatelessWidget {
                 context
                     .tr('Week of {date}')
                     .replaceAll('{date}', context.nlDates().format(start)),
-                if (r.revealAt case final reveal?)
+                if (r.revealAt case final reveal?
+                    when r.status != WeekStatus.revealed)
                   context
                       .tr('The answer shows on {date}.')
                       .replaceAll('{date}', weekMoment(context, reveal)),

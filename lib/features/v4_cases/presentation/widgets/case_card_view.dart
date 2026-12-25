@@ -309,6 +309,16 @@ class _CaseCardViewState extends State<CaseCardView> {
     );
   }
 
+  /// Some stored names end with the unit already ("K mEq/L").
+  static String _labName(CaseLab lab) {
+    final unit = lab.unit;
+    if (unit == null) return lab.label;
+    final name = lab.label.toLowerCase().endsWith(' ${unit.toLowerCase()}')
+        ? lab.label.substring(0, lab.label.length - unit.length).trim()
+        : lab.label;
+    return '$name ($unit)';
+  }
+
   Widget _lab(BuildContext context, CaseLab lab) => _row(
     context,
     lab.key,
@@ -318,7 +328,7 @@ class _CaseCardViewState extends State<CaseCardView> {
       mainAxisSize: MainAxisSize.min,
       children: [
         NLOwnText(
-          lab.unit == null ? lab.label : '${lab.label} (${lab.unit})',
+          _labName(lab),
           style: context.nlType.small.copyWith(color: context.nl.muted),
         ),
         const SizedBox(height: 4),

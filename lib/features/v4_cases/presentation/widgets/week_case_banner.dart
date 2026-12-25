@@ -1,5 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/profile_parts.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../exports.dart';
 import '../../data/case_models.dart';
@@ -9,7 +11,9 @@ import '../cases_links.dart';
 import 'week_poll_view.dart';
 
 /// The case of the week above the community feed. Takes no room at all while
-/// the feature is off, on v3, offline, or when there is nothing to show.
+/// the feature is off, on v3, or when there is nothing to show. When it was
+/// there the last time, its place is kept while it loads, so the feed does
+/// not move under a finger.
 class WeekCaseBanner extends StatefulWidget {
   const WeekCaseBanner({
     super.key,
@@ -37,7 +41,10 @@ class _WeekCaseBannerState extends State<WeekCaseBanner> {
   /// again; per doctor, as two accounts can use one phone.
   static (int?, WeekCaseNews?)? _last;
 
+  static const _wasShown = 'week_case_banner_shown';
+
   WeekCaseNews? _news;
+  bool _keepPlace = false;
 
   @override
   void initState() {
@@ -48,6 +55,8 @@ class _WeekCaseBannerState extends State<WeekCaseBanner> {
       final news,
     ) when doctor == widget.currentDoctorModel.id) {
       _news = news;
+    } else if (_api != null) {
+      unawaited(_keepPlaceIfShownBefore());
     }
     WeekCaseNews.refreshes.addListener(_load);
     unawaited(_load());
@@ -64,13 +73,38 @@ class _WeekCaseBannerState extends State<WeekCaseBanner> {
     if (api == null) return;
     final news = await WeekCaseNews.load(api);
     _last = (widget.currentDoctorModel.id, news);
-    if (mounted) setState(() => _news = news);
+    if (mounted) {
+      setState(() {
+        _news = news;
+        _keepPlace = false;
+      });
+    }
+    // Offline says nothing about next time.
+    if (news != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_wasShown, !news.isEmpty);
+    }
+  }
+
+  Future<void> _keepPlaceIfShownBefore() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted || _news != null || _last != null) return;
+    if (prefs.getBool(_wasShown) ?? false) setState(() => _keepPlace = true);
   }
 
   @override
   Widget build(BuildContext context) {
     final news = _news;
     final api = _api;
+    if (api != null && news == null && _keepPlace) {
+      return Padding(
+        padding: widget.padding,
+        child: const ProfileSkeleton(
+          key: ValueKey('week-banner-loading'),
+          heights: [150],
+        ),
+      );
+    }
     if (api == null || news == null || news.isEmpty) {
       return const SizedBox.shrink();
     }

@@ -188,6 +188,7 @@ class CaseCardPreview {
   const CaseCardPreview({
     required this.card,
     this.rareKeys = const {},
+    this.rareNames = const {},
     this.maxText = 3000,
   });
 
@@ -195,6 +196,9 @@ class CaseCardPreview {
 
   /// Left out because too few patients share them; can't be added back.
   final Set<String> rareKeys;
+
+  /// The question or lab behind a rare key; a medicine has no name here.
+  final Map<String, String> rareNames;
   final int maxText;
 
   static CaseCardPreview? fromResponse(dynamic body) {
@@ -208,6 +212,10 @@ class CaseCardPreview {
         data['removed'],
         (r) => r is Map && r['reason'] == 'rare' ? _str(r['key']) : null,
       ).toSet(),
+      rareNames: {
+        if (data['removed_names'] case final Map names)
+          for (final e in names.entries) '${e.key}': '${e.value}',
+      },
       maxText: _int(data['max_text']) ?? 3000,
     );
   }

@@ -92,6 +92,10 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
               .replaceAll('{total}', '$total'),
         ),
         const SizedBox(height: 16),
+        if (question.isEnglishIn(lang)) ...[
+          const QuestionsInEnglish(),
+          const SizedBox(height: 8),
+        ],
         Semantics(
           header: true,
           child: NLOwnText(
