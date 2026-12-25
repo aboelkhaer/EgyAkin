@@ -377,7 +377,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
                     Text(
                       [
                         at == null
-                            ? context.tr('No date')
+                            ? context.tr('Date unknown')
                             : at.label(context),
                         ?o.enteredBy,
                       ].join(' · '),

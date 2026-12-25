@@ -33,6 +33,7 @@
                 "moment": null
             }
         ],
+        "undated": [],
         "empty": false,
         "chart_url": "https://api.egyakin.com/api/v4/charts/45/egfr.svg?expires=1767225600&range=1y&signature=7c0d…",
         "range": "1y",

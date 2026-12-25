@@ -45,6 +45,20 @@ class ReadingMoment implements Comparable<ReadingMoment> {
     );
   }
 
+  /// Whether a person chose the `timestamp` of a stored reading. Older files
+  /// hold values without one, or with the moment the server saved them (it has
+  /// seconds, or an offset): neither says when the test was. The same rule as
+  /// the server's `ReadingDate`.
+  static bool isChosen(Object? timestamp) {
+    final m = RegExp(
+      r'^\d{4}-\d{2}-\d{2}(?:[T ](\d{2}:\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$',
+      caseSensitive: false,
+    ).firstMatch('${timestamp ?? ''}'.trim());
+    if (m == null || !const {null, '00'}.contains(m[2])) return false;
+    return (m[1] ?? '00:00') == '00:00' ||
+        const {null, 'Z'}.contains(m[3]?.toUpperCase());
+  }
+
   /// Today, without a time.
   factory ReadingMoment.today() {
     final now = DateTime.now();

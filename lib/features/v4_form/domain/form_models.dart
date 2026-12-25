@@ -5,6 +5,7 @@
 import '../../v4_completeness/domain/all_normal.dart';
 import 'computed_details.dart';
 import 'number_range.dart';
+import 'reading_moment.dart';
 
 num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
 
@@ -1007,9 +1008,13 @@ abstract final class FormValues {
       Map? latest;
       for (final e in v) {
         if (e is! Map) continue;
-        final t = _date(e['timestamp']);
-        final lt = latest == null ? null : _date(latest['timestamp']);
-        if (latest == null || (t != null && (lt == null || t.isAfter(lt)))) {
+        // A day nobody chose makes no reading the latest.
+        DateTime? day(Map r) => ReadingMoment.isChosen(r['timestamp'])
+            ? _date(r['timestamp'])
+            : null;
+        final t = day(e);
+        final lt = latest == null ? null : day(latest);
+        if (lt == null || (t != null && t.isAfter(lt))) {
           latest = e;
         }
       }

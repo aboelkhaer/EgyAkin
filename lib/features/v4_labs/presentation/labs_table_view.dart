@@ -404,7 +404,7 @@ class LabsTableView extends StatelessWidget {
                               children: [
                                 head(
                                   d == null
-                                      ? context.tr('No date')
+                                      ? context.tr('Date unknown')
                                       : dates.format(d),
                                   key: d == null
                                       ? const ValueKey('labs-no-date')

@@ -33,6 +33,13 @@
                 "moment": null
             }
         ],
+        "undated": [
+            {
+                "value": 3.4,
+                "out_of_range": "high",
+                "moment": null
+            }
+        ],
         "empty": false,
         "chart_url": "https://api.egyakin.com/api/v4/charts/45/71.svg?expires=1767225600&signature=1e9a…",
         "range": "all",

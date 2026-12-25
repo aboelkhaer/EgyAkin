@@ -189,7 +189,11 @@ class _Body extends StatelessWidget {
                   ?card.egfr!.method,
                   if (card.egfr!.creatinine != null)
                     context
-                        .tr('Creatinine {value} on {date}')
+                        .tr(
+                          card.egfr!.creatinineDate == null
+                              ? 'Creatinine {value}, date unknown'
+                              : 'Creatinine {value} on {date}',
+                        )
                         .replaceAll('{value}', '${card.egfr!.creatinine}')
                         .replaceAll('{date}', day(card.egfr!.creatinineDate)),
                 ].join(' · '),

@@ -13,38 +13,47 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../own_order.dart';
 
-Map<String, dynamic> _creatinine({bool empty = false}) => {
-  'value': true,
-  'data': {
-    'question_id': 71,
-    'code': 'creatinine',
-    'label': 'Creatinine',
-    'unit': 'mg/dL',
-    'unit_choices': ['mg/dL', 'µmol/L'],
-    'ref_min': 0.6,
-    'ref_max': 1.2,
-    'points': [
-      {
-        'value': 2.3,
-        'date': '2026-12-03',
-        'observed_at': '2026-12-03T08:00:00Z',
-        'out_of_range': 'high',
+Map<String, dynamic> _creatinine({bool empty = false, bool noDates = false}) =>
+    {
+      'value': true,
+      'data': {
+        'question_id': 71,
+        'code': 'creatinine',
+        'label': 'Creatinine',
+        'unit': 'mg/dL',
+        'unit_choices': ['mg/dL', 'µmol/L'],
+        'ref_min': 0.6,
+        'ref_max': 1.2,
+        'undated': [
+          if (noDates) ...[
+            {'value': 3.4, 'out_of_range': 'high', 'moment': null},
+            {'value': 1.9, 'out_of_range': 'high', 'moment': 'discharge'},
+          ],
+        ],
+        'points': [
+          if (!noDates) ...[
+            {
+              'value': 2.3,
+              'date': '2026-12-03',
+              'observed_at': '2026-12-03T08:00:00Z',
+              'out_of_range': 'high',
+            },
+            {
+              'value': 0.9,
+              'date': '2026-11-01',
+              'observed_at': null,
+              'out_of_range': null,
+            },
+            {'value': 1.4, 'date': '2026-11-20', 'out_of_range': 'high'},
+          ],
+        ],
+        'empty': empty,
+        'chart_url': 'https://example.test/c.svg',
+        'shaded': [
+          {'from': '2026-11-19', 'to': '2026-12-05', 'label': 'AKI stage 2'},
+        ],
       },
-      {
-        'value': 0.9,
-        'date': '2026-11-01',
-        'observed_at': null,
-        'out_of_range': null,
-      },
-      {'value': 1.4, 'date': '2026-11-20', 'out_of_range': 'high'},
-    ],
-    'empty': empty,
-    'chart_url': 'https://example.test/c.svg',
-    'shaded': [
-      {'from': '2026-11-19', 'to': '2026-12-05', 'label': 'AKI stage 2'},
-    ],
-  },
-};
+    };
 
 Map<String, dynamic> _egfr() => {
   'data': {
@@ -74,6 +83,7 @@ class _Api implements LabTrendsApi {
   bool failOut = false;
   bool failSeries = false;
   bool failLabs = false;
+  bool noDates = false;
   List<Map<String, dynamic>> index = [
     {'code': 'sodium', 'label': 'Sodium', 'unit': 'mmol/L', 'count': 0},
     {
@@ -126,7 +136,10 @@ class _Api implements LabTrendsApi {
     if (failSeries) throw Exception('offline');
     final body = code == 'egfr'
         ? _egfr()
-        : _creatinine(empty: range == LabRange.year && code == 'lab0');
+        : _creatinine(
+            empty: range == LabRange.year && code == 'lab0',
+            noDates: noDates,
+          );
     return LabSeries.fromResponse(body, code: code);
   }
 
@@ -502,6 +515,40 @@ void main() {
       expect(find.byKey(const ValueKey('lab-values')), findsNothing);
       // The chosen lab gets a chip even past the first six.
       expect(find.byKey(const ValueKey('lab-chip-lab0')), findsOneWidget);
+    }, variant: looks);
+
+    testWidgets('days nobody wrote: said so, and no chart', (tester) async {
+      await pump(
+        tester,
+        _Api()
+          ..noDates = true
+          ..index = [
+            {
+              'code': 'creatinine',
+              'label': 'Creatinine',
+              'unit': 'mg/dL',
+              'count': 2,
+              'latest': {'value': 1.9, 'date': null, 'out_of_range': 'high'},
+            },
+          ],
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('lab-chart-creatinine')), findsNothing);
+      expect(
+        find.text(
+          'The dates of these readings are unknown, so there is no chart.',
+        ),
+        findsOneWidget,
+      );
+      // The one on discharge came last.
+      expect(find.text('Date unknown · On discharge'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('lab-value-1')),
+          matching: find.text('3.4 mg/dL'),
+        ),
+        findsOneWidget,
+      );
     }, variant: looks);
 
     testWidgets('no labs: empty card; read-only: no add', (tester) async {

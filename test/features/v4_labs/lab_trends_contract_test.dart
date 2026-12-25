@@ -36,6 +36,10 @@ void main() {
     expect(s.shaded.single.to, isNull);
     expect(s.slope, isNull);
     expect(s.bands, isEmpty);
+    // A reading whose day nobody wrote is in no point of the chart.
+    expect(s.points.map((p) => p.value), [0.9, 2.1, 1.4]);
+    expect(s.undated.single.value, 3.4);
+    expect(s.undated.single.outOfRange, OutOfRange.high);
   });
 
   test('plain and empty series still parse', () {

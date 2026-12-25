@@ -238,16 +238,20 @@ class _OutOfRangeStrip extends StatelessWidget {
                           ),
                         ),
                         _SideArrow(side: i.side),
-                        if (i.date != null) ...[
-                          const SizedBox(width: 4),
-                          Text(
-                            context.nlDates('d MMM').format(i.date!),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            i.date == null
+                                ? context.tr('Date unknown')
+                                : context.nlDates('d MMM').format(i.date!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: type.small.copyWith(
                               fontSize: 12,
                               color: c.muted,
                             ),
                           ),
-                        ],
+                        ),
                       ],
                     ),
                   ),
@@ -430,13 +434,18 @@ class _ChartCard extends StatelessWidget {
           child: CircularProgressIndicator(strokeWidth: 2, color: c.muted),
         ),
       );
-    } else if (s.isEmpty) {
+    } else if (s.points.isEmpty) {
       body = SizedBox(
         height: 120,
         child: Center(
           child: Text(
-            context.tr('No readings in this period.'),
+            context.tr(
+              s.isEmpty
+                  ? 'No readings in this period.'
+                  : 'The dates of these readings are unknown, so there is no chart.',
+            ),
             key: const ValueKey('lab-chart-empty'),
+            textAlign: TextAlign.center,
             style: type.body.copyWith(color: c.muted),
           ),
         ),
@@ -560,7 +569,10 @@ class _ValuesCard extends StatelessWidget {
             icon: Icons.format_list_numbered_rounded,
           ),
           const SizedBox(height: 4),
-          for (final (i, p) in s.points.reversed.indexed) ...[
+          for (final (i, p) in <LabValue>[
+            ...s.points.reversed,
+            ...s.undated.reversed,
+          ].indexed) ...[
             if (i > 0) Divider(height: 1, color: c.hairline),
             Padding(
               key: ValueKey('lab-value-$i'),
@@ -570,9 +582,15 @@ class _ValuesCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      p.isDischarge
-                          ? '${fmt.format(p.date)} · ${context.tr('On discharge')}'
-                          : p.moment.label(context),
+                      [
+                        if (p is! LabPoint)
+                          context.tr('Date unknown')
+                        else if (p.isDischarge)
+                          fmt.format(p.date)
+                        else
+                          p.moment.label(context),
+                        if (p.isDischarge) context.tr('On discharge'),
+                      ].join(' · '),
                       style: type.small.copyWith(color: c.muted),
                     ),
                   ),

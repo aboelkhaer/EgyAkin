@@ -219,11 +219,12 @@ void main() {
       final scr = t.rows.firstWhere((r) => r.questionId == '71');
       expect(scr.unitChoices, ['mg/dL', 'µmol/L']);
       expect(t.rows.last.extra, isTrue);
-      expect(t.dates, hasLength(3));
-      // The oldest first, as the chart reads.
-      expect(t.dates.first!.isBefore(t.dates.last!), isTrue);
-      expect(t.cell(scr, t.dates.last).single.originalUnit, 'µmol/L');
-      expect(t.hasNoDate, isFalse);
+      expect(t.dates, hasLength(4));
+      // The oldest first, as the chart reads; a day nobody wrote last.
+      expect(t.dates.first!.isBefore(t.dates[2]!), isTrue);
+      expect(t.cell(scr, t.dates[2]).single.originalUnit, 'µmol/L');
+      expect(t.hasNoDate, isTrue);
+      expect(t.cell(scr, null).single.value, 3.4);
       expect(t.extraQuestionId, isNull);
       expect(
         LabTable.build(
@@ -333,7 +334,7 @@ void main() {
       expect(find.byKey(const ValueKey('add-lab-q113')), findsNothing);
     });
 
-    test('a reading without a date goes to the No date column', () {
+    test('a reading without a date goes to the Date unknown column', () {
       final t = LabTable.build(_form().allQuestions, [
         const Observation(id: '1', questionId: '71', value: 1),
       ]);
@@ -413,7 +414,7 @@ void main() {
         find.byKey(const ValueKey('lab-not-reviewed-xtacrolimus trough')),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('labs-no-date')), findsNothing);
+      expect(find.byKey(const ValueKey('labs-no-date')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('labs-add')));
       await tester.pumpAndSettle();

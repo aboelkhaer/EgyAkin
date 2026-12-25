@@ -6,6 +6,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../exports.dart';
 import '../../v4_form/domain/computed_details.dart' show displayNumber;
 import '../../v4_form/domain/form_models.dart' show AnswerState, OptionLabel;
+import '../../v4_form/domain/reading_moment.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../data/my_research_api.dart';
 
@@ -23,7 +24,9 @@ String formatRevisionValue(String raw) {
   String one(Object? e) {
     if (e is Map && e.containsKey('value')) {
       final ts = e['timestamp']?.toString();
-      final day = ts == null || ts.length < 10 ? null : ts.substring(0, 10);
+      final day = ReadingMoment.isChosen(ts)
+          ? ts!.trim().substring(0, 10)
+          : null;
       return [displayNumber(e['value']), ?day].join(' · ');
     }
     return e.toString();

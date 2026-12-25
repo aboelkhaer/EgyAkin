@@ -5,6 +5,7 @@ import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_form/domain/form_models.dart';
 import '../../v4_form/domain/form_status.dart';
+import '../../v4_form/domain/reading_moment.dart';
 import '../../v4_form/presentation/widgets/smart_number_field.dart';
 import '../../v4_form/presentation/widgets/v4_question_field.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
@@ -208,8 +209,10 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
     final c = context.nl;
     final type = context.nlType;
     String day(Object? timestamp) {
-      final d = DateTime.tryParse('${timestamp ?? ''}');
-      return d == null ? context.tr('No date') : context.nlDates().format(d);
+      final d = ReadingMoment.isChosen(timestamp)
+          ? DateTime.tryParse('$timestamp')
+          : null;
+      return d == null ? context.tr('Date unknown') : context.nlDates().format(d);
     }
 
     void pick(int i) => setState(() {

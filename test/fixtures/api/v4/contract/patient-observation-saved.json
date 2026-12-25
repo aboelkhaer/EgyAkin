@@ -11,6 +11,7 @@
         "observed_at": "2026-12-01T06:00:00.000000Z",
         "observed_on": "2026-12-01",
         "observed_time": "08:00",
+        "undated": false,
         "state": "answered",
         "source": "manual",
         "original_value": null,

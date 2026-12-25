@@ -541,7 +541,7 @@ class Observation {
   final String? valueText;
   final String? unit;
 
-  /// Null: the "No date" column.
+  /// Null: the "Date unknown" column.
   final DateTime? observedAt;
   final String? source;
   final num? originalValue;

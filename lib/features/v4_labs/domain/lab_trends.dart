@@ -3,7 +3,7 @@
 // `GET v4/patients/{id}/labs/{code}?range=1y|all` (P4-L4, chart extras
 // P4-L5 assumed): `data: {question_id, code, label, unit, unit_choices?,
 // ref_min, ref_max, points: [{value, date, observed_at, out_of_range:
-// low|high|null}], empty, chart_url, bands?: [{label, min, max}],
+// low|high|null}], undated: [{value, out_of_range, moment}], empty, chart_url, bands?: [{label, min, max}],
 // shaded?: [{from, to, label}], slope?: {value, unit}}`. The app draws
 // the chart itself from `points`; `chart_url` is not used.
 //
@@ -55,21 +55,42 @@ enum LabRange {
   final int? days;
 }
 
-class LabPoint {
-  const LabPoint({
+/// A reading whose day nobody wrote: it has no place on the chart.
+class LabValue {
+  const LabValue({
     required this.value,
-    required this.date,
-    this.observedAt,
     this.outOfRange,
     this.isDischarge = false,
   });
 
+  final num value;
+  final OutOfRange? outOfRange;
+
   /// `moment: discharge`: the value written as the discharge one.
   final bool isDischarge;
-  final num value;
+
+  static LabValue? fromJson(dynamic raw) {
+    final value = raw is Map ? _num(raw['value']) : null;
+    if (value == null) return null;
+    return LabValue(
+      value: value,
+      outOfRange: OutOfRange.parse(raw['out_of_range']),
+      isDischarge: raw['moment'] == 'discharge',
+    );
+  }
+}
+
+class LabPoint extends LabValue {
+  const LabPoint({
+    required super.value,
+    required this.date,
+    this.observedAt,
+    super.outOfRange,
+    super.isDischarge,
+  });
+
   final DateTime date;
   final DateTime? observedAt;
-  final OutOfRange? outOfRange;
 
   /// The day, with the time when one was written. The server sends the clock
   /// of the hospital, so nothing is moved to this device's time.
@@ -167,6 +188,7 @@ class LabSeries {
     this.warnMin,
     this.warnMax,
     this.points = const [],
+    this.undated = const [],
     this.bands = const [],
     this.shaded = const [],
     this.slope,
@@ -186,16 +208,19 @@ class LabSeries {
 
   /// Oldest first.
   final List<LabPoint> points;
+
+  /// The readings whose day is not known, in the order they were saved.
+  final List<LabValue> undated;
   final List<LabBand> bands;
   final List<LabShade> shaded;
   final LabSlope? slope;
 
-  bool get isEmpty => points.isEmpty;
+  bool get isEmpty => points.isEmpty && undated.isEmpty;
 
   bool get hasRange => refMin != null || refMax != null;
 
   /// The side a point is out on: the server's flag, else the range.
-  OutOfRange? outOf(LabPoint p) {
+  OutOfRange? outOf(LabValue p) {
     if (p.outOfRange != null) return p.outOfRange;
     if (refMin != null && p.value < refMin!) return OutOfRange.low;
     if (refMax != null && p.value > refMax!) return OutOfRange.high;
@@ -203,11 +228,12 @@ class LabSeries {
   }
 
   /// Far enough outside the normal range to be marked stronger.
-  bool isUnusual(LabPoint p) =>
+  bool isUnusual(LabValue p) =>
       (warnMin != null && p.value < warnMin!) ||
       (warnMax != null && p.value > warnMax!);
 
-  /// The same lab with the readings of [day] and after.
+  /// The same lab with the readings of [day] and after, without the ones
+  /// whose day is not known.
   LabSeries since(DateTime day) => LabSeries(
     code: code,
     label: label,
@@ -247,6 +273,7 @@ class LabSeries {
       warnMax: _num(d['warn_max']),
       // `empty: true` wins over stray points.
       points: d['empty'] == true ? const [] : points,
+      undated: _list(d['undated'], LabValue.fromJson),
       bands: _list(d['bands'], LabBand.fromJson),
       shaded: _list(d['shaded'], LabShade.fromJson),
       slope: LabSlope.fromJson(d['slope']),

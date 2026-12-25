@@ -3372,5 +3372,7 @@
   "Only accounts that are not doctors can start a chat with you.": "Only accounts that are not doctors can start a chat with you.",
   "Nobody": "Nobody",
   "No one can start a chat with you. You can still write to others.": "No one can start a chat with you. You can still write to others.",
-  "This is about new private chats. The chats you have now and your groups go on as they are.": "This is about new private chats. The chats you have now and your groups go on as they are."
+  "This is about new private chats. The chats you have now and your groups go on as they are.": "This is about new private chats. The chats you have now and your groups go on as they are.",
+  "The dates of these readings are unknown, so there is no chart.": "The dates of these readings are unknown, so there is no chart.",
+  "Creatinine {value}, date unknown": "Creatinine {value}, date unknown"
 }

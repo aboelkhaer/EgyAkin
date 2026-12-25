@@ -1687,8 +1687,15 @@ class _Readings extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    // Newest first; the ones whose day is not known last.
     final rows = _rows
-      ..sort((a, b) => b.row['timestamp']!.compareTo(a.row['timestamp']!));
+      ..sort((a, b) {
+        final x = ReadingMoment.isChosen(a.row['timestamp']),
+            y = ReadingMoment.isChosen(b.row['timestamp']);
+        return x == y
+            ? b.row['timestamp']!.compareTo(a.row['timestamp']!)
+            : (x ? -1 : 1);
+      });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1699,10 +1706,12 @@ class _Readings extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ReadingMoment.stored(
-                        r.row['timestamp']!,
-                      )?.label(context) ??
-                      r.row['timestamp']!,
+                  !ReadingMoment.isChosen(r.row['timestamp'])
+                      ? context.tr('Date unknown')
+                      : ReadingMoment.stored(
+                              r.row['timestamp']!,
+                            )?.label(context) ??
+                            r.row['timestamp']!,
                   style: type.small.copyWith(color: c.muted),
                 ),
                 const SizedBox(width: 12),

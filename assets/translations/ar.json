@@ -3386,5 +3386,7 @@
   "Only accounts that are not doctors can start a chat with you.": "الحسابات غير الطبية فقط يمكنها بدء محادثة معك.",
   "Nobody": "لا أحد",
   "No one can start a chat with you. You can still write to others.": "لا يمكن لأحد بدء محادثة معك، ويمكنك أنت مراسلة الآخرين.",
-  "This is about new private chats. The chats you have now and your groups go on as they are.": "هذا يخص المحادثات الخاصة الجديدة. محادثاتك الحالية ومجموعاتك تستمر كما هي."
+  "This is about new private chats. The chats you have now and your groups go on as they are.": "هذا يخص المحادثات الخاصة الجديدة. محادثاتك الحالية ومجموعاتك تستمر كما هي.",
+  "The dates of these readings are unknown, so there is no chart.": "تواريخ هذه القراءات غير معروفة، لذلك لا يوجد رسم بياني.",
+  "Creatinine {value}, date unknown": "Creatinine {value}، التاريخ غير معروف"
 }
