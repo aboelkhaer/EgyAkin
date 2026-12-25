@@ -585,10 +585,10 @@ void main() {
         medications: {'m1', 'm2'},
       ),
     );
-    expect(
-      {for (final i in left) i.id: i.reason},
-      {'22': 'conflict', '71.1': 'needs_date'},
-    );
+    expect({for (final i in left) i.id: i.reason}, {
+      '22': 'conflict',
+      '71.1': 'needs_date',
+    });
     // Not accepted: not missed.
     expect(
       result.notSaved(contractDraft(), const AiDraftDecision(accepted: {'20'})),
@@ -645,7 +645,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('ai-apply')));
       await tester.pumpAndSettle();
       expect(cubit.state.phase, AiReviewPhase.partlyApplied);
-      expect(find.byKey(const ValueKey('ai-not-saved-71.0')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('ai-not-saved-71.0')),
+        findsOneWidget,
+      );
       expect(
         find.text('This section is locked because the case was submitted.'),
         findsOneWidget,
@@ -677,10 +680,7 @@ void main() {
     await _pump(
       tester,
       Scaffold(
-        body: BlocProvider.value(
-          value: cubit,
-          child: const AiDraftReviewView(),
-        ),
+        body: BlocProvider.value(value: cubit, child: const AiDraftReviewView()),
       ),
     );
     expect(find.text('Stopped on 2 Nov 2026'), findsOneWidget);

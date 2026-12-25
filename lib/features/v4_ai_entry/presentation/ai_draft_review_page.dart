@@ -430,7 +430,8 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
             NLNotice(
               key: const ValueKey('ai-apply-failed'),
               kind: NLNoticeKind.danger,
-              text: s.problemMessage ?? context.tr("Couldn't save. Try again."),
+              text:
+                  s.problemMessage ?? context.tr("Couldn't save. Try again."),
             ),
             const SizedBox(height: 8),
           ],

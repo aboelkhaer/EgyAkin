@@ -994,7 +994,10 @@ void main() {
         row: old,
         act: () async {
           await pickDrug(tester, 'drug-product-70');
-          expect(find.byKey(const ValueKey('med-route-other')), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('med-route-other')),
+            findsOneWidget,
+          );
           expect(find.byKey(const ValueKey('med-form-other')), findsNothing);
         },
       );
@@ -1043,10 +1046,8 @@ void main() {
         tester,
         options: lists,
         row: old,
-        act: () async => expect(
-          find.byKey(const ValueKey('med-form-other')),
-          findsOneWidget,
-        ),
+        act: () async =>
+            expect(find.byKey(const ValueKey('med-form-other')), findsOneWidget),
       );
       expect(saved!.form, 'vial');
       expect(saved.route, 'iv');
@@ -1057,7 +1058,10 @@ void main() {
       final cubit = MedicationsCubit(api, '5');
       await cubit.load();
       await cubit.edit('1', MedicationDraft.of(cubit.state.items.first));
-      expect(api.lastUpdate!.containsKey('patient_classification_id'), isFalse);
+      expect(
+        api.lastUpdate!.containsKey('patient_classification_id'),
+        isFalse,
+      );
       await cubit.close();
     });
 
@@ -1117,9 +1121,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('med-form-picker')));
       await tester.tap(find.byKey(const ValueKey('med-form-picker')));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('picker-option-med-form-Form 7')),
-      );
+      await tester.tap(find.byKey(const ValueKey('picker-option-med-form-Form 7')));
       await tester.pumpAndSettle();
       expect(find.text('Form 7'), findsOneWidget);
 

@@ -70,7 +70,6 @@ class _DataTabState extends State<DataTab> {
       );
     });
   }
-
   ({String episodeId, String sectionId, String? questionId})? _open;
 
   void _openSection(
@@ -121,7 +120,9 @@ class _DataTabState extends State<DataTab> {
       builder: (context, state) {
         if (state.isLoading) return const _Skeleton();
         if (state.allFailed) {
-          return _Problem(onRetry: () => context.read<DataTabCubit>().load());
+          return _Problem(
+            onRetry: () => context.read<DataTabCubit>().load(),
+          );
         }
         _showFocused(state);
         final list = _list(context, state);
@@ -137,16 +138,13 @@ class _DataTabState extends State<DataTab> {
                 key: ValueKey('data-open-${open.sectionId}'),
                 padding: const EdgeInsets.all(20),
                 child: SectionFormView(
-                  key: ValueKey(
-                    '${open.episodeId}-${open.sectionId}-${open.questionId}',
-                  ),
+                  key: ValueKey('${open.episodeId}-${open.sectionId}-${open.questionId}'),
                   pinSaveStatus: true,
                   episodeId: open.episodeId,
                   sectionId: open.sectionId,
                   focusQuestionId: open.questionId,
                   header: _header(open.episodeId, open.sectionId),
-                  canEdit:
-                      widget.canEdit &&
+                  canEdit: widget.canEdit &&
                       context.read<DataTabCubit>().canEditSection(
                         open.episodeId,
                         open.sectionId,
@@ -251,7 +249,8 @@ class _DataTabState extends State<DataTab> {
     if (patientReader != null) {
       final rows = [
         for (final s in patientReader.form.sections)
-          if (s.isPatientLevel) (s, patientReader.summaryOf(s)),
+          if (s.isPatientLevel)
+            (s, patientReader.summaryOf(s)),
       ].where((r) => passes(r.$1, r.$2)).toList();
       if (rows.isNotEmpty) {
         children.add(
@@ -593,7 +592,11 @@ class _SectionRow extends StatelessWidget {
         c.muted,
         Icons.radio_button_unchecked_rounded,
       ),
-      _ => (context.tr('Complete'), c.success, Icons.check_circle_rounded),
+      _ => (
+        context.tr('Complete'),
+        c.success,
+        Icons.check_circle_rounded,
+      ),
     };
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return InkWell(

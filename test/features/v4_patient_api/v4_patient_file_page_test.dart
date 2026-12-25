@@ -486,11 +486,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('No urine ACR in the last 12 months.'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey('insight-dismiss-ckd_urine_acr')),
-    );
+    await tester.tap(find.byKey(const ValueKey('insight-dismiss-ckd_urine_acr')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('insight-reason-not_relevant')));
+    await tester.tap(
+      find.byKey(const ValueKey('insight-reason-not_relevant')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('insight-dismiss-send')));
     await tester.pumpAndSettle();

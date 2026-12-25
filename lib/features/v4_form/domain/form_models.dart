@@ -213,7 +213,11 @@ class FormAnswer {
     if (autoCodes.isNotEmpty)
       'auto_codes': [
         for (final c in autoCodes)
-          {'code': c.code, 'question_id': ?c.questionId, 'option': ?c.option},
+          {
+            'code': c.code,
+            'question_id': ?c.questionId,
+            'option': ?c.option,
+          },
       ],
     if (readingUnits case final units?)
       'reading_units': [
@@ -972,7 +976,10 @@ abstract final class FormValues {
     if (v is List) {
       return [
         for (final e in v)
-          if (e is Map) ?_str(e['value']) else ?_str(e),
+          if (e is Map)
+            ?_str(e['value'])
+          else
+            ?_str(e),
       ];
     }
     final s = _str(v);
@@ -992,8 +999,7 @@ abstract final class FormValues {
           latest = e;
         }
       }
-      if (latest != null)
-        return _num('${latest['value']}'.replaceAll(',', '.'));
+      if (latest != null) return _num('${latest['value']}'.replaceAll(',', '.'));
       return null;
     }
     if (v is num) return v;

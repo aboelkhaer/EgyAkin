@@ -1049,19 +1049,19 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
                 }),
               )
             else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final r in widget.reasons)
-                    OptionPill(
-                      key: ValueKey('stop-reason-${r.value}'),
-                      label: r.labelFor(lang),
-                      selected: _reason == r.value,
-                      onTap: () => setState(() => _reason = r.value),
-                    ),
-                ],
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final r in widget.reasons)
+                  OptionPill(
+                    key: ValueKey('stop-reason-${r.value}'),
+                    label: r.labelFor(lang),
+                    selected: _reason == r.value,
+                    onTap: () => setState(() => _reason = r.value),
+                  ),
+              ],
+            ),
           ],
           if (_error != null) ...[
             const SizedBox(height: 12),

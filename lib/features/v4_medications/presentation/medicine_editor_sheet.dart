@@ -839,9 +839,7 @@ class OptionPill extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? context.nlSelected.fill : c.surface,
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(
-              color: selected ? context.nlSelected.line : c.border,
-            ),
+            border: Border.all(color: selected ? context.nlSelected.line : c.border),
           ),
           child: Text(
             label,
