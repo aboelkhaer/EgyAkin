@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/features/about_us/presentation/widgets/about_us_ui.dart';
 import 'package:egy_akin/features/about_us/presentation/widgets/desktop/desktop_about_us.dart';
 
@@ -160,7 +161,7 @@ class AboutUsScreen extends StatelessWidget {
                         AboutSectionHeader(
                           icon: Icons.verified_user_outlined,
                           title:
-                              context.tr(AppStrings.supervisorAndResponsible),
+                              context.tr('Medical lead'),
                         ),
                         SizedBox(height: 12.h),
                         AboutPersonTile(
@@ -177,28 +178,16 @@ class AboutUsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         AboutSectionHeader(
-                          icon: Icons.code_rounded,
-                          title: context.tr(AppStrings.developerInformation),
+                          icon: Icons.groups_outlined,
+                          title: context.tr('App team'),
                         ),
                         SizedBox(height: 12.h),
                         AboutPersonTile(
                           name: context.tr(AppStrings.mohamedIbrahiem),
-                          role: context.tr(AppStrings.mohamedIbrahiemDesc),
-                          email: 'mohamedco215@gmail.com',
-                          onEmailTap: () => _openUrl(
-                            context,
-                            'mailto:mohamedco215@gmail.com',
-                          ),
                         ),
                         SizedBox(height: 8.h),
                         AboutPersonTile(
                           name: context.tr(AppStrings.moatzAboElyazed),
-                          role: context.tr(AppStrings.moatzAboElyazedDesc),
-                          email: 'aboelkhaer@yandex.com',
-                          onEmailTap: () => _openUrl(
-                            context,
-                            'mailto:aboelkhaer@yandex.com',
-                          ),
                         ),
                       ],
                     ),
@@ -220,17 +209,21 @@ class AboutUsScreen extends StatelessWidget {
                           value: 'egyakin.com/policy',
                           onTap: () => _openUrl(
                             context,
-                            'https://egyakin.com/policy',
+                            WebsiteLinks.url(
+                              WebsiteLinks.policy,
+                              languageCode:
+                                  context.currentLocale?.languageCode,
+                            ),
                           ),
                         ),
                         SizedBox(height: 8.h),
                         AboutLinkTile(
                           icon: Icons.email_outlined,
                           label: context.tr(AppStrings.contactUsEmailSupport),
-                          value: context.tr(AppStrings.contactUsSupportEmail),
+                          value: SupportContact.email,
                           onTap: () => _openUrl(
                             context,
-                            'mailto:${AppStrings.contactUsSupportEmail}',
+                            SupportContact.mailLink,
                           ),
                         ),
                         SizedBox(height: 8.h),

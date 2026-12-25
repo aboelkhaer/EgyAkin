@@ -69,10 +69,10 @@ class ContactUsScreen extends StatelessWidget {
                         ContactInfoTile(
                           icon: Icons.email_outlined,
                           label: context.tr(AppStrings.contactUsEmailSupport),
-                          value: context.tr(AppStrings.contactUsSupportEmail),
+                          value: SupportContact.email,
                           onTap: () => _openUrl(
                             context,
-                            'mailto:${AppStrings.contactUsSupportEmail}',
+                            SupportContact.mailLink,
                           ),
                         ),
                         SizedBox(height: 10.h),

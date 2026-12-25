@@ -201,9 +201,8 @@ class _SupportCard extends StatelessWidget {
             key: const ValueKey('contact-email'),
             leading: Icon(Icons.email_outlined, size: 20, color: t.primary),
             title: context.tr(AppStrings.contactUsEmailSupport),
-            subtitle: context.tr(AppStrings.contactUsSupportEmail),
-            onTap: () =>
-                onOpenUrl('mailto:${AppStrings.contactUsSupportEmail}'),
+            subtitle: SupportContact.email,
+            onTap: () => onOpenUrl(SupportContact.mailLink),
           ),
           AppListRow(
             key: const ValueKey('contact-website'),

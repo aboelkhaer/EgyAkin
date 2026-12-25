@@ -185,7 +185,10 @@ class AgreementSheet extends StatelessWidget {
               ),
               onTap: () => launchURL(
                 url: agreement == Agreement.ai
-                    ? 'https://egyakin.com/policy'
+                    ? WebsiteLinks.url(
+                        WebsiteLinks.policy,
+                        languageCode: context.isRTL ? 'ar' : 'en',
+                      )
                     : '${WebsiteLinks.url('/terms', languageCode: context.isRTL ? 'ar' : 'en')}#community-rules',
                 onError: (error) => showErrorDialog(context, error),
               ),

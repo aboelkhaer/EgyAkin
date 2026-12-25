@@ -28,6 +28,7 @@ class ProfilePatientsCubit extends SafeCubit<ProfilePatientsState> {
         emit(ProfilePatientsState.error(l.message));
       },
       (r) async {
+        isLastPage = _currentPage >= (r.data?.lastPage ?? 1);
         emit(ProfilePatientsState.loaded(r, false));
       },
     );

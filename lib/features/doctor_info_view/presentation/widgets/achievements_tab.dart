@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/v4_account/presentation/points_guide_sheet.dart';
 
 import '../../../../exports.dart';
 
@@ -308,6 +309,11 @@ class _AchievementsTabState extends State<AchievementsTab> {
               title: context.tr(AppStrings.achievements),
               subtitle: context.tr(AppStrings.exploreYourAccomplishments),
             ),
+            if (widget.isProfileFeature)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: const PointsGuideLink(),
+              ),
             BlocBuilder<DoctorInfoViewCubit, DoctorInfoViewState>(
               builder: (context, state) {
                 return state.maybeWhen(

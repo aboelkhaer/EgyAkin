@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/score_history/presentation/cubit/score_history_state.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
+import 'package:egy_akin/features/v4_account/presentation/points_guide_sheet.dart';
 import '../../../../exports.dart';
 
 class ScoreHistoryScreen extends StatefulWidget {
@@ -171,6 +172,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                         ),
                       ],
                     ),
+                    const PointsGuideLink(),
                   ],
                 ),
               ),

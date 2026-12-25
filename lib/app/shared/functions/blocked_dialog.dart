@@ -32,7 +32,7 @@ void showBlockedDialog({
 
 /// Writes to support, or copies the address where no mail app opens.
 Future<void> openSupportEmail(BuildContext context) async {
-  const email = AppStrings.contactUsSupportEmail;
+  final email = SupportContact.email;
   final uri = Uri(
     scheme: 'mailto',
     path: email,
@@ -127,7 +127,7 @@ class _BlockedAccountDialog extends StatelessWidget {
             onSecondary: () => Navigator.of(context).pop(),
             child: Semantics(
               button: true,
-              label: AppStrings.contactUsSupportEmail,
+              label: SupportContact.email,
               excludeSemantics: true,
               child: InkWell(
                 onTap: () => openSupportEmail(context),
@@ -152,7 +152,7 @@ class _BlockedAccountDialog extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          AppStrings.contactUsSupportEmail,
+                          SupportContact.email,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textDirection: TextDirection.ltr,

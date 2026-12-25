@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import '../../../../../exports.dart';
@@ -62,7 +63,7 @@ class DesktopAboutUs extends StatelessWidget {
           const SizedBox(height: AppSpace.lg),
           _Section(
             key: const ValueKey('about-team'),
-            title: context.tr(AppStrings.developerInformation),
+            title: context.tr('The team'),
             child: _Grid(
               minTileWidth: 200,
               children: [
@@ -70,25 +71,18 @@ class DesktopAboutUs extends StatelessWidget {
                   icon: Icons.medical_information_outlined,
                   title: context.tr(AppStrings.mostafaAbdelsalam),
                   subtitle:
-                      '${context.tr(AppStrings.supervisorAndResponsible)}\n'
+                      '${context.tr('Medical lead')}\n'
                       '${context.tr(AppStrings.mostafaAbdelsalamDesc)}',
                 ),
-                _Tile(
-                  key: const ValueKey('about-dev-1'),
-                  icon: Icons.code_rounded,
-                  title: context.tr(AppStrings.mohamedIbrahiem),
-                  subtitle: context.tr(AppStrings.mohamedIbrahiemDesc),
-                  link: 'mohamedco215@gmail.com',
-                  onTap: () => onOpenUrl('mailto:mohamedco215@gmail.com'),
-                ),
-                _Tile(
-                  key: const ValueKey('about-dev-2'),
-                  icon: Icons.code_rounded,
-                  title: context.tr(AppStrings.moatzAboElyazed),
-                  subtitle: context.tr(AppStrings.moatzAboElyazedDesc),
-                  link: 'aboelkhaer@yandex.com',
-                  onTap: () => onOpenUrl('mailto:aboelkhaer@yandex.com'),
-                ),
+                for (final name in [
+                  AppStrings.mohamedIbrahiem,
+                  AppStrings.moatzAboElyazed,
+                ])
+                  _Tile(
+                    icon: Icons.person_outline_rounded,
+                    title: context.tr(name),
+                    subtitle: context.tr('App team'),
+                  ),
               ],
             ),
           ),
@@ -113,7 +107,12 @@ class DesktopAboutUs extends StatelessWidget {
                       ),
                       title: context.tr(AppStrings.privacyPolicy),
                       subtitle: 'egyakin.com/policy',
-                      onTap: () => onOpenUrl('https://egyakin.com/policy'),
+                      onTap: () => onOpenUrl(
+                        WebsiteLinks.url(
+                          WebsiteLinks.policy,
+                          languageCode: context.currentLocale?.languageCode,
+                        ),
+                      ),
                     ),
                     AppListRow(
                       key: const ValueKey('about-email'),
@@ -123,9 +122,9 @@ class DesktopAboutUs extends StatelessWidget {
                         color: t.primary,
                       ),
                       title: context.tr(AppStrings.contactUsEmailSupport),
-                      subtitle: context.tr(AppStrings.contactUsSupportEmail),
+                      subtitle: SupportContact.email,
                       onTap: () => onOpenUrl(
-                        'mailto:${AppStrings.contactUsSupportEmail}',
+                        SupportContact.mailLink,
                       ),
                     ),
                     AppListRow(
@@ -263,78 +262,57 @@ class _Grid extends StatelessWidget {
 
 class _Tile extends StatelessWidget {
   const _Tile({
-    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
-    this.link,
-    this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
 
-  /// An email shown under [subtitle]; [onTap] opens it.
-  final String? link;
-  final VoidCallback? onTap;
-
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.md),
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.control),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpace.md),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            border: Border.all(color: t.border),
+        border: Border.all(color: t.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: t.primarySoft,
+              borderRadius: BorderRadius.circular(AppRadius.control),
+            ),
+            child: Icon(icon, size: 18, color: t.primaryText),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: t.primarySoft,
-                  borderRadius: BorderRadius.circular(AppRadius.control),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppText.table.copyWith(
+                    color: t.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                child: Icon(icon, size: 18, color: t.primaryText),
-              ),
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppText.table.copyWith(
-                        color: t.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: AppText.caption.copyWith(color: t.muted),
-                    ),
-                    if (link != null) ...[
-                      const SizedBox(height: AppSpace.xs),
-                      Text(
-                        link!,
-                        style: AppText.caption.copyWith(color: t.primaryText),
-                      ),
-                    ],
-                  ],
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: AppText.caption.copyWith(color: t.muted),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

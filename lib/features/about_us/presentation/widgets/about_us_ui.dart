@@ -267,18 +267,14 @@ class AboutFeatureTile extends StatelessWidget {
 
 class AboutPersonTile extends StatelessWidget {
   final String name;
-  final String role;
-  final String? email;
+  final String? role;
   final IconData icon;
-  final VoidCallback? onEmailTap;
 
   const AboutPersonTile({
     super.key,
     required this.name,
-    required this.role,
-    this.email,
+    this.role,
     this.icon = Icons.person_outline_rounded,
-    this.onEmailTap,
   });
 
   @override
@@ -299,7 +295,9 @@ class AboutPersonTile extends StatelessWidget {
             ),
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: role == null
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
             children: [
               CircleAvatar(
                 radius: 20.r,
@@ -321,28 +319,16 @@ class AboutPersonTile extends StatelessWidget {
                             isDark ? AppColors.darkTitle : Colors.grey.shade900,
                       ),
                     ),
-                    SizedBox(height: 3.h),
-                    Text(
-                      role,
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        height: 1.35,
-                        color: isDark
-                            ? AppColors.darkDescription
-                            : Colors.grey.shade600,
-                      ),
-                    ),
-                    if (email != null) ...[
-                      SizedBox(height: 6.h),
-                      GestureDetector(
-                        onTap: onEmailTap,
-                        child: Text(
-                          email!,
-                          style: TextStyle(
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.brand(context),
-                          ),
+                    if (role != null) ...[
+                      SizedBox(height: 3.h),
+                      Text(
+                        role!,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          height: 1.35,
+                          color: isDark
+                              ? AppColors.darkDescription
+                              : Colors.grey.shade600,
                         ),
                       ),
                     ],

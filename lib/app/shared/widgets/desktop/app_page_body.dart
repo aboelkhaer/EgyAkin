@@ -3,7 +3,7 @@ import 'package:egy_akin/app/shared/widgets/desktop/app_page_header.dart';
 import 'package:flutter/material.dart';
 
 /// Frame of a pushed desktop page: breadcrumb, title and [child] on the page
-/// background, at most [maxWidth] wide from the start edge.
+/// background, at most [maxWidth] wide in the middle.
 ///
 /// The whole page scrolls unless [scrolls] is false; then [child] gets the
 /// height that is left and scrolls on its own.
@@ -48,7 +48,7 @@ class AppPageBody extends StatelessWidget {
       const SizedBox(height: AppSpace.lg),
     ];
     Widget framed(Widget column) => Align(
-      alignment: AlignmentDirectional.topStart,
+      alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth + 2 * gutter),
         child: Padding(

@@ -28,6 +28,7 @@ class ProfileSheetFrame<T extends Object> extends StatefulWidget {
     required this.child,
     required this.onSave,
     required this.isDirty,
+    this.pinned,
     this.fields,
     this.missing,
     this.onDelete,
@@ -36,6 +37,9 @@ class ProfileSheetFrame<T extends Object> extends StatefulWidget {
 
   final String title;
   final Widget child;
+
+  /// Stays above the scrolling [child], such as its search box.
+  final Widget? pinned;
 
   /// Null stops the save: a field is not valid yet and says so itself.
   final Future<T>? Function() onSave;
@@ -127,6 +131,13 @@ class _ProfileSheetFrameState<T extends Object>
     if (leave && mounted) navigator.pop();
   }
 
+  static const _side = 20.0;
+
+  Widget _inset(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: _side),
+    child: child,
+  );
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
@@ -139,49 +150,57 @@ class _ProfileSheetFrameState<T extends Object>
       child: GestureDetector(
         onVerticalDragUpdate: (_) {},
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          padding: const EdgeInsets.only(bottom: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  widget.title,
-                  style: context.nlType.label.copyWith(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
+              _inset(
+                Semantics(
+                  header: true,
+                  child: Text(
+                    widget.title,
+                    style: context.nlType.label.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: c.text,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
+              if (widget.pinned case final pinned?) _inset(pinned),
               Flexible(
                 child: SingleChildScrollView(
-                  // Room for the ring of a focused field.
+                  // As wide as the sheet, so that the scroll bar is beside
+                  // the fields; 3 above for the ring of a focused one.
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 3,
+                    horizontal: _side,
                     vertical: 3,
                   ),
                   child: widget.child,
                 ),
               ),
               if (_error != null)
-                NLFieldMessage(
-                  key: const ValueKey('profile-save-error'),
-                  text: _error!,
+                _inset(
+                  NLFieldMessage(
+                    key: const ValueKey('profile-save-error'),
+                    text: _error!,
+                  ),
                 ),
               const SizedBox(height: 16),
-              ListenableBuilder(
-                listenable: widget.fields ?? const AlwaysStoppedAnimation(0),
-                builder: (context, _) => NLPrimaryButton(
-                  key: const ValueKey('profile-save'),
-                  label: context.tr('Save'),
-                  icon: Icons.check_rounded,
-                  arrow: false,
-                  loading: _saving,
-                  missing: widget.missing?.call() ?? const [],
-                  onPressed: () => _run(widget.onSave),
+              _inset(
+                ListenableBuilder(
+                  listenable: widget.fields ?? const AlwaysStoppedAnimation(0),
+                  builder: (context, _) => NLPrimaryButton(
+                    key: const ValueKey('profile-save'),
+                    label: context.tr('Save'),
+                    icon: Icons.check_rounded,
+                    arrow: false,
+                    loading: _saving,
+                    missing: widget.missing?.call() ?? const [],
+                    onPressed: () => _run(widget.onSave),
+                  ),
                 ),
               ),
               if (widget.onDelete != null) ...[
@@ -189,6 +208,7 @@ class _ProfileSheetFrameState<T extends Object>
                 Center(
                   child: NLLink(
                     key: const ValueKey('profile-delete'),
+                    icon: Icons.delete_outline_rounded,
                     label: context.tr('Delete'),
                     color: c.danger,
                     onTap: () {

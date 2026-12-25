@@ -1,5 +1,4 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
-import 'package:egy_akin/app/shared/widgets/desktop/app_status_pill.dart';
 import 'package:egy_akin/exports.dart';
 
 /// Doctor photo, name and Verified pill on one line, for table cells and

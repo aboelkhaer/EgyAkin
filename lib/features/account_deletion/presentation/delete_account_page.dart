@@ -192,6 +192,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
         NLSecondaryButton(
           key: const ValueKey('delete-account-retry'),
           label: context.tr(AppStrings.tryAgain),
+          icon: Icons.refresh_rounded,
           height: 50,
           onPressed: _retry,
         ),
@@ -285,19 +286,40 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
         const SizedBox(height: 16),
         ListenableBuilder(
           listenable: _password,
-          builder: (context, _) => NLPrimaryButton(
-            key: const ValueKey('delete-account-button'),
-            label: context.tr(AppStrings.deleteAccountButton),
-            arrow: false,
-            destructive: true,
-            loading: _deleting,
-            missing: [
-              if (preview.needsPassword && _password.text.isEmpty)
-                context.tr(AppStrings.password),
-              if (!_understood) context.tr('Your confirmation'),
-            ],
-            onPressed: _delete,
-          ),
+          builder: (context, _) {
+            final password = context.tr(AppStrings.password);
+            final confirmation = context.tr('Your confirmation');
+            final missing = [
+              if (preview.needsPassword && _password.text.isEmpty) password,
+              if (!_understood) confirmation,
+            ];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The line keeps its room, so the button never moves away
+                // from under the finger.
+                Visibility(
+                  visible: missing.isNotEmpty && !_deleting,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: NLMissingLine(
+                    missing.isEmpty ? [confirmation] : missing,
+                    padding: const EdgeInsets.only(bottom: 8),
+                  ),
+                ),
+                NLPrimaryButton(
+                  key: const ValueKey('delete-account-button'),
+                  label: context.tr(AppStrings.deleteAccountButton),
+                  icon: Icons.delete_outline_rounded,
+                  arrow: false,
+                  destructive: true,
+                  loading: _deleting,
+                  onPressed: missing.isEmpty ? _delete : null,
+                ),
+              ],
+            );
+          },
         ),
       ],
     );

@@ -190,13 +190,20 @@ class _ProfileScreenState extends State<_ProfileScreen> {
       _education(context, p),
       _papers(context, p),
       _posts(context, p),
-    ].nonNulls;
+    ].nonNulls.toList();
     final side = <Widget?>[
       _research(context, p),
       _interests(context, p),
       _certificates(context, p),
       _achievements(context, p),
-    ].nonNulls;
+    ].nonNulls.toList();
+    // A colleague may show little: both columns still hold something.
+    if (side.isEmpty && !incomplete && main.length > 1) {
+      side.add(main.removeLast());
+    } else if (main.isEmpty && side.length > 1) {
+      main.add(side.removeAt(0));
+    }
+    final oneColumn = main.isEmpty || (side.isEmpty && !incomplete);
     return LayoutBuilder(
       builder: (context, box) {
         final top = [
@@ -215,14 +222,17 @@ class _ProfileScreenState extends State<_ProfileScreen> {
           children: [
             top.first,
             const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 2, child: _column(main, gap: 16)),
-                const SizedBox(width: 16),
-                Expanded(child: _column([...top.skip(1), ...side], gap: 16)),
-              ],
-            ),
+            if (oneColumn)
+              _column([...top.skip(1), ...main, ...side], gap: 16)
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 2, child: _column(main, gap: 16)),
+                  const SizedBox(width: 16),
+                  Expanded(child: _column([...top.skip(1), ...side], gap: 16)),
+                ],
+              ),
           ],
         );
       },
@@ -431,13 +441,20 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     DoctorProfile p,
     String section,
     VoidCallback onTap, {
-    bool add = false,
+    String? add,
   }) => [
-    if (p.isMe)
+    if (p.isMe && add != null)
+      NLLink(
+        key: ValueKey('edit-$section'),
+        icon: Icons.add_rounded,
+        label: context.tr(add),
+        onTap: onTap,
+      )
+    else if (p.isMe)
       ProfileIconAction(
         key: ValueKey('edit-$section'),
-        icon: add ? Icons.add_rounded : Icons.edit_outlined,
-        label: context.tr(add ? 'Add' : 'Edit'),
+        icon: Icons.edit_outlined,
+        label: context.tr('Edit'),
         onTap: onTap,
       ),
   ];
@@ -469,7 +486,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
         p,
         ProfileSection.positions,
         _editPosition,
-        add: true,
+        add: 'Add a job',
       ),
       child: p.positions.isEmpty
           ? null
@@ -504,7 +521,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
       p,
       ProfileSection.education,
       _editEducation,
-      add: true,
+      add: 'Add a degree',
     ),
     child: p.education.isEmpty
         ? null

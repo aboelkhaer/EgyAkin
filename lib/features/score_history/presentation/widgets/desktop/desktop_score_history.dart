@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/score_history/presentation/cubit/score_history_state.dart';
+import 'package:egy_akin/features/v4_account/presentation/points_guide_sheet.dart';
 
 /// Opens the score history page as a desktop dialog.
 Future<void> showDesktopScoreHistory({
@@ -43,6 +44,10 @@ class DesktopScoreHistory extends StatelessWidget {
         AppOverlayHeader(
           title: context.tr(AppStrings.scoreHistory),
           subtitle: context.tr(AppStrings.trackPointsEarnedFromYourActivity),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpace.xl),
+          child: PointsGuideLink(),
         ),
         Flexible(
           child: state.maybeWhen(

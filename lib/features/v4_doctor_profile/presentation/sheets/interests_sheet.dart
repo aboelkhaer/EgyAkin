@@ -70,6 +70,7 @@ class _InterestsSheetState extends State<InterestsSheet> {
       title: context.tr('Interests'),
       isDirty: () => !setEquals(_before, _chosen),
       onSave: _save,
+      pinned: options == null ? null : _search(context, options),
       child: options != null
           ? _list(context, options)
           : _failed
@@ -81,13 +82,8 @@ class _InterestsSheetState extends State<InterestsSheet> {
     );
   }
 
-  Widget _list(BuildContext context, ProfileOptions options) {
-    final c = context.nl;
-    final type = context.nlType;
-    final lang = profileLanguage(context);
+  Widget _search(BuildContext context, ProfileOptions options) {
     final limit = options.interestsLimit;
-    final full = _chosen.length >= limit;
-    final shown = options.interests.where(_matches).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -105,9 +101,22 @@ class _InterestsSheetState extends State<InterestsSheet> {
               .replaceAll('{count}', '${_chosen.length}')
               .replaceAll('{limit}', '$limit'),
           key: const ValueKey('interests-count'),
-          style: type.small.copyWith(color: c.muted),
+          style: context.nlType.small.copyWith(color: context.nl.muted),
         ),
         const SizedBox(height: 4),
+      ],
+    );
+  }
+
+  Widget _list(BuildContext context, ProfileOptions options) {
+    final c = context.nl;
+    final type = context.nlType;
+    final lang = profileLanguage(context);
+    final full = _chosen.length >= options.interestsLimit;
+    final shown = options.interests.where(_matches).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),

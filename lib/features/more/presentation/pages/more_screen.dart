@@ -130,7 +130,10 @@ class _MoreScreenState extends State<MoreScreen> {
 
   void _openPrivacyPolicy(BuildContext context) {
     launchURL(
-      url: 'https://egyakin.com/policy',
+      url: WebsiteLinks.url(
+        WebsiteLinks.policy,
+        languageCode: context.currentLocale?.languageCode,
+      ),
       onError: (error) {
         showErrorDialog(context, error);
       },
@@ -213,6 +216,7 @@ class _MoreScreenState extends State<MoreScreen> {
         onBlockedUsers: () =>
             navigatorKey.currentState?.pushNamed(AppRoutes.blockedUsers),
         onPrivacyPolicy: () => _openPrivacyPolicy(context),
+        onWebsite: _openWebsite,
         onCommunityRules: () => _openCommunityRules(context),
         onDeleteAccount: _openDeleteAccount,
         onContactUs: () =>

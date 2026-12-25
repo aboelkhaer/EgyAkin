@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
+import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/more/presentation/cubit/more_state.dart';
@@ -34,7 +35,11 @@ class DesktopSettingsView extends StatelessWidget {
     this.onNotifications,
     this.onCommunityRules,
     this.onDeleteAccount,
+    this.onWebsite,
   });
+
+  /// Opens a page of egyakin.com by its path; null hides the group.
+  final ValueChanged<String>? onWebsite;
 
   final VoidCallback? onCommunityRules;
   final VoidCallback? onDeleteAccount;
@@ -200,6 +205,47 @@ class DesktopSettingsView extends StatelessWidget {
       ],
     );
 
+    final website = _Group(
+      key: const ValueKey('settings-website'),
+      title: context.tr(AppStrings.egyakinWebsite),
+      rows: [
+        for (final (path, icon, title, subtitle) in const [
+          (
+            WebsiteLinks.articles,
+            Icons.menu_book_outlined,
+            AppStrings.articlesAndNews,
+            AppStrings.articlesAndNewsSubtitle,
+          ),
+          (
+            WebsiteLinks.guides,
+            Icons.local_library_outlined,
+            AppStrings.kidneyGuides,
+            AppStrings.kidneyGuidesSubtitle,
+          ),
+          (
+            WebsiteLinks.learn,
+            Icons.ondemand_video_outlined,
+            AppStrings.videoLibrary,
+            AppStrings.videoLibrarySubtitle,
+          ),
+          (
+            WebsiteLinks.events,
+            Icons.event_outlined,
+            AppStrings.websiteEvents,
+            AppStrings.websiteEventsSubtitle,
+          ),
+        ])
+          SettingsRow(
+            key: ValueKey('settings-website-$path'),
+            color: const Color(0xFFD2566A),
+            icon: icon,
+            title: context.tr(title),
+            subtitle: context.tr(subtitle),
+            onTap: () => onWebsite?.call(path),
+          ),
+      ],
+    );
+
     final support = _Group(
       title: context.tr(AppStrings.support),
       rows: [
@@ -292,6 +338,10 @@ class DesktopSettingsView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           preferences,
+                          if (onWebsite != null) ...[
+                            const SizedBox(height: 20),
+                            website,
+                          ],
                           const SizedBox(height: 20),
                           support,
                           admin,

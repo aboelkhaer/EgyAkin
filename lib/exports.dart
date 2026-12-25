@@ -7,6 +7,7 @@ export 'package:egy_akin/app/constants/app_color.dart';
 export 'package:egy_akin/app/constants/app_icons.dart';
 export 'package:egy_akin/app/constants/app_images.dart';
 export 'package:egy_akin/app/constants/app_strings.dart';
+export 'package:egy_akin/app/constants/support_contact.dart';
 export 'package:egy_akin/app/network/api_error_handler.dart';
 export 'package:egy_akin/app/routes/app_routes.dart';
 export 'package:flutter/material.dart';

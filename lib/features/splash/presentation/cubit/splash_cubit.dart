@@ -64,6 +64,7 @@ class SplashCubit extends SafeCubit<SplashState> {
       },
       (settings) {
         PatientApiSwitch.apply(settings.patientApiVersion);
+        SupportContact.apply(settings.supportEmail);
         appFreeze = settings.appFreeze ?? false;
         forceUpdate = settings.forceUpdate ?? false;
         registrationFormVersion = settings.registrationFormVersion;

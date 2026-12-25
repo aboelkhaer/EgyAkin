@@ -370,17 +370,11 @@ class AppStrings {
   static const String contactUsText =
       'For support, questions, or feedback, please contact us at:';
   static const String visitOurWebsite = 'Visit our website:';
-  static const String supervisorAndResponsible = 'Supervisor and responsible';
   static const String mostafaAbdelsalam = 'Mostafa Abdelsalam (MD, FRCP)';
   static const String mostafaAbdelsalamDesc =
       'Professor of Medicine and Nephrology, Mansoura University and the leader of EgyAkin team.';
-  static const String developerInformation = 'Developer Information';
   static const String mohamedIbrahiem = 'Mohamed Ibrahiem';
-  static const String mohamedIbrahiemDesc =
-      'Software Engineer specializing in backend development. Mohamed is responsible for the backend architecture and integration of the application, contact with';
   static const String moatzAboElyazed = 'Moatz AboElyazed';
-  static const String moatzAboElyazedDesc =
-      'Software Engineer with expertise in mobile application development. Moatz focuses on the mobile app\'s frontend, user experience, and overall performance, contact with';
   static const String thankYouForChoosingEgyAkin =
       'Thank you for choosing EgyAkin.';
   static const String myConsultations = 'My Consultations';

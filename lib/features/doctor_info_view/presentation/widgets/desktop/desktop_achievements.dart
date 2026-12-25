@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_account/presentation/points_guide_sheet.dart';
 
 /// Opens my achievements as a desktop page.
 Future<void>? openDesktopAchievements({required String doctorId}) {
@@ -52,7 +53,14 @@ class DesktopAchievementsPage extends StatelessWidget {
             tone: AppStatusTone.info,
           ),
       ],
-      child: child,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PointsGuideLink(),
+          const SizedBox(height: AppSpace.sm),
+          child,
+        ],
+      ),
     );
   }
 }

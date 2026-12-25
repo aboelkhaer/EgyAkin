@@ -16,6 +16,7 @@ class WebsiteLinks {
   static const String guides = '/guides';
   static const String learn = '/learn';
   static const String events = '/events';
+  static const String policy = '/policy';
 
   /// The full address of [path] in the site language that matches
   /// [languageCode] (Arabic pages live under /ar).
