@@ -3,7 +3,6 @@ import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart'
     show AnswersSaveResult;
-import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/draft_keeper.dart';
 import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
@@ -13,9 +12,10 @@ import '../../../exports.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/studies_api.dart';
 import 'snapshot_study.dart' show ResearchTrack;
+import 'study_questions_list.dart';
 
-/// "Open study form" (spec 5.2): the generic Data tab filtered to one
-/// study, with a visit picker. Answers are saved with the visit id. Read-only
+/// "Open study form" (spec 5.2): the study's own questions in one list, with
+/// a visit picker. Answers are saved with the visit id. Read-only
 /// once the patient completed or left the study: the server takes no more
 /// answers for its visits.
 class StudyFormPage extends StatefulWidget {
@@ -253,12 +253,7 @@ class _StudyFormPageState extends State<StudyFormPage> {
             BlocProvider<DataTabCubit>.value(
               key: ValueKey('study-form-${_visit?.id}'),
               value: _cubit,
-              child: LayoutBuilder(
-                builder: (context, c) => DataTab(
-                  canEdit: widget.canEdit && !_closed,
-                  wide: c.maxWidth >= 900,
-                ),
-              ),
+              child: StudyQuestionsList(canEdit: widget.canEdit && !_closed),
             ),
           ],
         ),

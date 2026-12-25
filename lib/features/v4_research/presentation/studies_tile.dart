@@ -313,7 +313,7 @@ class _StudiesTileState extends State<StudiesTile> {
             const SizedBox(height: 6),
             for (final v in e.visits) _visit(context, e, v),
           ],
-          if (widget.canEdit && e.canOpenForm)
+          if (widget.canEdit && (e.canOpenForm || !e.isWithdrawn))
             Wrap(
               spacing: 4,
               children: [

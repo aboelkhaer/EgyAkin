@@ -44,7 +44,12 @@ class SectionFormView extends StatefulWidget {
     this.footer,
     this.header,
     this.pinSaveStatus = false,
+    this.saveWhenChanged = false,
   });
+
+  /// In a list of several sections: Save shows under a section only once it
+  /// has something to save or to say.
+  final bool saveWhenChanged;
 
   /// Keeps "Saved / Saving" at the top of the view while the section
   /// scrolls inside a longer page. [SectionFormPage] has it under its title.
@@ -258,7 +263,7 @@ class _SectionFormViewState extends State<SectionFormView> {
                 ),
               ),
             ),
-            if (savable)
+            if (savable && (!widget.saveWhenChanged || _hasSaving(cubit, section)))
               _SaveBar(episodeId: widget.episodeId, section: section),
             if (widget.footer != null) ...[
               const SizedBox(height: 16),
@@ -275,6 +280,15 @@ class _SectionFormViewState extends State<SectionFormView> {
             : form;
       },
     );
+  }
+
+  bool _hasSaving(DataTabCubit cubit, FormSection section) {
+    final key = DataTabState.sectionKey(widget.episodeId, section.id);
+    final reader = cubit.readerFor(widget.episodeId);
+    return cubit.state.saving.contains(key) ||
+        cubit.state.saveErrors.containsKey(key) ||
+        cubit.pendingItems(widget.episodeId, section.id).isNotEmpty ||
+        (reader != null && reader.summaryOf(section).toConfirm > 0);
   }
 
   /// Two fields side by side need this much room.

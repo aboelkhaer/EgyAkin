@@ -215,7 +215,11 @@ class StudyEnrolment {
     this.target,
     this.visits = const [],
     this.keepsData = true,
+    this.questionsCount,
   });
+
+  /// The study's own questions; null when the server does not say.
+  final int? questionsCount;
 
   final String studyId;
   final String name;
@@ -241,7 +245,8 @@ class StudyEnrolment {
   bool get isWithdrawn => status == 'withdrawn';
 
   /// The server still answers the study's form (read-only once it ended).
-  bool get canOpenForm => !isWithdrawn || keepsData;
+  /// A study with no questions of its own has no form to open.
+  bool get canOpenForm => (!isWithdrawn || keepsData) && questionsCount != 0;
 
   /// Done ones, then the first open one is next, the rest later.
   VisitState stateOf(StudyVisit v) {
@@ -279,6 +284,7 @@ class StudyEnrolment {
       target: counter is Map ? _int(counter['target']) : null,
       visits: _list(raw['visits'], StudyVisit.fromJson),
       keepsData: raw['withdrawal_keeps_data'] == true,
+      questionsCount: s is Map ? _int(s['questions_count']) : null,
     );
   }
 

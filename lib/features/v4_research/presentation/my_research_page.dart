@@ -325,11 +325,15 @@ class _MyResearchPageState extends State<MyResearchPage> {
       child: Row(
         children: [
           number('cases', '${me.cases}', context.tr('Cases')),
-          number('complete', '${me.completeCases}', context.tr('Complete')),
+          number(
+            'complete',
+            '${me.completeCases}',
+            context.tr('Minimum data reached'),
+          ),
           number(
             'completeness',
             '${me.completenessPct}%',
-            context.tr('Completeness'),
+            context.tr('Average filled'),
           ),
           number('points', '${me.points}', context.tr('Points')),
         ],

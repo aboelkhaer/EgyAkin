@@ -162,12 +162,22 @@ class _CertificateCardState extends State<CertificateCard> {
     return [
       Text(
         context
-            .tr('{done} of {required} complete cases at {percent}%')
+            .tr(
+              'You get a certificate after {required} cases that are at least {percent}% filled.',
+            )
+            .replaceAll('{required}', '${s.requiredCases}')
+            .replaceAll('{percent}', '${s.minCompleteness}'),
+        style: type.body.copyWith(color: c.text),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        context
+            .tr('Cases above {percent}%: {done} of {required}')
             .replaceAll('{done}', '$done')
             .replaceAll('{required}', '${s.requiredCases}')
             .replaceAll('{percent}', '${s.minCompleteness}'),
         key: const ValueKey('certificate-progress'),
-        style: type.body.copyWith(color: c.text),
+        style: type.small.copyWith(color: c.muted),
       ),
       const SizedBox(height: 8),
       ClipRRect(
@@ -188,6 +198,7 @@ class _CertificateCardState extends State<CertificateCard> {
     NLPrimaryButton(
       key: const ValueKey('certificate-request'),
       label: context.tr(label),
+      icon: Icons.workspace_premium_outlined,
       arrow: false,
       loading: _requesting,
       onPressed: _requesting ? null : _request,
