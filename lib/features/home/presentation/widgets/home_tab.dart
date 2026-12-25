@@ -329,6 +329,13 @@ class _HomeTabState extends State<HomeTab> {
                       ? NewLookTheme(
                           child: SnapshotStudiesSection(
                             api: sl<ResearchApi>(),
+                            onOpenStudy: (study) => unawaited(
+                              HomeV4Navigation(
+                                homeCubit: homeCubit,
+                                doctor: currentDoctor,
+                                homeData: homeData,
+                              ).openStudy(study.id, name: study.name),
+                            ),
                           ),
                         )
                       : null;

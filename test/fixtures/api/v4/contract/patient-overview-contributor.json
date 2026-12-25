@@ -26,6 +26,10 @@
             "value": 38.2,
             "date": "2026-11-28"
         },
+        "last_creatinine": {
+            "value": 1.9,
+            "date": "2026-11-28"
+        },
         "flags": [
             {
                 "key": "allergy_penicillin",
@@ -180,8 +184,12 @@
         "permissions": {
             "edit": true,
             "delete": false,
-            "manage_care_team": false
+            "manage_care_team": false,
+            "submit": false,
+            "case_chat": true
         },
+        "has_doctor": true,
+        "has_asked": false,
         "features": {
             "medications": true,
             "treatment_templates": true,

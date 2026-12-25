@@ -1,12 +1,15 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/my_research_api.dart';
+import 'quality_cases_page.dart';
 import 'query_fix_sheet.dart';
 import 'snapshot_study.dart' show ResearchTrack;
+import 'study_page.dart' show studyStatusText;
 
 void _defaultTrack(String event, Map<String, Object> props) =>
     unawaited(AppAnalytics.track(event, props));
@@ -19,6 +22,10 @@ class MyResearchPage extends StatefulWidget {
     super.key,
     required this.api,
     required this.onOpenPlace,
+    this.tools,
+    this.onOpenStudy,
+    this.onAddPatient,
+    this.onOpenRegistries,
     this.certificate,
     this.openUrl,
     this.track,
@@ -26,8 +33,19 @@ class MyResearchPage extends StatefulWidget {
 
   final MyResearchApi api;
 
-  /// Opens the patient file at an answer (quality Fix, query "Open case").
-  final ValueChanged<AnswerPlace> onOpenPlace;
+  /// Opens the patient file at an answer (quality Fix, query "Open case");
+  /// done when the doctor is back, and the numbers are read again.
+  final FutureOr<void> Function(AnswerPlace) onOpenPlace;
+
+  /// The doors to the research pages, above the numbers.
+  final Widget? tools;
+
+  /// Opens a study's own page.
+  final FutureOr<void> Function(MyStudy study)? onOpenStudy;
+
+  /// Buttons for a doctor with no case yet.
+  final VoidCallback? onAddPatient;
+  final VoidCallback? onOpenRegistries;
 
   /// The certificate card (5.7), without the opt-in switch.
   final Widget? certificate;
@@ -54,11 +72,14 @@ class _MyResearchPageState extends State<MyResearchPage> {
     _load();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _failed = false;
-      _me = null;
-    });
+  /// [quiet] keeps the page as it is until the new numbers are there.
+  Future<void> _load({bool quiet = false}) async {
+    if (!quiet) {
+      setState(() {
+        _failed = false;
+        _me = null;
+      });
+    }
     try {
       final me = await widget.api.me();
       // Quality and queries are optional parts: a failure hides them.
@@ -75,15 +96,34 @@ class _MyResearchPageState extends State<MyResearchPage> {
         _queries = queries;
       });
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted && !quiet) setState(() => _failed = true);
     }
   }
 
-  void _fixIssue(QualityIssue issue) {
-    final place = issue.first;
+  /// Opens another page, then reads the numbers again.
+  Future<void> _then(FutureOr<void> opened) async {
+    await opened;
+    if (mounted) await _load(quiet: true);
+  }
+
+  Future<void> _fixIssue(QualityIssue issue) async {
+    final place = issue.cases.firstOrNull?.place ?? issue.first;
     if (place == null) return;
     _track('quality_fix_opened', {'issue': issue.type});
-    widget.onOpenPlace(place);
+    await _then(
+      issue.cases.length > 1
+          ? Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => NewLookTheme(
+                  child: QualityCasesPage(
+                    issue: issue,
+                    onOpenPlace: widget.onOpenPlace,
+                  ),
+                ),
+              ),
+            )
+          : widget.onOpenPlace(place),
+    );
   }
 
   Future<void> _answer(DataQuery q, {required bool fix}) async {
@@ -94,7 +134,7 @@ class _MyResearchPageState extends State<MyResearchPage> {
             ? QueryFixSheet(
                 query: q,
                 api: widget.api,
-                onOpenCase: () => widget.onOpenPlace(q.place),
+                onOpenCase: () => _then(widget.onOpenPlace(q.place)),
               )
             : QueryReplySheet(query: q, api: widget.api),
       ),
@@ -104,7 +144,9 @@ class _MyResearchPageState extends State<MyResearchPage> {
       setState(() => _queries = [..._queries.where((x) => x.id != q.id)]);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(context.tr('Sent'))));
+        ..showSnackBar(
+          SnackBar(content: Text(context.tr(fix ? 'Saved' : 'Sent'))),
+        );
     }
   }
 
@@ -125,6 +167,7 @@ class _MyResearchPageState extends State<MyResearchPage> {
           const SizedBox(height: 12),
           NLSecondaryButton(
             key: const ValueKey('my-research-retry'),
+            icon: Icons.refresh_rounded,
             label: context.tr('Retry'),
             onPressed: _load,
           ),
@@ -146,22 +189,34 @@ class _MyResearchPageState extends State<MyResearchPage> {
         ],
       );
     } else if (me.isNew) {
-      body = Padding(
-        key: const ValueKey('my-research-empty'),
-        padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Column(
-          children: [
-            Icon(Icons.science_outlined, size: 40, color: c.muted),
-            const SizedBox(height: 12),
-            Text(
-              context.tr(
-                'Your research numbers start with your first complete case',
-              ),
-              textAlign: TextAlign.center,
-              style: type.label.copyWith(color: c.text),
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            key: const ValueKey('my-research-empty'),
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Column(
+              children: [
+                Icon(Icons.science_outlined, size: 40, color: c.muted),
+                const SizedBox(height: 12),
+                Text(
+                  context.tr(
+                    'Your research numbers start with your first complete case',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: type.label.copyWith(color: c.text),
+                ),
+                const SizedBox(height: 16),
+                FirstCaseButtons(
+                  onAddPatient: widget.onAddPatient,
+                  onOpenRegistries: widget.onOpenRegistries,
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          // A study joined before the first case.
+          if (me.studies.isNotEmpty) _studiesCard(context, me),
+        ],
       );
     } else {
       final start = <Widget>[
@@ -200,7 +255,12 @@ class _MyResearchPageState extends State<MyResearchPage> {
       title: context.tr('My research'),
       maxWidth: 1100,
       desktopMaxWidth: ContentWidth.dashboard,
-      child: body,
+      child: widget.tools == null
+          ? body
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [widget.tools!, const SizedBox(height: 12), body],
+            ),
     );
   }
 
@@ -294,12 +354,13 @@ class _MyResearchPageState extends State<MyResearchPage> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            if (i.first != null)
-              TextButton(
+            if (i.first != null || i.cases.isNotEmpty)
+              TextButton.icon(
                 key: ValueKey('quality-fix-${i.type}'),
                 onPressed: () => _fixIssue(i),
                 style: TextButton.styleFrom(foregroundColor: c.accent),
-                child: Text(context.tr('Fix')),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: Text(context.tr('Fix')),
               ),
           ],
         ),
@@ -327,32 +388,33 @@ class _MyResearchPageState extends State<MyResearchPage> {
                     context
                         .tr('Asked by {name}')
                         .replaceAll('{name}', q.askedBy!),
-                  context
-                      .tr('Case #{id}')
-                      .replaceAll('{id}', q.place.patientId),
+                  researchCaseTitle(context, q.caseTitle, q.place),
                 ].join(' · '),
                 style: type.small.copyWith(color: c.muted),
               ),
               Wrap(
                 spacing: 4,
                 children: [
-                  TextButton(
+                  TextButton.icon(
                     key: ValueKey('query-fix-${q.id}'),
                     onPressed: () => _answer(q, fix: true),
                     style: TextButton.styleFrom(foregroundColor: c.accent),
-                    child: Text(context.tr('Fix')),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: Text(context.tr('Fix')),
                   ),
-                  TextButton(
+                  TextButton.icon(
                     key: ValueKey('query-reply-${q.id}'),
                     onPressed: () => _answer(q, fix: false),
                     style: TextButton.styleFrom(foregroundColor: c.accent),
-                    child: Text(context.tr('Reply')),
+                    icon: const Icon(Icons.reply_rounded, size: 18),
+                    label: Text(context.tr('Reply')),
                   ),
-                  TextButton(
+                  TextButton.icon(
                     key: ValueKey('query-open-${q.id}'),
-                    onPressed: () => widget.onOpenPlace(q.place),
+                    onPressed: () => _then(widget.onOpenPlace(q.place)),
                     style: TextButton.styleFrom(foregroundColor: c.muted),
-                    child: Text(context.tr('Open case')),
+                    icon: const Icon(Icons.folder_open_outlined, size: 18),
+                    label: Text(context.tr('Open case')),
                   ),
                 ],
               ),
@@ -367,53 +429,70 @@ class _MyResearchPageState extends State<MyResearchPage> {
     final type = context.nlType;
     return _card(context, 'my-research-studies', context.tr('My studies'), [
       for (final s in me.studies)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: NLOwnText(
-                      s.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.body.copyWith(color: c.text),
+        InkWell(
+          key: ValueKey('my-study-${s.id}'),
+          onTap: widget.onOpenStudy == null
+              ? null
+              : () => _then(widget.onOpenStudy!(s)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: NLOwnText(
+                        s.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.body.copyWith(color: c.text),
+                      ),
                     ),
-                  ),
-                  Text(
-                    s.target == null
-                        ? '${s.enrolled}'
-                        : context
-                              .tr('{x} of {y}')
-                              .replaceAll('{x}', '${s.enrolled}')
-                              .replaceAll('{y}', '${s.target}'),
-                    key: ValueKey('study-counter-${s.id}'),
-                    style: type.small.copyWith(
-                      color: c.text,
-                      fontWeight: FontWeight.w600,
+                    Text(
+                      s.target == null
+                          ? '${s.enrolled}'
+                          : context
+                                .tr('{x} of {y}')
+                                .replaceAll('{x}', '${s.enrolled}')
+                                .replaceAll('{y}', '${s.target}'),
+                      key: ValueKey('study-counter-${s.id}'),
+                      style: type.small.copyWith(
+                        color: c.text,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (widget.onOpenStudy != null)
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: c.muted,
+                      ),
+                  ],
+                ),
+                if (s.target != null && s.target! > 0) ...[
+                  const SizedBox(height: 4),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: (s.enrolled / s.target!).clamp(0, 1).toDouble(),
+                      minHeight: 6,
+                      backgroundColor: c.segmentTrack,
+                      valueColor: AlwaysStoppedAnimation(c.accent),
                     ),
                   ),
                 ],
-              ),
-              if (s.target != null && s.target! > 0) ...[
-                const SizedBox(height: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: LinearProgressIndicator(
-                    value: (s.enrolled / s.target!).clamp(0, 1).toDouble(),
-                    minHeight: 6,
-                    backgroundColor: c.segmentTrack,
-                    valueColor: AlwaysStoppedAnimation(c.accent),
-                  ),
+                Text(
+                  [
+                    ?studyStatusText(context, s.status),
+                    context
+                        .tr('My cases: {n}')
+                        .replaceAll('{n}', '${s.myCases}'),
+                  ].join(' · '),
+                  style: type.small.copyWith(fontSize: 12, color: c.muted),
                 ),
               ],
-              Text(
-                context.tr('My cases: {n}').replaceAll('{n}', '${s.myCases}'),
-                style: type.small.copyWith(fontSize: 12, color: c.muted),
-              ),
-            ],
+            ),
           ),
         ),
     ]);
@@ -452,13 +531,44 @@ class _MyResearchPageState extends State<MyResearchPage> {
   }
 }
 
+/// "Add a patient" and "See the registries", for a doctor with no case yet.
+class FirstCaseButtons extends StatelessWidget {
+  const FirstCaseButtons({super.key, this.onAddPatient, this.onOpenRegistries});
+
+  final VoidCallback? onAddPatient;
+  final VoidCallback? onOpenRegistries;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (onAddPatient != null)
+          NLPrimaryButton(
+            key: const ValueKey('first-case-add'),
+            label: context.tr('Add a patient'),
+            icon: Icons.person_add_alt_1_outlined,
+            arrow: false,
+            onPressed: onAddPatient,
+          ),
+        if (onAddPatient != null && onOpenRegistries != null)
+          const SizedBox(height: 10),
+        if (onOpenRegistries != null)
+          NLSecondaryButton(
+            key: const ValueKey('first-case-registries'),
+            label: context.tr('See the registries'),
+            icon: Icons.folder_open_outlined,
+            onPressed: onOpenRegistries,
+          ),
+      ],
+    ),
+  );
+}
+
 /// Reply to a query.
 class QueryReplySheet extends StatefulWidget {
-  const QueryReplySheet({
-    super.key,
-    required this.query,
-    required this.api,
-  });
+  const QueryReplySheet({super.key, required this.query, required this.api});
 
   final DataQuery query;
   final MyResearchApi api;
@@ -504,7 +614,7 @@ class _QueryReplySheetState extends State<QueryReplySheet> {
     final c = context.nl;
     final type = context.nlType;
     final q = widget.query;
-    return SingleChildScrollView(
+    final sheet = SingleChildScrollView(
       key: const ValueKey('query-answer-sheet'),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
@@ -552,6 +662,7 @@ class _QueryReplySheetState extends State<QueryReplySheet> {
             builder: (context, _) => NLPrimaryButton(
               key: const ValueKey('query-answer-send'),
               label: context.tr('Send'),
+              icon: Icons.send_rounded,
               arrow: false,
               loading: _sending,
               missing: [
@@ -562,6 +673,16 @@ class _QueryReplySheetState extends State<QueryReplySheet> {
           ),
         ],
       ),
+    );
+    // A press outside the window does not lose what is typed.
+    return ListenableBuilder(
+      listenable: _text,
+      builder: (context, child) => LeaveGuard(
+        unsaved: _text.text.trim().isNotEmpty && !_sending,
+        message: context.tr('What you wrote will be lost.'),
+        child: child!,
+      ),
+      child: sheet,
     );
   }
 }

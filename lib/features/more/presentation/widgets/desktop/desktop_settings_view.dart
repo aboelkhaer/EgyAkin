@@ -1,6 +1,8 @@
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/more/presentation/cubit/more_state.dart';
+import 'package:egy_akin/features/web_tools/data/web_tool_models.dart';
+import 'package:egy_akin/features/web_tools/presentation/site_tools_loader.dart';
 
 import '../../../../../exports.dart';
 
@@ -14,7 +16,6 @@ class DesktopSettingsView extends StatelessWidget {
     required this.homeDataModel,
     required this.showEmailVerification,
     required this.showSyndicate,
-    required this.onGfr,
     required this.onAnalytics,
     required this.onChangePassword,
     required this.onEmailVerification,
@@ -25,7 +26,8 @@ class DesktopSettingsView extends StatelessWidget {
     required this.onClearUpdateFlag,
     required this.onShowPermissions,
     required this.versionLabel,
-    this.onCalculators,
+    required this.onCalculators,
+    this.onTool,
     this.onNotifications,
     this.onCommunityRules,
     this.onDeleteAccount,
@@ -37,14 +39,16 @@ class DesktopSettingsView extends StatelessWidget {
   /// Settings → Notifications (v4, spec 5.9); null hides it.
   final VoidCallback? onNotifications;
 
-  /// The kidney calculators tool page (v4, spec 4.12); null hides it.
-  final VoidCallback? onCalculators;
+  /// Every calculator on v4, the GFR calculator before it.
+  final VoidCallback onCalculators;
+
+  /// Opens research, registries or medical review (v4); null hides them.
+  final void Function(SiteTool tool)? onTool;
 
   final MoreCubit moreCubit;
   final HomeModelResponse homeDataModel;
   final bool showEmailVerification;
   final bool showSyndicate;
-  final VoidCallback onGfr;
   final VoidCallback onAnalytics;
   final VoidCallback onChangePassword;
   final VoidCallback onEmailVerification;
@@ -69,27 +73,34 @@ class DesktopSettingsView extends StatelessWidget {
     );
   }
 
-  Widget _buildSettings(BuildContext context) {
+  Widget _buildSettings(BuildContext context) => onTool == null
+      ? _settings(context, const [])
+      : SiteToolsLoader(keys: SiteToolsLoader.moreKeys, builder: _settings);
+
+  Widget _settings(BuildContext context, List<SiteTool> tools) {
     final t = context.tokens;
 
     final general = _Group(
       title: context.tr(AppStrings.general),
       rows: [
         SettingsRow(
+          key: const ValueKey('more-calculators'),
           color: const Color(0xFFD2566A),
           icon: Icons.calculate_outlined,
-          title: context.tr(AppStrings.gfrCalculator),
+          title: context.tr(
+            onTool == null ? AppStrings.gfrCalculator : 'Calculators',
+          ),
           subtitle: context.tr(AppStrings.clinicalTools),
-          onTap: onGfr,
+          onTap: onCalculators,
         ),
-        if (onCalculators != null)
+        for (final tool in tools)
           SettingsRow(
-            key: const ValueKey('more-calculators'),
+            key: ValueKey('more-tool-${tool.key}'),
             color: const Color(0xFFD2566A),
-            icon: Icons.functions_rounded,
-            title: context.tr('Calculators'),
-            subtitle: context.tr(AppStrings.clinicalTools),
-            onTap: onCalculators!,
+            icon: SiteToolsLoader.iconOf(tool.key),
+            title: tool.titleFor(context.currentLocale?.languageCode),
+            subtitle: tool.waitingText(context.tr),
+            onTap: () => onTool?.call(tool),
           ),
         // Numbers of patients: not for a community account.
         if (!signedInIsCommunityOnly())
@@ -321,6 +332,14 @@ class _Group extends StatelessWidget {
   }
 }
 
+/// [color] as an icon on its own tint: in dark the deep ones are lifted, or
+/// the icon and its square go into the card.
+Color onDarkTint(Color color, {required bool dark}) {
+  if (!dark) return color;
+  final hsl = HSLColor.fromColor(color);
+  return hsl.lightness >= 0.7 ? color : hsl.withLightness(0.7).toColor();
+}
+
 /// One settings row: a tinted icon chip, title and muted subtitle, and a
 /// chevron or a custom trailing widget. Draws the divider above itself.
 class SettingsRow extends StatelessWidget {
@@ -362,10 +381,14 @@ class SettingsRow extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: dark ? 0.18 : 0.12),
+                  color: color.withValues(alpha: dark ? 0.30 : 0.12),
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: Icon(icon, size: 18, color: color),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: onDarkTint(color, dark: dark),
+                ),
               ),
               const SizedBox(width: AppSpace.md),
               Expanded(

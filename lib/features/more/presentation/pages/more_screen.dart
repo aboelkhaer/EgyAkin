@@ -17,7 +17,9 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
 import '../../../v4_research/data/research_me_api.dart';
 import '../../../v4_research/presentation/notification_settings_page.dart';
-import '../../../web_tools/presentation/web_tool_screen.dart';
+import '../../../v4_home/home_v4_navigation.dart';
+import '../../../web_tools/data/web_tool_models.dart';
+import '../../../web_tools/presentation/site_tools_loader.dart';
 import '../widgets/desktop/desktop_settings_view.dart';
 import '../widgets/searchable_permissions_dialog.dart';
 
@@ -56,24 +58,24 @@ class _MoreScreenState extends State<MoreScreen> {
     return 'v${home.currentUserVersion} (${home.currentUserBuildNumber}-${ApiEndPoint.versioning}) ${ApiEndPoint.baseUrl == 'https://test.egyakin.com' ? 'T' : 'P'}';
   }
 
-  void _openGfr() {
-    navigatorKey.currentState?.pushNamed(
-      AppRoutes.gfrCalculator,
-      arguments: AppRoutesArgs.gfrCalculatorRouteArgs(
-        homeDataModel: widget.homeDataModel,
-      ),
-    );
-  }
+  void _openCalculators() => HomeActions.openCalculators(
+    homeCubit: context.read<HomeCubit>(),
+    currentDoctorModel: widget.currentDoctorModel,
+    homeDataModel: widget.homeDataModel,
+  );
 
-  /// The kidney calculators (spec 4.12): only with the v4 patient API.
-  /// The GFR calculator above stays for every build.
-  VoidCallback? _calculators(BuildContext context) => PatientApiSwitch.useV4
-      ? () => openWebTool(
-          context,
-          tool: 'calculators',
-          title: context.tr('Calculators'),
-        )
-      : null;
+  /// Research, registries and medical review, for those they are open to.
+  void _openTool(SiteTool tool) => unawaited(
+    HomeV4Navigation(
+      homeCubit: context.read<HomeCubit>(),
+      doctor: widget.currentDoctorModel,
+      homeData: widget.homeDataModel,
+    ).openTool(
+      context,
+      tool: tool.key,
+      title: tool.titleFor(context.currentLocale?.languageCode),
+    ),
+  );
 
   /// Settings → Notifications (spec 5.9): only with the v4 patient API.
   VoidCallback? _notifications(BuildContext context) =>
@@ -188,8 +190,8 @@ class _MoreScreenState extends State<MoreScreen> {
         homeDataModel: widget.homeDataModel,
         showEmailVerification: _showEmailVerification,
         showSyndicate: _showSyndicate,
-        onGfr: _openGfr,
-        onCalculators: _calculators(context),
+        onCalculators: _openCalculators,
+        onTool: PatientApiSwitch.useV4 ? _openTool : null,
         onNotifications: _notifications(context),
         onAnalytics: () => _openAnalytics(
           context,
@@ -255,24 +257,37 @@ class _MoreScreenState extends State<MoreScreen> {
                             isDark: isDark,
                             iconBg: const Color(0xFFD2566A),
                             icon: Icons.calculate_outlined,
-                            title: context.tr(AppStrings.gfrCalculator),
+                            key: const ValueKey('more-calculators'),
+                            title: context.tr(
+                              PatientApiSwitch.useV4
+                                  ? 'Calculators'
+                                  : AppStrings.gfrCalculator,
+                            ),
                             subtitle: context.tr(AppStrings.clinicalTools),
-                            onTap: _openGfr,
+                            onTap: _openCalculators,
                           ),
-                          if (_calculators(context) case final open?) ...[
-                            _MoreDivider(isDark: isDark),
-                            KeyedSubtree(
-                              key: const ValueKey('more-calculators'),
-                              child: _MoreTile(
-                                isDark: isDark,
-                                iconBg: const Color(0xFFD2566A),
-                                icon: Icons.functions_rounded,
-                                title: context.tr('Calculators'),
-                                subtitle: context.tr(AppStrings.clinicalTools),
-                                onTap: open,
+                          if (PatientApiSwitch.useV4)
+                            SiteToolsLoader(
+                              keys: SiteToolsLoader.moreKeys,
+                              builder: (context, tools) => Column(
+                                children: [
+                                  for (final tool in tools) ...[
+                                    _MoreDivider(isDark: isDark),
+                                    _MoreTile(
+                                      key: ValueKey('more-tool-${tool.key}'),
+                                      isDark: isDark,
+                                      iconBg: const Color(0xFFD2566A),
+                                      icon: SiteToolsLoader.iconOf(tool.key),
+                                      title: tool.titleFor(
+                                        context.currentLocale?.languageCode,
+                                      ),
+                                      subtitle: tool.waitingText(context.tr),
+                                      onTap: () => _openTool(tool),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
-                          ],
                           // Numbers of patients: not for a community account.
                           if (!signedInIsCommunityOnly()) ...[
                             _MoreDivider(isDark: isDark),
@@ -734,6 +749,7 @@ class _MoreTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   const _MoreTile({
+    super.key,
     required this.isDark,
     required this.iconBg,
     required this.icon,
@@ -758,10 +774,14 @@ class _MoreTile extends StatelessWidget {
                 width: 32.r,
                 height: 32.r,
                 decoration: BoxDecoration(
-                  color: iconBg.withValues(alpha: isDark ? 0.18 : 0.12),
+                  color: iconBg.withValues(alpha: isDark ? 0.30 : 0.12),
                   borderRadius: BorderRadius.circular(9.r),
                 ),
-                child: Icon(icon, size: 15.sp, color: iconBg),
+                child: Icon(
+                  icon,
+                  size: 15.sp,
+                  color: onDarkTint(iconBg, dark: isDark),
+                ),
               ),
               SizedBox(width: 10.w),
               Expanded(

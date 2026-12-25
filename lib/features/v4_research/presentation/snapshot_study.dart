@@ -61,7 +61,11 @@ class SnapshotStudiesSection extends StatefulWidget {
     this.store = const PrefsSnapshotBannerStore(),
     this.track,
     this.now,
+    this.onOpenStudy,
   });
+
+  /// Opens a joined study's own page.
+  final ValueChanged<OpenStudy>? onOpenStudy;
 
   final ResearchApi api;
   final SnapshotBannerStore store;
@@ -157,7 +161,14 @@ class _SnapshotStudiesSectionState extends State<SnapshotStudiesSection> {
             ),
           for (final s in joined) ...[
             if (banner != null || s != joined.first) const SizedBox(height: 10),
-            StudyProgressCard(study: s, api: widget.api, now: _now),
+            StudyProgressCard(
+              study: s,
+              api: widget.api,
+              now: _now,
+              onTap: widget.onOpenStudy == null
+                  ? null
+                  : () => widget.onOpenStudy!(s),
+            ),
           ],
         ],
       ),
@@ -383,11 +394,15 @@ class StudyProgressCard extends StatefulWidget {
     required this.study,
     required this.api,
     this.now,
+    this.onTap,
   });
 
   final OpenStudy study;
   final ResearchApi api;
   final DateTime? now;
+
+  /// Opens the study.
+  final VoidCallback? onTap;
 
   @override
   State<StudyProgressCard> createState() => _StudyProgressCardState();
@@ -450,7 +465,7 @@ class _StudyProgressCardState extends State<StudyProgressCard> {
       ),
     );
     final days = p.daysLeft ?? widget.study.daysLeft(widget.now);
-    return NLCard(
+    final card = NLCard(
       key: ValueKey('study-progress-card-${widget.study.id}'),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -473,6 +488,10 @@ class _StudyProgressCardState extends State<StudyProgressCard> {
                   _daysLeftText(context, days),
                   style: type.small.copyWith(color: c.muted),
                 ),
+              if (widget.onTap != null) ...[
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right_rounded, size: 20, color: c.muted),
+              ],
             ],
           ),
           bar('mine', context.tr('My cases'), p.mine),
@@ -481,6 +500,13 @@ class _StudyProgressCardState extends State<StudyProgressCard> {
         ],
       ),
     );
+    return widget.onTap == null
+        ? card
+        : InkWell(
+            borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+            onTap: widget.onTap,
+            child: card,
+          );
   }
 }
 

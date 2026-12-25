@@ -9,7 +9,9 @@
             "level": "verified_doctor",
             "visible_in_app": true,
             "active": true,
-            "can_open": true
+            "can_open": true,
+            "waiting": null,
+            "items": null
         }
     ],
     "value": true

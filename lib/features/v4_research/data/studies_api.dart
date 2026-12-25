@@ -197,6 +197,7 @@ class StudyEnrolment {
     this.status = 'enrolled',
     this.enrolledAt,
     this.consent = false,
+    this.consentRequired = true,
     this.eligibility,
     this.enrolled,
     this.target,
@@ -212,6 +213,9 @@ class StudyEnrolment {
   final String status;
   final DateTime? enrolledAt;
   final bool consent;
+
+  /// The study asks for the patient's consent.
+  final bool consentRequired;
   final String? eligibility;
   final int? enrolled;
   final int? target;
@@ -257,6 +261,7 @@ class StudyEnrolment {
       status: _str(raw['status']) ?? 'enrolled',
       enrolledAt: _date(raw['enrolled_at']),
       consent: raw['consent'] == true || raw['consent_id'] != null,
+      consentRequired: s is! Map || s['consent_required'] != false,
       eligibility: _str(raw['eligibility']),
       enrolled: counter is Map ? _int(counter['enrolled']) : null,
       target: counter is Map ? _int(counter['target']) : null,
@@ -269,10 +274,155 @@ class StudyEnrolment {
       _list(_data(body), fromJson);
 }
 
+/// One of my patients on a study's page.
+class StudyPatient {
+  const StudyPatient({
+    required this.patientId,
+    this.name,
+    this.number,
+    this.group,
+    this.status = 'enrolled',
+    this.nextVisit,
+    this.missing = 0,
+    this.missingPlace,
+  });
+
+  final String patientId;
+  final String? name;
+  final String? number;
+  final String? group;
+
+  /// As in [StudyEnrolment.status].
+  final String status;
+
+  /// The first visit not done yet, when it has a date.
+  final StudyVisit? nextVisit;
+
+  /// Required answers of the study not written yet, and the first of them.
+  final int missing;
+  final AnswerPlace? missingPlace;
+
+  static StudyPatient? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['patient_id']);
+    if (id == null) return null;
+    final group = raw['group'];
+    final missing = raw['missing'];
+    final count = missing is Map ? _int(missing['count']) ?? 0 : 0;
+    return StudyPatient(
+      patientId: id,
+      name: _str(raw['name']),
+      number: _str(raw['number']),
+      group: group is Map ? _str(group['name']) : null,
+      status: _str(raw['status']) ?? 'enrolled',
+      nextVisit: StudyVisit.fromJson(raw['next_visit']),
+      missing: count,
+      missingPlace: count == 0 || missing is! Map
+          ? null
+          : AnswerPlace(
+              patientId: id,
+              episodeId: _str(missing['episode_id']),
+              sectionId: _str(missing['section_id']),
+              questionId: _str(missing['question_id']),
+            ),
+    );
+  }
+}
+
+/// `GET v4/studies/{id}`: a study as one of its doctors sees it.
+class StudyDetails {
+  const StudyDetails({
+    required this.id,
+    required this.name,
+    this.type,
+    this.status = 'active',
+    this.description,
+    this.descriptionAr,
+    this.lead,
+    this.consentRequired = true,
+    this.groups = const [],
+    this.enrolled = 0,
+    this.target,
+    this.myCases = 0,
+    this.patients = const [],
+    this.canEnrol = false,
+    this.canLeave = false,
+    this.canManage = false,
+  });
+
+  final String id;
+  final String name;
+
+  /// thesis | observational | snapshot | trial | registry_substudy.
+  final String? type;
+
+  /// draft | pending_approval | active | closed | archived.
+  final String status;
+  final String? description;
+  final String? descriptionAr;
+  final String? lead;
+  final bool consentRequired;
+  final List<StudyGroup> groups;
+  final int enrolled;
+  final int? target;
+  final int myCases;
+
+  /// My own patients in it, the last added first.
+  final List<StudyPatient> patients;
+  final bool canEnrol;
+  final bool canLeave;
+
+  /// The study's lead: opens its management page.
+  final bool canManage;
+
+  String? descriptionFor(String lang) =>
+      lang == 'ar' ? descriptionAr ?? description : description;
+
+  /// The study as the Enrol sheet takes it.
+  MemberStudy get asMember => MemberStudy(
+    id: id,
+    name: name,
+    groups: groups,
+    consentRequired: consentRequired,
+  );
+
+  static StudyDetails? fromResponse(dynamic body) {
+    final raw = _data(body);
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    final name = _str(raw['name']);
+    if (id == null || name == null) return null;
+    return StudyDetails(
+      id: id,
+      name: name,
+      type: _str(raw['type']),
+      status: _str(raw['status']) ?? 'active',
+      description: _str(raw['description']),
+      descriptionAr: _str(raw['description_ar']),
+      lead: _str(raw['lead']),
+      consentRequired: raw['consent_required'] != false,
+      groups: _list(raw['groups'], StudyGroup.fromJson),
+      enrolled: _int(raw['enrolled']) ?? 0,
+      target: _int(raw['target']),
+      myCases: _int(raw['my_cases']) ?? 0,
+      patients: _list(raw['patients'], StudyPatient.fromJson),
+      canEnrol: raw['can_enrol'] == true,
+      canLeave: raw['can_leave'] == true,
+      canManage: raw['can_manage'] == true,
+    );
+  }
+}
+
 /// Studies on the patient file (spec 5.2). Throws [PatientApiException].
 abstract class StudiesApi {
   /// Studies I am a member of, `GET v4/studies?member=1`.
   Future<List<MemberStudy>> memberStudies();
+
+  /// The study's own page, `GET v4/studies/{id}`.
+  Future<StudyDetails> study(String studyId);
+
+  /// Leaves a study I joined, `DELETE v4/studies/{id}/membership`.
+  Future<void> leave(String studyId);
 
   Future<List<StudyEnrolment>> enrolments(String patientId);
 
@@ -339,6 +489,15 @@ class DioStudiesApi implements StudiesApi {
     _data(await _send('GET', '/studies', query: {'member': 1})),
     MemberStudy.fromJson,
   );
+
+  @override
+  Future<StudyDetails> study(String studyId) async =>
+      StudyDetails.fromResponse(await _send('GET', '/studies/$studyId')) ??
+      (throw const PatientApiException(PatientApiFailure.failed));
+
+  @override
+  Future<void> leave(String studyId) =>
+      _send('DELETE', '/studies/$studyId/membership');
 
   @override
   Future<List<StudyEnrolment>> enrolments(String patientId) async =>

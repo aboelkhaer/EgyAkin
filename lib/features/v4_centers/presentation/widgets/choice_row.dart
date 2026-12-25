@@ -79,6 +79,10 @@ String centersErrorText(BuildContext context, Object error) {
   return switch (failure) {
     PatientApiFailure.offline => context.tr('Saving needs internet'),
     PatientApiFailure.forbidden => context.tr('You cannot do this'),
+    // What the server found wrong, in the doctor's language.
+    PatientApiFailure.invalid || PatientApiFailure.duplicate
+        when (error as PatientApiException).message != null =>
+      error.message!,
     _ => context.tr('Something went wrong. Try again.'),
   };
 }

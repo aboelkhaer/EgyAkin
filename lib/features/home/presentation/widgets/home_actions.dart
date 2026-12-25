@@ -4,6 +4,8 @@ import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/verify_email_dialog.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_start.dart';
+import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 
@@ -269,13 +271,32 @@ abstract final class HomeActions {
     );
   }
 
-  static void openGfrCalculator(HomeModelResponse homeDataModel) {
+  static void openGfrCalculator(
+    HomeModelResponse homeDataModel, {
+    GfrStart? start,
+  }) {
     navigatorKey.currentState?.pushNamed(
       AppRoutes.gfrCalculator,
       arguments: AppRoutesArgs.gfrCalculatorRouteArgs(
         homeDataModel: homeDataModel,
+        start: start,
       ),
     );
+  }
+
+  /// The one door to the calculators: the list of all of them on v4, the GFR
+  /// calculator alone before it.
+  static void openCalculators({
+    required HomeCubit homeCubit,
+    required DoctorModel currentDoctorModel,
+    required HomeModelResponse homeDataModel,
+  }) {
+    if (!PatientApiSwitch.useV4) return openGfrCalculator(homeDataModel);
+    HomeV4Navigation(
+      homeCubit: homeCubit,
+      doctor: currentDoctorModel,
+      homeData: homeDataModel,
+    ).openCalculators();
   }
 
   static void openConsultations({

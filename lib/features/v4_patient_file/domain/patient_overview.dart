@@ -217,6 +217,8 @@ class PatientOverview {
     this.updatedAt,
     this.lastEgfr,
     this.lastEgfrDate,
+    this.lastCreatinine,
+    this.lastCreatinineDate,
     this.flags = const [],
     this.episodes = const [],
     this.careTeam = const [],
@@ -308,6 +310,10 @@ class PatientOverview {
   /// Null shows "—" (Phase 1 12b).
   final num? lastEgfr;
   final DateTime? lastEgfrDate;
+
+  /// In mg/dL.
+  final num? lastCreatinine;
+  final DateTime? lastCreatinineDate;
   final List<PatientFlag> flags;
   final List<PatientEpisode> episodes;
   final List<CareMember> careTeam;
@@ -384,6 +390,7 @@ class PatientOverview {
       throw const FormatException('patient overview without data');
     }
     final egfr = data['last_egfr'];
+    final creatinine = data['last_creatinine'];
     final consent = data['consent'];
     final followUp = data['follow_up'];
     return PatientOverview(
@@ -397,6 +404,8 @@ class PatientOverview {
       updatedAt: _date(data['updated_at']),
       lastEgfr: egfr is Map ? _num(egfr['value']) : _num(egfr),
       lastEgfrDate: egfr is Map ? _date(egfr['date']) : null,
+      lastCreatinine: creatinine is Map ? _num(creatinine['value']) : null,
+      lastCreatinineDate: creatinine is Map ? _date(creatinine['date']) : null,
       flags: _list(data['flags'], PatientFlag.fromJson),
       episodes: _list(data['episodes'], PatientEpisode.fromJson),
       careTeam: _list(data['care_team'], CareMember.fromJson),

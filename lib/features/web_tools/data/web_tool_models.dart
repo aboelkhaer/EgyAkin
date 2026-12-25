@@ -10,6 +10,8 @@ class SiteTool {
     required this.titleAr,
     this.level,
     this.canOpen = true,
+    this.waiting,
+    this.items = const [],
   });
 
   final String key;
@@ -18,6 +20,18 @@ class SiteTool {
   final String titleAr;
   final String? level;
   final bool canOpen;
+
+  /// How many things wait for this user there (requests to answer, rules to
+  /// check); null when nothing ever waits for them on it.
+  final int? waiting;
+
+  /// "2 waiting", or null when nothing waits.
+  String? waitingText(String Function(String key) tr) => (waiting ?? 0) > 0
+      ? tr('{n} waiting').replaceAll('{n}', '$waiting')
+      : null;
+
+  /// The pages inside it (the calculators), for a list of the app's own.
+  final List<SiteToolItem> items;
 
   /// Title in the app language; Arabic falls back to English.
   String titleFor(String? languageCode) =>
@@ -32,6 +46,12 @@ class SiteTool {
       titleAr: (json['title_ar'] ?? '').toString(),
       level: json['level']?.toString(),
       canOpen: json['can_open'] != false,
+      waiting: int.tryParse('${json['waiting'] ?? ''}'),
+      items: [
+        if (json['items'] case final List items)
+          for (final item in items)
+            if (item is Map) SiteToolItem.fromJson(item),
+      ],
     );
   }
 
@@ -44,6 +64,57 @@ class SiteTool {
         .map((e) => SiteTool.fromJson(Map<String, dynamic>.from(e)))
         .where((t) => t.key.isNotEmpty)
         .toList();
+  }
+}
+
+/// One page inside a tool: a calculator.
+class SiteToolItem {
+  const SiteToolItem({
+    required this.key,
+    required this.path,
+    required this.titleEn,
+    this.titleAr = '',
+    this.summaryEn = '',
+    this.summaryAr = '',
+    this.group = '',
+    this.groupEn = '',
+    this.groupAr = '',
+  });
+
+  final String key;
+  final String path;
+  final String titleEn;
+  final String titleAr;
+  final String summaryEn;
+  final String summaryAr;
+
+  /// The key of its group, and the group's names.
+  final String group;
+  final String groupEn;
+  final String groupAr;
+
+  static String _in(String? lang, String en, String ar) =>
+      lang == 'ar' && ar.isNotEmpty ? ar : en;
+
+  String titleFor(String? lang) => _in(lang, titleEn, titleAr);
+
+  String summaryFor(String? lang) => _in(lang, summaryEn, summaryAr);
+
+  String groupFor(String? lang) => _in(lang, groupEn, groupAr);
+
+  factory SiteToolItem.fromJson(Map json) {
+    String text(String key) => '${json[key] ?? ''}'.trim();
+    return SiteToolItem(
+      key: text('key'),
+      path: text('path'),
+      titleEn: text('title_en'),
+      titleAr: text('title_ar'),
+      summaryEn: text('summary_en'),
+      summaryAr: text('summary_ar'),
+      group: text('group'),
+      groupEn: text('group_en'),
+      groupAr: text('group_ar'),
+    );
   }
 }
 

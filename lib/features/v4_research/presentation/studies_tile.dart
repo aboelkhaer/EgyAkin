@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -13,7 +14,6 @@ import 'snapshot_study.dart' show ResearchTrack;
 void _defaultTrack(String event, Map<String, Object> props) =>
     unawaited(AppAnalytics.track(event, props));
 
-
 /// The patient file's "Studies" tile (spec 5.2): per study the group,
 /// date, consent, "X of Y", visits (done / next / later), Open study
 /// form and Withdraw; Enrol for a study I am a member of. Hidden until
@@ -26,6 +26,8 @@ class StudiesTile extends StatefulWidget {
     required this.canEdit,
     required this.onOpenForm,
     this.onGoToAnswer,
+    this.onAdd,
+    this.onChanged,
     this.track,
     this.fallback = const [],
   });
@@ -39,6 +41,13 @@ class StudiesTile extends StatefulWidget {
   final bool canEdit;
   final void Function(StudyEnrolment enrolment, StudyVisit? visit) onOpenForm;
   final ValueChanged<AnswerPlace>? onGoToAnswer;
+
+  /// "Add to a study": the sheet with my studies and "New study". The tile
+  /// then stays on a file that is in none. Null keeps the tile's own list.
+  final VoidCallback? onAdd;
+
+  /// The patient went into or out of a study: the file reads itself again.
+  final VoidCallback? onChanged;
   final ResearchTrack? track;
 
   @override
@@ -58,6 +67,14 @@ class _StudiesTileState extends State<StudiesTile> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(StudiesTile old) {
+    super.didUpdateWidget(old);
+    Set<String> ids(StudiesTile w) => {for (final (id, _) in w.fallback) id};
+    // The file was read again and names other studies.
+    if (!setEquals(ids(old), ids(widget))) _load();
+  }
+
   Future<void> _load() async {
     try {
       final items = await widget.api.enrolments(widget.patientId).catchError((
@@ -69,7 +86,7 @@ class _StudiesTileState extends State<StudiesTile> {
             StudyEnrolment(studyId: id, name: name),
         ];
       });
-      final member = widget.canEdit
+      final member = widget.canEdit && widget.onAdd == null
           ? await widget.api.memberStudies().catchError(
               (Object _) => <MemberStudy>[],
             )
@@ -95,7 +112,7 @@ class _StudiesTileState extends State<StudiesTile> {
     ..showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _enrol() async {
-    final result = await showCentersSheet<String>(
+    final done = await showCentersSheet<EnrolResult>(
       context,
       builder: (_) => NewLookTheme(
         child: EnrolSheet(
@@ -106,10 +123,11 @@ class _StudiesTileState extends State<StudiesTile> {
         ),
       ),
     );
-    if (result != null && mounted) {
-      _track('study_enrolled', {'eligibility': result});
-      _snack(context.tr('Enrolled.'));
+    if (done != null && mounted) {
+      _track('study_enrolled', {'eligibility': done.eligibility});
+      _snack(addedToStudyText(context, done.study));
       await _load();
+      widget.onChanged?.call();
     }
   }
 
@@ -127,17 +145,50 @@ class _StudiesTileState extends State<StudiesTile> {
     if (done == true && mounted) {
       _track('study_withdrawn', const {});
       await _load();
+      widget.onChanged?.call();
     }
   }
 
   Future<void> _markVisit(StudyEnrolment e, StudyVisit v) async {
+    final sure = await askNLQuestion(
+      context,
+      title: context.tr('Is the visit done?'),
+      message: '${v.name} · ${e.name}',
+      yes: context.tr('Yes, it is done'),
+      yesIcon: Icons.check_rounded,
+      no: context.tr('Not yet'),
+      tone: NLDialogTone.success,
+    );
+    if (!sure || !mounted) return;
+    if (!await _setVisit(e, v, true) || !mounted) return;
+    _track('study_visit_done', const {});
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          key: const ValueKey('study-visit-marked'),
+          persist: false,
+          duration: const Duration(seconds: 8),
+          content: Text(context.tr('The visit is marked as done.')),
+          action: SnackBarAction(
+            label: context.tr('Undo'),
+            onPressed: () {
+              if (mounted) unawaited(_setVisit(e, v, false));
+            },
+          ),
+        ),
+      );
+  }
+
+  Future<bool> _setVisit(StudyEnrolment e, StudyVisit v, bool done) async {
     final failed = context.tr("Couldn't save. Try again.");
     try {
-      await widget.api.markVisit(e.studyId, v.id, true);
-      _track('study_visit_done', const {});
+      await widget.api.markVisit(e.studyId, v.id, done);
       if (mounted) await _load();
+      return true;
     } catch (_) {
       if (mounted) _snack(failed);
+      return false;
     }
   }
 
@@ -155,7 +206,8 @@ class _StudiesTileState extends State<StudiesTile> {
   Widget build(BuildContext context) {
     final items = _items;
     if (items == null) return const SizedBox.shrink();
-    final canEnrol = widget.canEdit && _canEnrol.isNotEmpty;
+    final canEnrol =
+        widget.canEdit && (widget.onAdd != null || _canEnrol.isNotEmpty);
     if (items.isEmpty && !canEnrol) return const SizedBox.shrink();
     final c = context.nl;
     final type = context.nlType;
@@ -181,13 +233,27 @@ class _StudiesTileState extends State<StudiesTile> {
               if (canEnrol)
                 TextButton.icon(
                   key: const ValueKey('study-enrol'),
-                  onPressed: _enrol,
+                  onPressed: widget.onAdd ?? _enrol,
                   style: TextButton.styleFrom(foregroundColor: c.accent),
-                  icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
-                  label: Text(context.tr('Enrol')),
+                  icon: Icon(
+                    widget.onAdd == null
+                        ? Icons.person_add_alt_1_outlined
+                        : Icons.add_rounded,
+                    size: 18,
+                  ),
+                  label: Text(
+                    context.tr(
+                      widget.onAdd == null ? 'Enrol' : 'Add to a study',
+                    ),
+                  ),
                 ),
             ],
           ),
+          if (items.isEmpty)
+            Text(
+              context.tr('This patient is not in a study.'),
+              style: type.small.copyWith(color: c.muted),
+            ),
           for (final e in items) _enrolment(context, e),
         ],
       ),
@@ -199,8 +265,10 @@ class _StudiesTileState extends State<StudiesTile> {
     final type = context.nlType;
     final details = [
       ?e.group,
-      if (e.enrolledAt != null) context.nlDates().format(e.enrolledAt!.toLocal()),
-      context.tr(e.consent ? 'Consent given' : 'No consent yet'),
+      if (e.enrolledAt != null)
+        context.nlDates().format(e.enrolledAt!.toLocal()),
+      if (e.consent || e.consentRequired)
+        context.tr(e.consent ? 'Consent given' : 'No consent yet'),
       if (e.enrolled != null)
         e.target == null
             ? '${e.enrolled}'
@@ -334,23 +402,35 @@ class _StudiesTileState extends State<StudiesTile> {
           children: [
             Icon(icon, size: 16, color: color),
             const SizedBox(width: 8),
+            // On a narrow phone the state goes under the visit's name.
             Expanded(
-              child: Text(v.name, style: type.body.copyWith(color: c.text)),
-            ),
-            Text(
-              [
-                label,
-                if (date != null) context.nlDates().format(date.toLocal()),
-              ].join(' · '),
-              style: type.small.copyWith(color: color),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  Text(v.name, style: type.body.copyWith(color: c.text)),
+                  Text(
+                    [
+                      label,
+                      if (date != null)
+                        context.nlDates().format(date.toLocal()),
+                    ].join(' · '),
+                    style: type.small.copyWith(color: color),
+                  ),
+                ],
+              ),
             ),
             if (canMark)
-              IconButton(
+              TextButton.icon(
                 key: ValueKey('study-visit-done-${v.id}'),
-                tooltip: context.tr('Mark visit done'),
-                visualDensity: VisualDensity.compact,
-                icon: Icon(Icons.check_rounded, size: 18, color: c.accent),
                 onPressed: () => _markVisit(e, v),
+                style: TextButton.styleFrom(
+                  foregroundColor: c.accent,
+                  visualDensity: VisualDensity.compact,
+                ),
+                icon: const Icon(Icons.check_rounded, size: 18),
+                label: Text(context.tr('Mark done')),
               ),
           ],
         ),
@@ -359,8 +439,22 @@ class _StudiesTileState extends State<StudiesTile> {
   }
 }
 
-/// Enrol: study, eligibility card, group, consent (required). Pops the
-/// eligibility result once enrolled.
+/// What the Enrol sheet pops once the patient is in.
+class EnrolResult {
+  const EnrolResult({required this.study, required this.eligibility});
+
+  /// The study's name.
+  final String study;
+
+  /// As in [Eligibility.result].
+  final String eligibility;
+}
+
+String addedToStudyText(BuildContext context, String study) =>
+    context.tr('Added to {study}.').replaceAll('{study}', study);
+
+/// Enrol: study, eligibility card, group, consent (when the study needs it).
+/// Pops an [EnrolResult] once enrolled.
 class EnrolSheet extends StatefulWidget {
   const EnrolSheet({
     super.key,
@@ -383,7 +477,10 @@ class _EnrolSheetState extends State<EnrolSheet> {
   MemberStudy? _study;
   Eligibility? _eligibility;
   bool _checking = false;
-  int _group = 0;
+
+  /// Null until the doctor picks: a group chosen for them would put a patient
+  /// in the wrong one by a slip.
+  int? _group;
   bool _consent = false;
   bool _sending = false;
   bool _confirmAnyway = false;
@@ -399,7 +496,7 @@ class _EnrolSheetState extends State<EnrolSheet> {
     setState(() {
       // Consent is to one study: another study asks for it again.
       if (_study?.id != s.id) {
-        _group = 0;
+        _group = null;
         _consent = false;
       }
       _study = s;
@@ -435,11 +532,15 @@ class _EnrolSheetState extends State<EnrolSheet> {
       await widget.api.enrol(
         s.id,
         widget.patientId,
-        groupId: s.groups.isEmpty ? null : s.groups[_group].id,
-        consent: _consent,
+        groupId: _group == null ? null : s.groups[_group!].id,
+        consent: s.consentRequired && _consent,
         anyway: anyway,
       );
-      if (mounted) Navigator.of(context).pop(e?.result ?? 'unknown');
+      if (mounted) {
+        Navigator.of(
+          context,
+        ).pop(EnrolResult(study: s.name, eligibility: e?.result ?? 'unknown'));
+      }
     } catch (err) {
       if (mounted) {
         setState(() {
@@ -522,15 +623,15 @@ class _EnrolSheetState extends State<EnrolSheet> {
           if (s != null &&
               s.groups.isNotEmpty &&
               e?.alreadyEnrolled != true) ...[
-            title(context.tr('Group')),
+            title(context.tr('Group'), required: true),
             NLSegmented(
               key: const ValueKey('enrol-group'),
               options: [for (final g in s.groups) g.name],
-              selected: _group,
+              selected: _group ?? -1,
               onSelect: (i) => setState(() => _group = i),
             ),
           ],
-          if (s != null && e?.alreadyEnrolled != true) ...[
+          if (s != null && s.consentRequired && e?.alreadyEnrolled != true) ...[
             const SizedBox(height: 10),
             NLOptionRow(
               key: const ValueKey('enrol-consent'),
@@ -539,7 +640,7 @@ class _EnrolSheetState extends State<EnrolSheet> {
               onTap: () => setState(() => _consent = !_consent),
               child: NLFieldLabel(
                 context.tr('The patient consented to this study.'),
-                required: s.consentRequired,
+                required: true,
                 style: type.body.copyWith(color: c.text),
               ),
             ),
@@ -566,15 +667,16 @@ class _EnrolSheetState extends State<EnrolSheet> {
           NLPrimaryButton(
             key: const ValueKey('enrol-confirm'),
             label: context.tr(_confirmAnyway ? 'Enrol anyway' : 'Enrol'),
+            icon: Icons.person_add_alt_1_outlined,
             arrow: false,
             loading: _sending,
             missing: [
               if (s == null)
                 context.tr('Study')
-              else if (s.consentRequired &&
-                  !_consent &&
-                  e?.alreadyEnrolled != true)
-                context.tr('Consent'),
+              else if (e?.alreadyEnrolled != true) ...[
+                if (s.groups.isNotEmpty && _group == null) context.tr('Group'),
+                if (s.consentRequired && !_consent) context.tr('Consent'),
+              ],
             ],
             onPressed: e?.alreadyEnrolled == true || _checking || _sending
                 ? null
@@ -726,70 +828,73 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    return SingleChildScrollView(
-      key: const ValueKey('withdraw-sheet'),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context
-                .tr('Withdraw from {study}')
-                .replaceAll('{study}', widget.enrolment.name),
-            style: type.label.copyWith(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const ValueKey('withdraw-reason'),
-            controller: _reason,
-            onChanged: (_) => setState(() {}),
-            minLines: 2,
-            maxLines: 4,
-            decoration: InputDecoration(
-              hintText: '${context.tr('Reason')} *',
-            ),
-          ),
-          SwitchListTile.adaptive(
-            key: const ValueKey('withdraw-keep-data'),
-            contentPadding: EdgeInsets.zero,
-            value: _keepData,
-            onChanged: (v) => setState(() => _keepData = v),
-            title: Text(
-              context.tr('Keep the data collected so far'),
-              style: type.body.copyWith(color: c.text),
-            ),
-            subtitle: Text(
-              context.tr(
-                'Turn off only if the patient withdrew consent for use.',
+    return LeaveGuard(
+      unsaved: _reason.text.trim().isNotEmpty && !_sending,
+      message: context.tr('What you wrote will be lost.'),
+      child: SingleChildScrollView(
+        key: const ValueKey('withdraw-sheet'),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context
+                  .tr('Withdraw from {study}')
+                  .replaceAll('{study}', widget.enrolment.name),
+              style: type.label.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: c.text,
               ),
-              style: type.small.copyWith(color: c.muted),
             ),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            NLNotice(
-              text: _error!,
-              kind: NLNoticeKind.danger,
-              icon: Icons.warning_amber_rounded,
+            const SizedBox(height: 12),
+            TextField(
+              key: const ValueKey('withdraw-reason'),
+              controller: _reason,
+              onChanged: (_) => setState(() {}),
+              minLines: 2,
+              maxLines: 4,
+              decoration: InputDecoration(
+                hintText: '${context.tr('Reason')} *',
+              ),
+            ),
+            SwitchListTile.adaptive(
+              key: const ValueKey('withdraw-keep-data'),
+              contentPadding: EdgeInsets.zero,
+              value: _keepData,
+              onChanged: (v) => setState(() => _keepData = v),
+              title: Text(
+                context.tr('Keep the data collected so far'),
+                style: type.body.copyWith(color: c.text),
+              ),
+              subtitle: Text(
+                context.tr(
+                  'Turn off only if the patient withdrew consent for use.',
+                ),
+                style: type.small.copyWith(color: c.muted),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              NLNotice(
+                text: _error!,
+                kind: NLNoticeKind.danger,
+                icon: Icons.warning_amber_rounded,
+              ),
+            ],
+            const SizedBox(height: 16),
+            NLPrimaryButton(
+              key: const ValueKey('withdraw-confirm'),
+              label: context.tr('Withdraw'),
+              icon: Icons.logout_rounded,
+              arrow: false,
+              destructive: true,
+              loading: _sending,
+              missing: [if (_reason.text.trim().isEmpty) context.tr('Reason')],
+              onPressed: _send,
             ),
           ],
-          const SizedBox(height: 16),
-          NLPrimaryButton(
-            key: const ValueKey('withdraw-confirm'),
-            label: context.tr('Withdraw'),
-            arrow: false,
-            destructive: true,
-            loading: _sending,
-            missing: [
-              if (_reason.text.trim().isEmpty) context.tr('Reason'),
-            ],
-            onPressed: _send,
-          ),
-        ],
+        ),
       ),
     );
   }

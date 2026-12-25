@@ -1,0 +1,63 @@
+{
+    "value": true,
+    "data": {
+        "issues": [
+            {
+                "type": "missing_basal_creatinine",
+                "label": "Creatinine readings but no basal creatinine",
+                "label_ar": "قراءات كرياتينين بدون الكرياتينين الأساسي",
+                "count": 3,
+                "first": {
+                    "patient_id": 1205,
+                    "episode_id": 3311,
+                    "section_id": 4,
+                    "question_id": 72
+                },
+                "cases": [
+                    {
+                        "patient_id": 1205,
+                        "name": "Ahmed Mostafa Ali",
+                        "number": "AKI-0031",
+                        "section_id": 4,
+                        "question_id": 72
+                    },
+                    {
+                        "patient_id": 1207,
+                        "name": "Salma Hassan",
+                        "number": "AKI-0033",
+                        "section_id": 4,
+                        "question_id": 72
+                    },
+                    {
+                        "patient_id": 1211,
+                        "name": null,
+                        "number": "AKI-0040",
+                        "section_id": 4,
+                        "question_id": 72
+                    }
+                ]
+            },
+            {
+                "type": "missing_required",
+                "label": "Cases with required questions left empty",
+                "label_ar": "حالات بها أسئلة مطلوبة فارغة",
+                "count": 8,
+                "first": {
+                    "patient_id": 1188,
+                    "episode_id": null,
+                    "section_id": 2,
+                    "question_id": 26
+                },
+                "cases": [
+                    {
+                        "patient_id": 1188,
+                        "name": "Ola Nabil",
+                        "number": null,
+                        "section_id": 2,
+                        "question_id": 26
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -46,6 +46,13 @@ class _Api implements StudiesApi {
           .toList();
 
   @override
+  Future<StudyDetails> study(String studyId) async =>
+      StudyDetails.fromResponse(_contract('study-page'))!;
+
+  @override
+  Future<void> leave(String studyId) async => calls.add('leave $studyId');
+
+  @override
   Future<List<StudyEnrolment>> enrolments(String patientId) async =>
       StudyEnrolment.listFromResponse(_fx['enrolments']);
 
@@ -395,7 +402,8 @@ void main() {
         tester
             .widget<NLSegmented>(find.byKey(const ValueKey('enrol-group')))
             .selected,
-        0,
+        -1,
+        reason: 'no group is chosen for the doctor',
       );
     });
 

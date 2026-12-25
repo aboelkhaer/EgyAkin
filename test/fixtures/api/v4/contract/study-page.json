@@ -1,0 +1,84 @@
+{
+    "value": true,
+    "data": {
+        "id": 7,
+        "name": "Contrast AKI after PCI",
+        "short_name": "CA-PCI",
+        "type": "observational",
+        "status": "active",
+        "description": "Kidney function after coronary intervention.",
+        "description_ar": null,
+        "lead": "Mona Fathy",
+        "role": "investigator",
+        "consent_required": true,
+        "groups": [
+            {
+                "id": 21,
+                "key": "cases",
+                "name": "Cases",
+                "name_ar": "الحالات",
+                "kind": "case"
+            },
+            {
+                "id": 22,
+                "key": "controls",
+                "name": "Controls",
+                "name_ar": null,
+                "kind": "disease_control"
+            }
+        ],
+        "enrolled": 61,
+        "target": 120,
+        "my_cases": 2,
+        "patients": [
+            {
+                "patient_id": 1205,
+                "name": "Ahmed Mostafa Ali",
+                "number": "AKI-0031",
+                "group": {
+                    "id": 21,
+                    "key": "cases",
+                    "name": "Cases",
+                    "name_ar": "الحالات",
+                    "kind": "case"
+                },
+                "status": "enrolled",
+                "enrolled_at": "2027-01-20T09:30:00.000000Z",
+                "next_visit": {
+                    "id": 51,
+                    "timepoint_key": "day_7",
+                    "name": "Day 7",
+                    "due_at": "2027-01-27",
+                    "window_from": "2027-01-26",
+                    "window_to": "2027-01-29",
+                    "done_at": null,
+                    "state": "overdue"
+                },
+                "missing": {
+                    "count": 2,
+                    "question_id": 72,
+                    "section_id": 4,
+                    "episode_id": 3311
+                }
+            },
+            {
+                "patient_id": 1211,
+                "name": null,
+                "number": "AKI-0040",
+                "group": null,
+                "status": "completed",
+                "enrolled_at": "2027-01-16T06:00:00.000000Z",
+                "next_visit": null,
+                "missing": {
+                    "count": 0,
+                    "question_id": null,
+                    "section_id": null,
+                    "episode_id": null
+                }
+            }
+        ],
+        "can_enrol": true,
+        "can_leave": true,
+        "can_manage": false
+    }
+}

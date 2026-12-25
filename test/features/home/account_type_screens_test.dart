@@ -138,7 +138,7 @@ void main() {
           homeDataModel: const HomeModelResponse(verified: true),
           showEmailVerification: false,
           showSyndicate: false,
-          onGfr: () {},
+          onCalculators: () {},
           onAnalytics: () {},
           onChangePassword: () {},
           onEmailVerification: () {},

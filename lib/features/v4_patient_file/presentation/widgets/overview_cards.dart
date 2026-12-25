@@ -454,7 +454,11 @@ class CareTeamCard extends StatelessWidget {
     this.onAddStudy,
     this.onAddConsentPhoto,
     this.team,
+    this.showStudies = true,
   });
+
+  /// False when the Studies tile next to it names them.
+  final bool showStudies;
 
   /// The doctors with what may be done about them; the plain list without it.
   final Widget? team;
@@ -523,11 +527,12 @@ class CareTeamCard extends StatelessWidget {
                 onTap: onAddConsentPhoto!,
               ),
             ),
-          for (final s in o.studies)
-            _Row(
-              leading: Icon(Icons.school_outlined, color: c.muted),
-              label: s,
-            ),
+          if (showStudies)
+            for (final s in o.studies)
+              _Row(
+                leading: Icon(Icons.school_outlined, color: c.muted),
+                label: s,
+              ),
           if (onAddStudy != null)
             Align(
               alignment: AlignmentDirectional.centerStart,

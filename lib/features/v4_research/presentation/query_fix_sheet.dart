@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -45,6 +46,8 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
   String _reading = '';
   DateTime _date = DateTime.now();
 
+  /// Something was changed or typed that is not sent yet.
+  bool _touched = false;
   bool _sending = false;
   String? _error;
 
@@ -180,6 +183,11 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
     }
   }
 
+  void _typed(String text) => setState(() {
+    _reading = text;
+    _touched = text.trim().isNotEmpty;
+  });
+
   void _openCase() {
     Navigator.of(context).pop();
     widget.onOpenCase();
@@ -201,14 +209,13 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
     final type = context.nlType;
     String day(Object? timestamp) {
       final d = DateTime.tryParse('${timestamp ?? ''}');
-      return d == null
-          ? context.tr('No date')
-          : context.nlDates().format(d);
+      return d == null ? context.tr('No date') : context.nlDates().format(d);
     }
 
     void pick(int i) => setState(() {
       _picked = i;
       _reading = '';
+      _touched = false;
     });
     return [
       NLFieldLabel(
@@ -239,14 +246,14 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
             label: context.tr('New value'),
             required: true,
             range: q.range,
-            onChanged: (t) => setState(() => _reading = t),
+            onChanged: _typed,
           )
         else
           NLTextField(
             key: ValueKey('fix-value-$_picked'),
             label: context.tr('New value'),
             required: true,
-            onChanged: (t) => setState(() => _reading = t),
+            onChanged: _typed,
           ),
       ],
       if (_picked == _newReading)
@@ -277,99 +284,109 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
     final q = _question;
     final openCase = NLSecondaryButton(
       key: const ValueKey('query-fix-open-case'),
+      icon: Icons.folder_open_outlined,
       label: context.tr('Open case'),
       onPressed: _openCase,
     );
-    return SingleChildScrollView(
-      key: const ValueKey('query-fix-sheet'),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context.tr('Fix the value'),
-            style: type.label.copyWith(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: c.text,
+    return LeaveGuard(
+      unsaved: _touched && !_sending,
+      message: context.tr('What you wrote will be lost.'),
+      child: SingleChildScrollView(
+        key: const ValueKey('query-fix-sheet'),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.tr('Fix the value'),
+              style: type.label.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(widget.query.text, style: type.body.copyWith(color: c.text)),
-          const SizedBox(height: 12),
-          if (_loading)
-            const LinearProgressIndicator(key: ValueKey('query-fix-loading'))
-          else if (_failed) ...[
-            NLNotice(
-              text: context.tr("Couldn't load. Try again."),
-              icon: Icons.warning_amber_rounded,
-            ),
+            const SizedBox(height: 8),
+            Text(widget.query.text, style: type.body.copyWith(color: c.text)),
             const SizedBox(height: 12),
-            NLSecondaryButton(
-              key: const ValueKey('query-fix-retry'),
-              label: context.tr('Retry'),
-              onPressed: _load,
-            ),
-          ] else if (q == null) ...[
-            NLNotice(
-              key: const ValueKey('query-fix-elsewhere'),
-              text: context.tr(
-                'This answer is fixed from the case. Open the case to change it.',
-              ),
-              icon: Icons.info_outline_rounded,
-            ),
-            const SizedBox(height: 12),
-            openCase,
-          ] else ...[
-            if (_isReadings) ...[
-              NLOwnText(
-                q.question,
-                style: type.label.copyWith(color: c.text),
-              ),
-              const SizedBox(height: 6),
-              ..._readingFields(context, q),
-            ] else
-              V4QuestionField(
-                question: q.withoutStates().withoutUnits(),
-                answer: _answer,
-                status: QuestionStatus.answered,
-                onChanged: (a) => setState(() => _answer = a),
-              ),
-            if (_needsOtherText) ...[
-              const SizedBox(height: 10),
+            if (_loading)
+              const LinearProgressIndicator(key: ValueKey('query-fix-loading'))
+            else if (_failed) ...[
               NLNotice(
-                key: const ValueKey('query-fix-other'),
+                text: context.tr("Couldn't load. Try again."),
+                icon: Icons.warning_amber_rounded,
+              ),
+              const SizedBox(height: 12),
+              NLSecondaryButton(
+                key: const ValueKey('query-fix-retry'),
+                icon: Icons.refresh_rounded,
+                label: context.tr('Retry'),
+                onPressed: _load,
+              ),
+            ] else if (q == null) ...[
+              NLNotice(
+                key: const ValueKey('query-fix-elsewhere'),
                 text: context.tr(
-                  'To choose Others and write the text, open the case.',
+                  'This answer is fixed from the case. Open the case to change it.',
                 ),
                 icon: Icons.info_outline_rounded,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               openCase,
-            ],
-            if (_error != null) ...[
-              const SizedBox(height: 10),
-              NLNotice(
-                text: _error!,
-                kind: NLNoticeKind.danger,
-                icon: Icons.warning_amber_rounded,
+            ] else ...[
+              if (_isReadings) ...[
+                NLOwnText(
+                  q.question,
+                  style: type.label.copyWith(color: c.text),
+                ),
+                const SizedBox(height: 6),
+                ..._readingFields(context, q),
+              ] else
+                V4QuestionField(
+                  question: q.withoutStates().withoutUnits(),
+                  answer: _answer,
+                  status: QuestionStatus.answered,
+                  onChanged: (a) => setState(() {
+                    _answer = a;
+                    _touched = true;
+                  }),
+                ),
+              if (_needsOtherText) ...[
+                const SizedBox(height: 10),
+                NLNotice(
+                  key: const ValueKey('query-fix-other'),
+                  text: context.tr(
+                    'To choose Others and write the text, open the case.',
+                  ),
+                  icon: Icons.info_outline_rounded,
+                ),
+                const SizedBox(height: 10),
+                openCase,
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: 10),
+                NLNotice(
+                  text: _error!,
+                  kind: NLNoticeKind.danger,
+                  icon: Icons.warning_amber_rounded,
+                ),
+              ],
+              const SizedBox(height: 16),
+              NLPrimaryButton(
+                key: const ValueKey('query-fix-save'),
+                label: context.tr('Save'),
+                icon: Icons.check_rounded,
+                arrow: false,
+                loading: _sending,
+                // "Others" is written from the case, as the notice says.
+                missing: [
+                  if (_value == null && !_needsOtherText)
+                    context.tr('New value'),
+                ],
+                onPressed: _value == null ? null : _send,
               ),
             ],
-            const SizedBox(height: 16),
-            NLPrimaryButton(
-              key: const ValueKey('query-fix-save'),
-              label: context.tr('Save'),
-              arrow: false,
-              loading: _sending,
-              // "Others" is written from the case, as the notice says.
-              missing: [
-                if (_value == null && !_needsOtherText)
-                  context.tr('New value'),
-              ],
-              onPressed: _value == null ? null : _send,
-            ),
           ],
-        ],
+        ),
       ),
     );
   }

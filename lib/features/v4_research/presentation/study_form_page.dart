@@ -152,6 +152,18 @@ class _StudyFormPageState extends State<StudyFormPage> {
     return form..load();
   }
 
+  /// "Due 3 Mar 2027" for a visit whose day has not come yet: what is typed
+  /// for it now is written before its time.
+  String? _dueText(BuildContext context) {
+    final v = _visit;
+    final due = v?.dueAt;
+    if (v == null || due == null || v.doneAt != null) return null;
+    if (!due.isAfter(DateTime.now())) return null;
+    return context
+        .tr('Due {date}')
+        .replaceAll('{date}', context.nlDates().format(due));
+  }
+
   void _pick(StudyVisit v) {
     if (v.id == _visit?.id) return;
     setState(() {
@@ -220,6 +232,17 @@ class _StudyFormPageState extends State<StudyFormPage> {
                   ],
                 ),
               ),
+              if (_dueText(context) case final due?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    due,
+                    key: const ValueKey('study-visit-due'),
+                    style: context.nlType.small.copyWith(
+                      color: context.nl.muted,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 12),
             ],
             if (_keepers[_visit?.id] case final keeper? when !_closed)

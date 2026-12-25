@@ -1,0 +1,151 @@
+{
+    "data": [
+        {
+            "key": "calculators",
+            "path": "/tools/calculators",
+            "title": "Calculators",
+            "title_en": "Calculators",
+            "title_ar": "الحاسبات",
+            "level": "verified_doctor",
+            "visible_in_app": true,
+            "active": true,
+            "can_open": true,
+            "waiting": null,
+            "items": [
+                {
+                    "key": "egfr-ckd-epi",
+                    "path": "/tools/calculators/egfr-ckd-epi",
+                    "title_en": "eGFR (CKD-EPI 2021)",
+                    "title_ar": "eGFR (CKD-EPI 2021)",
+                    "summary_en": "Creatinine, cystatin C or both; de-indexed for body size.",
+                    "summary_ar": "Creatinine أو Cystatin C أو الاثنان، مع القيمة غير المعدلة لحجم الجسم.",
+                    "group": "function",
+                    "group_en": "Kidney function",
+                    "group_ar": "وظائف الكلى"
+                },
+                {
+                    "key": "cockcroft-gault",
+                    "path": "/tools/calculators/cockcroft-gault",
+                    "title_en": "Creatinine clearance (Cockcroft–Gault)",
+                    "title_ar": "Creatinine clearance (Cockcroft–Gault)",
+                    "summary_en": "CrCl in mL/min, as many drug labels use.",
+                    "summary_ar": "CrCl بالـmL/min كما تستخدمه نشرات أدوية كثيرة.",
+                    "group": "function",
+                    "group_en": "Kidney function",
+                    "group_ar": "وظائف الكلى"
+                },
+                {
+                    "key": "kfre",
+                    "path": "/tools/calculators/kfre",
+                    "title_en": "Kidney failure risk (KFRE)",
+                    "title_ar": "خطر الفشل الكلوي (KFRE)",
+                    "summary_en": "2- and 5-year risk of kidney failure in CKD G3–G5.",
+                    "summary_ar": "خطر الفشل الكلوي خلال سنتين و5 سنوات في CKD G3–G5.",
+                    "group": "risk",
+                    "group_en": "Risk and staging",
+                    "group_ar": "المخاطر والتصنيف"
+                },
+                {
+                    "key": "aki-stage",
+                    "path": "/tools/calculators/aki-stage",
+                    "title_en": "AKI stage (KDIGO)",
+                    "title_ar": "مرحلة AKI (KDIGO)",
+                    "summary_en": "Stage from creatinine, urine output and dialysis.",
+                    "summary_ar": "المرحلة من الـCreatinine وكمية البول والغسيل.",
+                    "group": "risk",
+                    "group_en": "Risk and staging",
+                    "group_ar": "المخاطر والتصنيف"
+                },
+                {
+                    "key": "albuminuria",
+                    "path": "/tools/calculators/albuminuria",
+                    "title_en": "Albuminuria and the KDIGO heat map",
+                    "title_ar": "Albuminuria وخريطة مخاطر KDIGO",
+                    "summary_en": "A category from uACR; with eGFR, the KDIGO risk colour.",
+                    "summary_ar": "تصنيف A من الـuACR، ومع eGFR لون الخطر في KDIGO.",
+                    "group": "risk",
+                    "group_en": "Risk and staging",
+                    "group_ar": "المخاطر والتصنيف"
+                },
+                {
+                    "key": "fractional-excretion",
+                    "path": "/tools/calculators/fractional-excretion",
+                    "title_en": "FENa and FEUrea",
+                    "title_ar": "FENa وFEUrea",
+                    "summary_en": "Fractional excretion of sodium and urea.",
+                    "summary_ar": "الإخراج الجزئي للصوديوم واليوريا.",
+                    "group": "labs",
+                    "group_en": "Labs and acid–base",
+                    "group_ar": "التحاليل والحمض والقاعدة"
+                },
+                {
+                    "key": "anion-gap",
+                    "path": "/tools/calculators/anion-gap",
+                    "title_en": "Anion gap and urine anion gap",
+                    "title_ar": "Anion gap وUrine anion gap",
+                    "summary_en": "Serum gap, albumin-corrected gap and urine gap.",
+                    "summary_ar": "الـgap في الدم والمعدل بالألبومين وفي البول.",
+                    "group": "labs",
+                    "group_en": "Labs and acid–base",
+                    "group_ar": "التحاليل والحمض والقاعدة"
+                },
+                {
+                    "key": "corrected-calcium",
+                    "path": "/tools/calculators/corrected-calcium",
+                    "title_en": "Corrected calcium",
+                    "title_ar": "Corrected calcium",
+                    "summary_en": "Total calcium corrected for low albumin.",
+                    "summary_ar": "الكالسيوم الكلي معدلًا لانخفاض الألبومين.",
+                    "group": "labs",
+                    "group_en": "Labs and acid–base",
+                    "group_ar": "التحاليل والحمض والقاعدة"
+                },
+                {
+                    "key": "tsat",
+                    "path": "/tools/calculators/tsat",
+                    "title_en": "Transferrin saturation (TSAT)",
+                    "title_ar": "Transferrin saturation (TSAT)",
+                    "summary_en": "Iron ÷ TIBC, for anaemia in CKD.",
+                    "summary_ar": "Iron ÷ TIBC لأنيميا مرضى الكلى.",
+                    "group": "labs",
+                    "group_en": "Labs and acid–base",
+                    "group_ar": "التحاليل والحمض والقاعدة"
+                },
+                {
+                    "key": "dialysis-adequacy",
+                    "path": "/tools/calculators/dialysis-adequacy",
+                    "title_en": "Kt/V and URR",
+                    "title_ar": "Kt/V وURR",
+                    "summary_en": "Haemodialysis dose for one session (Daugirdas II).",
+                    "summary_ar": "جرعة الغسيل لجلسة واحدة (Daugirdas II).",
+                    "group": "dialysis",
+                    "group_en": "Dialysis",
+                    "group_ar": "الغسيل الكلوي"
+                },
+                {
+                    "key": "uf-rate",
+                    "path": "/tools/calculators/uf-rate",
+                    "title_en": "Ultrafiltration rate",
+                    "title_ar": "معدل سحب السوائل (UF rate)",
+                    "summary_en": "mL/kg/h from weights and session length.",
+                    "summary_ar": "mL/kg/h من الأوزان ومدة الجلسة.",
+                    "group": "dialysis",
+                    "group_en": "Dialysis",
+                    "group_ar": "الغسيل الكلوي"
+                },
+                {
+                    "key": "body-measures",
+                    "path": "/tools/calculators/body-measures",
+                    "title_en": "BMI, BSA and MAP",
+                    "title_ar": "BMI وBSA وMAP",
+                    "summary_en": "Body mass index, body surface area (DuBois) and mean arterial pressure.",
+                    "summary_ar": "مؤشر كتلة الجسم، ومساحة سطح الجسم (DuBois)، ومتوسط الضغط الشرياني.",
+                    "group": "body",
+                    "group_en": "Body measures",
+                    "group_ar": "قياسات الجسم"
+                }
+            ]
+        }
+    ],
+    "value": true
+}

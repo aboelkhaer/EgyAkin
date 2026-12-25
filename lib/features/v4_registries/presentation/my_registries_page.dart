@@ -25,7 +25,12 @@ class MyRegistriesCubit extends Cubit<MyRegistriesState> {
   Future<void> load() async {
     emit(const MyRegistriesState());
     try {
-      final items = await _api.mine();
+      final all = await _api.mine();
+      // The ones this doctor leads come first.
+      final items = [
+        ...all.where((r) => r.isLead),
+        ...all.where((r) => !r.isLead),
+      ];
       if (!isClosed) emit(MyRegistriesState(items: items, loading: false));
     } catch (_) {
       if (!isClosed) {
@@ -43,7 +48,11 @@ class MyRegistriesScreen extends StatelessWidget {
     required this.onOpenRegistry,
     required this.onOpenLink,
     this.onOpenStage,
+    this.onAddPatient,
   });
+
+  /// The button of a doctor with no case in any registry.
+  final VoidCallback? onAddPatient;
 
   /// The patients list filtered by the registry.
   final ValueChanged<MyRegistry> onOpenRegistry;
@@ -95,30 +104,16 @@ class MyRegistriesScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 NLSecondaryButton(
                   key: const ValueKey('registries-retry'),
+                  icon: Icons.refresh_rounded,
                   label: context.tr('Retry'),
                   onPressed: context.read<MyRegistriesCubit>().load,
                 ),
               ],
             );
           }
-          if (s.items.every((r) => (r.cases ?? 0) == 0)) {
-            return Padding(
-              key: const ValueKey('registries-empty'),
-              padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Column(
-                children: [
-                  Icon(Icons.folder_open_outlined, size: 40, color: c.muted),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.tr(
-                      'Add a patient to a registry from the patient file',
-                    ),
-                    textAlign: TextAlign.center,
-                    style: type.label.copyWith(color: c.text),
-                  ),
-                ],
-              ),
-            );
+          // A lead sees the registry also before the first case of their own.
+          if (s.items.every((r) => (r.cases ?? 0) == 0 && !r.isLead)) {
+            return _empty(context, s.items);
           }
           List<String> names(bool inTrial) => [
             for (final r in s.items)
@@ -190,6 +185,102 @@ class MyRegistriesScreen extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+
+  /// No case in any registry yet: how to start, and what each one is about.
+  Widget _empty(BuildContext context, List<MyRegistry> items) {
+    final c = context.nl;
+    final type = context.nlType;
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    return Column(
+      key: const ValueKey('registries-empty'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 24),
+        Icon(Icons.folder_open_outlined, size: 40, color: c.muted),
+        const SizedBox(height: 10),
+        Text(
+          context.tr('Add a patient to a registry from the patient file'),
+          textAlign: TextAlign.center,
+          style: type.label.copyWith(color: c.text),
+        ),
+        if (onAddPatient != null) ...[
+          const SizedBox(height: 16),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: NLPrimaryButton(
+                key: const ValueKey('registries-add-patient'),
+                label: context.tr('Add a patient'),
+                icon: Icons.person_add_alt_1_outlined,
+                arrow: false,
+                onPressed: onAddPatient,
+              ),
+            ),
+          ),
+        ],
+        if (items.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          NLCard(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  context.tr('The registries'),
+                  style: type.label.copyWith(
+                    color: c.text,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final r in items)
+                  _AboutRow(
+                    key: ValueKey('registry-read-${r.key}'),
+                    name: r.nameFor(lang),
+                    onTap: () => onOpenLink(r, r.about, 'about'),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The name of a registry that opens what it is about.
+class _AboutRow extends StatelessWidget {
+  const _AboutRow({super.key, required this.name, required this.onTap});
+
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: NewLookMetrics.minTap + 4),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: c.hairline)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline_rounded, size: 20, color: c.accent),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                name,
+                style: context.nlType.body.copyWith(color: c.text),
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, size: 20, color: c.muted),
+          ],
+        ),
       ),
     );
   }

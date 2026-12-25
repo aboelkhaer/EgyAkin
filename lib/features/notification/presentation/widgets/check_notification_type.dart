@@ -339,11 +339,19 @@ class CheckNotificationType extends StatelessWidget {
             if (notificationModel.typeId == null || !PatientApiSwitch.useV4) {
               return;
             }
-            HomeV4Navigation(
+            final v4 = HomeV4Navigation(
               homeCubit: sl<HomeCubit>(),
               doctor: currentDoctorModel,
               homeData: homeDataModel,
-            ).openMyResearch();
+            );
+            // The study, the data requests or what waits for the committee.
+            if (!v4.openNotice(
+              context,
+              opens: notificationModel.opens,
+              typeId: '${notificationModel.typeId}',
+            )) {
+              v4.openMyResearch();
+            }
           },
         );
 

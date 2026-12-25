@@ -3,11 +3,13 @@ import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/utilities/open_website.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 import '../../exports.dart';
 
@@ -76,6 +78,7 @@ class DesktopSidebar extends StatelessWidget {
     AppRoutes.blockedUsers: DesktopDestination.profile,
     AppRoutes.deleteAccount: DesktopDestination.profile,
     AppRoutes.gfrCalculator: DesktopDestination.gfrCalculator,
+    WebAddress.calculators: DesktopDestination.gfrCalculator,
     AppRoutes.consultation: DesktopDestination.consultations,
     AppRoutes.consultationDetails: DesktopDestination.consultations,
     AppRoutes.sendConsultation: DesktopDestination.consultations,
@@ -214,7 +217,11 @@ class _SidebarContent extends StatelessWidget {
       case DesktopDestination.notifications:
         HomeActions.openDesktopNotifications(homeCubit);
       case DesktopDestination.gfrCalculator:
-        HomeActions.openGfrCalculator(home);
+        HomeActions.openCalculators(
+          homeCubit: homeCubit,
+          currentDoctorModel: doctor,
+          homeDataModel: home,
+        );
       case DesktopDestination.consultations:
         HomeActions.openConsultations(
           homeDataModel: home,
@@ -359,7 +366,11 @@ class _SidebarContent extends StatelessWidget {
                       ),
                     ),
                     _SidebarItem.tool(
-                      label: context.tr(AppStrings.gfrCalc),
+                      label: context.tr(
+                        PatientApiSwitch.useV4
+                            ? 'Calculators'
+                            : AppStrings.gfrCalc,
+                      ),
                       icon: Icons.calculate_outlined,
                       selected: selected == DesktopDestination.gfrCalculator,
                       onTap: () =>

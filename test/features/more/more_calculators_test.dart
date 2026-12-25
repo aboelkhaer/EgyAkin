@@ -23,7 +23,7 @@ void main() {
     }
   });
 
-  Future<void> pump(WidgetTester tester, {VoidCallback? onCalculators}) async {
+  Future<void> pump(WidgetTester tester, {required VoidCallback onCalculators, bool v4 = true}) async {
     tester.view.physicalSize = const Size(1000, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -45,7 +45,6 @@ void main() {
                 homeDataModel: const HomeModelResponse(verified: false),
                 showEmailVerification: false,
                 showSyndicate: false,
-                onGfr: () {},
                 onAnalytics: () {},
                 onChangePassword: () {},
                 onEmailVerification: () {},
@@ -57,6 +56,7 @@ void main() {
                 onShowPermissions: () {},
                 versionLabel: () => 'v9.9.9',
                 onCalculators: onCalculators,
+                onTool: v4 ? (_) {} : null,
               ),
             ),
           ),
@@ -66,16 +66,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Calculators row only when given (v4), GFR row stays', (
+  testWidgets('one row opens every calculator, GFR has no row of its own', (
     tester,
   ) async {
-    await pump(tester);
-    expect(find.byKey(const ValueKey('more-calculators')), findsNothing);
-    expect(find.text(AppStrings.gfrCalculator), findsOneWidget);
-
     var opened = 0;
     await pump(tester, onCalculators: () => opened++);
     expect(find.byKey(const ValueKey('more-calculators')), findsOneWidget);
+    expect(find.text(AppStrings.gfrCalculator), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('more-calculators')));
+    expect(opened, 1);
+  });
+
+  testWidgets('without the calculators list the row says GFR', (tester) async {
+    var opened = 0;
+    await pump(tester, onCalculators: () => opened++, v4: false);
     expect(find.text(AppStrings.gfrCalculator), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('more-calculators')));
     expect(opened, 1);

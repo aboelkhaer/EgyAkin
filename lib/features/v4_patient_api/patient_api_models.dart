@@ -317,11 +317,16 @@ class Study {
     this.ethicsRef,
     this.center,
     this.patientsCount,
+    this.needsEnrolment = false,
   });
 
   final String id;
   final String name;
   final bool active;
+
+  /// It asks for the patient's consent or for a group, so a patient goes in
+  /// through the Enrol sheet, not by a tag.
+  final bool needsEnrolment;
 
   /// thesis | observational | snapshot | trial | registry_substudy.
   final String? type;
@@ -342,6 +347,9 @@ class Study {
       ethicsRef: _str(raw['ethics_ref']),
       center: Center.fromJson(raw['center']),
       patientsCount: _num(raw['patients_count'])?.toInt(),
+      needsEnrolment:
+          raw['consent_required'] == true ||
+          (raw['groups'] is List && (raw['groups'] as List).isNotEmpty),
     );
   }
 

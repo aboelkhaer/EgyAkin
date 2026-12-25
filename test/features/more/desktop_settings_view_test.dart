@@ -60,7 +60,7 @@ void main() {
               homeDataModel: const HomeModelResponse(verified: false),
               showEmailVerification: true,
               showSyndicate: false,
-              onGfr: () => calls.add('gfr'),
+              onCalculators: () => calls.add('calculators'),
               onAnalytics: () => calls.add('analytics'),
               onChangePassword: () => calls.add('password'),
               onEmailVerification: () => calls.add('email'),
@@ -97,7 +97,7 @@ void main() {
     expect(right, greaterThan(left + 300));
 
     for (final entry in {
-      AppStrings.gfrCalculator: 'gfr',
+      AppStrings.gfrCalculator: 'calculators',
       AppStrings.analytics: 'analytics',
       AppStrings.changePassword: 'password',
       AppStrings.emailVerification: 'email',

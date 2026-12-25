@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/routes/web_address.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_start.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart';
@@ -11,11 +12,16 @@ import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
 import 'package:egy_akin/features/v4_research/data/research_api.dart';
 import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
 import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
+import 'package:egy_akin/features/v4_research/data/studies_api.dart';
 import 'package:egy_akin/features/v4_research/presentation/certificate_card.dart';
 import 'package:egy_akin/features/v4_research/presentation/my_research_page.dart';
+import 'package:egy_akin/features/v4_research/presentation/research_tools_card.dart';
+import 'package:egy_akin/features/v4_research/presentation/study_page.dart';
 import 'package:egy_akin/features/v4_registries/domain/registry_models.dart';
 import 'package:egy_akin/features/v4_registries/presentation/my_registries_page.dart';
 import 'package:egy_akin/features/web_tools/app_link.dart';
+import 'package:egy_akin/features/web_tools/data/web_tools_repository.dart';
+import 'package:egy_akin/features/web_tools/presentation/calculators_page.dart';
 import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -72,9 +78,81 @@ class HomeV4Navigation {
     context,
     tool: 'my-cases-due',
     title: context.tr('My cases due'),
-    onAppLink: (link) {
-      if (link is PatientAppLink) openFile(link.patientId);
-    },
+    onAppLink: openAppLink,
+  );
+
+  /// A patient's link on a tool page: the file, at the answer it names.
+  void openAppLink(AppLink link) {
+    if (link is! PatientAppLink) return;
+    if (link.questionId == null) return openFile(link.patientId);
+    unawaited(
+      openPlace(
+        AnswerPlace(
+          patientId: link.patientId,
+          sectionId: link.sectionId,
+          questionId: link.questionId,
+        ),
+      ),
+    );
+  }
+
+  /// A tool page by its key, or one page inside a tool by [path].
+  Future<void> openTool(
+    BuildContext context, {
+    String? tool,
+    String? path,
+    required String title,
+  }) => openWebTool(
+    navigatorKey.currentContext ?? context,
+    tool: tool,
+    path: path,
+    title: title,
+    onAppLink: openAppLink,
+  );
+
+  /// Opens what a notice or push names in `opens`; false when it names
+  /// nothing this app knows.
+  bool openNotice(BuildContext context, {String? opens, String? typeId}) {
+    switch (opens) {
+      case 'research_access':
+        unawaited(
+          openTool(
+            context,
+            path: '/tools/research/access',
+            title: context.tr('Ask for data'),
+          ),
+        );
+      case 'research_review':
+        unawaited(
+          openTool(context, tool: 'research', title: context.tr('Research')),
+        );
+      case 'study' when typeId != null && sl.isRegistered<StudiesApi>():
+        unawaited(openStudy(typeId));
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  void openAddPatient(BuildContext context) => HomeActions.openAddPatient(
+    context: context,
+    homeCubit: homeCubit,
+    currentDoctorModel: doctor,
+    homeData: homeData,
+  );
+
+  /// Every calculator, the GFR one first, filled with [start] when a
+  /// patient's file opens it.
+  void openCalculators({GfrStart? start}) => _push(
+    WebAddress.calculators,
+    (context) => NewLookTheme(
+      child: CalculatorsPage(
+        fromPatient: start != null && !start.isEmpty,
+        onOpenGfr: () => HomeActions.openGfrCalculator(homeData, start: start),
+        onOpen: (path, title) =>
+            unawaited(openTool(context, path: path, title: title)),
+      ),
+    ),
   );
 
   /// [id] is already typed there, e.g. in a search that found nothing.
@@ -177,13 +255,11 @@ class HomeV4Navigation {
               ],
             ),
           ),
-          onOpenLink: (r, path, _) => openWebTool(
+          onAddPatient: () => openAddPatient(context),
+          onOpenLink: (r, path, _) => openTool(
             context,
             path: path,
             title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
-            onAppLink: (link) {
-              if (link is PatientAppLink) openFile(link.patientId);
-            },
           ),
         ),
       ),
@@ -224,8 +300,9 @@ class HomeV4Navigation {
     );
   }
 
-  /// The patient file at one answer (My research Fix / Open case).
-  void openPlace(AnswerPlace place) => _nav?.pushNamed(
+  /// The patient file at one answer (My research Fix / Open case); done when
+  /// the doctor is back from it.
+  Future<void> openPlace(AnswerPlace place) async => _nav?.pushNamed(
     AppRoutes.patientSections,
     arguments: {
       ...AppRoutesArgs.patientSectionsRouteArguments(
@@ -240,13 +317,83 @@ class HomeV4Navigation {
     },
   );
 
+  /// One study's own page. A refresh goes back to My research.
+  Future<void> openStudy(String studyId, {String name = ''}) async =>
+      _nav?.push(
+        WebAddress.tag(
+          MaterialPageRoute<void>(
+            builder: (context) => NewLookTheme(
+              child: StudyPage(
+                api: sl<StudiesApi>(),
+                studyId: studyId,
+                name: name,
+                onOpenPatient: (id) =>
+                    openPlace(AnswerPlace(patientId: id)),
+                onOpenPlace: openPlace,
+                pickPatient: _pickPatient,
+                onManage: (study) => unawaited(
+                  openTool(
+                    context,
+                    path: '/tools/research/studies/${study.id}',
+                    title: study.name,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          WebAddress.myResearch,
+        ),
+      );
+
+  /// One of the doctor's own patients, from the v4 list with its filters.
+  Future<String?> _pickPatient(BuildContext context) {
+    final filtersKey = GlobalKey<PatientFiltersBarState>();
+    return Navigator.of(context).push<String>(
+      WebAddress.tag(
+        MaterialPageRoute<String>(
+          builder: (context) => BlocProvider(
+            create: (_) {
+              final api = sl<PatientApiV4>();
+              return PatientsListCubit(
+                (page, filters) => api.patients(page: page, filters: filters),
+              )..load();
+            },
+            child: V4PatientsListScreen(
+              header: PatientFiltersBar(
+                key: filtersKey,
+                savedFilters: _savedFilters,
+              ),
+              emptyAction: _clearFilters(filtersKey),
+              title: context.tr('Choose a patient'),
+              onOpen: (id) => Navigator.of(context).pop(id),
+            ),
+          ),
+        ),
+        WebAddress.myResearch,
+      ),
+    );
+  }
+
   /// My research (spec 5.6).
   void openMyResearch() => _push(
     WebAddress.myResearch,
-    (_) => NewLookTheme(
+    (context) => NewLookTheme(
       child: MyResearchPage(
         api: sl<MyResearchApi>(),
         onOpenPlace: openPlace,
+        tools: sl.isRegistered<WebToolsRepository>()
+            ? ResearchToolsCard(
+                onOpen: (path, title) =>
+                    unawaited(openTool(context, path: path, title: title)),
+              )
+            : null,
+        onOpenStudy: sl.isRegistered<StudiesApi>()
+            ? (s) => openStudy(s.id, name: s.name)
+            : null,
+        onAddPatient: () => openAddPatient(context),
+        onOpenRegistries: sl.isRegistered<RegistriesApi>()
+            ? openMyRegistries
+            : null,
         openUrl: (url) => unawaited(
           launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
         ),

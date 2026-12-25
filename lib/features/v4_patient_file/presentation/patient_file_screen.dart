@@ -642,6 +642,7 @@ class _Overview extends StatelessWidget {
               ? null
               : () => screen.onAddConsentPhoto!(o),
           team: screen.team?.call(o),
+          showStudies: screen.studies == null,
         ),
       ?screen.studies?.call(o),
     ];

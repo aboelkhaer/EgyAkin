@@ -1,0 +1,25 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 31,
+            "text": "Current smoker at age 12? Please check.",
+            "status": "open",
+            "reply": null,
+            "asked_by": {
+                "id": 7,
+                "name": "Emad S. Samaan"
+            },
+            "patient_id": 1205,
+            "patient_name": "Ahmed Mostafa Ali",
+            "patient_number": "AKI-0031",
+            "episode_id": 3311,
+            "section_id": 1,
+            "instance_id": null,
+            "question_id": 700,
+            "question": "Smoking",
+            "value": "Current",
+            "created_at": "2026-12-19T08:30:00.000000Z"
+        }
+    ]
+}

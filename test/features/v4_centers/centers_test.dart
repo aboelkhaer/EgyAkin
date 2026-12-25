@@ -377,7 +377,7 @@ void main() {
       expect(save.onPressed, isNull);
       await tap(tester, 'study-new');
       await type(tester, 'study-name', 'Contrast AKI paper');
-      await tester.tap(find.text('Paper'));
+      await tester.tap(find.text('Observational'));
       await tester.pumpAndSettle();
       await type(tester, 'study-supervisor', 'Prof. Ali');
       await tap(tester, 'study-save');

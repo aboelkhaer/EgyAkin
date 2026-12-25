@@ -13,10 +13,15 @@ Future<v4.Study?> showStudyTagSheet(
   required CentersApi api,
   required String patientId,
   Set<String> taggedIds = const {},
+  ValueChanged<v4.Study>? onEnrol,
 }) => showCentersSheet<v4.Study>(
   context,
-  builder: (_) =>
-      StudyTagSheet(api: api, patientId: patientId, taggedIds: taggedIds),
+  builder: (_) => StudyTagSheet(
+    api: api,
+    patientId: patientId,
+    taggedIds: taggedIds,
+    onEnrol: onEnrol,
+  ),
 );
 
 /// Pick an existing study, or make a new one (title, thesis or paper,
@@ -27,13 +32,17 @@ class StudyTagSheet extends StatefulWidget {
     required this.api,
     required this.patientId,
     this.taggedIds = const {},
+    this.onEnrol,
   });
 
   final CentersApi api;
   final String patientId;
   final Set<String> taggedIds;
 
-  /// "Paper" in the sheet is an observational study on the server.
+  /// The sheet closes and hands over a study that asks for consent or a
+  /// group: the Enrol sheet asks for them.
+  final ValueChanged<v4.Study>? onEnrol;
+
   static const typeKeys = ['thesis', 'observational'];
 
   @override
@@ -74,12 +83,22 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
     }
   }
 
+  /// The study picked, when the Enrol sheet takes it from here.
+  v4.Study? get _toEnrol => _creating || widget.onEnrol == null
+      ? null
+      : _studies?.where((s) => s.id == _selectedId && s.needsEnrolment).firstOrNull;
+
   bool get _canSave =>
       !_saving &&
       (_creating ? _name.trim().length >= 3 : _selectedId != null);
 
   Future<void> _save() async {
     if (_saving) return;
+    if (_toEnrol case final study?) {
+      Navigator.of(context).pop();
+      widget.onEnrol!(study);
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -202,7 +221,7 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
               const SizedBox(height: 6),
               NLSegmented(
                 key: const ValueKey('study-type'),
-                options: [context.tr('Thesis'), context.tr('Paper')],
+                options: [context.tr('Thesis'), context.tr('Observational')],
                 selected: _type,
                 onSelect: (i) => setState(() => _type = i),
               ),
@@ -227,7 +246,10 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
           const SizedBox(height: 16),
           NLPrimaryButton(
             key: const ValueKey('study-save'),
-            label: context.tr('Add to study'),
+            label: context.tr(_toEnrol == null ? 'Add to study' : 'Continue'),
+            icon: _toEnrol == null
+                ? Icons.add_rounded
+                : Icons.arrow_forward_rounded,
             loading: _saving,
             arrow: false,
             missing: [
@@ -251,7 +273,7 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
     final lang = context.currentLocale?.languageCode ?? 'en';
     final parts = [
       if (s.type == 'thesis') context.tr('Thesis'),
-      if (s.type == 'observational') context.tr('Paper'),
+      if (s.type == 'observational') context.tr('Observational'),
       ?s.center?.nameFor(lang),
       if (s.patientsCount != null)
         context

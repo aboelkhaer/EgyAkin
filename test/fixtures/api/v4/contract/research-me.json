@@ -1,0 +1,36 @@
+{
+    "value": true,
+    "data": {
+        "cases": 47,
+        "complete_cases": 39,
+        "completeness_pct": 86,
+        "points": 1240,
+        "open_queries": 2,
+        "studies": [
+            {
+                "id": 9,
+                "name": "AKI in Egypt snapshot 2027",
+                "status": "active",
+                "my_cases": 12,
+                "enrolled": 318,
+                "target": 400
+            },
+            {
+                "id": 4,
+                "name": "AKI outcomes thesis 2026",
+                "status": "closed",
+                "my_cases": 5,
+                "enrolled": 61,
+                "target": null
+            }
+        ],
+        "papers": [
+            {
+                "title": "Community-acquired AKI in Egyptian hospitals",
+                "journal": "Kidney International Reports",
+                "year": 2027,
+                "url": "https://doi.org/10.1016/j.ekir.2027.01.001"
+            }
+        ]
+    }
+}

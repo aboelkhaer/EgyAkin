@@ -4,6 +4,7 @@ import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import '../../../../../exports.dart';
 import '../../../../v4_home/home_v4_entries.dart';
+import '../../../../v4_patient_api/patient_api_switch.dart';
 
 class HomeToolsSection extends StatelessWidget {
   final bool isDark;
@@ -42,7 +43,9 @@ class HomeToolsSection extends StatelessWidget {
   String _labelFor(BuildContext context, HomeToolFake tool) {
     switch (tool.iconName) {
       case 'calculate':
-        return context.tr(AppStrings.gfrCalc);
+        return context.tr(
+          PatientApiSwitch.useV4 ? 'Calculators' : AppStrings.gfrCalc,
+        );
       case 'stethoscope':
         return context.tr(AppStrings.consults);
       case 'analytics':
@@ -57,7 +60,11 @@ class HomeToolsSection extends StatelessWidget {
   void _onToolTap(BuildContext context, HomeToolFake tool) {
     switch (tool.iconName) {
       case 'calculate':
-        HomeActions.openGfrCalculator(homeDataModel);
+        HomeActions.openCalculators(
+          homeCubit: context.read<HomeCubit>(),
+          currentDoctorModel: currentDoctorModel,
+          homeDataModel: homeDataModel,
+        );
         break;
       case 'stethoscope':
         HomeActions.openConsultations(

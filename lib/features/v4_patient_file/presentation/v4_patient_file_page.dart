@@ -54,7 +54,8 @@ import 'package:egy_akin/features/v4_ai_entry/presentation/section_ai_button.dar
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart'
     show SuggestionsCard;
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
-import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_start.dart';
+import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_registries/presentation/suggestions_banner.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_cubit.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_tab.dart';
@@ -138,7 +139,7 @@ class V4PatientFilePage extends StatefulWidget {
   /// The Report tab (P4-F2); defaults to the registered one.
   final ReportApi? reportApi;
 
-  /// Opens the calculators (4.12); defaults to the `calculators` tool page.
+  /// Opens the calculators (4.12); defaults to the app's list of them.
   final ValueChanged<BuildContext>? openCalculators;
 
   /// Labs & trends (P4-F2); defaults to the registered one.
@@ -710,18 +711,24 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           ),
         ),
       ),
-      onGoToAnswer: (place) {
-        if (!place.isExact) return;
-        unawaited(
-          _goToField(
-            context,
-            Navigator.of(context),
-            place.episodeId,
-            place.sectionId,
-            place.questionId!,
-          ),
-        );
-      },
+      onGoToAnswer: (place) => _goToStudyAnswer(context, place),
+      onAdd: _centers == null || !o.canEdit
+          ? null
+          : () => unawaited(_addStudy(context, o)),
+      onChanged: () => unawaited(cubit.refresh()),
+    );
+  }
+
+  void _goToStudyAnswer(BuildContext context, AnswerPlace place) {
+    if (!place.isExact) return;
+    unawaited(
+      _goToField(
+        context,
+        Navigator.of(context),
+        place.episodeId,
+        place.sectionId,
+        place.questionId!,
+      ),
     );
   }
 
@@ -964,10 +971,15 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               _canEdit(fileState)
               ? () => unawaited(_manageRegistries(context))
               : null,
-          onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
+          // One way in: the Studies tile has it where there is one.
+          onAddStudy: _centers == null || _studiesApi != null
+              ? null
+              : (o) => _addStudy(context, o),
           onAddConsentPhoto: (o) => _addConsentPhoto(context, o),
           team: (o) => _team(context, o),
-          studies: (o) => _studiesTile(context, o),
+          studies: _studiesApi == null
+              ? null
+              : (o) => _studiesTile(context, o),
           actions: (o) => _actions(context, o),
           attention: _attention,
           attentionActions: (o) => _attentionActions(context, o),
@@ -1152,15 +1164,24 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     unawaited(file.refresh());
   }
 
-  /// The kidney calculators tool page (no patient data).
+  /// The calculators, over the file, so back returns to it. The GFR one
+  /// starts with this patient's age, sex and last creatinine.
   void _calculators(BuildContext context) {
     final open = widget.openCalculators;
     if (open != null) return open(context);
-    unawaited(
-      openWebTool(
-        context,
-        tool: 'calculators',
-        title: context.tr('Calculators'),
+    final state = context.read<PatientFileCubit>().state;
+    final overview = state is PatientFileReady ? state.overview : null;
+    final home = resolveHomeCubit();
+    HomeV4Navigation(
+      homeCubit: home,
+      doctor: widget.viewer?.doctor ?? home.currentDoctorModel,
+      homeData: widget.viewer?.home ?? home.homeDataModel,
+    ).openCalculators(
+      start: GfrStart(
+        age: overview?.age,
+        gender: overview?.gender,
+        creatinine: overview?.lastCreatinine,
+        creatinineDate: overview?.lastCreatinineDate,
       ),
     );
   }
@@ -1525,13 +1546,61 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
 
   Future<void> _addStudy(BuildContext context, PatientOverview o) async {
     final cubit = context.read<PatientFileCubit>();
+    final messenger = ScaffoldMessenger.of(context);
     final study = await showStudyTagSheet(
       context,
       api: _centers!,
       patientId: patientId,
       taggedIds: o.studyIds.toSet(),
+      onEnrol: _studiesApi == null
+          ? null
+          : (s) => unawaited(_enrolInStudy(context, s.id)),
     );
-    if (study != null) await cubit.load();
+    if (study == null) return;
+    if (context.mounted) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(addedToStudyText(context, study.name))),
+      );
+    }
+    // The page stays where it is.
+    if (!cubit.isClosed) await cubit.refresh();
+  }
+
+  /// A study with consent or groups, picked in "Add to a study".
+  Future<void> _enrolInStudy(BuildContext context, String studyId) async {
+    final api = _studiesApi!;
+    final cubit = context.read<PatientFileCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.tr("Couldn't load. Try again.");
+    final List<MemberStudy> studies;
+    try {
+      studies = await api.memberStudies();
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      return;
+    }
+    if (!context.mounted) return;
+    final done = await showCentersSheet<EnrolResult>(
+      context,
+      builder: (_) => NewLookTheme(
+        child: EnrolSheet(
+          api: api,
+          patientId: patientId,
+          studies: [
+            for (final s in studies)
+              if (s.id == studyId) s,
+          ],
+          onGoToAnswer: (place) => _goToStudyAnswer(context, place),
+        ),
+      ),
+    );
+    if (done == null) return;
+    if (context.mounted) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(addedToStudyText(context, done.study))),
+      );
+    }
+    if (!cubit.isClosed) await cubit.refresh();
   }
 
   /// The submit locks the episode, so answers typed but not saved are saved

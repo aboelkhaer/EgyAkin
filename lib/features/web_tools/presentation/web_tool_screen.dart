@@ -44,7 +44,13 @@ Future<void> openWebTool(
             theme: isDark ? 'dark' : 'light',
             locale: locale,
           )..load(),
-          child: WebToolScreen(title: title, onAppLink: onAppLink),
+          child: WebToolScreen(
+            title: title,
+            // One page inside a tool keeps its own name (a registry, a
+            // calculator), not the tool's.
+            keepTitle: tool == null && title.isNotEmpty,
+            onAppLink: onAppLink,
+          ),
         ),
       ),
       tool == null ? null : WebAddress.tool(tool),
@@ -56,6 +62,7 @@ class WebToolScreen extends StatefulWidget {
   const WebToolScreen({
     super.key,
     required this.title,
+    this.keepTitle = false,
     this.onAppLink,
     this.canShowInside,
     this.openTab,
@@ -64,6 +71,9 @@ class WebToolScreen extends StatefulWidget {
 
   /// Shown until the server's title (from the site_tools row) arrives.
   final String title;
+
+  /// [title] stays, also when the server's arrives.
+  final bool keepTitle;
   final ValueChanged<AppLink>? onAppLink;
 
   /// Tests replace these.
@@ -132,7 +142,7 @@ class _WebToolScreenState extends State<WebToolScreen> {
       },
       builder: (context, state) {
         final language = context.currentLocale?.languageCode;
-        final title = state is WebToolReady
+        final title = state is WebToolReady && !widget.keepTitle
             ? state.code.titleFor(language).ifEmpty(widget.title)
             : widget.title;
         final cubit = context.read<WebToolCubit>();

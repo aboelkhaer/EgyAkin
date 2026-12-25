@@ -113,6 +113,12 @@ void _open(BuildContext context, HomeCubit cubit, Uri address) {
       );
     case AppRoutes.gfrCalculator:
       HomeActions.openGfrCalculator(homeData);
+    case WebAddress.calculators:
+      HomeActions.openCalculators(
+        homeCubit: cubit,
+        currentDoctorModel: doctor,
+        homeDataModel: homeData,
+      );
     case AppRoutes.consultation || AppRoutes.consultationDetails when clinical:
       HomeActions.openConsultations(
         homeDataModel: homeData,

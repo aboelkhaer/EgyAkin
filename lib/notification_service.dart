@@ -581,6 +581,23 @@ class NotificationServices {
       final syndicateRequired = home.isSyndicateCardRequired;
       final nav = navigatorKey.currentState;
 
+      // Research pushes name the page they are about.
+      final openContext = navigatorKey.currentContext;
+      if (PatientApiSwitch.useV4 &&
+          openContext != null &&
+          openContext.mounted &&
+          HomeV4Navigation(
+            homeCubit: home,
+            doctor: doctor,
+            homeData: homeData,
+          ).openNotice(
+            openContext,
+            opens: data['opens']?.toString(),
+            typeId: typeId?.toString(),
+          )) {
+        return;
+      }
+
       switch (type) {
         case 'Consultation':
           final consultationId = typeId?.toString();

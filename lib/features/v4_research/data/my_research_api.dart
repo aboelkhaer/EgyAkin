@@ -59,6 +59,37 @@ class AnswerPlace {
   }
 }
 
+/// One of my cases that needs something: the answer to open, with the name
+/// and number its doctor knows it by.
+class ResearchCase {
+  const ResearchCase({required this.place, this.name, this.number});
+
+  final AnswerPlace place;
+  final String? name;
+
+  /// The number of the file (or of the registry); null when there is none.
+  final String? number;
+
+  /// "Sara Ali · 1042": what the doctor knows the case by; null when the
+  /// server names neither.
+  String? get title => _caseTitle(name, number);
+
+  static ResearchCase? fromJson(dynamic raw) {
+    final place = AnswerPlace.fromJson(raw);
+    if (place == null) return null;
+    return ResearchCase(
+      place: place,
+      name: _str(raw['name'] ?? raw['patient_name']),
+      number: _str(raw['number'] ?? raw['patient_number']),
+    );
+  }
+}
+
+String? _caseTitle(String? name, String? number) {
+  final parts = [?name, ?number];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
 /// A study I am in, with its counter (X of Y).
 class MyStudy {
   const MyStudy({
@@ -67,6 +98,7 @@ class MyStudy {
     this.myCases = 0,
     this.enrolled = 0,
     this.target,
+    this.status = 'active',
   });
 
   final String id;
@@ -74,6 +106,9 @@ class MyStudy {
   final int myCases;
   final int enrolled;
   final int? target;
+
+  /// draft | pending_approval | active | closed | archived.
+  final String status;
 
   static MyStudy? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -86,6 +121,7 @@ class MyStudy {
       myCases: _int(raw['my_cases'] ?? raw['mine']) ?? 0,
       enrolled: _int(raw['enrolled'] ?? raw['total']) ?? 0,
       target: _int(raw['target'] ?? raw['target_n']),
+      status: _str(raw['status']) ?? 'active',
     );
   }
 }
@@ -157,6 +193,7 @@ class QualityIssue {
     this.labelAr,
     this.count = 0,
     this.first,
+    this.cases = const [],
   });
 
   final String type;
@@ -166,6 +203,9 @@ class QualityIssue {
 
   /// The first case to fix.
   final AnswerPlace? first;
+
+  /// My cases that have it, the first ones when there are very many.
+  final List<ResearchCase> cases;
 
   String labelFor(String lang) =>
       lang == 'ar' && labelAr != null ? labelAr! : label;
@@ -180,6 +220,7 @@ class QualityIssue {
       labelAr: _str(raw['label_ar']),
       count: _int(raw['count']) ?? 0,
       first: AnswerPlace.fromJson(raw['first']),
+      cases: _list(raw['cases'], ResearchCase.fromJson),
     );
   }
 
@@ -203,11 +244,18 @@ class DataQuery {
     this.question,
     this.value,
     this.createdAt,
+    this.patientName,
+    this.patientNumber,
   });
 
   final String id;
   final String text;
   final AnswerPlace place;
+  final String? patientName;
+  final String? patientNumber;
+
+  /// "Sara Ali · 1042"; null when the server names neither.
+  String? get caseTitle => _caseTitle(patientName, patientNumber);
 
   /// The record of a repeating section it asks about, if any.
   final String? instanceId;
@@ -234,6 +282,8 @@ class DataQuery {
       question: _str(raw['question']),
       value: _str(FormValues.texts(raw['value']).join(', ')),
       createdAt: _date(raw['created_at']),
+      patientName: _str(raw['patient_name']),
+      patientNumber: _str(raw['patient_number']),
     );
   }
 }
