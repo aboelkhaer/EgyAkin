@@ -39,24 +39,34 @@ class _RenderSliverOverlayBar extends RenderSliverSingleBoxAdapter {
   }
 }
 
-/// [gap] above [child], only while the child shows something. For banners
+/// [gap] above [child] and [below] under it, only while the child shows
+/// something. For banners
 /// that are always in the tree and empty most of the time.
 class GapAbove extends SingleChildRenderObjectWidget {
-  const GapAbove({super.key, required this.gap, required Widget super.child});
+  const GapAbove({
+    super.key,
+    required this.gap,
+    this.below = 0,
+    required Widget super.child,
+  });
 
   final double gap;
+  final double below;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderGapAbove(gap);
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderGapAbove(gap, below);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
-    (renderObject as _RenderGapAbove).gap = gap;
+    (renderObject as _RenderGapAbove)
+      ..gap = gap
+      ..below = below;
   }
 }
 
 class _RenderGapAbove extends RenderShiftedBox {
-  _RenderGapAbove(this._gap) : super(null);
+  _RenderGapAbove(this._gap, this._below) : super(null);
 
   double _gap;
   set gap(double value) {
@@ -65,7 +75,14 @@ class _RenderGapAbove extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  double _with(double height) => height == 0 ? 0 : height + _gap;
+  double _below;
+  set below(double value) {
+    if (value == _below) return;
+    _below = value;
+    markNeedsLayout();
+  }
+
+  double _with(double height) => height == 0 ? 0 : height + _gap + _below;
 
   @override
   double computeMinIntrinsicHeight(double width) =>

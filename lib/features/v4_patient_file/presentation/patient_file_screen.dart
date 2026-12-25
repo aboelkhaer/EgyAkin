@@ -453,7 +453,17 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                               : Column(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
-                                  children: [header, page(banners)],
+                                  children: [
+                                    header,
+                                    page([
+                                      for (final banner in banners)
+                                        GapAbove(
+                                          gap: 0,
+                                          below: 12,
+                                          child: banner,
+                                        ),
+                                    ]),
+                                  ],
                                 ),
                         ),
                         if (tabs != null)

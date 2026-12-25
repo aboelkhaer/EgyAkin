@@ -897,7 +897,7 @@ void main() {
       ),
     );
     expect(find.byKey(const ValueKey('ai-pending-41')), findsOneWidget);
-    expect(find.textContaining('3 values'), findsOneWidget);
+    expect(find.textContaining('3\u00a0values'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ai-pending-review-40')));
     expect(opened, ['40']);
 

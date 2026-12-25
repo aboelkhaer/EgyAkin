@@ -257,7 +257,9 @@ void main() {
       _overview(),
       notice: const GapAbove(gap: 12, child: SizedBox(height: 30)),
     );
-    expect(tabsTop(), without + 42);
+    // Where the tabs stand right under it, it keeps a gap below too.
+    final below = _wide ? 0 : 12;
+    expect(tabsTop(), without + 42 + below);
   }, variant: _widths);
 
   testWidgets('"Saved yesterday", never "1 days ago"', (tester) async {

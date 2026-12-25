@@ -81,7 +81,10 @@ class _PendingAiDraftBannerState extends State<PendingAiDraftBanner> {
         context.tr('{n} medicines').replaceAll('{n}', '${d.medications}'),
       if (d.files > 0) context.tr('{n} files').replaceAll('{n}', '${d.files}'),
     ];
-    return parts.isEmpty ? null : parts.join(' · ');
+    // A number and its word stay on one line.
+    return parts.isEmpty
+        ? null
+        : [for (final p in parts) p.replaceAll(' ', '\u00a0')].join(' · ');
   }
 
   @override

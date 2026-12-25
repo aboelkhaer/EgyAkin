@@ -106,9 +106,7 @@ class _AskAiBoxState extends State<AskAiBox> {
                             style: type.small.copyWith(color: c.muted),
                           ),
                     decoration: InputDecoration(
-                      labelText: context.tr(
-                        'What do you want to know? (optional)',
-                      ),
+                      labelText: context.tr('Your question (optional)'),
                       labelStyle: type.body.copyWith(color: c.muted),
                       filled: true,
                       fillColor: c.field,

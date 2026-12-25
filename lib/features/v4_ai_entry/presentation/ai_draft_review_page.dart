@@ -663,7 +663,12 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                   child: NLSecondaryButton(
                     key: const ValueKey('ai-discard'),
                     icon: Icons.delete_outline_rounded,
-                    label: context.tr('Delete draft'),
+                    // The whole name doesn't fit beside Apply on a phone.
+                    label: context.tr(
+                      MediaQuery.sizeOf(context).width < 600
+                          ? 'Delete'
+                          : 'Delete draft',
+                    ),
                     onPressed: s.applying
                         ? null
                         : () => _askDiscard(context, cubit, d),

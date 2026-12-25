@@ -24,7 +24,7 @@ class ConsultationFileNotice extends StatelessWidget {
           icon: closed ? Icons.lock_outline_rounded : Icons.lock_clock_outlined,
           text: closed
               ? context.tr(
-                  "This consultation is closed, so the patient's file no longer opens. Your reply stays here.",
+                  "This consultation is closed, so the patient's file no longer opens. What was written here stays.",
                 )
               : context
                     .tr(
