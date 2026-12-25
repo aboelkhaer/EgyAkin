@@ -149,80 +149,98 @@ class _ProfileSheetFrameState<T extends Object>
       // A drag inside the form must not throw the sheet and its text away.
       child: GestureDetector(
         onVerticalDragUpdate: (_) {},
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _inset(
-                Semantics(
-                  header: true,
-                  child: Text(
-                    widget.title,
-                    style: context.nlType.label.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: c.text,
+        child: _SaveOnEnter(
+          save: () {
+            if ((widget.missing?.call() ?? const []).isEmpty) {
+              unawaited(_run(widget.onSave));
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _inset(
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      widget.title,
+                      style: context.nlType.label.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              if (widget.pinned case final pinned?) _inset(pinned),
-              Flexible(
-                child: SingleChildScrollView(
-                  // As wide as the sheet, so that the scroll bar is beside
-                  // the fields; 3 above for the ring of a focused one.
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: _side,
-                    vertical: 3,
+                const SizedBox(height: 16),
+                if (widget.pinned case final pinned?) _inset(pinned),
+                Flexible(
+                  child: SingleChildScrollView(
+                    // As wide as the sheet, so that the scroll bar is beside
+                    // the fields; 3 above for the ring of a focused one.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: _side,
+                      vertical: 3,
+                    ),
+                    child: widget.child,
                   ),
-                  child: widget.child,
                 ),
-              ),
-              if (_error != null)
+                if (_error != null)
+                  _inset(
+                    NLFieldMessage(
+                      key: const ValueKey('profile-save-error'),
+                      text: _error!,
+                    ),
+                  ),
+                const SizedBox(height: 16),
                 _inset(
-                  NLFieldMessage(
-                    key: const ValueKey('profile-save-error'),
-                    text: _error!,
+                  ListenableBuilder(
+                    listenable:
+                        widget.fields ?? const AlwaysStoppedAnimation(0),
+                    builder: (context, _) => NLPrimaryButton(
+                      key: const ValueKey('profile-save'),
+                      label: context.tr('Save'),
+                      icon: Icons.check_rounded,
+                      arrow: false,
+                      loading: _saving,
+                      missing: widget.missing?.call() ?? const [],
+                      onPressed: () => _run(widget.onSave),
+                    ),
                   ),
                 ),
-              const SizedBox(height: 16),
-              _inset(
-                ListenableBuilder(
-                  listenable: widget.fields ?? const AlwaysStoppedAnimation(0),
-                  builder: (context, _) => NLPrimaryButton(
-                    key: const ValueKey('profile-save'),
-                    label: context.tr('Save'),
-                    icon: Icons.check_rounded,
-                    arrow: false,
-                    loading: _saving,
-                    missing: widget.missing?.call() ?? const [],
-                    onPressed: () => _run(widget.onSave),
+                if (widget.onDelete != null) ...[
+                  const SizedBox(height: 8),
+                  Center(
+                    child: NLLink(
+                      key: const ValueKey('profile-delete'),
+                      icon: Icons.delete_outline_rounded,
+                      label: context.tr('Delete'),
+                      color: c.danger,
+                      onTap: () {
+                        unawaited(_delete());
+                      },
+                    ),
                   ),
-                ),
-              ),
-              if (widget.onDelete != null) ...[
-                const SizedBox(height: 8),
-                Center(
-                  child: NLLink(
-                    key: const ValueKey('profile-delete'),
-                    icon: Icons.delete_outline_rounded,
-                    label: context.tr('Delete'),
-                    color: c.danger,
-                    onTap: () {
-                      unawaited(_delete());
-                    },
-                  ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Lets a field of one line save its sheet with Enter.
+class _SaveOnEnter extends InheritedWidget {
+  const _SaveOnEnter({required this.save, required super.child});
+
+  final VoidCallback save;
+
+  @override
+  bool updateShouldNotify(_SaveOnEnter old) => false;
 }
 
 /// A labelled text box with a "34/120" counter, in the look of
@@ -294,6 +312,12 @@ class _ProfileTextAreaState extends State<ProfileTextArea> {
               if (!multiline) FilteringTextInputFormatter.singleLineFormatter,
             ],
             onChanged: (_) => setState(() {}),
+            textInputAction: multiline ? null : TextInputAction.done,
+            onSubmitted: multiline
+                ? null
+                : (_) => context
+                      .getInheritedWidgetOfExactType<_SaveOnEnter>()
+                      ?.save(),
             cursorColor: c.accent,
             style: type.body.copyWith(height: 1.45, color: c.text),
             decoration: InputDecoration(

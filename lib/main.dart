@@ -20,6 +20,7 @@ import 'package:egy_akin/app/services/website_sign_out_watch.dart';
 import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/widgets/failed_part.dart';
 import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
+import 'package:egy_akin/app/shared/widgets/keyboard_focus_ring.dart';
 import 'package:egy_akin/app/utilities/release_log.dart';
 import 'package:egy_akin/app/services/deep_link_navigation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -394,8 +395,10 @@ class _MyAppState extends State<MyApp> {
                       scrollBehavior: const AppScrollBehavior(),
                       builder: (context, child) => WebPageTitle(
                         child: KeyboardDismisser(
-                          child: WebShellTheme(
-                            child: DesktopAppShell(child: child!),
+                          child: KeyboardFocusRing(
+                            child: WebShellTheme(
+                              child: DesktopAppShell(child: child!),
+                            ),
                           ),
                         ),
                       ),

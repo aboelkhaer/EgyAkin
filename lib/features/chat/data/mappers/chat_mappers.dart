@@ -113,28 +113,17 @@ class ChatMappers {
     final isAr = LocalizationService.instance.isRTL;
     final locale = LocalizationService.instance.currentLocale.toString();
 
-    String numLabel(int n) {
-      if (!isAr) return '$n';
-      // Explicit Eastern Arabic-Indic digits (ICU `ar` alone can stay Western).
-      const western = '0123456789';
-      const eastern = '٠١٢٣٤٥٦٧٨٩';
-      return '$n'.split('').map((c) {
-        final i = western.indexOf(c);
-        return i >= 0 ? eastern[i] : c;
-      }).join();
-    }
-
     if (diff.inMinutes < 1) return AppStrings.now;
     if (diff.inMinutes < 60) {
       return isAr
-          ? '${numLabel(diff.inMinutes)} د'
+          ? '${diff.inMinutes} د'
           : '${diff.inMinutes}m';
     }
     if (diff.inHours < 24) {
-      return isAr ? '${numLabel(diff.inHours)} س' : '${diff.inHours}h';
+      return isAr ? '${diff.inHours} س' : '${diff.inHours}h';
     }
     if (diff.inDays < 7) {
-      return isAr ? '${numLabel(diff.inDays)} ي' : '${diff.inDays}d';
+      return isAr ? '${diff.inDays} ي' : '${diff.inDays}d';
     }
     return DateFormat('MMM d', locale).format(dt.toLocal());
   }

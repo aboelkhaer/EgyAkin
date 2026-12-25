@@ -60,12 +60,7 @@ String _inboxDisplayTime(InboxThread thread) {
   if (LocalizationService.instance.isRTL) {
     final m = RegExp(r'^(\d+)([mhd])$').firstMatch(thread.timeLabel.trim());
     if (m != null) {
-      const western = '0123456789';
-      const eastern = '٠١٢٣٤٥٦٧٨٩';
-      final n = m.group(1)!.split('').map((c) {
-        final i = western.indexOf(c);
-        return i >= 0 ? eastern[i] : c;
-      }).join();
+      final n = m.group(1)!;
       final unit = switch (m.group(2)!) {
         'm' => 'د',
         'h' => 'س',
