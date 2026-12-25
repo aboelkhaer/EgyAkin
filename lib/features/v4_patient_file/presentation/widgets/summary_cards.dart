@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
+import '../../../v4_form/presentation/widgets/computed_field.dart';
 import '../../domain/patient_summary.dart';
 import 'overview_cards.dart';
 import 'waiting_line.dart';
@@ -91,7 +92,7 @@ class CalculatedRow extends StatelessWidget {
                     ),
                     if (v.unit != null)
                       TextSpan(
-                        text: ' ${v.unit}',
+                        text: ' ${computedUnit(context, v.unit!)}',
                         style: type.small.copyWith(
                           fontSize: 12,
                           color: c.muted,
@@ -99,7 +100,7 @@ class CalculatedRow extends StatelessWidget {
                       ),
                   ],
                 ),
-                textDirection: TextDirection.ltr,
+                textDirection: computedDirection(context, v.unit),
               )
             else
               Text(

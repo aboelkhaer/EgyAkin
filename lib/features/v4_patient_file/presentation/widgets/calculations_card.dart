@@ -146,7 +146,7 @@ class _Known extends StatelessWidget {
                     if (v.detailLines.firstOrNull case final d?)
                       Text(
                         '${context.tr(d.label)}: '
-                        '${d.translate ? context.tr(d.value) : d.value}',
+                        '${computedDetailValue(context, d)}',
                         style: type.small.copyWith(
                           fontSize: 12,
                           color: c.muted,
@@ -180,7 +180,7 @@ class _Known extends StatelessWidget {
                         ),
                         if (v.unit != null)
                           TextSpan(
-                            text: ' ${v.unit}',
+                            text: ' ${computedUnit(context, v.unit!)}',
                             style: type.small.copyWith(
                               fontSize: 12,
                               color: c.muted,
@@ -188,7 +188,9 @@ class _Known extends StatelessWidget {
                           ),
                       ],
                     ),
-                    textDirection: v.isBool ? null : TextDirection.ltr,
+                    textDirection: v.isBool
+                        ? null
+                        : computedDirection(context, v.unit),
                     textAlign: TextAlign.end,
                   ),
                 ),

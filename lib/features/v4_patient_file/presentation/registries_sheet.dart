@@ -120,7 +120,7 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
       '${d.day.toString().padLeft(2, '0')}';
 
   Future<void> _pickDate() async {
-    final d = await showDatePicker(
+    final d = await showNLDatePicker(
       context: context,
       initialDate: _date,
       firstDate: DateTime(1950),

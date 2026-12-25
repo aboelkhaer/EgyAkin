@@ -395,9 +395,7 @@ class _DataTabState extends State<DataTab> {
             style: context.nlType.small.copyWith(color: c.muted),
           ),
           trailing: Icon(
-            Directionality.of(context) == TextDirection.rtl
-                ? Icons.chevron_left_rounded
-                : Icons.chevron_right_rounded,
+            Icons.chevron_right_rounded,
             color: c.muted,
           ),
           onTap: () =>
@@ -459,7 +457,7 @@ class _FilterChip extends StatelessWidget {
                 Icon(icon, size: 16, color: ink),
                 const SizedBox(width: 6),
               ],
-              Text(
+              NLOwnText(
                 label,
                 style: context.nlType.small.copyWith(
                   fontWeight: FontWeight.w600,
@@ -598,7 +596,6 @@ class _SectionRow extends StatelessWidget {
         Icons.check_circle_rounded,
       ),
     };
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return InkWell(
       onTap: s.visible ? onTap : null,
       borderRadius: BorderRadius.circular(NewLookMetrics.radius),
@@ -630,7 +627,7 @@ class _SectionRow extends StatelessWidget {
             ),
             if (s.visible)
               Icon(
-                rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                Icons.chevron_right_rounded,
                 color: c.muted,
               ),
           ],

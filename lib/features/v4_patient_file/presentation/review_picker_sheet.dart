@@ -64,9 +64,7 @@ Future<PatientEpisode?> showReviewPicker(
                 null => null,
               },
               trailing: Icon(
-                Directionality.of(sheetContext) == TextDirection.rtl
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
+                Icons.chevron_right_rounded,
                 color: c.muted,
               ),
               onTap: () => Navigator.of(sheetContext).pop(e),

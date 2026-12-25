@@ -263,9 +263,7 @@ class _RecordRow extends StatelessWidget {
               ),
             ),
             Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? Icons.chevron_left_rounded
-                  : Icons.chevron_right_rounded,
+              Icons.chevron_right_rounded,
               color: c.muted,
             ),
           ],
@@ -299,7 +297,7 @@ class _RecordSheetState extends State<RecordSheet> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showNLDatePicker(
       context: context,
       initialDate: _date ?? now,
       firstDate: DateTime(1900),

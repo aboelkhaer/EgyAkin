@@ -489,7 +489,7 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
           if (hasTitle && hasDescription) const SizedBox(height: 6),
           if (hasDescription)
             Text(
-              _description!,
+              context.tr(_description!),
               style: TextStyle(
                 fontSize: 13,
                 color: descColor,

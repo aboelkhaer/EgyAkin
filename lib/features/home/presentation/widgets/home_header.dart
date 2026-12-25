@@ -1,10 +1,10 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/verify_email_dialog.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../exports.dart';
 
@@ -57,11 +57,7 @@ class _HomeHeaderState extends State<HomeHeader> {
   }
 
   String _dateLabel(BuildContext context) {
-    final localeCode = context.currentLocale?.languageCode ?? 'en';
-    // The app writes numbers in Latin digits, in Arabic too.
-    final format = DateFormat('EEE, MMM d', localeCode)
-      ..useNativeDigits = false;
-    return format.format(DateTime.now());
+    return context.nlDates('EEE, d MMM').format(DateTime.now());
   }
 
   String _initials() {

@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community/data/models/trending_fake_data.dart';
 
 import '../../../../../exports.dart';
@@ -146,7 +147,7 @@ class _TrendRowState extends State<_TrendRow> {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(
+                            child: NLOwnText(
                               topic.tag,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,

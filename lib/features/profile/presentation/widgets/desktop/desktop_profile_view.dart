@@ -599,9 +599,7 @@ class _MenuRow extends StatelessWidget {
               ),
               trailing ??
                   Icon(
-                    Directionality.of(context) == TextDirection.rtl
-                        ? Icons.chevron_left_rounded
-                        : Icons.chevron_right_rounded,
+                    Icons.chevron_right_rounded,
                     size: 20,
                     color: t.muted,
                   ),

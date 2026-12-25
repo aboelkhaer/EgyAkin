@@ -69,9 +69,7 @@ class _MissingListState extends State<MissingList> {
                                 ),
                               ),
                               Icon(
-                                Directionality.of(context) == TextDirection.rtl
-                                    ? Icons.chevron_left_rounded
-                                    : Icons.chevron_right_rounded,
+                                Icons.chevron_right_rounded,
                                 color: c.muted,
                               ),
                             ],

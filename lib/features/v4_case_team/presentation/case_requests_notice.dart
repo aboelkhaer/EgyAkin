@@ -90,9 +90,7 @@ class _CaseRequestsNoticeState extends State<CaseRequestsNotice> {
                       ),
                       const SizedBox(width: 8),
                       Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.chevron_left_rounded
-                            : Icons.chevron_right_rounded,
+                        Icons.chevron_right_rounded,
                         color: c.info,
                       ),
                     ],

@@ -1,9 +1,10 @@
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_form/presentation/widgets/smart_number_field.dart'
+    show NormalizingNumberFormatter;
 import '../domain/ai_draft.dart';
 import 'ai_draft_review_cubit.dart';
 import 'nothing_found.dart';
@@ -397,9 +398,7 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                                     .tr('Stopped on {date}')
                                     .replaceAll(
                                       '{date}',
-                                      intl.DateFormat(
-                                        'd MMM yyyy',
-                                      ).format(m.endDate!),
+                                      context.nlDates().format(m.endDate!),
                                     ),
                           key: ValueKey('ai-med-stopped-${m.id}'),
                           style: type.small.copyWith(
@@ -585,17 +584,17 @@ class _NotSavedList extends StatelessWidget {
                   children: [
                     for (final (n, i) in items.indexed) ...[
                       if (n > 0) Divider(height: 20, color: c.hairline),
-                      Text(
+                      NLOwnText(
                         i.label,
                         key: ValueKey('ai-not-saved-${i.id}'),
                         style: type.small.copyWith(color: c.muted),
                       ),
                       if (i.value.isNotEmpty || i.date != null)
-                        Text(
+                        NLOwnText(
                           [
-                            if (i.value.isNotEmpty) i.value,
+                            if (i.value.isNotEmpty) context.ltr(i.value),
                             if (i.date != null)
-                              intl.DateFormat('d MMM yyyy').format(i.date!),
+                              context.nlDates().format(i.date!),
                           ].join(' · '),
                           style: type.body.copyWith(
                             color: c.text,
@@ -679,7 +678,7 @@ class _ItemRow extends StatelessWidget {
     final cubit = context.read<AiDraftReviewCubit>();
     final now = DateTime.now();
     final suggested = item.suggestedDate;
-    final picked = await showDatePicker(
+    final picked = await showNLDatePicker(
       context: context,
       // The server's offer is only where the picker opens: the doctor
       // still confirms it.
@@ -702,7 +701,7 @@ class _ItemRow extends StatelessWidget {
     final value = edited ?? item.valueText;
     final evidence = item.evidence;
 
-    Widget valueLine = Text(
+    Widget valueLine = NLOwnText(
       value,
       style: type.body.copyWith(color: c.text, fontWeight: FontWeight.w600),
     );
@@ -722,7 +721,10 @@ class _ItemRow extends StatelessWidget {
     }
 
     final details = <Widget>[
-      Text(item.label, style: type.small.copyWith(color: c.muted)),
+      NLOwnText(
+        item.label,
+        style: type.small.copyWith(color: c.muted),
+      ),
       const SizedBox(height: 2),
       if (item.state == AiItemState.conflict) ...[
         _Choice(
@@ -744,7 +746,7 @@ class _ItemRow extends StatelessWidget {
         valueLine,
       if (item.isReading && item.date != null)
         Text(
-          intl.DateFormat('d MMM yyyy').format(item.date!),
+          context.nlDates().format(item.date!),
           style: type.small.copyWith(color: c.muted),
         ),
       if (item.state == AiItemState.needsDate) ...[
@@ -760,9 +762,7 @@ class _ItemRow extends StatelessWidget {
               label: Text(
                 state.dates[item.id] == null
                     ? context.tr('Needs date')
-                    : intl.DateFormat(
-                        'd MMM yyyy',
-                      ).format(state.dates[item.id]!),
+                    : context.nlDates().format(state.dates[item.id]!),
                 style: type.small.copyWith(color: c.accent),
               ),
             ),
@@ -776,9 +776,7 @@ class _ItemRow extends StatelessWidget {
                       .tr('Use {date}')
                       .replaceAll(
                         '{date}',
-                        intl.DateFormat(
-                          'd MMM yyyy',
-                        ).format(item.suggestedDate!),
+                        context.nlDates().format(item.suggestedDate!),
                       ),
                   style: type.small.copyWith(color: c.accent),
                 ),
@@ -927,7 +925,7 @@ class _Choice extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: type.small.copyWith(color: c.muted)),
-                    Text(
+                    NLOwnText(
                       value.isEmpty ? '—' : value,
                       style: type.body.copyWith(color: c.text),
                     ),
@@ -1055,12 +1053,19 @@ class _EditSheetState extends State<_EditSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.label, style: type.heading2.copyWith(color: c.text)),
+          NLOwnText(
+            widget.label,
+            style: type.heading2.copyWith(color: c.text),
+          ),
           const SizedBox(height: 12),
           NLTextField(
             key: const ValueKey('ai-edit-field'),
             label: widget.label,
             controller: _text,
+            ltr: widget.number,
+            inputFormatters: [
+              if (widget.number) const NormalizingNumberFormatter(),
+            ],
             keyboardType: widget.number
                 ? const TextInputType.numberWithOptions(decimal: true)
                 : TextInputType.text,

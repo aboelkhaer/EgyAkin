@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community/data/models/trending_fake_data.dart';
 import 'package:egy_akin/features/community/presentation/cubit/trending_cubit/trending_state.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
@@ -366,6 +367,8 @@ class _TrendingEmptyState extends StatelessWidget {
                       ),
                       child: Icon(
                         Icons.trending_up_rounded,
+                        // Up in Arabic too: turned round it points down.
+                        textDirection: TextDirection.ltr,
                         size: 16.sp,
                         color: Colors.white,
                       ),
@@ -594,7 +597,7 @@ class _FeaturedRow extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: 4.h),
-                      Text(
+                      NLOwnText(
                         topic.tag,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -715,7 +718,7 @@ class _RankedListRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    NLOwnText(
                       topic.tag,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

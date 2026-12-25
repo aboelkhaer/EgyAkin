@@ -2,6 +2,8 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:intl/intl.dart';
 
+import '../week_range.dart';
+
 /// Purple "This week" card: new patients, outcomes submitted and points
 /// earned, from `week_recap`.
 class DesktopWeekCard extends StatelessWidget {
@@ -9,18 +11,10 @@ class DesktopWeekCard extends StatelessWidget {
 
   final WeekRecapModel summary;
 
-  String? _range(String locale) {
-    final from = DateTime.tryParse(summary.from ?? '');
-    final to = DateTime.tryParse(summary.to ?? '');
-    if (from == null || to == null) return null;
-    final format = DateFormat('MMM d', locale)..useNativeDigits = false;
-    return '${format.format(from)} – ${format.format(to)}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final range = _range(context.currentLocale?.languageCode ?? 'en');
+    final range = weekRange(context, summary);
     final soft = t.onPrimary.withValues(alpha: 0.78);
     Widget stat(String label, int value) => Expanded(
       child: Column(

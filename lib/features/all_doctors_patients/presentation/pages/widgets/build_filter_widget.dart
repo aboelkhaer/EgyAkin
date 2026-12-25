@@ -162,7 +162,7 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
   }
 
   Future<DateTime?> _pickDate(BuildContext context, bool isDark) {
-    return showDatePicker(
+    return showNLDatePicker(
       context: context,
       initialDate: DateTime.now(),
       firstDate: DateTime(2000),

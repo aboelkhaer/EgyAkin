@@ -11,7 +11,9 @@ String? positionYears(BuildContext context, ProfilePosition p) {
   final to = p.current ? context.tr('Until now') : p.toYear?.toString();
   final from = p.fromYear?.toString();
   if (from == null) return to;
-  return to == null || to == from ? from : '$from – $to';
+  if (to == null || to == from) return from;
+  // Two years stay in their order on an Arabic page.
+  return p.current ? '$from – $to' : context.ltr('$from – $to');
 }
 
 /// The doctor's own words; long texts open with "Show more".

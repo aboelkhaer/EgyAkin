@@ -828,7 +828,12 @@ class _CommunityTabs extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 15.sp),
+          Icon(
+            icon,
+            size: 15.sp,
+            // The trending arrow points up in Arabic too.
+            textDirection: TextDirection.ltr,
+          ),
           SizedBox(width: 5.w),
           Flexible(
             child: Text(

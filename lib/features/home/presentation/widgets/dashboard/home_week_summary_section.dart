@@ -1,7 +1,7 @@
-import 'package:intl/intl.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
 import '../../../../../exports.dart';
+import '../week_range.dart';
 
 class HomeWeekSummarySection extends StatelessWidget {
   final bool isDark;
@@ -12,28 +12,6 @@ class HomeWeekSummarySection extends StatelessWidget {
     required this.isDark,
     required this.summary,
   });
-
-  String _rangeLabel(BuildContext context) {
-    final from = _tryParse(summary.from);
-    final to = _tryParse(summary.to);
-    if (from == null || to == null) {
-      return context.tr(AppStrings.thisWeek);
-    }
-
-    final sameMonth = from.year == to.year && from.month == to.month;
-    if (sameMonth) {
-      return '${DateFormat('MMM d').format(from)}–${DateFormat('d').format(to)}';
-    }
-    if (from.year == to.year) {
-      return '${DateFormat('MMM d').format(from)}–${DateFormat('MMM d').format(to)}';
-    }
-    return '${DateFormat('MMM d, y').format(from)}–${DateFormat('MMM d, y').format(to)}';
-  }
-
-  DateTime? _tryParse(String? raw) {
-    if (raw == null || raw.isEmpty) return null;
-    return DateTime.tryParse(raw)?.toLocal();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +42,7 @@ class HomeWeekSummarySection extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                _rangeLabel(context),
+                weekRange(context, summary) ?? '',
                 style: TextStyle(
                   fontSize: 10.sp,
                   color: HomeLook.of(context).subtitle,
