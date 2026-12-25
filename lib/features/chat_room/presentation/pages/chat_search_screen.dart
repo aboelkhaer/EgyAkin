@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
@@ -209,13 +210,16 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
 
   void _searchLocal(String q) {
     final lower = q.toLowerCase();
-    final myId = widget.currentDoctorModel.id;
+    final myId = signedInDoctorId(widget.currentDoctorModel);
     final myImage = widget.currentDoctorModel.image?.trim();
     final peerImage = widget.peerImageUrl?.trim();
 
     final local = widget.messages
         .where((m) =>
-            !m.isSystem && !m.isDeleted && m.text.toLowerCase().contains(lower))
+            !m.isSystem &&
+            !m.isDeleted &&
+            (m.text.toLowerCase().contains(lower) ||
+                _fileNamesOf(m).any((n) => n.toLowerCase().contains(lower))))
         .toList()
         .reversed
         .map((m) {
@@ -237,6 +241,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
         chatType: widget.chatType,
         contextId: widget.contextId,
         content: m.text,
+        fileNames: _fileNamesOf(m),
         createdAt: m.createdAt?.toUtc().toIso8601String(),
         sender: ChatUserModel(
           id: m.senderId ?? (m.isOutgoing ? myId : null),
@@ -256,6 +261,12 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
       _loadingMore = false;
     });
   }
+
+  static List<String> _fileNamesOf(ChatMessageItem message) => [
+        for (final a in message.attachments)
+          if (a.isFile && (a.originalName ?? '').trim().isNotEmpty)
+            a.originalName!.trim(),
+      ];
 
   String _senderLabel(ChatMessageSearchHit hit) {
     final sender = hit.sender;
@@ -313,7 +324,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
 
   bool _isSelfHit(ChatMessageSearchHit hit) {
     final sid = hit.sender?.id;
-    final myId = widget.currentDoctorModel.id;
+    final myId = signedInDoctorId(widget.currentDoctorModel);
     if (sid != null && myId != null && sid == myId) return true;
 
     final label = _senderLabel(hit).toLowerCase();
@@ -500,7 +511,9 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
               return _SearchResultTile(
                 hit: hit,
                 query: q,
-                sender: _senderLabel(hit),
+                sender: _isSelfHit(hit)
+                    ? context.tr(AppStrings.you)
+                    : _senderLabel(hit),
                 imageUrl: _imageForHit(hit),
                 isDark: isDark,
                 titleColor: titleColor,
@@ -840,7 +853,8 @@ class _SearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = (hit.content ?? '').trim();
+    final content = ChatMappers.searchHitWords(hit);
+    final files = ChatMappers.searchHitFiles(hit);
     final dateLabel = ChatMappers.formatInboxTime(hit.createdAt);
     final initials =
         sender.isNotEmpty ? ChatMappers.initialsFromTitle(sender) : '?';
@@ -931,18 +945,45 @@ class _SearchResultTile extends StatelessWidget {
                       ],
                     ),
                     SizedBox(height: 2.h),
-                    Text.rich(
-                      TextSpan(
-                        children: _highlightSpans(
-                          text: content.isEmpty ? '—' : content,
-                          query: query,
-                          baseStyle: baseStyle,
-                          matchStyle: matchStyle,
-                        ),
+                    if (files.isNotEmpty)
+                      Row(
+                        key: const Key('found-file'),
+                        children: [
+                          Icon(
+                            Icons.insert_drive_file_outlined,
+                            size: 14.sp,
+                            color: subColor,
+                          ),
+                          SizedBox(width: 4.w),
+                          Expanded(
+                            child: Text.rich(
+                              TextSpan(
+                                children: _highlightSpans(
+                                  text: files,
+                                  query: query,
+                                  baseStyle: baseStyle,
+                                  matchStyle: matchStyle,
+                                ),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    if (content.isNotEmpty || files.isEmpty)
+                      Text.rich(
+                        TextSpan(
+                          children: _highlightSpans(
+                            text: content.isEmpty ? '—' : content,
+                            query: query,
+                            baseStyle: baseStyle,
+                            matchStyle: matchStyle,
+                          ),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                   ],
                 ),
               ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -356,7 +357,7 @@ class _InboxGlobalSearchScreenState extends State<InboxGlobalSearchScreen>
 
   String _senderLabel(ChatMessageSearchHit hit) {
     final sender = hit.sender;
-    final myId = widget.currentDoctorModel.id;
+    final myId = signedInDoctorId(widget.currentDoctorModel);
     if (sender?.id != null && myId != null && sender!.id == myId) {
       return context.tr(AppStrings.you);
     }
@@ -1022,13 +1023,20 @@ class _MessageResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chatTitle = (hit.conversationTitle ?? '').trim();
-    final content = (hit.content ?? '').trim();
+    final content = ChatMappers.searchHitWords(hit);
+    final files = ChatMappers.searchHitFiles(hit);
     final time = ChatMappers.formatInboxTime(hit.createdAt);
     final image = hit.sender?.image?.trim();
     final sender = senderLabel.trim().isEmpty
         ? context.tr(AppStrings.unknownUser)
         : senderLabel.trim();
     final type = _typeMeta(context);
+    final wordsStyle = TextStyle(
+      fontSize: 11.5.sp,
+      fontWeight: FontWeight.w400,
+      height: 1.25,
+      color: subColor,
+    );
     final isGroupLike = _chatType == ChatApiType.group ||
         _chatType == ChatApiType.socialGroup ||
         _chatType == ChatApiType.caseGroup;
@@ -1140,20 +1148,36 @@ class _MessageResultTile extends StatelessWidget {
                       ),
                       SizedBox(height: 5.h),
                       // Line 3: message snippet
-                      _HighlightText(
-                        text: content.isEmpty
-                            ? context.tr(AppStrings.message)
-                            : content,
-                        query: query,
-                        maxLines: 2,
-                        baseStyle: TextStyle(
-                          fontSize: 11.5.sp,
-                          fontWeight: FontWeight.w400,
-                          height: 1.25,
-                          color: subColor,
+                      if (files.isNotEmpty)
+                        Row(
+                          key: const Key('found-file'),
+                          children: [
+                            Icon(
+                              Icons.insert_drive_file_outlined,
+                              size: 14.sp,
+                              color: subColor,
+                            ),
+                            SizedBox(width: 4.w),
+                            Expanded(
+                              child: _HighlightText(
+                                text: files,
+                                query: query,
+                                baseStyle: wordsStyle,
+                                highlightColor: primary,
+                              ),
+                            ),
+                          ],
                         ),
-                        highlightColor: primary,
-                      ),
+                      if (content.isNotEmpty || files.isEmpty)
+                        _HighlightText(
+                          text: content.isEmpty
+                              ? context.tr(AppStrings.message)
+                              : content,
+                          query: query,
+                          maxLines: 2,
+                          baseStyle: wordsStyle,
+                          highlightColor: primary,
+                        ),
                     ],
                   ),
                 ),

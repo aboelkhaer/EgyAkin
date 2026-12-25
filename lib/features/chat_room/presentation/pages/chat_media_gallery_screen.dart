@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
@@ -121,9 +122,16 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
     final voices = _displayVoiceCount;
     final docs = _displayDocCount;
     final parts = <String>[];
-    if (images != null) parts.add(context.tr('{count} photos').replaceAll('{count}', '$images'));
-    if (voices != null) parts.add(context.tr('{count} voices').replaceAll('{count}', '$voices'));
-    if (docs != null) parts.add(context.tr('{count} files').replaceAll('{count}', '$docs'));
+    void add(int? count, String one, String many) {
+      if (count == null || count == 0) return;
+      parts.add(
+        context.tr(count == 1 ? one : many).replaceAll('{count}', '$count'),
+      );
+    }
+
+    add(images, '1 photo', '{count} photos');
+    add(voices, '1 voice message', '{count} voices');
+    add(docs, '1 file', '{count} files');
     if (name.isNotEmpty) parts.add(name);
     return parts.join(' · ');
   }
@@ -260,6 +268,8 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                 ? a.originalName!.trim()
                 : 'File',
             sizeLabel: null,
+            isMine: m.isOutgoing,
+            sender: m.senderName.trim(),
             timeLabel: m.timeLabel,
             messageId: m.id,
             createdAt: m.createdAt,
@@ -308,7 +318,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
         if (!hasUrl) continue;
         final seeded = _seededVoiceForMessage(messageId);
         final isOutgoing = item.senderId != null
-            ? item.senderId == widget.currentDoctorModel.id
+            ? item.senderId == signedInDoctorId(widget.currentDoctorModel)
             : (seeded?.isOutgoing ?? false);
         _voices.add(_VoiceEntry(
           attachment: attachment,
@@ -336,6 +346,9 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
               ? attachment.originalName!.trim()
               : 'File',
           sizeLabel: _formatBytes(item.sizeBytes),
+          isMine: item.senderId != null &&
+              item.senderId == signedInDoctorId(widget.currentDoctorModel),
+          sender: (item.senderName ?? '').trim(),
           timeLabel: timeLabel,
           messageId: messageId,
           createdAt: createdAt,
@@ -894,7 +907,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                           mediaCount: _displayImageCount,
                           voicesCount: _displayVoiceCount,
                           docsCount: _displayDocCount,
-                          mediaLabel: context.tr(AppStrings.mediaGallery),
+                          mediaLabel: context.tr(AppStrings.photos),
                           voicesLabel: context.tr(AppStrings.voices),
                           docsLabel: context.tr(AppStrings.documents),
                         ),
@@ -1205,6 +1218,12 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                   subColor: subColor,
                   card: card,
                   border: border,
+                  sender:
+                      doc.isMine ? context.tr(AppStrings.you) : doc.sender,
+                  onGoToMessage: () => _goToMessage(
+                    doc.messageId,
+                    attachment: doc.attachment,
+                  ),
                   onTap: () => unawaited(_openDoc(doc)),
                   onLongPress: (rect) => unawaited(
                     _showGoToMessageOverlay(
@@ -1576,11 +1595,15 @@ class _DocCard extends StatelessWidget {
   final Color subColor;
   final Color card;
   final Color border;
+  final String sender;
+  final VoidCallback onGoToMessage;
   final VoidCallback onTap;
   final ValueChanged<Rect>? onLongPress;
 
   const _DocCard({
     required this.doc,
+    required this.sender,
+    required this.onGoToMessage,
     required this.titleColor,
     required this.subColor,
     required this.card,
@@ -1669,6 +1692,7 @@ class _DocCard extends StatelessWidget {
                     SizedBox(height: 3.h),
                     Text(
                       [
+                        if (sender.isNotEmpty) sender,
                         if (doc.sizeLabel != null && doc.sizeLabel!.isNotEmpty)
                           doc.sizeLabel!,
                         if (doc.timeLabel.isNotEmpty) doc.timeLabel,
@@ -1681,10 +1705,15 @@ class _DocCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: subColor.withOpacity(0.7),
-                size: 22.sp,
+              IconButton(
+                key: ValueKey('go-to-message-${doc.messageId}'),
+                tooltip: context.tr(AppStrings.goToMessage),
+                onPressed: onGoToMessage,
+                icon: Icon(
+                  Icons.forum_outlined,
+                  color: AppColors.brand(context),
+                  size: 20.sp,
+                ),
               ),
             ],
           ),
@@ -1855,6 +1884,10 @@ class _DocEntry {
   final ChatAttachmentItem attachment;
   final String name;
   final String? sizeLabel;
+
+  /// Who sent it; empty when that is not known.
+  final String sender;
+  final bool isMine;
   final String timeLabel;
   final String messageId;
   final DateTime? createdAt;
@@ -1865,6 +1898,8 @@ class _DocEntry {
     required this.timeLabel,
     required this.messageId,
     this.sizeLabel,
+    this.sender = '',
+    this.isMine = false,
     this.createdAt,
   });
 }
