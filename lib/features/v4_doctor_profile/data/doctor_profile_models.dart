@@ -483,6 +483,7 @@ class ProfileSettings {
     this.publicProfile = false,
     this.canPublish = false,
     this.publicUrl,
+    this.previewUrl,
     this.privacy = const {},
   });
 
@@ -491,6 +492,9 @@ class ProfileSettings {
   /// False until the syndicate card is verified.
   final bool canPublish;
   final String? publicUrl;
+
+  /// The public page as it is now, on or off; for the doctor only, one hour.
+  final String? previewUrl;
 
   /// Section key → `app` or `nobody`.
   final Map<String, String> privacy;
@@ -504,6 +508,7 @@ class ProfileSettings {
       publicProfile: raw['public_profile'] == true,
       canPublish: raw['can_publish'] == true,
       publicUrl: _text(raw['public_url']),
+      previewUrl: _text(raw['preview_url']),
       privacy: {
         if (privacy is Map)
           for (final e in privacy.entries) '${e.key}': '${e.value}',

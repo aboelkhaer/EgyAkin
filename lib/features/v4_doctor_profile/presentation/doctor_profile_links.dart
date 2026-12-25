@@ -1,11 +1,11 @@
 import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
+import 'package:egy_akin/app/services/share_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/profile/presentation/widgets/profile_tab_content.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../exports.dart';
 import '../data/doctor_profile_api.dart';
@@ -196,5 +196,5 @@ class DoctorProfileLinks {
   }
 
   Future<void> share(String url) =>
-      SharePlus.instance.share(ShareParams(text: url));
+      shareTextOrCopy(navigatorKey.currentContext, url);
 }

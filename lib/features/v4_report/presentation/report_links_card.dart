@@ -41,6 +41,34 @@ class _ReportLinksCardState extends State<ReportLinksCard> {
     if (mounted) messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _stopAll(int working) async {
+    final cubit = context.read<ReportLinksCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final stopped = context.tr('None of the links opens the report now.');
+    final failed = context.tr("Couldn't stop the links. Try again.");
+    final sure = await askToDelete(
+      context,
+      title: context.tr('Stop all links?'),
+      message: context
+          .tr(
+            '{count} links still open the report. None of them will. A PDF that was already downloaded stays with whoever has it.',
+          )
+          .replaceAll('{count}', '$working'),
+      yes: context.tr('Stop all'),
+      yesIcon: Icons.link_off_rounded,
+    );
+    if (!sure) return;
+    String message;
+    try {
+      await cubit.stopAll();
+      message = stopped;
+    } on PatientApiException catch (e) {
+      final reason = e.message?.trim() ?? '';
+      message = reason.isEmpty || reason == 'Server Error' ? failed : reason;
+    }
+    if (mounted) messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
   static Future<bool> _confirm(BuildContext context) => askToDelete(
     context,
     title: context.tr('Stop this link?'),
@@ -68,15 +96,42 @@ class _ReportLinksCardState extends State<ReportLinksCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      context.tr('Links you shared'),
-                      style: type.label.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: c.text,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            // An administrator's links are in it too.
+                            context.tr('Links to this report'),
+                            style: type.label.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: c.text,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      if (state.working > 1)
+                        state.stoppingAll
+                            ? Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: c.accent,
+                                  ),
+                                ),
+                              )
+                            : _TextAction(
+                                key: const ValueKey('report-links-stop-all'),
+                                icon: Icons.link_off_rounded,
+                                label: context.tr('Stop all'),
+                                danger: true,
+                                onPressed: () =>
+                                    unawaited(_stopAll(state.working)),
+                              ),
+                    ],
                   ),
                   if (state.failed)
                     Row(
@@ -89,6 +144,7 @@ class _ReportLinksCardState extends State<ReportLinksCard> {
                         ),
                         _TextAction(
                           key: const ValueKey('report-links-retry'),
+                          icon: Icons.refresh_rounded,
                           label: context.tr('Try again'),
                           onPressed: () => unawaited(
                             context.read<ReportLinksCubit>().load(),
@@ -108,6 +164,7 @@ class _ReportLinksCardState extends State<ReportLinksCard> {
                   if (shown.length < links.length)
                     _TextAction(
                       key: const ValueKey('report-links-all'),
+                      icon: Icons.expand_more_rounded,
                       label: '${context.tr('Show all')} (${links.length})',
                       onPressed: () => setState(() => _all = true),
                     ),
@@ -147,6 +204,20 @@ class _LinkRow extends StatelessWidget {
         .replaceAll('{date}', context.nlDates('d MMM').format(date));
   }
 
+  /// Who made it, who it went to and what it opens, to tell it from the
+  /// others.
+  List<String> _about(BuildContext context) => [
+    if (link.sentTo case final name?)
+      context.tr('To {name}').replaceAll('{name}', '\u2068$name\u2069'),
+    if (link.sharedBy case final name?)
+      context.tr('Made by {name}').replaceAll('{name}', '\u2068$name\u2069'),
+    [
+      context.tr(link.forPatient ? 'For the patient' : 'For a doctor'),
+      ?link.episodeName,
+      if (link.nameHidden) context.tr("without the patient's name"),
+    ].join(' · '),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
@@ -165,7 +236,11 @@ class _LinkRow extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            link.byEmail ? Icons.mail_outline_rounded : Icons.link_rounded,
+            link.byEmail
+                ? Icons.mail_outline_rounded
+                : link.copied
+                ? Icons.copy_rounded
+                : Icons.share_outlined,
             size: 20,
             color: c.muted,
           ),
@@ -181,8 +256,15 @@ class _LinkRow extends StatelessWidget {
                   children: [
                     Text(
                       [
-                        context.tr(link.byEmail ? 'Sent by e-mail' : 'Link'),
-                        if (made != null) context.nlDates('d MMM').format(made),
+                        context.tr(
+                          link.byEmail
+                              ? 'Sent by e-mail'
+                              : link.copied
+                              ? 'Copied link'
+                              : 'Shared link',
+                        ),
+                        if (made != null)
+                          context.nlDates('d MMM, h:mm a').format(made),
                       ].join(' · '),
                       style: type.body.copyWith(
                         fontWeight: FontWeight.w600,
@@ -208,6 +290,7 @@ class _LinkRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
+                for (final line in _about(context)) Text(line, style: small),
                 if (_until(context) case final until?)
                   Text(until, style: small),
                 if (code != null)
@@ -232,6 +315,7 @@ class _LinkRow extends StatelessWidget {
                     ),
                   )
                 : _TextAction(
+                    icon: Icons.link_off_rounded,
                     key: ValueKey('report-link-stop-${link.id}'),
                     label: context.tr('Stop'),
                     danger: true,
@@ -248,21 +332,25 @@ class _TextAction extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.icon,
     this.danger = false,
   });
+
+  final IconData? icon;
 
   final String label;
   final VoidCallback onPressed;
   final bool danger;
 
   @override
-  Widget build(BuildContext context) => TextButton(
+  Widget build(BuildContext context) => TextButton.icon(
     onPressed: onPressed,
+    icon: icon == null ? null : Icon(icon, size: 18),
     style: TextButton.styleFrom(
       foregroundColor: danger ? context.nl.danger : context.nl.accent,
       minimumSize: const Size(48, 44),
       textStyle: context.nlType.label,
     ),
-    child: Text(label),
+    label: Text(label),
   );
 }

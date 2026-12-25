@@ -22,6 +22,7 @@ class ProfileVisibilityPage extends StatefulWidget {
     required this.cubit,
     required this.onShare,
     required this.onOpen,
+    this.contributorSwitch,
   });
 
   final DoctorProfileApi api;
@@ -30,6 +31,9 @@ class ProfileVisibilityPage extends StatefulWidget {
   final DoctorProfileCubit cubit;
   final Future<void> Function(String url) onShare;
   final ValueChanged<String> onOpen;
+
+  /// The other public choice: my name on the contributors page.
+  final Widget? contributorSwitch;
 
   @override
   State<ProfileVisibilityPage> createState() => _ProfileVisibilityPageState();
@@ -120,7 +124,16 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
           if (settings == null) {
             return const ProfileSkeleton(heights: [160, 320]);
           }
-          final public = _publicCard(context, settings);
+          final public = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _publicCard(context, settings),
+              if (widget.contributorSwitch case final contributor?) ...[
+                const SizedBox(height: 16),
+                contributor,
+              ],
+            ],
+          );
           final sections = [
             _sectionsCard(context, settings),
             ?_challengeCard(context, settings),
@@ -167,6 +180,7 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
     final type = context.nlType;
     final isPublic = _saving[_publicKey] ?? settings.publicProfile;
     final url = settings.publicUrl;
+    final preview = settings.previewUrl;
     return NLCard(
       key: const ValueKey('visibility-public'),
       padding: const EdgeInsets.all(16),
@@ -197,6 +211,29 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
             ),
             style: type.small.copyWith(color: c.muted),
           ),
+          if (preview != null) ...[
+            const SizedBox(height: 4),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('visibility-preview'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  foregroundColor: c.accent,
+                ),
+                onPressed: () => widget.onOpen(
+                  profileLanguage(context) == 'ar'
+                      ? '$preview&lang=ar'
+                      : preview,
+                ),
+                icon: const Icon(Icons.visibility_outlined, size: 20),
+                label: Text(
+                  context.tr('See how it looks'),
+                  style: type.label.copyWith(color: c.accent),
+                ),
+              ),
+            ),
+          ],
           if (!settings.canPublish) ...[
             const SizedBox(height: 12),
             NLNotice(
@@ -233,6 +270,7 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
                   child: NLSecondaryButton(
                     key: const ValueKey('visibility-share'),
                     label: context.tr('Share'),
+                    icon: Icons.ios_share_rounded,
                     height: NewLookMetrics.denseButtonHeight,
                     fontSize: 15,
                     onPressed: () => unawaited(widget.onShare(url)),
@@ -243,6 +281,7 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
                   child: NLSecondaryButton(
                     key: const ValueKey('visibility-copy'),
                     label: context.tr('Copy link'),
+                    icon: Icons.link_rounded,
                     height: NewLookMetrics.denseButtonHeight,
                     fontSize: 15,
                     onPressed: () => unawaited(_copy(url)),

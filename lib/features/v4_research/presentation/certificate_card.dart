@@ -19,16 +19,12 @@ class CertificateCard extends StatefulWidget {
     this.openUrl,
     this.shareText,
     this.track,
-    this.showOptIn = true,
   });
 
   final ResearchMeApi api;
   final ValueChanged<String>? openUrl;
   final Future<void> Function(String text)? shareText;
   final CertificateTrack? track;
-
-  /// The "Show my name on the public contributors page" switch.
-  final bool showOptIn;
 
   @override
   State<CertificateCard> createState() => _CertificateCardState();
@@ -37,7 +33,6 @@ class CertificateCard extends StatefulWidget {
 class _CertificateCardState extends State<CertificateCard> {
   CertificateStatus? _status;
   bool _requesting = false;
-  bool _savingOptIn = false;
 
   @override
   void initState() {
@@ -123,26 +118,6 @@ class _CertificateCardState extends State<CertificateCard> {
     await share(url);
   }
 
-  Future<void> _optIn(bool value) async {
-    final before = _status!;
-    setState(() {
-      _status = before.copyWith(publicContributor: value);
-      _savingOptIn = true;
-    });
-    final failed = context.tr("Couldn't save. Try again.");
-    try {
-      await widget.api.setPublicContributor(value);
-      _track('contributor_opt_in', {'on': value});
-    } catch (_) {
-      if (mounted) {
-        setState(() => _status = before);
-        _snack(failed);
-      }
-    } finally {
-      if (mounted) setState(() => _savingOptIn = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = _status;
@@ -174,25 +149,6 @@ class _CertificateCardState extends State<CertificateCard> {
             ..._earned(context, cert),
             // A later period earned one more.
             if (s.eligible) ..._requestButton(context, 'Get a new certificate'),
-          ],
-          if (widget.showOptIn) ...[
-            const SizedBox(height: 8),
-            Divider(color: c.hairline, height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.tr('Show my name on the public contributors page'),
-                    style: type.body.copyWith(color: c.text),
-                  ),
-                ),
-                Switch.adaptive(
-                  key: const ValueKey('contributor-opt-in'),
-                  value: s.publicContributor,
-                  onChanged: _savingOptIn ? null : _optIn,
-                ),
-              ],
-            ),
           ],
         ],
       ),

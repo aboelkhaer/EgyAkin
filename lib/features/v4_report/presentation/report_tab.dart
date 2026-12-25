@@ -1,9 +1,10 @@
+import 'package:egy_akin/app/services/share_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
+import '../data/report_api.dart' show ReportLinkChannel;
 import '../data/report_file.dart';
 import '../data/report_links_api.dart';
 import '../domain/patient_report.dart';
@@ -68,12 +69,14 @@ class ReportTab extends StatefulWidget {
 
 class _ReportTabState extends State<ReportTab> {
   final _note = TextEditingController();
+  final _sentTo = TextEditingController();
   final _noteFocus = FocusNode();
   final _shareKey = GlobalKey();
   final _pdfKey = GlobalKey();
   bool _noteFilled = false;
   bool _busy = false;
   bool _saving = false;
+  bool _hideName = false;
   DateTime? _sentExpiry;
   ReportLinksCubit? _links;
 
@@ -115,6 +118,7 @@ class _ReportTabState extends State<ReportTab> {
   void dispose() {
     unawaited(_links?.close());
     _note.dispose();
+    _sentTo.dispose();
     _noteFocus.dispose();
     super.dispose();
   }
@@ -140,13 +144,19 @@ class _ReportTabState extends State<ReportTab> {
   }
 
   Future<void> _withLink(
-    String channel,
+    ReportLinkChannel channel,
     Future<void> Function(ReportShare share) use,
   ) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final share = await context.read<ReportCubit>().link(channel);
+      final share = await context.read<ReportCubit>().link(
+        channel,
+        sentTo: _sentTo.text,
+        hideName: _hidesName,
+      );
+      // The next link is for somebody else.
+      if (mounted) _sentTo.clear();
       unawaited(_links?.load());
       await use(share);
     } catch (e) {
@@ -160,17 +170,20 @@ class _ReportTabState extends State<ReportTab> {
     }
   }
 
-  Future<void> _share() => _withLink('share', (s) async {
+  /// The patient knows their own name: only a doctor's copy can leave it out.
+  bool get _hidesName =>
+      _hideName &&
+      context.read<ReportCubit>().state.audience == ReportAudience.doctor;
+
+  Future<void> _share() => _withLink(ReportLinkChannel.link, (s) async {
     final text = s.text ?? s.url;
     final share =
         widget.shareText ??
-        (t, origin) => SharePlus.instance.share(
-          ShareParams(text: t, sharePositionOrigin: origin),
-        );
+        (t, origin) => shareTextOrCopy(context, t, origin: origin);
     await share(text, _origin(_shareKey));
   });
 
-  Future<void> _copy() => _withLink('copy', (s) async {
+  Future<void> _copy() => _withLink(ReportLinkChannel.copy, (s) async {
     final copy =
         widget.copyText ??
         (t) => unawaited(Clipboard.setData(ClipboardData(text: t)));
@@ -207,9 +220,15 @@ class _ReportTabState extends State<ReportTab> {
     final cubit = context.read<ReportCubit>();
     final expires = await showCentersSheet<DateTime?>(
       context,
-      builder: (_) => _EmailSheet(send: cubit.email),
+      builder: (_) => _EmailSheet(
+        audience: cubit.state.audience,
+        nameHidden: _hidesName,
+        send: (to) =>
+            cubit.email(to, sentTo: _sentTo.text, hideName: _hidesName),
+      ),
     );
     if (expires == null || !mounted) return;
+    _sentTo.clear();
     unawaited(_links?.load());
     setState(() => _sentExpiry = expires);
   }
@@ -269,7 +288,13 @@ class _ReportTabState extends State<ReportTab> {
                 pdfKey: _pdfKey,
                 shareKey: _shareKey,
                 busy: _busy,
-                onShare: _share,
+                sentTo: _sentTo,
+                hideName: _hideName,
+                onHideName: (v) => setState(() => _hideName = v),
+                // A computer's browser has no share sheet: Copy is there.
+                onShare: widget.shareText == null && sharesByCopying
+                    ? null
+                    : _share,
                 onCopy: _copy,
                 onEmail: _email,
                 onPdf: _pdf,
@@ -622,6 +647,9 @@ class _ReadyCard extends StatelessWidget {
     required this.pdfKey,
     required this.shareKey,
     required this.busy,
+    required this.sentTo,
+    required this.hideName,
+    required this.onHideName,
     required this.onShare,
     required this.onCopy,
     required this.onEmail,
@@ -633,7 +661,12 @@ class _ReadyCard extends StatelessWidget {
   final GlobalKey pdfKey;
   final GlobalKey shareKey;
   final bool busy;
-  final VoidCallback onShare;
+
+  /// A name to know the link by, kept in the list of links.
+  final TextEditingController sentTo;
+  final bool hideName;
+  final ValueChanged<bool> onHideName;
+  final VoidCallback? onShare;
   final VoidCallback onCopy;
   final VoidCallback onEmail;
   final VoidCallback onPdf;
@@ -641,6 +674,8 @@ class _ReadyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    final type = context.nlType;
+    final small = type.small.copyWith(color: c.muted);
     Widget second(
       String key,
       IconData icon,
@@ -682,28 +717,66 @@ class _ReadyCard extends StatelessWidget {
               onPressed: onPdf,
             ),
           ),
-          KeyedSubtree(
-            key: shareKey,
-            child: second(
-              'report-share',
-              Icons.share_outlined,
-              'Share link',
-              onShare,
-            ),
+          const SizedBox(height: 6),
+          Text(context.tr('A file for you. It makes no link.'), style: small),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(height: 1, color: c.hairline),
           ),
-          second('report-copy', Icons.link_rounded, 'Copy link', onCopy),
+          _CardTitle(Icons.link_rounded, context.tr('Send it as a link')),
+          const SizedBox(height: 8),
+          NLTextField(
+            key: const ValueKey('report-sent-to'),
+            label: context.tr('Sent to (optional)'),
+            hint: context.tr('A name, to know this link later'),
+            controller: sentTo,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [LengthLimitingTextInputFormatter(80)],
+          ),
+          if (audience == ReportAudience.doctor)
+            MergeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.tr("Hide the patient's name"),
+                        style: type.body.copyWith(color: c.text),
+                      ),
+                    ),
+                    Switch.adaptive(
+                      key: const ValueKey('report-hide-name'),
+                      value: hideName,
+                      onChanged: busy ? null : onHideName,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (onShare != null)
+            KeyedSubtree(
+              key: shareKey,
+              child: second(
+                'report-share',
+                Icons.share_outlined,
+                'Share link',
+                onShare!,
+              ),
+            ),
+          second('report-copy', Icons.copy_rounded, 'Copy link', onCopy),
           second(
             'report-email',
             Icons.mail_outline_rounded,
-            'Email to patient',
+            _emailTitle(audience),
             onEmail,
           ),
           const SizedBox(height: 8),
           Text(
             context.tr(
-              'The PDF is a file for you. Anyone with a link can open the report until the link expires. Every share is logged.',
+              'Anyone with a link can open the report until it expires or you stop it.',
             ),
-            style: context.nlType.small.copyWith(color: c.muted),
+            style: small,
           ),
         ],
       ),
@@ -711,8 +784,21 @@ class _ReadyCard extends StatelessWidget {
   }
 }
 
+String _emailTitle(ReportAudience audience) => switch (audience) {
+  ReportAudience.patient => 'Email to patient',
+  ReportAudience.doctor => 'Email to a doctor',
+};
+
 class _EmailSheet extends StatefulWidget {
-  const _EmailSheet({required this.send});
+  const _EmailSheet({
+    required this.audience,
+    required this.nameHidden,
+    required this.send,
+  });
+
+  /// Who the report is made for, and so who the e-mail speaks to.
+  final ReportAudience audience;
+  final bool nameHidden;
 
   final Future<DateTime?> Function(String to) send;
 
@@ -772,12 +858,20 @@ class _EmailSheetState extends State<_EmailSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            context.tr('Email to patient'),
+            context.tr(_emailTitle(widget.audience)),
             style: type.heading2.copyWith(fontSize: 18, color: c.text),
           ),
           const SizedBox(height: 4),
           Text(
-            context.tr('We send a link to the report. It expires.'),
+            [
+              context.tr('We send a link to the report. It expires.'),
+              if (widget.audience == ReportAudience.doctor)
+                context.tr(
+                  widget.nameHidden
+                      ? "The patient's name is hidden in it."
+                      : "The patient's name is in it.",
+                ),
+            ].join(' '),
             style: type.small.copyWith(color: c.muted),
           ),
           const SizedBox(height: 12),

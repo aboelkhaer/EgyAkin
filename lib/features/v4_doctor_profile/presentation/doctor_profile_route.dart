@@ -4,6 +4,8 @@ import '../../../exports.dart';
 import '../../v4_centers/data/centers_api.dart';
 import '../../v4_patient_api/patient_api_switch.dart';
 import '../../v4_research/data/research_api.dart';
+import '../../v4_research/data/research_me_api.dart';
+import '../../v4_research/presentation/contributor_opt_in_card.dart';
 import '../data/doctor_papers_api.dart';
 import '../data/doctor_profile_api.dart';
 import '../data/doctor_profile_models.dart';
@@ -40,6 +42,9 @@ Widget? professionalProfileFor(
     centers: sl.isRegistered<CentersApi>() ? sl<CentersApi>() : null,
     papers: sl.isRegistered<DoctorPapersApi>() ? sl<DoctorPapersApi>() : null,
     saveOrcid: sl.isRegistered<ResearchApi>() ? _saveOrcid : null,
+    contributorSwitch: sl.isRegistered<ResearchMeApi>()
+        ? ContributorOptInCard(api: sl<ResearchMeApi>())
+        : null,
     // The achievements notification opens the older screen's second tab.
     openAt: args['initialIndex'] == 1 ? ProfileSection.achievements : null,
     olderScreen: olderScreen,

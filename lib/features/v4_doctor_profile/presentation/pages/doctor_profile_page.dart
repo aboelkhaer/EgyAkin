@@ -39,6 +39,7 @@ class DoctorProfilePage extends StatefulWidget {
     this.centers,
     this.papers,
     this.saveOrcid,
+    this.contributorSwitch,
     this.openAt,
     this.olderScreen,
   });
@@ -57,6 +58,9 @@ class DoctorProfilePage extends StatefulWidget {
 
   /// Keeps an ORCID typed for the paper search on my account.
   final Future<void> Function(String orcid)? saveOrcid;
+
+  /// "Show my name on the public contributors page", for my visibility page.
+  final Widget? contributorSwitch;
 
   /// A [ProfileSection] to scroll to once the profile is here.
   final String? openAt;
@@ -771,6 +775,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
       cubit: _cubit,
       onShare: _links.share,
       onOpen: _links.openUrl,
+      contributorSwitch: widget.page.contributorSwitch,
     ),
   );
 

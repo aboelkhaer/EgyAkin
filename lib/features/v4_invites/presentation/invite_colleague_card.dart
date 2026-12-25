@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:egy_akin/app/services/share_text.dart';
 
 import '../../../app/services/app_analytics.dart';
 import '../../../app/theme/new_look/new_look.dart';
@@ -55,11 +55,8 @@ class _InviteColleagueCardState extends State<InviteColleagueCard> {
         : null;
     final share =
         widget.share ??
-        (String text, Rect? origin) async {
-          await SharePlus.instance.share(
-            ShareParams(text: text, sharePositionOrigin: origin),
-          );
-        };
+        (String text, Rect? origin) =>
+            shareTextOrCopy(context, text, origin: origin);
     await share(invite.text, origin);
   }
 

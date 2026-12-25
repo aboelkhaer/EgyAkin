@@ -13,6 +13,9 @@ abstract class ReportLinksApi {
 
   /// The link no longer opens the report. Answers it as it is now.
   Future<ReportLink> stop(String patientId, int linkId);
+
+  /// No link made so far opens the report. Answers all of them.
+  Future<List<ReportLink>> stopAll(String patientId);
 }
 
 class DioReportLinksApi implements ReportLinksApi {
@@ -36,8 +39,14 @@ class DioReportLinksApi implements ReportLinksApi {
   }
 
   @override
-  Future<List<ReportLink>> links(String patientId) async {
-    final data = await _data('GET', patientId);
+  Future<List<ReportLink>> links(String patientId) async =>
+      _list(await _data('GET', patientId));
+
+  @override
+  Future<List<ReportLink>> stopAll(String patientId) async =>
+      _list(await _data('DELETE', patientId));
+
+  static List<ReportLink> _list(Object? data) {
     if (data is! List) {
       throw const PatientApiException(PatientApiFailure.failed);
     }

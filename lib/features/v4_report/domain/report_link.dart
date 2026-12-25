@@ -19,6 +19,10 @@ class ReportLink {
     required this.id,
     required this.status,
     this.byEmail = false,
+    this.copied = false,
+    this.forPatient = false,
+    this.nameHidden = false,
+    this.sentTo,
     this.code,
     this.episodeName,
     this.sharedBy,
@@ -30,6 +34,18 @@ class ReportLink {
   final int id;
   final ReportLinkStatus status;
   final bool byEmail;
+
+  /// Copied by the doctor, not sent from the app.
+  final bool copied;
+
+  /// The short report for the patient, not the one for a doctor.
+  final bool forPatient;
+
+  /// The patient's name is not in what it opens.
+  final bool nameHidden;
+
+  /// The name its sender gave it, to know it by.
+  final String? sentTo;
 
   /// Printed on the report's PDF.
   final String? code;
@@ -53,6 +69,10 @@ class ReportLink {
       // A status this app doesn't know offers nothing to stop.
       status: status ?? ReportLinkStatus.expired,
       byEmail: json['channel'] == 'email',
+      copied: json['channel'] == 'copy',
+      forPatient: json['audience'] == 'patient',
+      nameHidden: json['hide_name'] == true,
+      sentTo: _text(json['sent_to']),
       code: _text(json['code']),
       episodeName: _name(json['episode']),
       sharedBy: _name(json['shared_by']),

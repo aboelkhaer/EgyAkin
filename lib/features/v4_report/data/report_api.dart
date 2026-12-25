@@ -9,6 +9,9 @@ import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/patient_report.dart';
 import '../domain/report_document.dart';
 
+/// How a link goes out, as the list of links shows it.
+enum ReportLinkChannel { link, copy }
+
 /// The v4 report of one patient (Phase 4 task 26). Throws
 /// [PatientApiException].
 abstract class ReportApi {
@@ -27,13 +30,17 @@ abstract class ReportApi {
     String? episodeId,
   });
 
-  /// A new expiring link (owner only).
+  /// A new expiring link (owner only). [sentTo] is a name to know the link
+  /// by later; [hideName] leaves the patient's name out of what it opens.
   Future<ReportShare> share(
     String patientId, {
+    ReportLinkChannel channel = ReportLinkChannel.link,
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   });
 
   /// Emails the link to [to] (owner only); returns when it expires.
@@ -44,6 +51,8 @@ abstract class ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   });
 
   /// The PDF itself, for the doctor who asks: no link is made. The case
@@ -131,19 +140,25 @@ class DioReportApi implements ReportApi {
   @override
   Future<ReportShare> share(
     String patientId, {
+    ReportLinkChannel channel = ReportLinkChannel.link,
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   }) async => ReportShare.fromResponse(
     await _send(
       'POST',
       '/patients/$patientId/report/share',
       body: {
+        'channel': channel.name,
         'episode_id': ?episodeId,
         'scope': ?scope?.wire,
         'lang': ?lang?.wire,
         'audience': ?audience?.wire,
+        'sent_to': ?sentTo,
+        if (hideName) 'hide_name': true,
       },
     ),
   );
@@ -156,6 +171,8 @@ class DioReportApi implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    String? sentTo,
+    bool hideName = false,
   }) async => reportEmailExpiry(
     await _send(
       'POST',
@@ -166,6 +183,8 @@ class DioReportApi implements ReportApi {
         'scope': ?scope?.wire,
         'lang': ?lang?.wire,
         'audience': ?audience?.wire,
+        'sent_to': ?sentTo,
+        if (hideName) 'hide_name': true,
       },
     ),
   );

@@ -218,18 +218,32 @@ class ReportCubit extends Cubit<ReportState> {
     }
   }
 
-  /// A fresh link for [channel] (`share`, `copy`). Throws the API
-  /// error for the screen to show.
-  Future<ReportShare> link(String channel) async {
+  /// A fresh link to share or to copy. Throws the API error for the screen
+  /// to show.
+  Future<ReportShare> link(
+    ReportLinkChannel channel, {
+    String? sentTo,
+    bool hideName = false,
+  }) async {
     final share = await _api.share(
       patientId,
+      channel: channel,
+      sentTo: _name(sentTo),
+      hideName: hideName,
       episodeId: episodeId,
       scope: _scope,
       lang: state.lang,
       audience: state.audience,
     );
-    _track('report_shared', {'channel': channel});
+    _track('report_shared', {
+      'channel': channel == ReportLinkChannel.copy ? 'copy' : 'share',
+    });
     return share;
+  }
+
+  static String? _name(String? typed) {
+    final name = typed?.trim() ?? '';
+    return name.isEmpty ? null : name;
   }
 
   /// The PDF for this doctor, without a link anyone could open. Throws the
@@ -247,10 +261,16 @@ class ReportCubit extends Cubit<ReportState> {
   }
 
   /// Emails the link; returns when it expires. Throws the API error.
-  Future<DateTime?> email(String to) async {
+  Future<DateTime?> email(
+    String to, {
+    String? sentTo,
+    bool hideName = false,
+  }) async {
     final expires = await _api.email(
       patientId,
       to,
+      sentTo: _name(sentTo),
+      hideName: hideName,
       episodeId: episodeId,
       scope: _scope,
       lang: state.lang,

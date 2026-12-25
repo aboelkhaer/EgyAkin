@@ -398,7 +398,7 @@ class HomeV4Navigation {
           launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
         ),
         certificate: sl.isRegistered<ResearchMeApi>()
-            ? CertificateCard(api: sl<ResearchMeApi>(), showOptIn: false)
+            ? CertificateCard(api: sl<ResearchMeApi>())
             : null,
       ),
     ),

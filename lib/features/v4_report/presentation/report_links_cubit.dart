@@ -9,6 +9,7 @@ class ReportLinksState {
     this.links = const [],
     this.failed = false,
     this.stopping = const {},
+    this.stoppingAll = false,
   });
 
   /// The links that still open the report first. Empty also when this doctor
@@ -20,6 +21,9 @@ class ReportLinksState {
 
   /// Links on their way to being stopped.
   final Set<int> stopping;
+  final bool stoppingAll;
+
+  int get working => links.where((l) => l.isActive).length;
 }
 
 /// The links already made to a patient's report, and stopping one.
@@ -79,6 +83,28 @@ class ReportLinksCubit extends Cubit<ReportLinksState> {
     } finally {
       if (!isClosed) {
         _show(state.links, {...state.stopping}..remove(link.id));
+      }
+    }
+  }
+
+  /// Stops every link that still opens the report. Throws the API error for
+  /// the screen to show.
+  Future<void> stopAll() async {
+    if (state.stoppingAll) return;
+    emit(
+      ReportLinksState(
+        links: state.links,
+        stopping: state.stopping,
+        stoppingAll: true,
+      ),
+    );
+    _loads++;
+    var links = state.links;
+    try {
+      links = _ordered(await _api.stopAll(patientId));
+    } finally {
+      if (!isClosed) {
+        emit(ReportLinksState(links: links, stopping: state.stopping));
       }
     }
   }
