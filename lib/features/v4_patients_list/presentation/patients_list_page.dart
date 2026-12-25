@@ -7,6 +7,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../exports.dart';
 import '../../v4_patient_api/patient_api_models.dart';
 import '../../v4_patient_file/domain/patient_overview.dart';
+import '../../v4_patient_file/presentation/registry_names.dart';
 import '../../v4_research/presentation/snapshot_study.dart' show StudyBadge;
 import 'patients_list_cubit.dart';
 
@@ -392,7 +393,9 @@ class PatientListRow extends StatelessWidget {
                               color: c.warning,
                               fill: c.warningFill,
                             ),
-                          for (final e in p.episodes) _Chip(label: _episode(e)),
+                          for (final e in p.episodes) _Chip(
+                              label: registryWithStage(context, p.episodes, e),
+                            ),
                           if (p.followUpDate != null)
                             _FollowUpChip(
                               item: p,
@@ -435,9 +438,6 @@ class PatientListRow extends StatelessWidget {
       ),
     );
   }
-
-  static String _episode(PatientEpisode e) =>
-      e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}';
 }
 
 /// When the follow-up is due, from a week before it: red once it is overdue.

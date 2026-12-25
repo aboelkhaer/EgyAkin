@@ -13,12 +13,28 @@ String registryName(
   PatientEpisode e, {
   bool stage = true,
   bool badge = false,
-}) => [
-  e.name,
-  ?_startOf(context, all, e),
-  if (stage) ?e.stageLabel,
-  if (badge) ?e.badge,
-].join(' · ');
+}) {
+  final start = _startOf(context, all, e);
+  return [
+    if (stage) registryWithStage(context, all, e) else e.name,
+    ?start,
+    if (badge) ?e.badge,
+  ].join(' · ');
+}
+
+/// "CKD · G3a", or "CKD stage before this AKI: G3a" while an AKI is open.
+String registryWithStage(
+  BuildContext context,
+  Iterable<PatientEpisode> all,
+  PatientEpisode e,
+) {
+  final before = e.stageBeforeAki(all);
+  return before != null
+      ? context
+            .tr('CKD stage before this AKI: {stage}')
+            .replaceAll('{stage}', before)
+      : [e.name, ?e.stageLabel].join(' · ');
+}
 
 String? _startOf(
   BuildContext context,

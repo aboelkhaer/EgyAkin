@@ -204,14 +204,14 @@ class ProfileResearchNumbers extends StatelessWidget {
         context,
         'complete',
         '${research.completeCases}',
-        context.tr('Complete cases'),
+        context.tr('Minimum data reached'),
       ),
       if (pct != null)
         _cell(
           context,
           'completeness',
           '$pct%',
-          context.tr('Average completeness'),
+          context.tr('Average filled'),
         ),
       _cell(context, 'studies', '${research.studies}', context.tr('Studies')),
     ];

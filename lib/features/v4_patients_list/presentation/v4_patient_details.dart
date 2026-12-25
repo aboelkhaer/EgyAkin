@@ -4,6 +4,7 @@ import '../../../exports.dart';
 import '../../v4_patient_api/patient_api_models.dart';
 import '../../v4_patient_api/patient_api_switch.dart';
 import '../../v4_patient_api/patient_api_v4.dart';
+import '../../v4_patient_file/presentation/registry_names.dart';
 import 'patients_list_cubit.dart';
 
 /// What a patients table needs from the v4 API: the rows on screen with
@@ -261,7 +262,7 @@ class _V4PatientDetailsState extends State<V4PatientDetails> {
           for (final e in _details.entries)
             if (e.value.episodes.isNotEmpty)
               e.key: e.value.episodes
-                  .map((x) => x.stageLabel == null ? x.name : '${x.name} ${x.stageLabel}')
+                  .map((x) => registryWithStage(context, e.value.episodes, x))
                   .join(', '),
         },
         marked: {

@@ -103,6 +103,15 @@ class PatientEpisode {
 
   bool get endsByHand => endsOn == 'manual';
 
+  /// The CKD stage among [all] episodes that was recorded before the AKI the
+  /// patient has now: "G3a". The kidneys are not measured by it today.
+  String? stageBeforeAki(Iterable<PatientEpisode> all) {
+    final stage = stageLabel;
+    if (stage == null || classificationKey != 'ckd') return null;
+    final hasAki = all.any((e) => e.classificationKey == 'aki' && e.isOpen);
+    return hasAki ? stage.replaceFirst('المرحلة ', '') : null;
+  }
+
   /// Still running for the server: no second one can be added. A CKD episode
   /// stays so after its submit, until it is ended by hand.
   bool get isActive =>

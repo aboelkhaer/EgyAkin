@@ -203,7 +203,7 @@ class _PatientRow extends StatelessWidget {
     final details = [
       if (p.age != null) context.tr('{n} y').replaceAll('{n}', '${p.age}'),
       for (final e in p.episodes)
-        e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}',
+        registryWithStage(context, p.episodes, e),
       ?p.hospital,
     ].join(' · ');
     return InkWell(

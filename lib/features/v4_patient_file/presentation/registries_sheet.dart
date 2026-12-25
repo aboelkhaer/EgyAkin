@@ -7,6 +7,7 @@ import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
 import '../../v4_patient_api/patient_api_v4.dart';
 import '../domain/patient_overview.dart';
+import 'registry_names.dart';
 
 /// The CKD stage of a patient on dialysis: the server sets and ends it with
 /// HD and PD, so it is never picked by hand.
@@ -308,7 +309,7 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}',
+                registryWithStage(context, _episodes, e),
                 style: type.label.copyWith(color: c.text),
               ),
               if (e.startedAt != null)

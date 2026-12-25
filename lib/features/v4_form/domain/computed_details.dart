@@ -94,6 +94,8 @@ String akiBaselineMethodLabel(String method) {
   if (m.contains('basal') || m.contains('question')) {
     return 'Basal creatinine';
   }
+  if (m == 'lowest_before_peak') return 'Lowest in the year before';
+  if (m == 'pre_admission') return 'Stable reading before admission';
   if (m.contains('lowest') || m.contains('min')) return 'Lowest in episode';
   return method.replaceAll('_', ' ');
 }
