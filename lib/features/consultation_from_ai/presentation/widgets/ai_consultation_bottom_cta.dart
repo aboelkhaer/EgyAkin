@@ -69,7 +69,7 @@ class AiConsultationBottomCta extends StatelessWidget {
                     children: [
                       Text(
                         hasTrials
-                            ? context.tr(AppStrings.requestAiInsight)
+                            ? context.tr(AppStrings.askAi)
                             : context.tr(AppStrings.noTrialsLeft),
                         style: TextStyle(
                           fontSize: 12.sp,

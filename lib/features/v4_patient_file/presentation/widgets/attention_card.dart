@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
-import '../../../v4_ai_entry/presentation/add_data_sheet.dart'
-    show AddDataOption;
 import '../../../v4_centers/presentation/widgets/choice_row.dart'
     show showCentersSheet;
 import '../../../v4_completeness/presentation/widgets/completeness_ring.dart'
@@ -16,7 +14,6 @@ import '../../domain/patient_overview.dart';
 import '../../domain/patient_summary.dart';
 import '../attention_cubit.dart';
 import '../registry_names.dart';
-import 'overview_cards.dart' show QuickAddButtons;
 
 /// What the card's rows do. A null callback leaves its row without a tap.
 class AttentionActions {
@@ -44,8 +41,8 @@ class AttentionActions {
 }
 
 /// The one place for what needs the doctor on this file: rule alerts, values
-/// to check, missing answers (with whether the minimum is reached, and the
-/// quick ways to add data) and a due follow-up. Critical alerts come first
+/// to check, missing answers (with whether the minimum is reached) and a
+/// due follow-up. Critical alerts come first
 /// and a long list stays behind "Show all".
 class AttentionCard extends StatefulWidget {
   const AttentionCard({
@@ -58,11 +55,7 @@ class AttentionCard extends StatefulWidget {
     this.wide = false,
     this.toDo = const [],
     this.onOpenToDo,
-    this.onQuickAdd,
   });
-
-  /// Record / Photo / Paste / Files; null hides them.
-  final ValueChanged<AddDataOption?>? onQuickAdd;
 
   final PatientOverview overview;
   final AttentionState state;
@@ -287,12 +280,6 @@ class _AttentionCardState extends State<AttentionCard> {
     );
   }
 
-  Widget? get _quickAdd => switch (widget.onQuickAdd) {
-    final add? when AttentionCard._known(widget.overview).isNotEmpty =>
-      QuickAddButtons(onAdd: add),
-    _ => null,
-  };
-
   /// One group per registry, so nothing of the second one stays unsaid.
   Widget _missing(RegistryMissing r, {required bool first}) {
     final o = widget.overview;
@@ -391,7 +378,6 @@ class _AttentionCardState extends State<AttentionCard> {
     final followUp = _followUp();
 
     if (data != null && data.isEmpty && !s.failed && followUp == null) {
-      final quickAdd = _quickAdd;
       final line = Row(
         children: [
           Icon(Icons.check_circle_outline_rounded, size: 20, color: c.success),
@@ -415,7 +401,7 @@ class _AttentionCardState extends State<AttentionCard> {
       return NLCard(
         key: const ValueKey('attention-quiet'),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: quickAdd == null ? line : _stack([line, quickAdd], gap: 12),
+        child: line,
       );
     }
 
@@ -431,7 +417,6 @@ class _AttentionCardState extends State<AttentionCard> {
           _missing(r, first: i == 0),
       if (data == null && !s.loading) ...fallback,
       if (!listsMissing && !(data == null && s.loading)) ?_complete(),
-      ?_quickAdd,
       ?followUp,
     ];
     final split = widget.wide && alerts != null && rest.isNotEmpty;

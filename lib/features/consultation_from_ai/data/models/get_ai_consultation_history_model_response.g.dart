@@ -58,6 +58,7 @@ _$ConsultationDataImpl _$$ConsultationDataImplFromJson(
       patientId: (json['patient_id'] as num?)?.toInt(),
       question: json['question'] as String?,
       response: json['response'] as String?,
+      asked: json['asked'] as String?,
       createdAt: json['created_at'] as String?,
     );
 
@@ -69,5 +70,6 @@ Map<String, dynamic> _$$ConsultationDataImplToJson(
       'patient_id': instance.patientId,
       'question': instance.question,
       'response': instance.response,
+      'asked': instance.asked,
       'created_at': instance.createdAt,
     };

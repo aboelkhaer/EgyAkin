@@ -65,9 +65,7 @@ class PatientFileScreen extends StatefulWidget {
     this.onAllLabs,
     this.suggestions,
     this.onOpenDiscussion,
-    this.onAddData,
     this.onAddDataWith,
-    this.offerAddData = false,
     this.labsTabKey,
     this.studies,
     this.actions,
@@ -107,16 +105,10 @@ class PatientFileScreen extends StatefulWidget {
   /// comment yet, so the first one can be written.
   final VoidCallback? onOpenDiscussion;
 
-  /// Opens the Add data (AI) sheet. Null, or the server's
-  /// `features.ai_entry` false, hides the banner.
-  final VoidCallback? onAddData;
-
-  /// Add data (spec 4.1) from the footer (null: the sheet's menu) and the
-  /// completeness quick buttons. Shown with `features.ai_entry` to editors.
+  /// Add data (spec 4.1): one button, in the header on the desktop and in
+  /// the bar at the foot on a phone or tablet. Shown while the file takes
+  /// AI entry ([PatientOverview.takesAiEntry]).
   final ValueChanged<AddDataOption?>? onAddDataWith;
-
-  /// The file was just created: offer Add data once (G28).
-  final bool offerAddData;
 
   /// The tab that shows episodes' answers (`data`). When set, opening an
   /// episode, "Fill missing" and follow-up switch to it before calling
@@ -200,8 +192,6 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     final scrolled = metrics.pixels > (wide ? 48 : 16);
     if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
   }
-
-  bool _addDataDismissed = false;
 
   void _trackOpened(PatientOverview o) {
     if (_tracked) return;
@@ -342,7 +332,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   );
 
   ValueChanged<AddDataOption?>? _addDataFor(PatientOverview o) =>
-      o.aiEntry && o.canEdit ? widget.onAddDataWith : null;
+      o.takesAiEntry ? widget.onAddDataWith : null;
 
   Widget _body(
     BuildContext context,
@@ -370,24 +360,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
       actions: headerActions,
       covered: _scrolled,
     );
-    final banners = <Widget>[
-      ?widget.notice,
-      if (widget.offerAddData &&
-          !_addDataDismissed &&
-          o.aiEntry &&
-          o.canEdit &&
-          widget.onAddData != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: AddDataBanner(
-            onAddData: () {
-              setState(() => _addDataDismissed = true);
-              widget.onAddData!();
-            },
-            onDismiss: () => setState(() => _addDataDismissed = true),
-          ),
-        ),
-    ];
+    final banners = <Widget>[?widget.notice];
     final tabs = labels.length > 1
         ? NLTabs(
             labels: labels,
@@ -675,7 +648,6 @@ class _Overview extends StatelessWidget {
             onFillMissing: fillMissing,
             toDo: todo,
             onOpenToDo: screen.onOpenToDo == null ? null : openToDo,
-            onQuickAdd: o.aiEntry && o.canEdit ? screen.onAddDataWith : null,
           ),
           const SizedBox(height: 12),
         ],

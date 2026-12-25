@@ -4,14 +4,12 @@ import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_c
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_consultation_header.dart';
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_consultation_loading.dart';
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_opinion_card.dart';
+import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ask_ai_box.dart';
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/desktop/desktop_ai_opinions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
-
 import '../../../../exports.dart';
 import '../../../v4_ai/data/ai_api.dart';
-import '../../../v4_ai/presentation/ai_credits_widgets.dart';
 import '../../../v4_patient_api/patient_api_exception.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
 
@@ -55,23 +53,28 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
     }
   }
 
-  Future<void> _ask() async {
-    if (!await Agreements.ensure(context, Agreement.ai) || !mounted) return;
+  /// True once there is an answer.
+  Future<bool> _ask([String? question]) async {
+    if (_asking) return false;
+    if (!await Agreements.ensure(context, Agreement.ai) || !mounted) {
+      return false;
+    }
     final cubit = context.read<ConsultationFromAICubit>();
     final api = _aiApi;
     if (api == null) {
       cubit.sendAIConsultationRequest(widget.patientId);
-      return;
+      return false;
     }
     setState(() {
       _asking = true;
       _refusal = null;
     });
     try {
-      final answer = await api.consult(widget.patientId);
-      if (!mounted) return;
+      final answer = await api.consult(widget.patientId, question: question);
+      if (!mounted) return true;
       setState(() => _cachedId = answer.cached ? answer.id : null);
       cubit.getAIConsultationHistory(widget.patientId);
+      return true;
     } on AiRefusal catch (refusal) {
       if (mounted) setState(() => _refusal = refusal);
     } on PatientApiException catch (e) {
@@ -85,36 +88,18 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
       if (mounted) setState(() => _asking = false);
       unawaited(_loadCredits());
     }
+    return false;
   }
 
-  /// Balance card and the latest refusal (warning or info, never danger).
-  Widget? _v4Panel() {
-    if (_aiApi == null) return null;
-    final credits = _credits;
-    final cost = credits?.feature('case_consultation')?.costNow ?? 1;
-    final refusal =
-        _refusal ??
-        (credits != null && credits.balance <= 0 && cost > 0
-            ? const AiRefusal(code: AiRefusal.noCredits, message: '')
-            : null);
-    if (credits == null && refusal == null) return null;
-    return NewLookTheme(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (credits != null)
-            AiBalanceCard(
-              credits: credits,
-              onDetails: () => showAiCreditsSheet(context, credits),
-            ),
-          if (refusal != null) ...[
-            if (credits != null) const SizedBox(height: 8),
-            AiRefusalNotice(refusal: refusal),
-          ],
-        ],
-      ),
-    );
-  }
+  /// v4: the balance, the question and the button in one box.
+  Widget? _askBox() => _aiApi == null
+      ? null
+      : AskAiBox(
+          credits: _credits,
+          refusal: _refusal,
+          isAsking: _asking,
+          onAsk: _ask,
+        );
 
   @override
   void initState() {
@@ -213,7 +198,8 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
           onRequest: _ask,
           onRetry: () => cubit.getAIConsultationHistory(widget.patientId),
           scrollController: _cubit?.scrollController,
-          v4Panel: _v4Panel(),
+          askBox: _askBox(),
+          patientId: widget.patientId,
           cachedId: _cachedId,
         );
       },
@@ -264,12 +250,9 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                 children: [
                   AiConsultationHeader(
                     isDark: isDark,
-                    title: context.tr(AppStrings.aiOpinions),
-                    subtitle: [
-                      ?widget.patientLine,
-                      context.tr(AppStrings.clinicalInsightsFromPatientRecord),
-                    ].join('\n'),
-                    trialCount: trialCount,
+                    title: context.tr(AppStrings.askAi),
+                    subtitle: widget.patientLine,
+                    trialCount: _aiApi == null ? trialCount : null,
                     onBack: () => Navigator.of(context).maybePop(),
                   ),
                   Expanded(
@@ -323,7 +306,7 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                           clipBehavior: Clip.none,
                           children: [
                             if (items.isEmpty)
-                              AiConsultationEmptyState(isDark: isDark)
+                              const AskAiEmpty()
                             else
                               ListView.separated(
                                 reverse: true,
@@ -360,6 +343,8 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                                   return AiOpinionCard(
                                     isDark: isDark,
                                     response: aiHistory.response ?? '',
+                                    asked: aiHistory.asked,
+                                    patientId: widget.patientId,
                                     cached:
                                         _cachedId != null &&
                                         aiHistory.id == _cachedId,
@@ -436,34 +421,23 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                       __,
                       ___,
                     ) {
-                      final panel = _v4Panel();
-                      final credits = _credits;
-                      final cta = AiConsultationBottomCta(
+                      if (_askBox() case final box?) {
+                        return SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                            child: box,
+                          ),
+                        );
+                      }
+                      return AiConsultationBottomCta(
                         isDark: isDark,
                         trialCount: aiHistoryResponse.trialCount ?? 0,
-                        trialsLabel: credits != null
-                            ? context
-                                  .tr('AI credits: {n}')
-                                  .replaceAll('{n}', '${credits.balance}')
-                            : '${context.tr(AppStrings.youHave)} ${aiHistoryResponse.trialCount ?? 0} ${context.tr(AppStrings.remainingTrial)}',
-                        // Spec AI.1: the cost on the button.
-                        actionLabel: credits != null
-                            ? '${context.tr(AppStrings.request)} · ${aiCostLabel(context, credits.feature('case_consultation')?.costNow ?? 1)}'
-                            : context.tr(AppStrings.request),
+                        trialsLabel:
+                            '${context.tr(AppStrings.youHave)} ${aiHistoryResponse.trialCount ?? 0} ${context.tr(AppStrings.remainingTrial)}',
+                        actionLabel: context.tr(AppStrings.askAi),
                         isLoading: isRequestAIOpinionLoading || _asking,
                         onPressed: _ask,
-                      );
-                      if (panel == null) return cta;
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
-                            child: panel,
-                          ),
-                          cta,
-                        ],
                       );
                     },
                     orElse: () => const SizedBox.shrink(),

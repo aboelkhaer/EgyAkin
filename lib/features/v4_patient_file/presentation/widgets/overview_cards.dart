@@ -1,8 +1,6 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
-import '../../../v4_ai_entry/presentation/add_data_sheet.dart'
-    show AddDataOption;
 import '../../domain/patient_overview.dart';
 import '../registry_names.dart';
 import '../reopen_request.dart';
@@ -161,101 +159,6 @@ class SuggestionsCard extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// Record / Photo / Paste / Files: open Add data on that option (4.1). On a
-/// phone the icon sits over the label, so all four share one row.
-class QuickAddButtons extends StatelessWidget {
-  const QuickAddButtons({super.key, required this.onAdd});
-
-  final ValueChanged<AddDataOption?> onAdd;
-
-  static const _options = [
-    (AddDataOption.record, Icons.mic_none_rounded, 'Record'),
-    (AddDataOption.photos, Icons.photo_camera_outlined, 'Photo'),
-    (AddDataOption.paste, Icons.content_paste_rounded, 'Paste'),
-    (AddDataOption.files, Icons.attach_file_rounded, 'Files'),
-  ];
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        children: [
-          Icon(Icons.auto_awesome_rounded, size: 18, color: context.nl.accent),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              context.tr('Let AI fill it for you'),
-              style: context.nlType.small.copyWith(
-                fontWeight: FontWeight.w700,
-                color: context.nl.text,
-              ),
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 8),
-      LayoutBuilder(builder: _row),
-    ],
-  );
-
-  Widget _row(BuildContext context, BoxConstraints box) {
-    if (box.maxWidth >= 460) {
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [for (final o in _options) _button(context, o)],
-      );
-    }
-    return Row(
-      children: [
-        for (final (i, o) in _options.indexed) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(child: _button(context, o, stacked: true)),
-        ],
-      ],
-    );
-  }
-
-  Widget _button(
-    BuildContext context,
-    (AddDataOption, IconData, String) option, {
-    bool stacked = false,
-  }) {
-    final c = context.nl;
-    final (o, icon, name) = option;
-    final glyph = Icon(icon, size: stacked ? 18 : 16, color: c.accent);
-    final label = Text(
-      context.tr(name),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: context.nlType.small.copyWith(
-        fontSize: stacked ? 13 : null,
-        color: c.text,
-      ),
-    );
-    return OutlinedButton(
-      key: ValueKey('overview-quick-${o.name}'),
-      onPressed: () => onAdd(o),
-      style: OutlinedButton.styleFrom(
-        padding: stacked
-            ? const EdgeInsets.symmetric(horizontal: 4, vertical: 6)
-            : null,
-        side: BorderSide(color: c.hairline),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-        ),
-      ),
-      child: stacked
-          ? Column(children: [glyph, const SizedBox(height: 2), label])
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [glyph, const SizedBox(width: 8), label],
-            ),
     );
   }
 }

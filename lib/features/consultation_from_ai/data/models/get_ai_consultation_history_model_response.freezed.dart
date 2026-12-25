@@ -509,6 +509,7 @@ mixin _$ConsultationData {
   int? get patientId => throw _privateConstructorUsedError;
   String? get question => throw _privateConstructorUsedError;
   String? get response => throw _privateConstructorUsedError;
+  String? get asked => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   String? get createdAt => throw _privateConstructorUsedError;
 
@@ -530,6 +531,7 @@ abstract class $ConsultationDataCopyWith<$Res> {
       @JsonKey(name: 'patient_id') int? patientId,
       String? question,
       String? response,
+      String? asked,
       @JsonKey(name: 'created_at') String? createdAt});
 }
 
@@ -551,6 +553,7 @@ class _$ConsultationDataCopyWithImpl<$Res, $Val extends ConsultationData>
     Object? patientId = freezed,
     Object? question = freezed,
     Object? response = freezed,
+    Object? asked = freezed,
     Object? createdAt = freezed,
   }) {
     return _then(_value.copyWith(
@@ -574,6 +577,10 @@ class _$ConsultationDataCopyWithImpl<$Res, $Val extends ConsultationData>
           ? _value.response
           : response // ignore: cast_nullable_to_non_nullable
               as String?,
+      asked: freezed == asked
+          ? _value.asked
+          : asked // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -596,6 +603,7 @@ abstract class _$$ConsultationDataImplCopyWith<$Res>
       @JsonKey(name: 'patient_id') int? patientId,
       String? question,
       String? response,
+      String? asked,
       @JsonKey(name: 'created_at') String? createdAt});
 }
 
@@ -615,6 +623,7 @@ class __$$ConsultationDataImplCopyWithImpl<$Res>
     Object? patientId = freezed,
     Object? question = freezed,
     Object? response = freezed,
+    Object? asked = freezed,
     Object? createdAt = freezed,
   }) {
     return _then(_$ConsultationDataImpl(
@@ -638,6 +647,10 @@ class __$$ConsultationDataImplCopyWithImpl<$Res>
           ? _value.response
           : response // ignore: cast_nullable_to_non_nullable
               as String?,
+      asked: freezed == asked
+          ? _value.asked
+          : asked // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -655,6 +668,7 @@ class _$ConsultationDataImpl implements _ConsultationData {
       @JsonKey(name: 'patient_id') this.patientId,
       this.question,
       this.response,
+      this.asked,
       @JsonKey(name: 'created_at') this.createdAt});
 
   factory _$ConsultationDataImpl.fromJson(Map<String, dynamic> json) =>
@@ -673,12 +687,14 @@ class _$ConsultationDataImpl implements _ConsultationData {
   @override
   final String? response;
   @override
+  final String? asked;
+  @override
   @JsonKey(name: 'created_at')
   final String? createdAt;
 
   @override
   String toString() {
-    return 'ConsultationData(id: $id, doctorId: $doctorId, patientId: $patientId, question: $question, response: $response, createdAt: $createdAt)';
+    return 'ConsultationData(id: $id, doctorId: $doctorId, patientId: $patientId, question: $question, response: $response, asked: $asked, createdAt: $createdAt)';
   }
 
   @override
@@ -695,6 +711,8 @@ class _$ConsultationDataImpl implements _ConsultationData {
                 other.question == question) &&
             (identical(other.response, response) ||
                 other.response == response) &&
+            (identical(other.asked, asked) ||
+                other.asked == asked) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt));
   }
@@ -702,7 +720,7 @@ class _$ConsultationDataImpl implements _ConsultationData {
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
-      runtimeType, id, doctorId, patientId, question, response, createdAt);
+      runtimeType, id, doctorId, patientId, question, response, asked, createdAt);
 
   @JsonKey(ignore: true)
   @override
@@ -726,6 +744,7 @@ abstract class _ConsultationData implements ConsultationData {
           @JsonKey(name: 'patient_id') final int? patientId,
           final String? question,
           final String? response,
+          final String? asked,
           @JsonKey(name: 'created_at') final String? createdAt}) =
       _$ConsultationDataImpl;
 
@@ -744,6 +763,8 @@ abstract class _ConsultationData implements ConsultationData {
   String? get question;
   @override
   String? get response;
+  @override
+  String? get asked;
   @override
   @JsonKey(name: 'created_at')
   String? get createdAt;

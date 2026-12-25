@@ -560,17 +560,10 @@ class AppStrings {
   static const String sections = 'Sections';
   static const String fromDoctor = 'From Doctor';
   static const String fromAi = 'From AI';
-  static const String aiOpinions = 'AI Opinions';
-  static const String requestAiOpinion = 'Request AI Opinion';
   static const String youHave = 'You have';
   static const String remainingTrial = 'remaining trial(s).';
-  static const String clinicalInsightsFromPatientRecord =
-      'Clinical insights generated from this patient record';
   static const String leftLabel = 'left';
-  static const String requestAiInsight = 'Request AI insight';
   static const String noTrialsLeft = 'No trials left';
-  static const String request = 'Request';
-  static const String aiClinicalOpinion = 'AI Clinical Opinion';
   static const String addRecommendation = 'Add Recommendation';
   static const String addANewRecommendationNote =
       'Add a new recommendation note';
@@ -1465,9 +1458,6 @@ class AppStrings {
   static const String consultationRequest = 'Consultation request';
   static const String loadingConsultation = 'Loading consultation…';
   static const String locked = 'Locked';
-  static const String noAiOpinionsYet = 'No AI opinions yet';
-  static const String requestAiOpinionToGetStarted =
-      'Request an AI clinical opinion for this patient to get started.';
   static const String tryAnotherNameOrEmail =
       'Try another name or email and search again';
   static const String invitedDoctorsWillAppearHere =
@@ -1942,8 +1932,6 @@ class AppStrings {
       'Use it only for patients whose data you are allowed to share. AI can be wrong: check every answer.';
   static const String aiMenuNotice =
       'Recordings and photos are sent as they are: leave out the name and ID. Nothing is saved before you review it.';
-  static const String aiCardHint =
-      'Record, take photos or paste notes. Leave out the name and ID.';
   static const String communityRules =
       'Community rules';
   static const String communityRulesHint =

@@ -40,6 +40,9 @@ class ConsultationData with _$ConsultationData {
     @JsonKey(name: 'patient_id') int? patientId,
     String? question,
     String? response,
+
+    /// The question the doctor typed (v4).
+    String? asked,
     @JsonKey(name: 'created_at') String? createdAt,
   }) = _ConsultationData;
 

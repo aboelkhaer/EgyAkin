@@ -284,6 +284,13 @@ class PatientOverview {
   /// is false, so its banner and buttons stay hidden.
   final bool aiEntry;
 
+  /// AI entry is on, and something can still be added: not after the final
+  /// submit of every registry.
+  bool get takesAiEntry =>
+      aiEntry &&
+      canEdit &&
+      (openRegistries.isNotEmpty || episodes.every((e) => e.isPopulation));
+
   /// `features.medications`: the Medications tab exists (Phase 4). Absent
   /// is false, so the tab stays hidden.
   final bool medications;

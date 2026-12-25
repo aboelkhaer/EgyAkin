@@ -100,8 +100,6 @@ class V4PatientFilePage extends StatefulWidget {
     this.openAt,
     this.initialTab,
     this.openLabsTable = false,
-    this.offerAddData = false,
-    this.onAddData,
     this.pickConsent,
     this.openFileUrl,
     this.medicationsApi,
@@ -151,12 +149,6 @@ class V4PatientFilePage extends StatefulWidget {
 
   /// Registry suggestions (P3); the overview's plain lines without it.
   final RegistriesApi? registriesApi;
-
-  /// Opened right after "Create file": offer Add data (AI) once.
-  final bool offerAddData;
-
-  /// Opens the Add data (AI) sheet (Phase 4); null hides the offer.
-  final VoidCallback? onAddData;
 
   /// Takes the consent photo; defaults to the camera.
   final Future<String?> Function()? pickConsent;
@@ -560,7 +552,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   int _aiTick = 0;
 
   AiEntry? _aiEntryFor(PatientOverview o) {
-    if (!o.aiEntry || !o.canEdit) return null;
+    if (!o.takesAiEntry) return null;
     final make = widget.aiEntry;
     if (make != null) return _ai ??= make(o);
     if (!sl.isRegistered<AiDraftApi>()) return null;
@@ -1011,13 +1003,6 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onAllLabs: () => _openLabs(context),
           onCalculators: () => _calculators(context),
           suggestions: _suggestionsBanner(context, fileState),
-          offerAddData: widget.offerAddData,
-          onAddData:
-              widget.onAddData ??
-              (fileState is PatientFileReady &&
-                      _aiEntryFor(fileState.overview) != null
-                  ? () => _addData(context, null)
-                  : null),
           onAddDataWith:
               fileState is PatientFileReady &&
                   _aiEntryFor(fileState.overview) != null
@@ -1314,7 +1299,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       s is PatientFileReady && s.overview.canEdit;
 
   static bool _aiOn(PatientFileState s) =>
-      s is PatientFileReady && s.overview.aiEntry && s.overview.canEdit;
+      s is PatientFileReady && s.overview.takesAiEntry;
 
   static bool _reportOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.report;

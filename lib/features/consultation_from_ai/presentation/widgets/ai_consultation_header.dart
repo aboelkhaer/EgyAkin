@@ -5,8 +5,10 @@ import '../../../../exports.dart';
 class AiConsultationHeader extends StatelessWidget {
   final bool isDark;
   final String title;
-  final String subtitle;
-  final int trialCount;
+  final String? subtitle;
+
+  /// The old balance; null where the page shows the credits itself.
+  final int? trialCount;
   final VoidCallback onBack;
 
   const AiConsultationHeader({
@@ -103,6 +105,7 @@ class AiConsultationHeader extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (trialCount != null)
                 Container(
                   padding:
                       EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
@@ -121,6 +124,7 @@ class AiConsultationHeader extends StatelessWidget {
                 ),
               ],
             ),
+            if (subtitle case final subtitle?)
             Padding(
               padding: EdgeInsetsDirectional.only(start: 48.w, end: 8.w),
               child: Text(

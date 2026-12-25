@@ -5,11 +5,16 @@ import '../../../../exports.dart';
 import '../../../v4_ai/data/ai_api.dart';
 import '../../../v4_ai/presentation/ai_credits_widgets.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
+import 'ai_answer_actions.dart';
 
 class AiOpinionCard extends StatelessWidget {
   final bool isDark;
   final String response;
   final String timeAgo;
+  final String patientId;
+
+  /// v4: the question the doctor typed.
+  final String? asked;
 
   /// v4: served from the saved answer (no credit).
   final bool cached;
@@ -19,6 +24,8 @@ class AiOpinionCard extends StatelessWidget {
     required this.isDark,
     required this.response,
     required this.timeAgo,
+    required this.patientId,
+    this.asked,
     this.cached = false,
   });
 
@@ -78,22 +85,17 @@ class AiOpinionCard extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            context.tr(AppStrings.aiClinicalOpinion),
+                            context.tr(AppStrings.askAi),
                             style: TextStyle(
                               fontSize: 11.sp,
                               fontWeight: FontWeight.w700,
                               color: primary,
                             ),
                           ),
-                          const Spacer(),
-                          Icon(
-                            Icons.verified_outlined,
-                            size: 14.sp,
-                            color: HomeDashboardColors.subtitle(isDark),
-                          ),
                         ],
                       ),
                       SizedBox(height: 8.h),
+                      if (asked case final asked?) AiAsked(question: asked),
                       // v4: the answer in its four sections (spec AI.2).
                       if (_sections case final sections?)
                         AiConsultationSections(
@@ -137,6 +139,7 @@ class AiOpinionCard extends StatelessWidget {
                           blockSpacing: 8.h,
                         ),
                       ),
+                      AiAnswerActions(answer: response, patientId: patientId),
                     ],
                   ),
                 ),

@@ -6,10 +6,12 @@ import '../../../../../exports.dart';
 import '../../../../v4_ai/data/ai_api.dart';
 import '../../../../v4_ai/presentation/ai_credits_widgets.dart';
 import '../../../../v4_patient_api/patient_api_switch.dart';
+import '../ai_answer_actions.dart';
+import '../ask_ai_box.dart';
 
-/// Desktop AI opinions page: the opinions newest first on the left, and a
-/// card with the remaining trials and Request on the right (above the list
-/// when the content area is narrow).
+/// Desktop Ask AI page: the answers newest first on the left, and the box
+/// with the balance, the question and the button on the right (above the
+/// list when the content area is narrow).
 class DesktopAiOpinions extends StatelessWidget {
   const DesktopAiOpinions({
     super.key,
@@ -24,7 +26,8 @@ class DesktopAiOpinions extends StatelessWidget {
     required this.onRequest,
     required this.onRetry,
     required this.scrollController,
-    this.v4Panel,
+    required this.patientId,
+    this.askBox,
     this.cachedId,
     this.patientLine,
   });
@@ -53,8 +56,10 @@ class DesktopAiOpinions extends StatelessWidget {
   /// Loads older opinions when scrolled to the end.
   final ScrollController? scrollController;
 
-  /// v4: balance and refusal messages above the request card.
-  final Widget? v4Panel;
+  final String patientId;
+
+  /// v4: the balance, the question and the button in one box.
+  final Widget? askBox;
 
   /// v4: the opinion just served from the saved answer.
   final int? cachedId;
@@ -64,7 +69,7 @@ class DesktopAiOpinions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = context.tr(AppStrings.aiOpinions);
+    final title = context.tr(AppStrings.askAi);
     return AppPageBody(
       title: title,
       subtitle: patientLine == null ? null : Text(patientLine!),
@@ -79,19 +84,14 @@ class DesktopAiOpinions extends StatelessWidget {
       scrolls: false,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final card = _RequestCard(
-            trialCount: trialCount,
-            isRequesting: isRequesting,
-            enabled: !isLoading && errorMessage == null,
-            onRequest: onRequest,
-          );
-          final panel = v4Panel;
-          final Widget request = panel == null
-              ? card
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [panel, const SizedBox(height: AppSpace.md), card],
-                );
+          final request =
+              askBox ??
+              _RequestCard(
+                trialCount: trialCount,
+                isRequesting: isRequesting,
+                enabled: !isLoading && errorMessage == null,
+                onRequest: onRequest,
+              );
           final list = _list(context);
           if (constraints.maxWidth >= _twoColumnMinWidth) {
             return Row(
@@ -128,9 +128,7 @@ class DesktopAiOpinions extends StatelessWidget {
       );
     }
     if (opinions.isEmpty) {
-      return AppEmptyState(
-        message: context.tr(AppStrings.clinicalInsightsFromPatientRecord),
-      );
+      return const AskAiEmpty();
     }
     if (hasMore && !isLoadingMore) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -157,6 +155,7 @@ class DesktopAiOpinions extends StatelessWidget {
         }
         return _OpinionCard(
           opinion: opinions[index],
+          patientId: patientId,
           cached: cachedId != null && opinions[index].id == cachedId,
         );
       },
@@ -165,7 +164,13 @@ class DesktopAiOpinions extends StatelessWidget {
 }
 
 class _OpinionCard extends StatelessWidget {
-  const _OpinionCard({required this.opinion, this.cached = false});
+  const _OpinionCard({
+    required this.opinion,
+    required this.patientId,
+    this.cached = false,
+  });
+
+  final String patientId;
 
   final bool cached;
 
@@ -202,7 +207,7 @@ class _OpinionCard extends StatelessWidget {
               const SizedBox(width: AppSpace.sm),
               Expanded(
                 child: Text(
-                  context.tr(AppStrings.aiClinicalOpinion),
+                  context.tr(AppStrings.askAi),
                   style: AppText.secondary.copyWith(
                     color: t.primaryText,
                     fontWeight: FontWeight.w600,
@@ -219,6 +224,7 @@ class _OpinionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpace.md),
+          if (opinion.asked case final asked?) AiAsked(question: asked),
           // v4: the answer in its four sections (spec AI.2).
           if (_sections case final sections?)
             AiConsultationSections(
@@ -238,6 +244,13 @@ class _OpinionCard extends StatelessWidget {
               strong: heading,
               listBullet: body,
               blockSpacing: AppSpace.sm,
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AiAnswerActions(
+              answer: opinion.response ?? '',
+              patientId: patientId,
             ),
           ),
         ],
@@ -268,13 +281,8 @@ class _RequestCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            context.tr(AppStrings.aiOpinions),
+            context.tr(AppStrings.askAi),
             style: AppText.cardTitle.copyWith(color: t.ink),
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Text(
-            context.tr(AppStrings.clinicalInsightsFromPatientRecord),
-            style: AppText.secondary.copyWith(color: t.muted),
           ),
           const SizedBox(height: AppSpace.lg),
           Text(
@@ -285,7 +293,7 @@ class _RequestCard extends StatelessWidget {
           const SizedBox(height: AppSpace.md),
           AppButton(
             key: const ValueKey('ai-request-button'),
-            label: context.tr(AppStrings.request),
+            label: context.tr(AppStrings.askAi),
             icon: Icons.auto_awesome_rounded,
             isLoading: isRequesting,
             expand: true,
