@@ -1289,6 +1289,7 @@ class RouteGenerator {
                   currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
                   homeDataModel: args['homeDataModel'] as HomeModelResponse,
                   groupId: args['groupId'] as String,
+                  showMembers: args['showMembers'] == true,
                 ),
               ),
             );

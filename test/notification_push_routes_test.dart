@@ -132,6 +132,11 @@ void main() {
     expect(find.byType(CaseRequestsPage), findsOneWidget);
   });
 
+  testWidgets('a new follower opens their profile', (tester) async {
+    await open(tester, {'type': 'follow', 'type_doctor_id': '9'});
+    expect(opened.single.name, AppRoutes.doctorInfoView);
+  });
+
   testWidgets('a reminder about a patient opens their file', (tester) async {
     await open(tester, {'type': 'Other', 'patient_id': '12'});
     expect(opened.single.name, AppRoutes.patientSections);

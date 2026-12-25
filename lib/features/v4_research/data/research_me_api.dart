@@ -11,6 +11,7 @@ const kNotificationCategories = <(String key, String label)>[
   ('data_queries', 'Data queries'),
   ('study_updates', 'Study updates'),
   ('community', 'Community'),
+  ('chats', 'Chats'),
   ('consultations', 'Consultations'),
   ('achievements', 'Achievements'),
 ];

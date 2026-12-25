@@ -1,15 +1,14 @@
-import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/check_notification_type.dart';
-import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/notices_bar.dart';
 
 import '../../../../../exports.dart';
 
 /// Desktop notifications page (≥ 900px): title with the unread count, then
 /// one card with filter pills and the Today / Recent groups; on wide pages
-/// the filters stand in their own column beside the list. The pills filter
-/// the notifications already loaded; Load more fetches the next page.
+/// the filters stand in their own column beside the list. The server filters;
+/// Load more fetches the next page.
 class DesktopNotificationsView extends StatefulWidget {
   const DesktopNotificationsView({
     super.key,
@@ -42,53 +41,12 @@ class DesktopNotificationsView extends StatefulWidget {
 }
 
 class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
-  bool _unreadOnly = false;
-  NotificationCategory? _category;
-
-  /// A community account gets no notice about patients or consultations.
-  static List<NotificationCategory> get _pillCategories => [
-    if (!signedInIsCommunityOnly()) ...[
-      NotificationCategory.patients,
-      NotificationCategory.consultations,
-    ],
-    NotificationCategory.community,
-    NotificationCategory.groups,
-    NotificationCategory.achievements,
-  ];
-
-  /// Only types the app knows how to show.
-  static List<NotificationsModel> _known(List<NotificationsModel> list) =>
-      list.where((n) => NotificationCategory.of(n.type) != null).toList();
-
-  bool _matches(NotificationsModel n) {
-    if (_unreadOnly && n.read != false) return false;
-    if (_category != null && NotificationCategory.of(n.type) != _category) {
-      return false;
-    }
-    return true;
-  }
-
-  int _unreadCount(GetAllNotificationsModelResponse data) {
-    final fromApi = int.tryParse(data.unreadCount ?? '') ?? 0;
-    if (fromApi > 0) return fromApi;
-    return [
-      ...?data.todayRecords,
-      ...?data.recentRecords?.data,
-    ].where((n) => n.read == false).length;
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final cubit = context.read<NotificationCubit>();
     return BlocConsumer<NotificationCubit, NotificationState>(
-      listener: (context, state) {
-        state.maybeWhen(
-          orElse: () {},
-          loaded: (_, __) =>
-              context.read<HomeCubit>().removeNotificationCount(),
-        );
-      },
+      listener: syncUnreadNotices,
       builder: (context, state) {
         final data = state.maybeWhen(
           loaded: (data, _) => data,
@@ -102,7 +60,7 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
           loaded: (_, isSeeMore) => isSeeMore,
           orElse: () => false,
         );
-        final unread = data == null ? 0 : _unreadCount(data);
+        final unread = cubit.unreadCount;
 
         return Material(
           color: t.page,
@@ -118,7 +76,7 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!twoColumns) _buildPills(context, data),
+                    if (!twoColumns) _buildPills(context),
                     if (loadError != null)
                       LoadErrorView(
                         message: loadError,
@@ -170,6 +128,10 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
                               ),
                             ],
                           ],
+                          actions: [
+                            const MarkAllReadButton(),
+                            NoticeSettingsButton(color: t.inkSoft),
+                          ],
                         ),
                         const SizedBox(height: AppSpace.lg),
                         if (twoColumns)
@@ -181,11 +143,7 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
                                 child: AppCard(
                                   key: const ValueKey('notifications-filters'),
                                   padding: EdgeInsets.zero,
-                                  child: _buildPills(
-                                    context,
-                                    data,
-                                    vertical: true,
-                                  ),
+                                  child: _buildPills(context, vertical: true),
                                 ),
                               ),
                               const SizedBox(width: AppSpace.lg),
@@ -206,15 +164,7 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
     );
   }
 
-  Widget _buildPills(
-    BuildContext context,
-    GetAllNotificationsModelResponse? data, {
-    bool vertical = false,
-  }) {
-    final all = data == null
-        ? const <NotificationsModel>[]
-        : _known([...?data.todayRecords, ...?data.recentRecords?.data]);
-    final unread = all.where((n) => n.read == false).length;
+  Widget _buildPills(BuildContext context, {bool vertical = false}) {
     Widget layout(List<Widget> pills) => vertical
         ? Padding(
             padding: const EdgeInsets.all(16),
@@ -239,59 +189,21 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
               children: pills,
             ),
           );
-    return layout([
-      AppFilterPill(
-        label: context.tr(AppStrings.all),
-        selected: !_unreadOnly && _category == null,
-        onTap: () => setState(() {
-          _unreadOnly = false;
-          _category = null;
-        }),
-      ),
-      AppFilterPill(
-        label: unread > 0
-            ? '${context.tr(AppStrings.markAsUnread)} $unread'
-            : context.tr(AppStrings.markAsUnread),
-        selected: _unreadOnly,
-        onTap: () => setState(() {
-          _unreadOnly = true;
-          _category = null;
-        }),
-      ),
-      for (final c in _pillCategories)
-        AppFilterPill(
-          label: context.tr(c.filterLabel!),
-          selected: _category == c,
-          onTap: () => setState(() {
-            _unreadOnly = false;
-            _category = c;
-          }),
-        ),
-    ]);
+    return layout(noticeFilterPills(context));
   }
 
   List<Widget> _buildGroups(
     BuildContext context,
     GetAllNotificationsModelResponse data,
   ) {
-    final today = _known(data.todayRecords ?? []).where(_matches).toList();
-    final recent = _known(
-      data.recentRecords?.data ?? [],
-    ).where(_matches).toList();
+    final today = data.todayRecords ?? const [];
+    final recent = data.recentRecords?.data ?? const [];
     if (today.isEmpty && recent.isEmpty) {
-      final nothingAtAll = _known([
-        ...?data.todayRecords,
-        ...?data.recentRecords?.data,
-      ]).isEmpty;
       return [
         Padding(
           padding: const EdgeInsets.all(18),
           child: AppEmptyState(
-            message: context.tr(
-              nothingAtAll
-                  ? AppStrings.youreAllCaughtUp
-                  : AppStrings.noResultsFound,
-            ),
+            message: context.tr(noNoticesText(context)),
           ),
         ),
       ];
@@ -344,6 +256,9 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
         label: context.tr(
           cubit.moreFailed ? "Couldn't load. Try again." : AppStrings.loadMore,
         ),
+        icon: cubit.moreFailed
+            ? Icons.refresh_rounded
+            : Icons.expand_more_rounded,
         size: AppButtonSize.small,
         isLoading: isLoadingMore,
         onPressed: () {

@@ -15,9 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../app/shared/functions/app_update_message_utils.dart';
 import '../../../../exports.dart';
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
-import '../../../v4_research/data/research_me_api.dart';
 import '../../../v4_research/presentation/notification_settings_page.dart';
 import '../../../v4_home/home_v4_navigation.dart';
 import '../../../web_tools/data/web_tool_models.dart';
@@ -79,17 +77,9 @@ class _MoreScreenState extends State<MoreScreen> {
     ),
   );
 
-  /// Settings → Notifications (spec 5.9): only with the v4 patient API.
+  /// Settings → Notifications (spec 5.9).
   VoidCallback? _notifications(BuildContext context) =>
-      PatientApiSwitch.useV4 && sl.isRegistered<ResearchMeApi>()
-      ? () => context.pageNavigator.push(
-          MaterialPageRoute<void>(
-            builder: (_) => NewLookTheme(
-              child: NotificationSettingsPage(api: sl<ResearchMeApi>()),
-            ),
-          ),
-        )
-      : null;
+      notificationSettingsOpener(context);
 
   void _openAnalytics(BuildContext context, bool isDark) =>
       HomeActions.openAnalytics(

@@ -1,25 +1,33 @@
 import 'package:dartz/dartz.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Repo implements NotificationRepository {
   bool offline = false;
   bool markFails = false;
   final pages = <int>[];
+  final queries = <NoticesQuery>[];
+  final read = <int>[];
+  final deleted = <int>[];
+  int allRead = 0;
   Completer<void>? hold;
 
   @override
   Future<Either<Failure, GetAllNotificationsModelResponse>> getAllNotifications(
-    int page,
+    NoticesQuery query,
   ) async {
+    final page = query.page;
     pages.add(page);
+    queries.add(query);
     final fails = offline;
     if (page > 1) await hold?.future;
     if (fails) return Left(Failure(500, 'Down'));
     return Right(
       GetAllNotificationsModelResponse(
+        unreadCount: '3',
         recentRecords: RecentNotificationForPagenationModel(
-          data: [NotificationsModel(id: page, content: 'row $page')],
+          data: [NotificationsModel(id: page, read: false, content: 'row $page')],
           lastPage: 3,
         ),
       ),
@@ -28,7 +36,28 @@ class _Repo implements NotificationRepository {
 
   @override
   Future<Either<Failure, UpdateNotificationModelResponse>>
-  updateNotification() async => markFails
+  updateNotification() async {
+    allRead++;
+    return _done();
+  }
+
+  @override
+  Future<Either<Failure, UpdateNotificationModelResponse>> readNotification(
+    int id,
+  ) async {
+    read.add(id);
+    return _done();
+  }
+
+  @override
+  Future<Either<Failure, UpdateNotificationModelResponse>> deleteNotification(
+    int id,
+  ) async {
+    deleted.add(id);
+    return _done();
+  }
+
+  Either<Failure, UpdateNotificationModelResponse> _done() => markFails
       ? Left(Failure(500, 'Not marked'))
       : const Right(UpdateNotificationModelResponse(value: true));
 }
@@ -57,10 +86,65 @@ void main() {
     expect(cubit.state.maybeWhen(error: (m) => m, orElse: () => null), 'Down');
   });
 
-  test('marking as read fails: the rows stay', () async {
-    repo.markFails = true;
+  NotificationsModel first() => cubit.state.maybeWhen(
+    loaded: (data, _) => data.recentRecords!.data!.first,
+    orElse: () => const NotificationsModel(),
+  );
+
+  test('showing the list marks nothing as read', () async {
     await cubit.getAllNotifications();
+    expect(repo.allRead, 0);
+    expect(first().read, isFalse);
+    expect(cubit.unreadCount, 3);
+  });
+
+  test('a notice is read when it is opened, once', () async {
+    await cubit.getAllNotifications();
+    await cubit.readNotice(first());
+    await cubit.readNotice(first());
+    expect(repo.read, [1]);
+    expect(first().read, isTrue);
+    expect(cubit.unreadCount, 2);
+  });
+
+  test('it stays unread when the server was not told', () async {
+    await cubit.getAllNotifications();
+    repo.markFails = true;
+    await cubit.readNotice(first());
+    expect(first().read, isFalse);
+    expect(cubit.unreadCount, 3);
+    expect(await cubit.markAllRead(), 'Not marked');
+    expect(await cubit.deleteNotice(first()), 'Not marked');
     expect(rows(), [1]);
+  });
+
+  test('mark all as read, and delete one', () async {
+    await cubit.getAllNotifications();
+    expect(await cubit.deleteNotice(first()), isNull);
+    expect(repo.deleted, [1]);
+    expect(rows(), isEmpty);
+    expect(cubit.unreadCount, 2);
+    await cubit.getAllNotifications();
+    expect(await cubit.markAllRead(), isNull);
+    expect(first().read, isTrue);
+    expect(cubit.unreadCount, 0);
+  });
+
+  test('the server filters', () async {
+    await cubit.showOnly(category: NotificationCategory.account);
+    expect(repo.queries.last.category, NotificationCategory.account);
+    await cubit.showOnly(unreadOnly: true);
+    expect(repo.queries.last.category, isNull);
+    expect(repo.queries.last.unreadOnly, isTrue);
+    await cubit.showOnly(unreadOnly: true);
+    expect(repo.queries.length, 2);
+  });
+
+  test('after a read row left "Unread", the next page starts sooner', () async {
+    await cubit.showOnly(unreadOnly: true);
+    await cubit.readNotice(first());
+    await cubit.loadMoreNotifications();
+    expect(repo.pages, [1, 1]);
   });
 
   test('a refresh that fails keeps the rows and tells why', () async {

@@ -195,3 +195,8 @@ class InboxThread {
     );
   }
 }
+
+/// The number beside "Chats". A muted chat shows its own grey dot and is not
+/// in it.
+int unreadChats(Iterable<InboxThread> threads) =>
+    threads.fold(0, (sum, t) => t.isMuted ? sum : sum + t.unreadCount);

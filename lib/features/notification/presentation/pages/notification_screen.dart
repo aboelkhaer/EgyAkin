@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/desktop/desktop_notifications_view.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/notices_bar.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_loading_shimmer.dart';
 
 import '../../../../exports.dart';
@@ -165,19 +166,7 @@ class _NotificationScreenState extends State<NotificationScreen>
                           unreadBadge:
                               BlocBuilder<NotificationCubit, NotificationState>(
                             builder: (context, state) {
-                              final unread = state.maybeWhen(
-                                orElse: () => 0,
-                                loaded: (data, _) {
-                                  final fromApi =
-                                      int.tryParse(data.unreadCount ?? '') ?? 0;
-                                  if (fromApi > 0) return fromApi;
-                                  final today = data.todayRecords ?? [];
-                                  final recent = data.recentRecords?.data ?? [];
-                                  return [...today, ...recent]
-                                      .where((n) => n.read == false)
-                                      .length;
-                                },
-                              );
+                              final unread = cubit.unreadCount;
                               return AnimatedSwitcher(
                                 duration: const Duration(milliseconds: 280),
                                 transitionBuilder: (child, animation) {
@@ -229,6 +218,10 @@ class _NotificationScreenState extends State<NotificationScreen>
                         ),
                       ),
                     ),
+                    MaxWidthBox(
+                      maxWidth: ContentWidth.feed,
+                      child: _FiltersBar(padding: 16.w),
+                    ),
                     Expanded(
                       child: FadeTransition(
                         opacity: _fadeIn,
@@ -253,14 +246,7 @@ class _NotificationScreenState extends State<NotificationScreen>
                               builder: (context, gutter) =>
                                   BlocConsumer<NotificationCubit,
                                       NotificationState>(
-                                listener: (context, state) {
-                                  state.maybeWhen(
-                                    orElse: () {},
-                                    loaded: (_, __) => context
-                                        .read<HomeCubit>()
-                                        .removeNotificationCount(),
-                                  );
-                                },
+                                listener: syncUnreadNotices,
                                 builder: (context, state) => CustomScrollView(
                                   controller: _cubit.scrollController,
                                   physics: const AlwaysScrollableScrollPhysics(
@@ -565,6 +551,9 @@ class _NotificationHeader extends StatelessWidget {
                     ),
                   ),
                   unreadBadge,
+                  NoticeSettingsButton(
+                    color: isDark ? Colors.white : const Color(0xFF16131A),
+                  ),
                 ],
               ),
               SizedBox(height: 8.h),
@@ -584,6 +573,39 @@ class _NotificationHeader extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The filters in one line that scrolls, then "Mark all as read".
+class _FiltersBar extends StatelessWidget {
+  const _FiltersBar({required this.padding});
+
+  final double padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final pills = noticeFilterPills(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 44,
+          child: ListView.separated(
+            key: const ValueKey('notices-filters'),
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.symmetric(horizontal: padding, vertical: 5),
+            itemCount: pills.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (_, i) => pills[i],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: padding),
+          child: const MarkAllReadButton(),
+        ),
+        const SizedBox(height: 8),
+      ],
     );
   }
 }
@@ -675,7 +697,7 @@ class _EmptyNotifications extends StatelessWidget {
           ),
           SizedBox(height: 16.h),
           Text(
-            context.tr(AppStrings.youreAllCaughtUp),
+            context.tr(noNoticesText(context)),
             style: TextStyle(
               fontSize: 15.sp,
               fontWeight: FontWeight.w800,

@@ -1,9 +1,23 @@
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/services/phone_notifications.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 import '../../../exports.dart';
 import '../data/research_me_api.dart';
+
+/// Opens the page, or null where this build has none (only with the v4
+/// patient API).
+VoidCallback? notificationSettingsOpener(BuildContext context) =>
+    PatientApiSwitch.useV4 && sl.isRegistered<ResearchMeApi>()
+    ? () => context.pageNavigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => NewLookTheme(
+            child: NotificationSettingsPage(api: sl<ResearchMeApi>()),
+          ),
+        ),
+      )
+    : null;
 
 /// Settings → Notifications (spec 5.9): one row per category with a Push
 /// and an Email switch. Saves on toggle; a failed save puts the switch
@@ -128,6 +142,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
           NLSecondaryButton(
             key: const ValueKey('notifications-retry'),
             label: context.tr('Retry'),
+            icon: Icons.refresh_rounded,
             onPressed: _load,
           ),
         ],

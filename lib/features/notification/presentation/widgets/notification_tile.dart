@@ -14,7 +14,13 @@ class NotificationTile extends StatelessWidget {
   final VoidCallback? onAvatarTap;
   final IconData? fallbackIcon;
 
-  /// Type tag shown on desktop rows.
+  /// Pressing the row opens a page: only then it has an arrow.
+  final bool opensPage;
+
+  /// Takes the notice off the list.
+  final VoidCallback? onDelete;
+
+  /// Type tag.
   final NotificationTypeTag? tag;
 
   /// Draws the top divider of a desktop row.
@@ -30,6 +36,8 @@ class NotificationTile extends StatelessWidget {
     this.onTap,
     this.onAvatarTap,
     this.fallbackIcon,
+    this.opensPage = true,
+    this.onDelete,
     this.tag,
     this.showDivider = true,
   });
@@ -143,17 +151,18 @@ class NotificationTile extends StatelessWidget {
                                     color: _ink,
                                   ),
                                 ),
-                                if (timeLabel.isNotEmpty) ...[
-                                  SizedBox(height: 6.h),
-                                  Text(
-                                    timeLabel,
-                                    style: TextStyle(
-                                      fontSize: 10.5.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: _muted,
-                                    ),
+                                SizedBox(height: 6.h),
+                                Text(
+                                  [
+                                    if (tag != null) context.tr(tag!.label),
+                                    if (timeLabel.isNotEmpty) timeLabel,
+                                  ].join(' · '),
+                                  style: TextStyle(
+                                    fontSize: 10.5.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: _muted,
                                   ),
-                                ],
+                                ),
                               ],
                             ),
                           ),
@@ -164,6 +173,9 @@ class NotificationTile extends StatelessWidget {
                               children: [
                                 if (!isRead)
                                   Container(
+                                    key: const ValueKey(
+                                      'notification-unread-dot',
+                                    ),
                                     width: 8.r,
                                     height: 8.r,
                                     decoration: BoxDecoration(
@@ -180,14 +192,19 @@ class NotificationTile extends StatelessWidget {
                                 else
                                   SizedBox(height: 8.r),
                                 SizedBox(height: 14.h),
-                                Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 18.sp,
-                                  color: _muted.withOpacity(0.65),
-                                ),
+                                if (opensPage)
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    key: const ValueKey('notification-arrow'),
+                                    size: 18.sp,
+                                    color: _muted.withOpacity(0.65),
+                                  )
+                                else
+                                  SizedBox(width: 18.sp),
                               ],
                             ),
                           ),
+                          if (onDelete != null) _more(context, _muted),
                         ],
                       ),
                     ),
@@ -204,6 +221,32 @@ class NotificationTile extends StatelessWidget {
 
 
 extension on NotificationTile {
+  /// The three dots of a row.
+  Widget _more(BuildContext context, Color color) => SizedBox(
+    width: 36,
+    height: 36,
+    child: PopupMenuButton<void>(
+      key: const ValueKey('notification-more'),
+      tooltip: context.tr(AppStrings.more),
+      padding: EdgeInsets.zero,
+      icon: Icon(Icons.more_vert_rounded, size: 20, color: color),
+      itemBuilder: (context) => [
+        PopupMenuItem<void>(
+          key: const ValueKey('notification-delete'),
+          onTap: onDelete,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.delete_outline_rounded, size: 20),
+              const SizedBox(width: 10),
+              Text(context.tr('Delete')),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
   /// Desktop row: unread dot, avatar, text, then time and type tag.
   Widget _buildDesktop(BuildContext context, String timeLabel) {
     final t = context.tokens;
@@ -296,6 +339,20 @@ extension on NotificationTile {
                   ],
                 ],
               ),
+              const SizedBox(width: AppSpace.sm),
+              SizedBox(
+                width: 20,
+                height: 36,
+                child: opensPage
+                    ? Icon(
+                        Icons.chevron_right_rounded,
+                        key: const ValueKey('notification-arrow'),
+                        size: 18,
+                        color: t.muted,
+                      )
+                    : null,
+              ),
+              if (onDelete != null) _more(context, t.muted),
             ],
           ),
         ),

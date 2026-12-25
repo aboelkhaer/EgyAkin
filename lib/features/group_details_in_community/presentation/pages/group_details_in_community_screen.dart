@@ -20,11 +20,15 @@ class GroupDetailsInCommunityScreen extends StatefulWidget {
   final HomeModelResponse homeDataModel;
   final String groupId;
 
+  /// Opens the members at once, where the requests to join wait.
+  final bool showMembers;
+
   const GroupDetailsInCommunityScreen({
     super.key,
     required this.currentDoctorModel,
     required this.homeDataModel,
     required this.groupId,
+    this.showMembers = false,
   });
 
   @override
@@ -39,6 +43,7 @@ class _GroupDetailsInCommunityScreenState
   late final GroupDetailsInCommunityCubit _cubit;
   int _tab = 0;
   bool _showNewPostFab = false;
+  late bool _membersWanted = widget.showMembers;
 
   @override
   void initState() {
@@ -388,7 +393,7 @@ class _GroupDetailsInCommunityScreenState
                 state.maybeWhen(
                   orElse: () {},
                   loaded: (
-                    _,
+                    details,
                     snackBarMessage,
                     __,
                     ___,
@@ -397,6 +402,13 @@ class _GroupDetailsInCommunityScreenState
                     _____,
                     ______,
                   ) {
+                    final group = details.data?.group;
+                    if (_membersWanted &&
+                        group != null &&
+                        '${group.id}' == widget.groupId) {
+                      _membersWanted = false;
+                      _openMembers(group);
+                    }
                     if (snackBarMessage != '') {
                       customSnackBar(
                           context: context, message: snackBarMessage);

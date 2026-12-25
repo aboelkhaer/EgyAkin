@@ -1,8 +1,9 @@
 import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_status_pill.dart';
+import 'package:egy_akin/features/notification/data/models/get_all_notifications_model_response.dart';
 
-/// Groups the server's notification types for the desktop filter pills and
-/// the type tag on each row. Filtering runs on the loaded list only.
+/// The filters of the notices, named as the server names them. The server
+/// says which one a notice falls under; its type tells it where it did not.
 enum NotificationCategory {
   patients,
   consultations,
@@ -46,25 +47,60 @@ enum NotificationCategory {
     }
   }
 
-  /// Pill label (a translation key), or `null` when this category has no
-  /// pill of its own.
-  String? get filterLabel => switch (this) {
+  static NotificationCategory ofNotice(NotificationsModel notice) =>
+      NotificationCategory.values.asNameMap()[notice.category] ??
+      of(notice.type) ??
+      NotificationCategory.other;
+
+  /// The filters an account sees. A community account gets no notice about
+  /// patients or consultations.
+  static List<NotificationCategory> shown({required bool communityOnly}) => [
+    for (final c in NotificationCategory.values)
+      if (!communityOnly ||
+          !const {
+            NotificationCategory.patients,
+            NotificationCategory.consultations,
+          }.contains(c))
+        c,
+  ];
+
+  /// Pill label (a translation key).
+  String get filterLabel => switch (this) {
     NotificationCategory.patients => AppStrings.patients,
     NotificationCategory.consultations => AppStrings.consultations,
     NotificationCategory.community => AppStrings.community,
     NotificationCategory.groups => AppStrings.groups,
     NotificationCategory.achievements => AppStrings.achievements,
-    NotificationCategory.account || NotificationCategory.other => null,
+    NotificationCategory.account => AppStrings.account,
+    NotificationCategory.other => 'Other',
   };
 }
 
-/// Short tag shown on a desktop notification row.
+/// Short tag shown on a notification row.
 class NotificationTypeTag {
   const NotificationTypeTag(this.label, this.tone);
 
   /// Translation key.
   final String label;
   final AppStatusTone tone;
+
+  /// Every notice has one: the tag of its type, else of its filter.
+  static NotificationTypeTag ofNotice(NotificationsModel notice) {
+    if (notice.opens == 'outcome') return of(AppStrings.outcome)!;
+    final tag = of(notice.type);
+    if (tag != null) return tag;
+    final category = NotificationCategory.ofNotice(notice);
+    return NotificationTypeTag(
+      switch (category) {
+        NotificationCategory.patients => AppStrings.patient,
+        NotificationCategory.consultations => AppStrings.consultation,
+        _ => category.filterLabel,
+      },
+      category == NotificationCategory.account
+          ? AppStatusTone.success
+          : AppStatusTone.neutral,
+    );
+  }
 
   static NotificationTypeTag? of(String? type) {
     switch (type) {

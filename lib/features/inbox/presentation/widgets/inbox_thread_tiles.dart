@@ -435,7 +435,12 @@ class InboxThreadCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (thread.unreadCount > 0) ...[
+                    if (thread.unreadCount > 0 && thread.isMuted) ...[
+                      SizedBox(width: 8.w),
+                      MutedUnreadDot(
+                        color: HomeDashboardColors.subtitle(isDark),
+                      ),
+                    ] else if (thread.unreadCount > 0) ...[
                       SizedBox(width: 8.w),
                       Container(
                         padding: EdgeInsets.symmetric(
@@ -699,7 +704,10 @@ class _AdHocGroupThreadRow extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (unread) ...[
+                    if (unread && thread.isMuted) ...[
+                      SizedBox(width: 8.w),
+                      MutedUnreadDot(color: muted),
+                    ] else if (unread) ...[
                       SizedBox(width: 8.w),
                       Container(
                         constraints: BoxConstraints(minWidth: 18.r),
@@ -899,6 +907,21 @@ class _InboxPreviewLine extends StatelessWidget {
       ],
     );
   }
+}
+
+/// New messages in a chat the doctor muted: a dot, no number.
+class MutedUnreadDot extends StatelessWidget {
+  const MutedUnreadDot({super.key, required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('muted-unread-dot'),
+    width: 9,
+    height: 9,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
 }
 
 class _InboxStatusTicks extends StatelessWidget {

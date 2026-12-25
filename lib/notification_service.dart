@@ -8,6 +8,7 @@ import 'package:egy_akin/app/services/push_token_sync.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_delivery_ack.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
 import 'package:egy_akin/features/v4_case_team/presentation/case_requests_page.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
@@ -687,6 +688,17 @@ class NotificationServices {
               homeDataModel: homeData,
               isNavigateToTheButtonOfInformationTab: false,
             ),
+          );
+          return;
+        case 'follow':
+          // A colleague follows the doctor: their profile.
+          final followerId = int.tryParse('${data['type_doctor_id']}');
+          if (followerId == null) break;
+          unawaited(
+            DoctorProfileLinks(
+              doctor: doctor,
+              homeData: homeData,
+            ).openDoctor(followerId),
           );
           return;
         case 'Syndicate Card':

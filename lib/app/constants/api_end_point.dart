@@ -44,6 +44,7 @@ class ApiEndPoint {
   static const postComments = '$baseUrl/api/$versioning/Postcomments';
   static const showNotification = '$baseUrl/api/$versioning/shownotification';
   static const notification = '$baseUrl/api/$versioning/notification';
+  static const oneNotification = '$notification/{id}';
   static const getAllNotifications =
       '$baseUrl/api/$versioning/shownotification';
   static const forgetPassword = '$baseUrl/api/$versioning/forgotpassword';

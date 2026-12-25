@@ -420,11 +420,13 @@ class AppRoutesArgs {
     required DoctorModel currentDoctorModel,
     required HomeModelResponse homeDataModel,
     required String groupId,
+    bool showMembers = false,
   }) {
     return {
       'currentDoctorModel': currentDoctorModel,
       'homeDataModel': homeDataModel,
       'groupId': groupId,
+      if (showMembers) 'showMembers': true,
     };
   }
 

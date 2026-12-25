@@ -177,10 +177,20 @@ abstract class ApiServices {
   @GET(ApiEndPoint.getAllNotifications)
   Future<GetAllNotificationsModelResponse> getAllNotifications(
     @Query('page') int pageNumber,
+    @Query('category') String? category,
+    @Query('unread') int? unread,
   );
 
   @PUT(ApiEndPoint.notification)
   Future<UpdateNotificationModelResponse> updateNotifications();
+
+  @PUT(ApiEndPoint.oneNotification)
+  Future<UpdateNotificationModelResponse> readNotification(@Path('id') int id);
+
+  @DELETE(ApiEndPoint.oneNotification)
+  Future<UpdateNotificationModelResponse> deleteNotification(
+    @Path('id') int id,
+  );
 
   @POST(ApiEndPoint.postComments)
   Future<AddCommentOnPostModelResponse> addCommentOnPost(

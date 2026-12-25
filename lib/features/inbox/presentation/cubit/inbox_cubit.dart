@@ -2230,7 +2230,7 @@ class InboxCubit extends SafeCubit<InboxState> {
   }
 
   int get totalUnreadCount =>
-      _threads.fold<int>(0, (sum, t) => sum + t.unreadCount);
+      unreadChats(_threads);
 
   void _emitLoaded({
     bool isLoadingMore = false,

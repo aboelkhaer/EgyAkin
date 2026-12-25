@@ -11,8 +11,31 @@ class _FakeRepo implements NotificationRepository {
 
   @override
   Future<Either<Failure, GetAllNotificationsModelResponse>> getAllNotifications(
-    int page,
-  ) async => Right(data);
+    NoticesQuery query,
+  ) async {
+    bool shown(NotificationsModel n) =>
+        (query.category == null ||
+            NotificationCategory.ofNotice(n) == query.category) &&
+        (!query.unreadOnly || n.read == false);
+    return Right(
+      data.copyWith(
+        todayRecords: data.todayRecords?.where(shown).toList(),
+        recentRecords: data.recentRecords?.copyWith(
+          data: data.recentRecords?.data?.where(shown).toList(),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, UpdateNotificationModelResponse>> readNotification(
+    int id,
+  ) => updateNotification();
+
+  @override
+  Future<Either<Failure, UpdateNotificationModelResponse>> deleteNotification(
+    int id,
+  ) => updateNotification();
 
   @override
   Future<Either<Failure, UpdateNotificationModelResponse>>
@@ -45,7 +68,7 @@ final _data = GetAllNotificationsModelResponse(
   recentRecords: RecentNotificationForPagenationModel(
     data: [
       _n(3, 'PostLike', 'Dr. Mariam liked your post'),
-      _n(4, 'unknown_type', 'Hidden row'),
+      _n(4, 'unknown_type', 'A message for you'),
     ],
     lastPage: 2,
   ),
@@ -118,7 +141,13 @@ void main() {
       );
       expect(find.text('Dr. Ahmed asked you about Mona'), findsOneWidget);
       expect(find.text('Dr. Mariam liked your post'), findsOneWidget);
-      expect(find.text('Hidden row'), findsNothing);
+      expect(find.text('A message for you'), findsOneWidget);
+      // Every notice has a tag, and the row that opens nothing has no arrow.
+      expect(find.text('Other'), findsNWidgets(2));
+      expect(
+        find.byKey(const ValueKey('notification-arrow')),
+        findsNWidgets(3),
+      );
       expect(
         find.byKey(const ValueKey('notification-unread-dot')),
         findsNWidgets(2),
@@ -127,18 +156,28 @@ void main() {
       expect(find.text(AppStrings.loadMore), findsOneWidget);
 
       await tester.tap(find.text('${AppStrings.markAsUnread} 2'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('Dr. Mariam liked your post'), findsNothing);
       expect(find.text('Dr. Khaled invited you to a group'), findsOneWidget);
 
       await tester.tap(find.text(AppStrings.groups));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('Dr. Ahmed asked you about Mona'), findsNothing);
       expect(find.text('Dr. Khaled invited you to a group'), findsOneWidget);
 
       await tester.tap(find.text(AppStrings.achievements));
-      await tester.pump();
-      expect(find.text(AppStrings.noResultsFound), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('No notifications here yet.'), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.all));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('notices-mark-all')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('notification-unread-dot')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('notices-mark-all')), findsNothing);
 
       await cubit.close();
     });

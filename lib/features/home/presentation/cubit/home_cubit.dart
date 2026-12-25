@@ -1106,9 +1106,11 @@ class HomeCubit extends SafeCubit<HomeState> {
     });
   }
 
-  removeNotificationCount() {
-    isUnreadNotification = false;
-    homeDataModel = homeDataModel.copyWith(unreadCount: '0');
+  /// The number of unread notices, after the doctor opened some of them.
+  void setUnreadNotifications(int count) {
+    if (homeDataModel.unreadCount == '$count') return;
+    isUnreadNotification = count > 0;
+    homeDataModel = homeDataModel.copyWith(unreadCount: '$count');
     emit(
       state.maybeMap(
         orElse: () => state,

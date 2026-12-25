@@ -15,7 +15,10 @@ class _Notifications extends Cubit<NotificationState>
   _Notifications() : super(const NotificationState.initial());
 
   @override
-  Future<void> getAllNotifications({bool showLoading = true}) async {}
+  Future<void> readNotice(NotificationsModel notice) async =>
+      read.add(notice.id);
+
+  final read = <int?>[];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
@@ -169,7 +172,12 @@ void main() {
   testWidgets('a data request opens My research', (tester) async {
     await tap(
       tester,
-      const NotificationsModel(id: 1, type: 'Other', typeId: 3),
+      const NotificationsModel(
+        id: 1,
+        type: 'Other',
+        typeId: 3,
+        opens: 'research',
+      ),
     );
     expect(find.byType(MyResearchPage), findsOneWidget);
   });
@@ -179,11 +187,67 @@ void main() {
   ) async {
     await tap(tester, const NotificationsModel(id: 1, type: 'Other'));
     expect(find.byType(MyResearchPage), findsNothing);
+    expect(find.byKey(const ValueKey('notification-arrow')), findsNothing);
     PatientApiSwitch.apply(3);
+    await tap(
+      tester,
+      const NotificationsModel(
+        id: 1,
+        type: 'Other',
+        typeId: 3,
+        opens: 'research',
+      ),
+    );
+    expect(find.byType(MyResearchPage), findsNothing);
+  });
+
+  testWidgets('news about an administrator page does not open My research', (
+    tester,
+  ) async {
     await tap(
       tester,
       const NotificationsModel(id: 1, type: 'Other', typeId: 3),
     );
     expect(find.byType(MyResearchPage), findsNothing);
+  });
+
+  testWidgets('an outcome reminder opens the outcome', (tester) async {
+    await tap(
+      tester,
+      const NotificationsModel(
+        id: 1,
+        type: 'Other',
+        opens: 'outcome',
+        patient: PatientNotificationModel(id: '12'),
+      ),
+    );
+    expect(opened, [AppRoutes.patientSections]);
+  });
+
+  testWidgets('a request to join opens the group, a follower their profile', (
+    tester,
+  ) async {
+    await tap(
+      tester,
+      const NotificationsModel(
+        id: 1,
+        type: 'group_join_request',
+        typeId: 4,
+        opens: 'group_requests',
+      ),
+    );
+    await tap(
+      tester,
+      const NotificationsModel(
+        id: 2,
+        type: 'Other',
+        opens: 'doctor_profile',
+        typeDoctor: TypeDoctorForNotificationModel(id: 9),
+      ),
+    );
+    expect(opened, [
+      AppRoutes.groupDetailsInCommunity,
+      AppRoutes.doctorInfoView,
+    ]);
   });
 }

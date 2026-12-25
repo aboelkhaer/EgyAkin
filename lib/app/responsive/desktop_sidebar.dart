@@ -7,6 +7,7 @@ import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/utilities/open_website.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
+import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
@@ -451,7 +452,7 @@ class _SidebarContent extends StatelessWidget {
 
   static int _unreadChats(InboxState state) => state.maybeWhen(
     loaded: (threads, _, __, ___, ____, _____, ______, _______) =>
-        threads.fold<int>(0, (sum, t) => sum + t.unreadCount),
+        unreadChats(threads),
     orElse: () => 0,
   );
 

@@ -196,13 +196,9 @@ abstract final class HomeActions {
     );
   }
 
-  /// Opens the notifications page and clears the unread badge.
+  /// Opens the notifications page.
   /// Phone / narrow layout: always a normal push (bottom nav unchanged).
   static void openNotifications(HomeCubit cubit) {
-    if (cubit.isUnreadNotification ||
-        (int.tryParse(cubit.homeDataModel.unreadCount ?? '0') ?? 0) > 0) {
-      cubit.removeNotificationCount();
-    }
     navigatorKey.currentState?.pushNamed(
       AppRoutes.notification,
       arguments: AppRoutesArgs.notificationRouteArgs(
@@ -220,10 +216,6 @@ abstract final class HomeActions {
 
   /// Desktop sidebar: Notifications as a replaced full-content route.
   static void openDesktopNotifications(HomeCubit cubit) {
-    if (cubit.isUnreadNotification ||
-        (int.tryParse(cubit.homeDataModel.unreadCount ?? '0') ?? 0) > 0) {
-      cubit.removeNotificationCount();
-    }
     openDesktopFullscreen(
       routeName: AppRoutes.notification,
       arguments: AppRoutesArgs.notificationRouteArgs(

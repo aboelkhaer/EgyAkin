@@ -12,4 +12,11 @@ class UpdateNotificationUsecase
       NoParams input) async {
     return await repository.updateNotification();
   }
+
+  /// Marks one notice as read.
+  Future<Either<Failure, UpdateNotificationModelResponse>> readOne(int id) =>
+      repository.readNotification(id);
+
+  Future<Either<Failure, UpdateNotificationModelResponse>> delete(int id) =>
+      repository.deleteNotification(id);
 }

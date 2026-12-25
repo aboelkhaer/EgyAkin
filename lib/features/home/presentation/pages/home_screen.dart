@@ -20,6 +20,7 @@ import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart'
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patients_tab.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/patients_header.dart';
+import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
 import 'package:egy_akin/features/inbox/presentation/pages/inbox_screen.dart';
@@ -438,7 +439,6 @@ class _HomeScreenState extends State<HomeScreen>
     }
     if (homeCubit.hideClinicalTabs &&
         value == homeCubit.notificationsTabIndex) {
-      homeCubit.removeNotificationCount();
       final notifCubit = context.read<NotificationCubit>();
       // Avoid full reload on every tab open — use cache
       // unless there are unread items (or never loaded).
@@ -1511,7 +1511,7 @@ class _InboxUnreadBadgeIcon extends StatelessWidget {
   static int _unreadOf(InboxState state) {
     return state.maybeWhen(
       loaded: (threads, _, __, ___, ____, _____, ______, _______) =>
-          threads.fold<int>(0, (sum, t) => sum + t.unreadCount),
+          unreadChats(threads),
       orElse: () => 0,
     );
   }
