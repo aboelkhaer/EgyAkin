@@ -3,7 +3,7 @@ part 'send_otp_for_email_verification_model_response.freezed.dart';
 part 'send_otp_for_email_verification_model_response.g.dart';
 
 @freezed
-class SendOTPForEmailVerificationModelResponse
+abstract class SendOTPForEmailVerificationModelResponse
     with _$SendOTPForEmailVerificationModelResponse {
   const factory SendOTPForEmailVerificationModelResponse({
     bool? success,

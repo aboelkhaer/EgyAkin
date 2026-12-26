@@ -5,7 +5,7 @@ part 'get_group_members_model_response.freezed.dart';
 part 'get_group_members_model_response.g.dart';
 
 @freezed
-class GetGroupMembersModelResponse with _$GetGroupMembersModelResponse {
+abstract class GetGroupMembersModelResponse with _$GetGroupMembersModelResponse {
   const factory GetGroupMembersModelResponse({
     GetGroupMembersDataModelResponse? data,
   }) = _GetGroupMembersModelResponse;
@@ -14,7 +14,7 @@ class GetGroupMembersModelResponse with _$GetGroupMembersModelResponse {
 }
 
 @freezed
-class GetGroupMembersDataModelResponse with _$GetGroupMembersDataModelResponse {
+abstract class GetGroupMembersDataModelResponse with _$GetGroupMembersDataModelResponse {
   const factory GetGroupMembersDataModelResponse({
     MembersDataModelResponse? members,
     @JsonKey(name: 'pending_invitations') List<DoctorModel>? pendingInvitations,
@@ -25,7 +25,7 @@ class GetGroupMembersDataModelResponse with _$GetGroupMembersDataModelResponse {
 }
 
 @freezed
-class MembersDataModelResponse with _$MembersDataModelResponse {
+abstract class MembersDataModelResponse with _$MembersDataModelResponse {
   const factory MembersDataModelResponse({
     @JsonKey(name: 'current_page') int? currentPage,
     List<DoctorModel>? data,

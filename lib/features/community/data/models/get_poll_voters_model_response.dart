@@ -7,7 +7,7 @@ part 'get_poll_voters_model_response.freezed.dart';
 part 'get_poll_voters_model_response.g.dart';
 
 @freezed
-class GetPollVotersModelResponse with _$GetPollVotersModelResponse {
+abstract class GetPollVotersModelResponse with _$GetPollVotersModelResponse {
   const factory GetPollVotersModelResponse({
     List<DoctorModel>? data,
     String? message,

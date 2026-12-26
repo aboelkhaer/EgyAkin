@@ -6,16 +6,13 @@ part of 'update_notification_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$UpdateNotificationModelResponseImpl
-    _$$UpdateNotificationModelResponseImplFromJson(Map<String, dynamic> json) =>
-        _$UpdateNotificationModelResponseImpl(
-          value: json['value'] as bool?,
-          message: json['message'] as String?,
-        );
+_UpdateNotificationModelResponse _$UpdateNotificationModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _UpdateNotificationModelResponse(
+  value: json['value'] as bool?,
+  message: json['message'] as String?,
+);
 
-Map<String, dynamic> _$$UpdateNotificationModelResponseImplToJson(
-        _$UpdateNotificationModelResponseImpl instance) =>
-    <String, dynamic>{
-      'value': instance.value,
-      'message': instance.message,
-    };
+Map<String, dynamic> _$UpdateNotificationModelResponseToJson(
+  _UpdateNotificationModelResponse instance,
+) => <String, dynamic>{'value': instance.value, 'message': instance.message};

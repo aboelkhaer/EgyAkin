@@ -3,7 +3,7 @@ part 'add_patient_comment_model_response.freezed.dart';
 part 'add_patient_comment_model_response.g.dart';
 
 @freezed
-class AddPatientCommentsModelResponse with _$AddPatientCommentsModelResponse {
+abstract class AddPatientCommentsModelResponse with _$AddPatientCommentsModelResponse {
   const factory AddPatientCommentsModelResponse({
     String? message,
   }) = _AddPatientCommentsModelResponse;

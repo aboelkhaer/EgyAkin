@@ -6,7 +6,7 @@ part 'get_marked_patients_model_response.freezed.dart';
 part 'get_marked_patients_model_response.g.dart';
 
 @freezed
-class GetMarkedPatientsModelResponse with _$GetMarkedPatientsModelResponse {
+abstract class GetMarkedPatientsModelResponse with _$GetMarkedPatientsModelResponse {
   const factory GetMarkedPatientsModelResponse({
     @JsonKey(name: 'sort_options') List<SortOptionModelResponse>? sortOptions,
     @JsonKey(name: 'sort') AppliedSortModelResponse? sort,
@@ -28,7 +28,7 @@ class GetMarkedPatientsModelResponse with _$GetMarkedPatientsModelResponse {
 }
 
 @freezed
-class GetMarkedPatientsDataModelResponse
+abstract class GetMarkedPatientsDataModelResponse
     with _$GetMarkedPatientsDataModelResponse {
   const factory GetMarkedPatientsDataModelResponse({
     @JsonKey(name: 'current_page') int? currentPage,

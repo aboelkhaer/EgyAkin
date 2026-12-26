@@ -3,7 +3,7 @@ part 'add_comment_on_post_model_response.freezed.dart';
 part 'add_comment_on_post_model_response.g.dart';
 
 @freezed
-class AddCommentOnPostModelResponse with _$AddCommentOnPostModelResponse {
+abstract class AddCommentOnPostModelResponse with _$AddCommentOnPostModelResponse {
   const factory AddCommentOnPostModelResponse({
     bool? value,
     String? message,

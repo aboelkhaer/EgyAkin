@@ -6,15 +6,10 @@ part of 'send_email_for_verification_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$SendEmailForVerificationModelResponseImpl
-    _$$SendEmailForVerificationModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$SendEmailForVerificationModelResponseImpl(
-          success: json['success'] as bool?,
-        );
+_SendEmailForVerificationModelResponse
+_$SendEmailForVerificationModelResponseFromJson(Map<String, dynamic> json) =>
+    _SendEmailForVerificationModelResponse(success: json['success'] as bool?);
 
-Map<String, dynamic> _$$SendEmailForVerificationModelResponseImplToJson(
-        _$SendEmailForVerificationModelResponseImpl instance) =>
-    <String, dynamic>{
-      'success': instance.success,
-    };
+Map<String, dynamic> _$SendEmailForVerificationModelResponseToJson(
+  _SendEmailForVerificationModelResponse instance,
+) => <String, dynamic>{'success': instance.success};

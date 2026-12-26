@@ -4,7 +4,7 @@ part 'export_patients_model_response.freezed.dart';
 part 'export_patients_model_response.g.dart';
 
 @freezed
-class ExportPatientsModelResponse with _$ExportPatientsModelResponse {
+abstract class ExportPatientsModelResponse with _$ExportPatientsModelResponse {
   const factory ExportPatientsModelResponse({
     String? message,
     @JsonKey(name: 'file_url') String? fileUrl,

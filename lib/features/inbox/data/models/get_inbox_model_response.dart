@@ -26,7 +26,7 @@ bool? _flexibleBoolFromJson(Object? value) {
 }
 
 @freezed
-class GetInboxModelResponse with _$GetInboxModelResponse {
+abstract class GetInboxModelResponse with _$GetInboxModelResponse {
   const factory GetInboxModelResponse({
     bool? value,
     String? message,
@@ -49,7 +49,7 @@ Map<String, dynamic>? _inboxCountsToJson(InboxCountsModel? counts) =>
     counts?.toJson();
 
 @freezed
-class InboxDataModel with _$InboxDataModel {
+abstract class InboxDataModel with _$InboxDataModel {
   const factory InboxDataModel({
     String? filter,
     @JsonKey(fromJson: _inboxCountsFromJson, toJson: _inboxCountsToJson)
@@ -70,7 +70,7 @@ class InboxDataModel with _$InboxDataModel {
 }
 
 @freezed
-class InboxCountsModel with _$InboxCountsModel {
+abstract class InboxCountsModel with _$InboxCountsModel {
   const InboxCountsModel._();
 
   const factory InboxCountsModel({
@@ -114,7 +114,7 @@ class InboxCountsModel with _$InboxCountsModel {
 }
 
 @freezed
-class InboxSectionCountsModel with _$InboxSectionCountsModel {
+abstract class InboxSectionCountsModel with _$InboxSectionCountsModel {
   const factory InboxSectionCountsModel({
     @JsonKey(fromJson: _flexibleIntFromJson) int? priority,
     @JsonKey(fromJson: _flexibleIntFromJson) int? earlier,
@@ -125,7 +125,7 @@ class InboxSectionCountsModel with _$InboxSectionCountsModel {
 }
 
 @freezed
-class InboxItemModel with _$InboxItemModel {
+abstract class InboxItemModel with _$InboxItemModel {
   const factory InboxItemModel({
     String? source,
     int? id,
@@ -155,7 +155,7 @@ class InboxItemModel with _$InboxItemModel {
 }
 
 @freezed
-class InboxLastMessageModel with _$InboxLastMessageModel {
+abstract class InboxLastMessageModel with _$InboxLastMessageModel {
   const factory InboxLastMessageModel({
     int? id,
     String? type,
@@ -172,7 +172,7 @@ class InboxLastMessageModel with _$InboxLastMessageModel {
 }
 
 @freezed
-class InboxPaginatorMetaModel with _$InboxPaginatorMetaModel {
+abstract class InboxPaginatorMetaModel with _$InboxPaginatorMetaModel {
   const factory InboxPaginatorMetaModel({
     @JsonKey(name: 'current_page', fromJson: _flexibleIntFromJson)
     int? currentPage,

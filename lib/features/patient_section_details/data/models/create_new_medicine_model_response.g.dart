@@ -6,14 +6,10 @@ part of 'create_new_medicine_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$CreateNewMedicineModelResponseImpl
-    _$$CreateNewMedicineModelResponseImplFromJson(Map<String, dynamic> json) =>
-        _$CreateNewMedicineModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_CreateNewMedicineModelResponse _$CreateNewMedicineModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _CreateNewMedicineModelResponse(message: json['message'] as String?);
 
-Map<String, dynamic> _$$CreateNewMedicineModelResponseImplToJson(
-        _$CreateNewMedicineModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$CreateNewMedicineModelResponseToJson(
+  _CreateNewMedicineModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

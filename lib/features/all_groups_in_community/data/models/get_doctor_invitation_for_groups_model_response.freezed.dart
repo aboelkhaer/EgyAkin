@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'get_doctor_invitation_for_groups_model_response.dart';
@@ -9,183 +9,301 @@ part of 'get_doctor_invitation_for_groups_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-GetDoctorInvitationForGroupsModelResponse
-    _$GetDoctorInvitationForGroupsModelResponseFromJson(
-        Map<String, dynamic> json) {
-  return _GetDoctorInvitationForGroupsModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$GetDoctorInvitationForGroupsModelResponse {
-  GetAllGroupsInCommunityDataModelResponse? get data =>
-      throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $GetDoctorInvitationForGroupsModelResponseCopyWith<
-          GetDoctorInvitationForGroupsModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ GetAllGroupsInCommunityDataModelResponse? get data;
+/// Create a copy of GetDoctorInvitationForGroupsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GetDoctorInvitationForGroupsModelResponseCopyWith<GetDoctorInvitationForGroupsModelResponse> get copyWith => _$GetDoctorInvitationForGroupsModelResponseCopyWithImpl<GetDoctorInvitationForGroupsModelResponse>(this as GetDoctorInvitationForGroupsModelResponse, _$identity);
+
+  /// Serializes this GetDoctorInvitationForGroupsModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GetDoctorInvitationForGroupsModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GetDoctorInvitationForGroupsModelResponse&&(identical(other.data, _this.data) || other.data == _this.data));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GetDoctorInvitationForGroupsModelResponse;
+  return Object.hash(runtimeType,_this.data);
+}
+
+@override
+String toString() {
+  final _this = this as GetDoctorInvitationForGroupsModelResponse;
+  return 'GetDoctorInvitationForGroupsModelResponse(data: ${_this.data})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $GetDoctorInvitationForGroupsModelResponseCopyWith<$Res> {
-  factory $GetDoctorInvitationForGroupsModelResponseCopyWith(
-          GetDoctorInvitationForGroupsModelResponse value,
-          $Res Function(GetDoctorInvitationForGroupsModelResponse) then) =
-      _$GetDoctorInvitationForGroupsModelResponseCopyWithImpl<$Res,
-          GetDoctorInvitationForGroupsModelResponse>;
-  @useResult
-  $Res call({GetAllGroupsInCommunityDataModelResponse? data});
+abstract mixin class $GetDoctorInvitationForGroupsModelResponseCopyWith<$Res>  {
+  factory $GetDoctorInvitationForGroupsModelResponseCopyWith(GetDoctorInvitationForGroupsModelResponse value, $Res Function(GetDoctorInvitationForGroupsModelResponse) _then) = _$GetDoctorInvitationForGroupsModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ GetAllGroupsInCommunityDataModelResponse? data
+});
 
-  $GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>? get data;
+
+$GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>? get data;
+
 }
-
 /// @nodoc
-class _$GetDoctorInvitationForGroupsModelResponseCopyWithImpl<$Res,
-        $Val extends GetDoctorInvitationForGroupsModelResponse>
+class _$GetDoctorInvitationForGroupsModelResponseCopyWithImpl<$Res>
     implements $GetDoctorInvitationForGroupsModelResponseCopyWith<$Res> {
-  _$GetDoctorInvitationForGroupsModelResponseCopyWithImpl(
-      this._value, this._then);
+  _$GetDoctorInvitationForGroupsModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final GetDoctorInvitationForGroupsModelResponse _self;
+  final $Res Function(GetDoctorInvitationForGroupsModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-  }) {
-    return _then(_value.copyWith(
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as GetAllGroupsInCommunityDataModelResponse?,
-    ) as $Val);
+/// Create a copy of GetDoctorInvitationForGroupsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? data = freezed,}) {
+  return _then(GetDoctorInvitationForGroupsModelResponse(
+data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as GetAllGroupsInCommunityDataModelResponse?,
+  ));
+}
+/// Create a copy of GetDoctorInvitationForGroupsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>? get data {
-    if (_value.data == null) {
-      return null;
-    }
-
-    return $GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>(_value.data!,
-        (value) {
-      return _then(_value.copyWith(data: value) as $Val);
-    });
-  }
+  return $GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
 }
 
-/// @nodoc
-abstract class _$$GetDoctorInvitationForGroupsModelResponseImplCopyWith<$Res>
-    implements $GetDoctorInvitationForGroupsModelResponseCopyWith<$Res> {
-  factory _$$GetDoctorInvitationForGroupsModelResponseImplCopyWith(
-          _$GetDoctorInvitationForGroupsModelResponseImpl value,
-          $Res Function(_$GetDoctorInvitationForGroupsModelResponseImpl) then) =
-      __$$GetDoctorInvitationForGroupsModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({GetAllGroupsInCommunityDataModelResponse? data});
 
-  @override
-  $GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>? get data;
+/// Adds pattern-matching-related methods to [GetDoctorInvitationForGroupsModelResponse].
+extension GetDoctorInvitationForGroupsModelResponsePatterns on GetDoctorInvitationForGroupsModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GetDoctorInvitationForGroupsModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GetDoctorInvitationForGroupsModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GetDoctorInvitationForGroupsModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _GetDoctorInvitationForGroupsModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GetDoctorInvitationForGroupsModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GetDoctorInvitationForGroupsModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( GetAllGroupsInCommunityDataModelResponse? data)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GetDoctorInvitationForGroupsModelResponse() when $default != null:
+return $default(_that.data);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( GetAllGroupsInCommunityDataModelResponse? data)  $default,) {final _that = this;
+switch (_that) {
+case _GetDoctorInvitationForGroupsModelResponse():
+return $default(_that.data);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( GetAllGroupsInCommunityDataModelResponse? data)?  $default,) {final _that = this;
+switch (_that) {
+case _GetDoctorInvitationForGroupsModelResponse() when $default != null:
+return $default(_that.data);case _:
+  return null;
+
+}
 }
 
-/// @nodoc
-class __$$GetDoctorInvitationForGroupsModelResponseImplCopyWithImpl<$Res>
-    extends _$GetDoctorInvitationForGroupsModelResponseCopyWithImpl<$Res,
-        _$GetDoctorInvitationForGroupsModelResponseImpl>
-    implements _$$GetDoctorInvitationForGroupsModelResponseImplCopyWith<$Res> {
-  __$$GetDoctorInvitationForGroupsModelResponseImplCopyWithImpl(
-      _$GetDoctorInvitationForGroupsModelResponseImpl _value,
-      $Res Function(_$GetDoctorInvitationForGroupsModelResponseImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-  }) {
-    return _then(_$GetDoctorInvitationForGroupsModelResponseImpl(
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as GetAllGroupsInCommunityDataModelResponse?,
-    ));
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$GetDoctorInvitationForGroupsModelResponseImpl
-    implements _GetDoctorInvitationForGroupsModelResponse {
-  const _$GetDoctorInvitationForGroupsModelResponseImpl({this.data});
 
-  factory _$GetDoctorInvitationForGroupsModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$GetDoctorInvitationForGroupsModelResponseImplFromJson(json);
+class _GetDoctorInvitationForGroupsModelResponse implements GetDoctorInvitationForGroupsModelResponse {
+  const _GetDoctorInvitationForGroupsModelResponse({this.data});
+  factory _GetDoctorInvitationForGroupsModelResponse.fromJson(Map<String, dynamic> json) => _$GetDoctorInvitationForGroupsModelResponseFromJson(json);
 
-  @override
-  final GetAllGroupsInCommunityDataModelResponse? data;
+@override final  GetAllGroupsInCommunityDataModelResponse? data;
 
-  @override
-  String toString() {
+/// Create a copy of GetDoctorInvitationForGroupsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GetDoctorInvitationForGroupsModelResponseCopyWith<_GetDoctorInvitationForGroupsModelResponse> get copyWith => __$GetDoctorInvitationForGroupsModelResponseCopyWithImpl<_GetDoctorInvitationForGroupsModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$GetDoctorInvitationForGroupsModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GetDoctorInvitationForGroupsModelResponse&&(identical(other.data, data) || other.data == data));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,data);
+}
+
+@override
+String toString() {
     return 'GetDoctorInvitationForGroupsModelResponse(data: $data)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$GetDoctorInvitationForGroupsModelResponseImpl &&
-            (identical(other.data, data) || other.data == data));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, data);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$GetDoctorInvitationForGroupsModelResponseImplCopyWith<
-          _$GetDoctorInvitationForGroupsModelResponseImpl>
-      get copyWith =>
-          __$$GetDoctorInvitationForGroupsModelResponseImplCopyWithImpl<
-                  _$GetDoctorInvitationForGroupsModelResponseImpl>(
-              this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$GetDoctorInvitationForGroupsModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _GetDoctorInvitationForGroupsModelResponse
-    implements GetDoctorInvitationForGroupsModelResponse {
-  const factory _GetDoctorInvitationForGroupsModelResponse(
-          {final GetAllGroupsInCommunityDataModelResponse? data}) =
-      _$GetDoctorInvitationForGroupsModelResponseImpl;
 
-  factory _GetDoctorInvitationForGroupsModelResponse.fromJson(
-          Map<String, dynamic> json) =
-      _$GetDoctorInvitationForGroupsModelResponseImpl.fromJson;
-
-  @override
-  GetAllGroupsInCommunityDataModelResponse? get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$GetDoctorInvitationForGroupsModelResponseImplCopyWith<
-          _$GetDoctorInvitationForGroupsModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$GetDoctorInvitationForGroupsModelResponseCopyWith<$Res> implements $GetDoctorInvitationForGroupsModelResponseCopyWith<$Res> {
+  factory _$GetDoctorInvitationForGroupsModelResponseCopyWith(_GetDoctorInvitationForGroupsModelResponse value, $Res Function(_GetDoctorInvitationForGroupsModelResponse) _then) = __$GetDoctorInvitationForGroupsModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ GetAllGroupsInCommunityDataModelResponse? data
+});
+
+
+@override $GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>? get data;
+
+}
+/// @nodoc
+class __$GetDoctorInvitationForGroupsModelResponseCopyWithImpl<$Res>
+    implements _$GetDoctorInvitationForGroupsModelResponseCopyWith<$Res> {
+  __$GetDoctorInvitationForGroupsModelResponseCopyWithImpl(this._self, this._then);
+
+  final _GetDoctorInvitationForGroupsModelResponse _self;
+  final $Res Function(_GetDoctorInvitationForGroupsModelResponse) _then;
+
+/// Create a copy of GetDoctorInvitationForGroupsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? data = freezed,}) {
+  return _then(_GetDoctorInvitationForGroupsModelResponse(
+data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as GetAllGroupsInCommunityDataModelResponse?,
+  ));
+}
+
+/// Create a copy of GetDoctorInvitationForGroupsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
+  }
+
+  return $GetAllGroupsInCommunityDataModelResponseCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
+}
+
+// dart format on

@@ -6,27 +6,26 @@ part of 'invite_external_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$InviteExternalModelResponseImpl _$$InviteExternalModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$InviteExternalModelResponseImpl(
-      value: json['value'] as bool?,
-      message: json['message'] as String?,
-      data: json['data'] == null
-          ? null
-          : InviteExternalData.fromJson(json['data'] as Map<String, dynamic>),
-    );
+_InviteExternalModelResponse _$InviteExternalModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _InviteExternalModelResponse(
+  value: json['value'] as bool?,
+  message: json['message'] as String?,
+  data: json['data'] == null
+      ? null
+      : InviteExternalData.fromJson(json['data'] as Map<String, dynamic>),
+);
 
-Map<String, dynamic> _$$InviteExternalModelResponseImplToJson(
-        _$InviteExternalModelResponseImpl instance) =>
-    <String, dynamic>{
-      'value': instance.value,
-      'message': instance.message,
-      'data': instance.data,
-    };
+Map<String, dynamic> _$InviteExternalModelResponseToJson(
+  _InviteExternalModelResponse instance,
+) => <String, dynamic>{
+  'value': instance.value,
+  'message': instance.message,
+  'data': instance.data,
+};
 
-_$InviteExternalDataImpl _$$InviteExternalDataImplFromJson(
-        Map<String, dynamic> json) =>
-    _$InviteExternalDataImpl(
+_InviteExternalData _$InviteExternalDataFromJson(Map<String, dynamic> json) =>
+    _InviteExternalData(
       inviteId: (json['invite_id'] as num?)?.toInt(),
       consultationId: (json['consultation_id'] as num?)?.toInt(),
       email: json['email'] as String?,
@@ -34,8 +33,7 @@ _$InviteExternalDataImpl _$$InviteExternalDataImplFromJson(
       existingUserId: (json['existing_user_id'] as num?)?.toInt(),
     );
 
-Map<String, dynamic> _$$InviteExternalDataImplToJson(
-        _$InviteExternalDataImpl instance) =>
+Map<String, dynamic> _$InviteExternalDataToJson(_InviteExternalData instance) =>
     <String, dynamic>{
       'invite_id': instance.inviteId,
       'consultation_id': instance.consultationId,

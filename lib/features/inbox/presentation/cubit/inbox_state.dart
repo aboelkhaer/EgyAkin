@@ -5,7 +5,7 @@ import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 part 'inbox_state.freezed.dart';
 
 @freezed
-class InboxState with _$InboxState {
+abstract class InboxState with _$InboxState {
   const factory InboxState.initial() = _Initial;
   const factory InboxState.loading() = _Loading;
   const factory InboxState.loaded({

@@ -3,7 +3,7 @@ part 'delete_post_comment_model_response.freezed.dart';
 part 'delete_post_comment_model_response.g.dart';
 
 @freezed
-class DeletePostCommentModelResponse with _$DeletePostCommentModelResponse {
+abstract class DeletePostCommentModelResponse with _$DeletePostCommentModelResponse {
   const factory DeletePostCommentModelResponse({
     String? message,
   }) = _DeletePostCommentModelResponse;

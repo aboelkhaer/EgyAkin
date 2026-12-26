@@ -5,7 +5,7 @@ part 'get_patient_section_model_response.freezed.dart';
 part 'get_patient_section_model_response.g.dart';
 
 @freezed
-class GetPatientSectionDetailsModelResponse
+abstract class GetPatientSectionDetailsModelResponse
     with _$GetPatientSectionDetailsModelResponse {
   const factory GetPatientSectionDetailsModelResponse({
     bool? value,

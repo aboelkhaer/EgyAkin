@@ -4,7 +4,7 @@ part 'accept_or_decline_member_model_response.freezed.dart';
 part 'accept_or_decline_member_model_response.g.dart';
 
 @freezed
-class AcceptOrDeclineMemberModelResponse
+abstract class AcceptOrDeclineMemberModelResponse
     with _$AcceptOrDeclineMemberModelResponse {
   const factory AcceptOrDeclineMemberModelResponse({
     String? message,

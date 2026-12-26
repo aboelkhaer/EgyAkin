@@ -6,15 +6,13 @@ part of 'delete_comment_on_post_in_community_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$DeleteCommentOnPostInCommunityModelResponseImpl
-    _$$DeleteCommentOnPostInCommunityModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$DeleteCommentOnPostInCommunityModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_DeleteCommentOnPostInCommunityModelResponse
+_$DeleteCommentOnPostInCommunityModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _DeleteCommentOnPostInCommunityModelResponse(
+  message: json['message'] as String?,
+);
 
-Map<String, dynamic> _$$DeleteCommentOnPostInCommunityModelResponseImplToJson(
-        _$DeleteCommentOnPostInCommunityModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$DeleteCommentOnPostInCommunityModelResponseToJson(
+  _DeleteCommentOnPostInCommunityModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

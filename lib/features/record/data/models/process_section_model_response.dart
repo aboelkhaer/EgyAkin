@@ -7,7 +7,7 @@ part 'process_section_model_response.freezed.dart';
 part 'process_section_model_response.g.dart';
 
 @freezed
-class ProcessSectionModelResponse with _$ProcessSectionModelResponse {
+abstract class ProcessSectionModelResponse with _$ProcessSectionModelResponse {
   const factory ProcessSectionModelResponse({
     @JsonKey(name: 'extracted_text') String? extractedText,
     List<QuestionModel>? data,

@@ -5,7 +5,7 @@ part 'add_like_or_unlike_on_comment_in_community_model_response.freezed.dart';
 part 'add_like_or_unlike_on_comment_in_community_model_response.g.dart';
 
 @freezed
-class AddLikeOrUnlikeOnCommentInCommunityModelResponse
+abstract class AddLikeOrUnlikeOnCommentInCommunityModelResponse
     with _$AddLikeOrUnlikeOnCommentInCommunityModelResponse {
   const factory AddLikeOrUnlikeOnCommentInCommunityModelResponse({
     String? message,

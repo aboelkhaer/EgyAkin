@@ -5,7 +5,7 @@ part 'get_all_groups_in_community_model_response.freezed.dart';
 part 'get_all_groups_in_community_model_response.g.dart';
 
 @freezed
-class GetAllGroupsInCommunityModelResponse
+abstract class GetAllGroupsInCommunityModelResponse
     with _$GetAllGroupsInCommunityModelResponse {
   const factory GetAllGroupsInCommunityModelResponse({
     bool? value,
@@ -17,7 +17,7 @@ class GetAllGroupsInCommunityModelResponse
 }
 
 @freezed
-class GetAllGroupsInCommunityDataModelResponse
+abstract class GetAllGroupsInCommunityDataModelResponse
     with _$GetAllGroupsInCommunityDataModelResponse {
   const factory GetAllGroupsInCommunityDataModelResponse({
     List<GroupModel>? data,

@@ -4,7 +4,7 @@ part 'update_patient_section_details_model_response.freezed.dart';
 part 'update_patient_section_details_model_response.g.dart';
 
 @freezed
-class UpdatePatientSectionDetailsModelResponse
+abstract class UpdatePatientSectionDetailsModelResponse
     with _$UpdatePatientSectionDetailsModelResponse {
   const factory UpdatePatientSectionDetailsModelResponse({
     String? message,

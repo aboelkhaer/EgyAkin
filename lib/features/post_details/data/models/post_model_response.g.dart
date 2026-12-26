@@ -6,21 +6,20 @@ part of 'post_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$PostModelImpl _$$PostModelImplFromJson(Map<String, dynamic> json) =>
-    _$PostModelImpl(
-      id: (json['id'] as num?)?.toInt(),
-      title: json['title'] as String?,
-      content: json['content'] as String?,
-      image: json['image'] as String?,
-      hidden: json['hidden'] as bool?,
-      updatedAt: json['updated_at'] as String?,
-      postType: json['post_type'] as String?,
-      doctor: json['doctor'] == null
-          ? null
-          : DoctorModel.fromJson(json['doctor'] as Map<String, dynamic>),
-    );
+_PostModel _$PostModelFromJson(Map<String, dynamic> json) => _PostModel(
+  id: (json['id'] as num?)?.toInt(),
+  title: json['title'] as String?,
+  content: json['content'] as String?,
+  image: json['image'] as String?,
+  hidden: json['hidden'] as bool?,
+  updatedAt: json['updated_at'] as String?,
+  postType: json['post_type'] as String?,
+  doctor: json['doctor'] == null
+      ? null
+      : DoctorModel.fromJson(json['doctor'] as Map<String, dynamic>),
+);
 
-Map<String, dynamic> _$$PostModelImplToJson(_$PostModelImpl instance) =>
+Map<String, dynamic> _$PostModelToJson(_PostModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'title': instance.title,

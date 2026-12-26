@@ -6,14 +6,10 @@ part of 'make_mark_patient_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$MakeMarkPatientModelResponseImpl _$$MakeMarkPatientModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$MakeMarkPatientModelResponseImpl(
-      message: json['message'] as String?,
-    );
+_MakeMarkPatientModelResponse _$MakeMarkPatientModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _MakeMarkPatientModelResponse(message: json['message'] as String?);
 
-Map<String, dynamic> _$$MakeMarkPatientModelResponseImplToJson(
-        _$MakeMarkPatientModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$MakeMarkPatientModelResponseToJson(
+  _MakeMarkPatientModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

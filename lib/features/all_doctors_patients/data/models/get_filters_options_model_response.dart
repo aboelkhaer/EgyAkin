@@ -4,7 +4,7 @@ part 'get_filters_options_model_response.freezed.dart';
 part 'get_filters_options_model_response.g.dart';
 
 @freezed
-class GetFiltersOptionsModelResponse with _$GetFiltersOptionsModelResponse {
+abstract class GetFiltersOptionsModelResponse with _$GetFiltersOptionsModelResponse {
   const factory GetFiltersOptionsModelResponse({
     List<GetFiltersOptionsDataModelResponse>? data,
   }) = _GetFiltersOptionsModelResponse;
@@ -13,7 +13,7 @@ class GetFiltersOptionsModelResponse with _$GetFiltersOptionsModelResponse {
 }
 
 @freezed
-class GetFiltersOptionsDataModelResponse
+abstract class GetFiltersOptionsDataModelResponse
     with _$GetFiltersOptionsDataModelResponse {
   const factory GetFiltersOptionsDataModelResponse({
     int? id,

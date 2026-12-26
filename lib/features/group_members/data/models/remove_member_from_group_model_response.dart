@@ -4,7 +4,7 @@ part 'remove_member_from_group_model_response.freezed.dart';
 part 'remove_member_from_group_model_response.g.dart';
 
 @freezed
-class RemoveMemberFromGroupModelResponse
+abstract class RemoveMemberFromGroupModelResponse
     with _$RemoveMemberFromGroupModelResponse {
   const factory RemoveMemberFromGroupModelResponse({
     String? message,

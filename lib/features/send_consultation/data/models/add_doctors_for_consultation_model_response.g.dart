@@ -6,15 +6,12 @@ part of 'add_doctors_for_consultation_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$AddDoctorsForConsultationModelResponseImpl
-    _$$AddDoctorsForConsultationModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$AddDoctorsForConsultationModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_AddDoctorsForConsultationModelResponse
+_$AddDoctorsForConsultationModelResponseFromJson(Map<String, dynamic> json) =>
+    _AddDoctorsForConsultationModelResponse(
+      message: json['message'] as String?,
+    );
 
-Map<String, dynamic> _$$AddDoctorsForConsultationModelResponseImplToJson(
-        _$AddDoctorsForConsultationModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$AddDoctorsForConsultationModelResponseToJson(
+  _AddDoctorsForConsultationModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

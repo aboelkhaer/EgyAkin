@@ -5,7 +5,7 @@ part 'final_submit_model_response.freezed.dart';
 part 'final_submit_model_response.g.dart';
 
 @freezed
-class FinalSubmitModelResponse with _$FinalSubmitModelResponse {
+abstract class FinalSubmitModelResponse with _$FinalSubmitModelResponse {
   const factory FinalSubmitModelResponse({
     bool? value,
     String? message,

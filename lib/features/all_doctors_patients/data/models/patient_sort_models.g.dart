@@ -6,32 +6,29 @@ part of 'patient_sort_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$SortOptionModelResponseImpl _$$SortOptionModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$SortOptionModelResponseImpl(
-      key: json['key'] as String?,
-      label: json['label'] as String?,
-      defaultDirection: json['default_direction'] as String?,
-    );
+_SortOptionModelResponse _$SortOptionModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _SortOptionModelResponse(
+  key: json['key'] as String?,
+  label: json['label'] as String?,
+  defaultDirection: json['default_direction'] as String?,
+);
 
-Map<String, dynamic> _$$SortOptionModelResponseImplToJson(
-        _$SortOptionModelResponseImpl instance) =>
-    <String, dynamic>{
-      'key': instance.key,
-      'label': instance.label,
-      'default_direction': instance.defaultDirection,
-    };
+Map<String, dynamic> _$SortOptionModelResponseToJson(
+  _SortOptionModelResponse instance,
+) => <String, dynamic>{
+  'key': instance.key,
+  'label': instance.label,
+  'default_direction': instance.defaultDirection,
+};
 
-_$AppliedSortModelResponseImpl _$$AppliedSortModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$AppliedSortModelResponseImpl(
-      key: json['key'] as String?,
-      direction: json['direction'] as String?,
-    );
+_AppliedSortModelResponse _$AppliedSortModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _AppliedSortModelResponse(
+  key: json['key'] as String?,
+  direction: json['direction'] as String?,
+);
 
-Map<String, dynamic> _$$AppliedSortModelResponseImplToJson(
-        _$AppliedSortModelResponseImpl instance) =>
-    <String, dynamic>{
-      'key': instance.key,
-      'direction': instance.direction,
-    };
+Map<String, dynamic> _$AppliedSortModelResponseToJson(
+  _AppliedSortModelResponse instance,
+) => <String, dynamic>{'key': instance.key, 'direction': instance.direction};

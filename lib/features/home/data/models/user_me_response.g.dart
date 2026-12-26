@@ -6,13 +6,14 @@ part of 'user_me_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$UserMeResponseImpl _$$UserMeResponseImplFromJson(Map<String, dynamic> json) =>
-    _$UserMeResponseImpl(
+_UserMeResponse _$UserMeResponseFromJson(Map<String, dynamic> json) =>
+    _UserMeResponse(
       value: json['value'] as bool?,
       verified: json['verified'] as bool?,
       unreadCount: _flexibleStringFromJson(json['unreadCount']),
-      isSyndicateCardRequired:
-          _flexibleStringFromJson(json['isSyndicateCardRequired']),
+      isSyndicateCardRequired: _flexibleStringFromJson(
+        json['isSyndicateCardRequired'],
+      ),
       isUserBlocked: json['isUserBlocked'] as bool?,
       doctorPatientCount: _flexibleStringFromJson(json['doctor_patient_count']),
       markedPatientCount: _flexibleStringFromJson(json['marked_patient_count']),
@@ -36,8 +37,7 @@ _$UserMeResponseImpl _$$UserMeResponseImplFromJson(Map<String, dynamic> json) =>
       profileFields: profileFieldsFromJson(json['profile_fields']),
     );
 
-Map<String, dynamic> _$$UserMeResponseImplToJson(
-        _$UserMeResponseImpl instance) =>
+Map<String, dynamic> _$UserMeResponseToJson(_UserMeResponse instance) =>
     <String, dynamic>{
       'value': instance.value,
       'verified': instance.verified,
@@ -61,8 +61,8 @@ Map<String, dynamic> _$$UserMeResponseImplToJson(
       'profile_fields': instance.profileFields,
     };
 
-_$UserMeProfileImpl _$$UserMeProfileImplFromJson(Map<String, dynamic> json) =>
-    _$UserMeProfileImpl(
+_UserMeProfile _$UserMeProfileFromJson(Map<String, dynamic> json) =>
+    _UserMeProfile(
       id: (json['id'] as num?)?.toInt(),
       name: json['name'] as String?,
       lname: json['lname'] as String?,
@@ -89,7 +89,7 @@ _$UserMeProfileImpl _$$UserMeProfileImplFromJson(Map<String, dynamic> json) =>
       updatedAt: json['updated_at'] as String?,
     );
 
-Map<String, dynamic> _$$UserMeProfileImplToJson(_$UserMeProfileImpl instance) =>
+Map<String, dynamic> _$UserMeProfileToJson(_UserMeProfile instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,

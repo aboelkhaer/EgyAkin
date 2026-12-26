@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'change_password_model_response.dart';
@@ -9,155 +9,277 @@ part of 'change_password_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-ChangePasswordModelResponse _$ChangePasswordModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _ChangePasswordModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$ChangePasswordModelResponse {
-  String? get message => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $ChangePasswordModelResponseCopyWith<ChangePasswordModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ String? get message;
+/// Create a copy of ChangePasswordModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ChangePasswordModelResponseCopyWith<ChangePasswordModelResponse> get copyWith => _$ChangePasswordModelResponseCopyWithImpl<ChangePasswordModelResponse>(this as ChangePasswordModelResponse, _$identity);
+
+  /// Serializes this ChangePasswordModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ChangePasswordModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangePasswordModelResponse&&(identical(other.message, _this.message) || other.message == _this.message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ChangePasswordModelResponse;
+  return Object.hash(runtimeType,_this.message);
+}
+
+@override
+String toString() {
+  final _this = this as ChangePasswordModelResponse;
+  return 'ChangePasswordModelResponse(message: ${_this.message})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ChangePasswordModelResponseCopyWith<$Res> {
-  factory $ChangePasswordModelResponseCopyWith(
-          ChangePasswordModelResponse value,
-          $Res Function(ChangePasswordModelResponse) then) =
-      _$ChangePasswordModelResponseCopyWithImpl<$Res,
-          ChangePasswordModelResponse>;
-  @useResult
-  $Res call({String? message});
-}
+abstract mixin class $ChangePasswordModelResponseCopyWith<$Res>  {
+  factory $ChangePasswordModelResponseCopyWith(ChangePasswordModelResponse value, $Res Function(ChangePasswordModelResponse) _then) = _$ChangePasswordModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ String? message
+});
 
+
+
+
+}
 /// @nodoc
-class _$ChangePasswordModelResponseCopyWithImpl<$Res,
-        $Val extends ChangePasswordModelResponse>
+class _$ChangePasswordModelResponseCopyWithImpl<$Res>
     implements $ChangePasswordModelResponseCopyWith<$Res> {
-  _$ChangePasswordModelResponseCopyWithImpl(this._value, this._then);
+  _$ChangePasswordModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ChangePasswordModelResponse _self;
+  final $Res Function(ChangePasswordModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-  }) {
-    return _then(_value.copyWith(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
+/// Create a copy of ChangePasswordModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? message = freezed,}) {
+  return _then(ChangePasswordModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ChangePasswordModelResponseImplCopyWith<$Res>
-    implements $ChangePasswordModelResponseCopyWith<$Res> {
-  factory _$$ChangePasswordModelResponseImplCopyWith(
-          _$ChangePasswordModelResponseImpl value,
-          $Res Function(_$ChangePasswordModelResponseImpl) then) =
-      __$$ChangePasswordModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String? message});
 }
 
-/// @nodoc
-class __$$ChangePasswordModelResponseImplCopyWithImpl<$Res>
-    extends _$ChangePasswordModelResponseCopyWithImpl<$Res,
-        _$ChangePasswordModelResponseImpl>
-    implements _$$ChangePasswordModelResponseImplCopyWith<$Res> {
-  __$$ChangePasswordModelResponseImplCopyWithImpl(
-      _$ChangePasswordModelResponseImpl _value,
-      $Res Function(_$ChangePasswordModelResponseImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-  }) {
-    return _then(_$ChangePasswordModelResponseImpl(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [ChangePasswordModelResponse].
+extension ChangePasswordModelResponsePatterns on ChangePasswordModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ChangePasswordModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ChangePasswordModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ChangePasswordModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _ChangePasswordModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ChangePasswordModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ChangePasswordModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ChangePasswordModelResponse() when $default != null:
+return $default(_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? message)  $default,) {final _that = this;
+switch (_that) {
+case _ChangePasswordModelResponse():
+return $default(_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? message)?  $default,) {final _that = this;
+switch (_that) {
+case _ChangePasswordModelResponse() when $default != null:
+return $default(_that.message);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ChangePasswordModelResponseImpl
-    implements _ChangePasswordModelResponse {
-  const _$ChangePasswordModelResponseImpl({this.message});
 
-  factory _$ChangePasswordModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$ChangePasswordModelResponseImplFromJson(json);
+class _ChangePasswordModelResponse implements ChangePasswordModelResponse {
+  const _ChangePasswordModelResponse({this.message});
+  factory _ChangePasswordModelResponse.fromJson(Map<String, dynamic> json) => _$ChangePasswordModelResponseFromJson(json);
 
-  @override
-  final String? message;
+@override final  String? message;
 
-  @override
-  String toString() {
+/// Create a copy of ChangePasswordModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ChangePasswordModelResponseCopyWith<_ChangePasswordModelResponse> get copyWith => __$ChangePasswordModelResponseCopyWithImpl<_ChangePasswordModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ChangePasswordModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangePasswordModelResponse&&(identical(other.message, message) || other.message == message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
     return 'ChangePasswordModelResponse(message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ChangePasswordModelResponseImpl &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ChangePasswordModelResponseImplCopyWith<_$ChangePasswordModelResponseImpl>
-      get copyWith => __$$ChangePasswordModelResponseImplCopyWithImpl<
-          _$ChangePasswordModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ChangePasswordModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _ChangePasswordModelResponse
-    implements ChangePasswordModelResponse {
-  const factory _ChangePasswordModelResponse({final String? message}) =
-      _$ChangePasswordModelResponseImpl;
 
-  factory _ChangePasswordModelResponse.fromJson(Map<String, dynamic> json) =
-      _$ChangePasswordModelResponseImpl.fromJson;
-
-  @override
-  String? get message;
-  @override
-  @JsonKey(ignore: true)
-  _$$ChangePasswordModelResponseImplCopyWith<_$ChangePasswordModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$ChangePasswordModelResponseCopyWith<$Res> implements $ChangePasswordModelResponseCopyWith<$Res> {
+  factory _$ChangePasswordModelResponseCopyWith(_ChangePasswordModelResponse value, $Res Function(_ChangePasswordModelResponse) _then) = __$ChangePasswordModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String? message
+});
+
+
+
+
+}
+/// @nodoc
+class __$ChangePasswordModelResponseCopyWithImpl<$Res>
+    implements _$ChangePasswordModelResponseCopyWith<$Res> {
+  __$ChangePasswordModelResponseCopyWithImpl(this._self, this._then);
+
+  final _ChangePasswordModelResponse _self;
+  final $Res Function(_ChangePasswordModelResponse) _then;
+
+/// Create a copy of ChangePasswordModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+  return _then(_ChangePasswordModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on

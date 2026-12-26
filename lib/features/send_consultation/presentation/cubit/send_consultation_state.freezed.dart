@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'send_consultation_state.dart';
@@ -9,959 +9,427 @@ part of 'send_consultation_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
 /// @nodoc
 mixin _$SendConsultationState {
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)
-        loaded,
-    required TResult Function(String message) error,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SendConsultationState);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SendConsultationState()';
+}
+
+
 }
 
 /// @nodoc
-abstract class $SendConsultationStateCopyWith<$Res> {
-  factory $SendConsultationStateCopyWith(SendConsultationState value,
-          $Res Function(SendConsultationState) then) =
-      _$SendConsultationStateCopyWithImpl<$Res, SendConsultationState>;
+class $SendConsultationStateCopyWith<$Res>  {
+$SendConsultationStateCopyWith(SendConsultationState _, $Res Function(SendConsultationState) __);
+}
+
+
+/// Adds pattern-matching-related methods to [SendConsultationState].
+extension SendConsultationStatePatterns on SendConsultationState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Initial value)?  initial,TResult Function( _Loading value)?  loading,TResult Function( _Loaded value)?  loaded,TResult Function( _Error value)?  error,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Initial() when initial != null:
+return initial(_that);case _Loading() when loading != null:
+return loading(_that);case _Loaded() when loaded != null:
+return loaded(_that);case _Error() when error != null:
+return error(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Initial value)  initial,required TResult Function( _Loading value)  loading,required TResult Function( _Loaded value)  loaded,required TResult Function( _Error value)  error,}){
+final _that = this;
+switch (_that) {
+case _Initial():
+return initial(_that);case _Loading():
+return loading(_that);case _Loaded():
+return loaded(_that);case _Error():
+return error(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Initial value)?  initial,TResult? Function( _Loading value)?  loading,TResult? Function( _Loaded value)?  loaded,TResult? Function( _Error value)?  error,}){
+final _that = this;
+switch (_that) {
+case _Initial() when initial != null:
+return initial(_that);case _Loading() when loading != null:
+return loading(_that);case _Loaded() when loaded != null:
+return loaded(_that);case _Error() when error != null:
+return error(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( bool isSearching,  bool isSearched,  String message,  GetConsultationSearchModelResponse? response,  int counterChanges,  bool isSendingConsultation,  bool isSendedConsultation,  GetMembersForConsultationModelResponse? membersForConsultation,  bool isRemoveMemberFromConsultationLoading,  bool isRemoveMemberFromConsultationLoaded)?  loaded,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Initial() when initial != null:
+return initial();case _Loading() when loading != null:
+return loading();case _Loaded() when loaded != null:
+return loaded(_that.isSearching,_that.isSearched,_that.message,_that.response,_that.counterChanges,_that.isSendingConsultation,_that.isSendedConsultation,_that.membersForConsultation,_that.isRemoveMemberFromConsultationLoading,_that.isRemoveMemberFromConsultationLoaded);case _Error() when error != null:
+return error(_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( bool isSearching,  bool isSearched,  String message,  GetConsultationSearchModelResponse? response,  int counterChanges,  bool isSendingConsultation,  bool isSendedConsultation,  GetMembersForConsultationModelResponse? membersForConsultation,  bool isRemoveMemberFromConsultationLoading,  bool isRemoveMemberFromConsultationLoaded)  loaded,required TResult Function( String message)  error,}) {final _that = this;
+switch (_that) {
+case _Initial():
+return initial();case _Loading():
+return loading();case _Loaded():
+return loaded(_that.isSearching,_that.isSearched,_that.message,_that.response,_that.counterChanges,_that.isSendingConsultation,_that.isSendedConsultation,_that.membersForConsultation,_that.isRemoveMemberFromConsultationLoading,_that.isRemoveMemberFromConsultationLoaded);case _Error():
+return error(_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( bool isSearching,  bool isSearched,  String message,  GetConsultationSearchModelResponse? response,  int counterChanges,  bool isSendingConsultation,  bool isSendedConsultation,  GetMembersForConsultationModelResponse? membersForConsultation,  bool isRemoveMemberFromConsultationLoading,  bool isRemoveMemberFromConsultationLoaded)?  loaded,TResult? Function( String message)?  error,}) {final _that = this;
+switch (_that) {
+case _Initial() when initial != null:
+return initial();case _Loading() when loading != null:
+return loading();case _Loaded() when loaded != null:
+return loaded(_that.isSearching,_that.isSearched,_that.message,_that.response,_that.counterChanges,_that.isSendingConsultation,_that.isSendedConsultation,_that.membersForConsultation,_that.isRemoveMemberFromConsultationLoading,_that.isRemoveMemberFromConsultationLoaded);case _Error() when error != null:
+return error(_that.message);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-class _$SendConsultationStateCopyWithImpl<$Res,
-        $Val extends SendConsultationState>
-    implements $SendConsultationStateCopyWith<$Res> {
-  _$SendConsultationStateCopyWithImpl(this._value, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+
+class _Initial implements SendConsultationState {
+  const _Initial();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial);
 }
 
-/// @nodoc
-abstract class _$$InitialImplCopyWith<$Res> {
-  factory _$$InitialImplCopyWith(
-          _$InitialImpl value, $Res Function(_$InitialImpl) then) =
-      __$$InitialImplCopyWithImpl<$Res>;
-}
 
-/// @nodoc
-class __$$InitialImplCopyWithImpl<$Res>
-    extends _$SendConsultationStateCopyWithImpl<$Res, _$InitialImpl>
-    implements _$$InitialImplCopyWith<$Res> {
-  __$$InitialImplCopyWithImpl(
-      _$InitialImpl _value, $Res Function(_$InitialImpl) _then)
-      : super(_value, _then);
-}
+@override
+int get hashCode => runtimeType.hashCode;
 
-/// @nodoc
-
-class _$InitialImpl implements _Initial {
-  const _$InitialImpl();
-
-  @override
-  String toString() {
+@override
+String toString() {
     return 'SendConsultationState.initial()';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$InitialImpl);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)
-        loaded,
-    required TResult Function(String message) error,
-  }) {
-    return initial();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) {
-    return initial?.call();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) {
-    if (initial != null) {
-      return initial();
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) {
-    return initial(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) {
-    return initial?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) {
-    if (initial != null) {
-      return initial(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _Initial implements SendConsultationState {
-  const factory _Initial() = _$InitialImpl;
+
 }
 
-/// @nodoc
-abstract class _$$LoadingImplCopyWith<$Res> {
-  factory _$$LoadingImplCopyWith(
-          _$LoadingImpl value, $Res Function(_$LoadingImpl) then) =
-      __$$LoadingImplCopyWithImpl<$Res>;
-}
 
-/// @nodoc
-class __$$LoadingImplCopyWithImpl<$Res>
-    extends _$SendConsultationStateCopyWithImpl<$Res, _$LoadingImpl>
-    implements _$$LoadingImplCopyWith<$Res> {
-  __$$LoadingImplCopyWithImpl(
-      _$LoadingImpl _value, $Res Function(_$LoadingImpl) _then)
-      : super(_value, _then);
-}
+
 
 /// @nodoc
 
-class _$LoadingImpl implements _Loading {
-  const _$LoadingImpl();
 
-  @override
-  String toString() {
+class _Loading implements SendConsultationState {
+  const _Loading();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loading);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
     return 'SendConsultationState.loading()';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$LoadingImpl);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)
-        loaded,
-    required TResult Function(String message) error,
-  }) {
-    return loading();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) {
-    return loading?.call();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) {
-    if (loading != null) {
-      return loading();
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) {
-    return loading(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) {
-    return loading?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) {
-    if (loading != null) {
-      return loading(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _Loading implements SendConsultationState {
-  const factory _Loading() = _$LoadingImpl;
+
 }
 
-/// @nodoc
-abstract class _$$LoadedImplCopyWith<$Res> {
-  factory _$$LoadedImplCopyWith(
-          _$LoadedImpl value, $Res Function(_$LoadedImpl) then) =
-      __$$LoadedImplCopyWithImpl<$Res>;
-  @useResult
-  $Res call(
-      {bool isSearching,
-      bool isSearched,
-      String message,
-      GetConsultationSearchModelResponse? response,
-      int counterChanges,
-      bool isSendingConsultation,
-      bool isSendedConsultation,
-      GetMembersForConsultationModelResponse? membersForConsultation,
-      bool isRemoveMemberFromConsultationLoading,
-      bool isRemoveMemberFromConsultationLoaded});
 
-  $GetConsultationSearchModelResponseCopyWith<$Res>? get response;
-  $GetMembersForConsultationModelResponseCopyWith<$Res>?
-      get membersForConsultation;
-}
 
-/// @nodoc
-class __$$LoadedImplCopyWithImpl<$Res>
-    extends _$SendConsultationStateCopyWithImpl<$Res, _$LoadedImpl>
-    implements _$$LoadedImplCopyWith<$Res> {
-  __$$LoadedImplCopyWithImpl(
-      _$LoadedImpl _value, $Res Function(_$LoadedImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isSearching = null,
-    Object? isSearched = null,
-    Object? message = null,
-    Object? response = freezed,
-    Object? counterChanges = null,
-    Object? isSendingConsultation = null,
-    Object? isSendedConsultation = null,
-    Object? membersForConsultation = freezed,
-    Object? isRemoveMemberFromConsultationLoading = null,
-    Object? isRemoveMemberFromConsultationLoaded = null,
-  }) {
-    return _then(_$LoadedImpl(
-      null == isSearching
-          ? _value.isSearching
-          : isSearching // ignore: cast_nullable_to_non_nullable
-              as bool,
-      null == isSearched
-          ? _value.isSearched
-          : isSearched // ignore: cast_nullable_to_non_nullable
-              as bool,
-      null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      freezed == response
-          ? _value.response
-          : response // ignore: cast_nullable_to_non_nullable
-              as GetConsultationSearchModelResponse?,
-      null == counterChanges
-          ? _value.counterChanges
-          : counterChanges // ignore: cast_nullable_to_non_nullable
-              as int,
-      null == isSendingConsultation
-          ? _value.isSendingConsultation
-          : isSendingConsultation // ignore: cast_nullable_to_non_nullable
-              as bool,
-      null == isSendedConsultation
-          ? _value.isSendedConsultation
-          : isSendedConsultation // ignore: cast_nullable_to_non_nullable
-              as bool,
-      freezed == membersForConsultation
-          ? _value.membersForConsultation
-          : membersForConsultation // ignore: cast_nullable_to_non_nullable
-              as GetMembersForConsultationModelResponse?,
-      null == isRemoveMemberFromConsultationLoading
-          ? _value.isRemoveMemberFromConsultationLoading
-          : isRemoveMemberFromConsultationLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      null == isRemoveMemberFromConsultationLoaded
-          ? _value.isRemoveMemberFromConsultationLoaded
-          : isRemoveMemberFromConsultationLoaded // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ));
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  $GetConsultationSearchModelResponseCopyWith<$Res>? get response {
-    if (_value.response == null) {
-      return null;
-    }
-
-    return $GetConsultationSearchModelResponseCopyWith<$Res>(_value.response!,
-        (value) {
-      return _then(_value.copyWith(response: value));
-    });
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  $GetMembersForConsultationModelResponseCopyWith<$Res>?
-      get membersForConsultation {
-    if (_value.membersForConsultation == null) {
-      return null;
-    }
-
-    return $GetMembersForConsultationModelResponseCopyWith<$Res>(
-        _value.membersForConsultation!, (value) {
-      return _then(_value.copyWith(membersForConsultation: value));
-    });
-  }
-}
 
 /// @nodoc
 
-class _$LoadedImpl implements _Loaded {
-  const _$LoadedImpl(
-      this.isSearching,
-      this.isSearched,
-      this.message,
-      this.response,
-      this.counterChanges,
-      this.isSendingConsultation,
-      this.isSendedConsultation,
-      this.membersForConsultation,
-      this.isRemoveMemberFromConsultationLoading,
-      this.isRemoveMemberFromConsultationLoaded);
 
-  @override
-  final bool isSearching;
-  @override
-  final bool isSearched;
-  @override
-  final String message;
-  @override
-  final GetConsultationSearchModelResponse? response;
-  @override
-  final int counterChanges;
-  @override
-  final bool isSendingConsultation;
-  @override
-  final bool isSendedConsultation;
-  @override
-  final GetMembersForConsultationModelResponse? membersForConsultation;
-  @override
-  final bool isRemoveMemberFromConsultationLoading;
-  @override
-  final bool isRemoveMemberFromConsultationLoaded;
+class _Loaded implements SendConsultationState {
+  const _Loaded(this.isSearching, this.isSearched, this.message, this.response, this.counterChanges, this.isSendingConsultation, this.isSendedConsultation, this.membersForConsultation, this.isRemoveMemberFromConsultationLoading, this.isRemoveMemberFromConsultationLoaded);
+  
 
-  @override
-  String toString() {
+ final  bool isSearching;
+ final  bool isSearched;
+ final  String message;
+ final  GetConsultationSearchModelResponse? response;
+ final  int counterChanges;
+ final  bool isSendingConsultation;
+ final  bool isSendedConsultation;
+ final  GetMembersForConsultationModelResponse? membersForConsultation;
+ final  bool isRemoveMemberFromConsultationLoading;
+ final  bool isRemoveMemberFromConsultationLoaded;
+
+/// Create a copy of SendConsultationState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&(identical(other.isSearched, isSearched) || other.isSearched == isSearched)&&(identical(other.message, message) || other.message == message)&&(identical(other.response, response) || other.response == response)&&(identical(other.counterChanges, counterChanges) || other.counterChanges == counterChanges)&&(identical(other.isSendingConsultation, isSendingConsultation) || other.isSendingConsultation == isSendingConsultation)&&(identical(other.isSendedConsultation, isSendedConsultation) || other.isSendedConsultation == isSendedConsultation)&&(identical(other.membersForConsultation, membersForConsultation) || other.membersForConsultation == membersForConsultation)&&(identical(other.isRemoveMemberFromConsultationLoading, isRemoveMemberFromConsultationLoading) || other.isRemoveMemberFromConsultationLoading == isRemoveMemberFromConsultationLoading)&&(identical(other.isRemoveMemberFromConsultationLoaded, isRemoveMemberFromConsultationLoaded) || other.isRemoveMemberFromConsultationLoaded == isRemoveMemberFromConsultationLoaded));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,isSearching,isSearched,message,response,counterChanges,isSendingConsultation,isSendedConsultation,membersForConsultation,isRemoveMemberFromConsultationLoading,isRemoveMemberFromConsultationLoaded);
+}
+
+@override
+String toString() {
     return 'SendConsultationState.loaded(isSearching: $isSearching, isSearched: $isSearched, message: $message, response: $response, counterChanges: $counterChanges, isSendingConsultation: $isSendingConsultation, isSendedConsultation: $isSendedConsultation, membersForConsultation: $membersForConsultation, isRemoveMemberFromConsultationLoading: $isRemoveMemberFromConsultationLoading, isRemoveMemberFromConsultationLoaded: $isRemoveMemberFromConsultationLoaded)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$LoadedImpl &&
-            (identical(other.isSearching, isSearching) ||
-                other.isSearching == isSearching) &&
-            (identical(other.isSearched, isSearched) ||
-                other.isSearched == isSearched) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.response, response) ||
-                other.response == response) &&
-            (identical(other.counterChanges, counterChanges) ||
-                other.counterChanges == counterChanges) &&
-            (identical(other.isSendingConsultation, isSendingConsultation) ||
-                other.isSendingConsultation == isSendingConsultation) &&
-            (identical(other.isSendedConsultation, isSendedConsultation) ||
-                other.isSendedConsultation == isSendedConsultation) &&
-            (identical(other.membersForConsultation, membersForConsultation) ||
-                other.membersForConsultation == membersForConsultation) &&
-            (identical(other.isRemoveMemberFromConsultationLoading,
-                    isRemoveMemberFromConsultationLoading) ||
-                other.isRemoveMemberFromConsultationLoading ==
-                    isRemoveMemberFromConsultationLoading) &&
-            (identical(other.isRemoveMemberFromConsultationLoaded,
-                    isRemoveMemberFromConsultationLoaded) ||
-                other.isRemoveMemberFromConsultationLoaded ==
-                    isRemoveMemberFromConsultationLoaded));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      isSearching,
-      isSearched,
-      message,
-      response,
-      counterChanges,
-      isSendingConsultation,
-      isSendedConsultation,
-      membersForConsultation,
-      isRemoveMemberFromConsultationLoading,
-      isRemoveMemberFromConsultationLoaded);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$LoadedImplCopyWith<_$LoadedImpl> get copyWith =>
-      __$$LoadedImplCopyWithImpl<_$LoadedImpl>(this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)
-        loaded,
-    required TResult Function(String message) error,
-  }) {
-    return loaded(
-        isSearching,
-        isSearched,
-        message,
-        response,
-        counterChanges,
-        isSendingConsultation,
-        isSendedConsultation,
-        membersForConsultation,
-        isRemoveMemberFromConsultationLoading,
-        isRemoveMemberFromConsultationLoaded);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) {
-    return loaded?.call(
-        isSearching,
-        isSearched,
-        message,
-        response,
-        counterChanges,
-        isSendingConsultation,
-        isSendedConsultation,
-        membersForConsultation,
-        isRemoveMemberFromConsultationLoading,
-        isRemoveMemberFromConsultationLoaded);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) {
-    if (loaded != null) {
-      return loaded(
-          isSearching,
-          isSearched,
-          message,
-          response,
-          counterChanges,
-          isSendingConsultation,
-          isSendedConsultation,
-          membersForConsultation,
-          isRemoveMemberFromConsultationLoading,
-          isRemoveMemberFromConsultationLoaded);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) {
-    return loaded(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) {
-    return loaded?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) {
-    if (loaded != null) {
-      return loaded(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _Loaded implements SendConsultationState {
-  const factory _Loaded(
-      final bool isSearching,
-      final bool isSearched,
-      final String message,
-      final GetConsultationSearchModelResponse? response,
-      final int counterChanges,
-      final bool isSendingConsultation,
-      final bool isSendedConsultation,
-      final GetMembersForConsultationModelResponse? membersForConsultation,
-      final bool isRemoveMemberFromConsultationLoading,
-      final bool isRemoveMemberFromConsultationLoaded) = _$LoadedImpl;
 
-  bool get isSearching;
-  bool get isSearched;
-  String get message;
-  GetConsultationSearchModelResponse? get response;
-  int get counterChanges;
-  bool get isSendingConsultation;
-  bool get isSendedConsultation;
-  GetMembersForConsultationModelResponse? get membersForConsultation;
-  bool get isRemoveMemberFromConsultationLoading;
-  bool get isRemoveMemberFromConsultationLoaded;
-  @JsonKey(ignore: true)
-  _$$LoadedImplCopyWith<_$LoadedImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class _$$ErrorImplCopyWith<$Res> {
-  factory _$$ErrorImplCopyWith(
-          _$ErrorImpl value, $Res Function(_$ErrorImpl) then) =
-      __$$ErrorImplCopyWithImpl<$Res>;
-  @useResult
-  $Res call({String message});
+abstract mixin class _$LoadedCopyWith<$Res> implements $SendConsultationStateCopyWith<$Res> {
+  factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
+@useResult
+$Res call({
+ bool isSearching, bool isSearched, String message, GetConsultationSearchModelResponse? response, int counterChanges, bool isSendingConsultation, bool isSendedConsultation, GetMembersForConsultationModelResponse? membersForConsultation, bool isRemoveMemberFromConsultationLoading, bool isRemoveMemberFromConsultationLoaded
+});
+
+
+$GetConsultationSearchModelResponseCopyWith<$Res>? get response;$GetMembersForConsultationModelResponseCopyWith<$Res>? get membersForConsultation;
+
+}
+/// @nodoc
+class __$LoadedCopyWithImpl<$Res>
+    implements _$LoadedCopyWith<$Res> {
+  __$LoadedCopyWithImpl(this._self, this._then);
+
+  final _Loaded _self;
+  final $Res Function(_Loaded) _then;
+
+/// Create a copy of SendConsultationState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? isSearching = null,Object? isSearched = null,Object? message = null,Object? response = freezed,Object? counterChanges = null,Object? isSendingConsultation = null,Object? isSendedConsultation = null,Object? membersForConsultation = freezed,Object? isRemoveMemberFromConsultationLoading = null,Object? isRemoveMemberFromConsultationLoaded = null,}) {
+  return _then(_Loaded(
+null == isSearching ? _self.isSearching : isSearching // ignore: cast_nullable_to_non_nullable
+as bool,null == isSearched ? _self.isSearched : isSearched // ignore: cast_nullable_to_non_nullable
+as bool,null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,freezed == response ? _self.response : response // ignore: cast_nullable_to_non_nullable
+as GetConsultationSearchModelResponse?,null == counterChanges ? _self.counterChanges : counterChanges // ignore: cast_nullable_to_non_nullable
+as int,null == isSendingConsultation ? _self.isSendingConsultation : isSendingConsultation // ignore: cast_nullable_to_non_nullable
+as bool,null == isSendedConsultation ? _self.isSendedConsultation : isSendedConsultation // ignore: cast_nullable_to_non_nullable
+as bool,freezed == membersForConsultation ? _self.membersForConsultation : membersForConsultation // ignore: cast_nullable_to_non_nullable
+as GetMembersForConsultationModelResponse?,null == isRemoveMemberFromConsultationLoading ? _self.isRemoveMemberFromConsultationLoading : isRemoveMemberFromConsultationLoading // ignore: cast_nullable_to_non_nullable
+as bool,null == isRemoveMemberFromConsultationLoaded ? _self.isRemoveMemberFromConsultationLoaded : isRemoveMemberFromConsultationLoaded // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
 }
 
-/// @nodoc
-class __$$ErrorImplCopyWithImpl<$Res>
-    extends _$SendConsultationStateCopyWithImpl<$Res, _$ErrorImpl>
-    implements _$$ErrorImplCopyWith<$Res> {
-  __$$ErrorImplCopyWithImpl(
-      _$ErrorImpl _value, $Res Function(_$ErrorImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = null,
-  }) {
-    return _then(_$ErrorImpl(
-      null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-    ));
+/// Create a copy of SendConsultationState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GetConsultationSearchModelResponseCopyWith<$Res>? get response {
+    if (_self.response == null) {
+    return null;
   }
+
+  return $GetConsultationSearchModelResponseCopyWith<$Res>(_self.response!, (value) {
+    return _then(_self.copyWith(response: value));
+  });
+}/// Create a copy of SendConsultationState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GetMembersForConsultationModelResponseCopyWith<$Res>? get membersForConsultation {
+    if (_self.membersForConsultation == null) {
+    return null;
+  }
+
+  return $GetMembersForConsultationModelResponseCopyWith<$Res>(_self.membersForConsultation!, (value) {
+    return _then(_self.copyWith(membersForConsultation: value));
+  });
+}
 }
 
 /// @nodoc
 
-class _$ErrorImpl implements _Error {
-  const _$ErrorImpl(this.message);
 
-  @override
-  final String message;
+class _Error implements SendConsultationState {
+  const _Error(this.message);
+  
 
-  @override
-  String toString() {
+ final  String message;
+
+/// Create a copy of SendConsultationState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
     return 'SendConsultationState.error(message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ErrorImpl &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ErrorImplCopyWith<_$ErrorImpl> get copyWith =>
-      __$$ErrorImplCopyWithImpl<_$ErrorImpl>(this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)
-        loaded,
-    required TResult Function(String message) error,
-  }) {
-    return error(message);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) {
-    return error?.call(message);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            bool isSearching,
-            bool isSearched,
-            String message,
-            GetConsultationSearchModelResponse? response,
-            int counterChanges,
-            bool isSendingConsultation,
-            bool isSendedConsultation,
-            GetMembersForConsultationModelResponse? membersForConsultation,
-            bool isRemoveMemberFromConsultationLoading,
-            bool isRemoveMemberFromConsultationLoaded)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) {
-    if (error != null) {
-      return error(message);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) {
-    return error(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) {
-    return error?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) {
-    if (error != null) {
-      return error(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _Error implements SendConsultationState {
-  const factory _Error(final String message) = _$ErrorImpl;
 
-  String get message;
-  @JsonKey(ignore: true)
-  _$$ErrorImplCopyWith<_$ErrorImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$ErrorCopyWith<$Res> implements $SendConsultationStateCopyWith<$Res> {
+  factory _$ErrorCopyWith(_Error value, $Res Function(_Error) _then) = __$ErrorCopyWithImpl;
+@useResult
+$Res call({
+ String message
+});
+
+
+
+
+}
+/// @nodoc
+class __$ErrorCopyWithImpl<$Res>
+    implements _$ErrorCopyWith<$Res> {
+  __$ErrorCopyWithImpl(this._self, this._then);
+
+  final _Error _self;
+  final $Res Function(_Error) _then;
+
+/// Create a copy of SendConsultationState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+  return _then(_Error(
+null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+// dart format on

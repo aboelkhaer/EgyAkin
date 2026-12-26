@@ -5,7 +5,7 @@ part 'get_doctor_invitation_for_groups_model_response.freezed.dart';
 part 'get_doctor_invitation_for_groups_model_response.g.dart';
 
 @freezed
-class GetDoctorInvitationForGroupsModelResponse
+abstract class GetDoctorInvitationForGroupsModelResponse
     with _$GetDoctorInvitationForGroupsModelResponse {
   const factory GetDoctorInvitationForGroupsModelResponse({
     GetAllGroupsInCommunityDataModelResponse? data,

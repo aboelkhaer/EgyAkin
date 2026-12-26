@@ -6,7 +6,7 @@ part 'send_invitation_model_response.freezed.dart';
 part 'send_invitation_model_response.g.dart';
 
 @freezed
-class SendInvitationModelResponse with _$SendInvitationModelResponse {
+abstract class SendInvitationModelResponse with _$SendInvitationModelResponse {
   const factory SendInvitationModelResponse({
     String? message,
   }) = _SendInvitationModelResponse;

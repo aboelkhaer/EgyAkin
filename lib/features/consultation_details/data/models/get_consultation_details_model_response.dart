@@ -6,7 +6,7 @@ part 'get_consultation_details_model_response.freezed.dart';
 part 'get_consultation_details_model_response.g.dart';
 
 @freezed
-class GetConsultationDetailsModelResponse
+abstract class GetConsultationDetailsModelResponse
     with _$GetConsultationDetailsModelResponse {
   const factory GetConsultationDetailsModelResponse({
     String? id,
@@ -51,7 +51,7 @@ class GetConsultationDetailsModelResponse
 }
 
 @freezed
-class DoctorsConsultationDetailsModelResponse
+abstract class DoctorsConsultationDetailsModelResponse
     with _$DoctorsConsultationDetailsModelResponse {
   const factory DoctorsConsultationDetailsModelResponse({
     String? id,

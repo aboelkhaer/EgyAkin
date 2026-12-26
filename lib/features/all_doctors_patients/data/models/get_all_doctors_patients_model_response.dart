@@ -7,7 +7,7 @@ part 'get_all_doctors_patients_model_response.freezed.dart';
 part 'get_all_doctors_patients_model_response.g.dart';
 
 @freezed
-class GetAllDoctorsPatientsModelResponse
+abstract class GetAllDoctorsPatientsModelResponse
     with _$GetAllDoctorsPatientsModelResponse {
   const factory GetAllDoctorsPatientsModelResponse({
     bool? value,
@@ -25,7 +25,7 @@ class GetAllDoctorsPatientsModelResponse
 }
 
 @freezed
-class GetAllDoctorsPatientDataModelResponse
+abstract class GetAllDoctorsPatientDataModelResponse
     with _$GetAllDoctorsPatientDataModelResponse {
   const factory GetAllDoctorsPatientDataModelResponse({
     @JsonKey(name: 'current_page') int? currentPage,

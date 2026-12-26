@@ -4,7 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'inbox_member_search_state.freezed.dart';
 
 @freezed
-class InboxMemberSearchState with _$InboxMemberSearchState {
+abstract class InboxMemberSearchState with _$InboxMemberSearchState {
   const factory InboxMemberSearchState.initial() = _Initial;
   const factory InboxMemberSearchState.hint() = _Hint;
   const factory InboxMemberSearchState.loading() = _Loading;

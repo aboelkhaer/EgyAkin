@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'verify_user_email_model_response.dart';
@@ -9,157 +9,277 @@ part of 'verify_user_email_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-VerifyUserEmailModelResponse _$VerifyUserEmailModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _VerifyUserEmailModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$VerifyUserEmailModelResponse {
-  String? get message => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $VerifyUserEmailModelResponseCopyWith<VerifyUserEmailModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ String? get message;
+/// Create a copy of VerifyUserEmailModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$VerifyUserEmailModelResponseCopyWith<VerifyUserEmailModelResponse> get copyWith => _$VerifyUserEmailModelResponseCopyWithImpl<VerifyUserEmailModelResponse>(this as VerifyUserEmailModelResponse, _$identity);
+
+  /// Serializes this VerifyUserEmailModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as VerifyUserEmailModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VerifyUserEmailModelResponse&&(identical(other.message, _this.message) || other.message == _this.message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as VerifyUserEmailModelResponse;
+  return Object.hash(runtimeType,_this.message);
+}
+
+@override
+String toString() {
+  final _this = this as VerifyUserEmailModelResponse;
+  return 'VerifyUserEmailModelResponse(message: ${_this.message})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $VerifyUserEmailModelResponseCopyWith<$Res> {
-  factory $VerifyUserEmailModelResponseCopyWith(
-          VerifyUserEmailModelResponse value,
-          $Res Function(VerifyUserEmailModelResponse) then) =
-      _$VerifyUserEmailModelResponseCopyWithImpl<$Res,
-          VerifyUserEmailModelResponse>;
-  @useResult
-  $Res call({String? message});
-}
+abstract mixin class $VerifyUserEmailModelResponseCopyWith<$Res>  {
+  factory $VerifyUserEmailModelResponseCopyWith(VerifyUserEmailModelResponse value, $Res Function(VerifyUserEmailModelResponse) _then) = _$VerifyUserEmailModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ String? message
+});
 
+
+
+
+}
 /// @nodoc
-class _$VerifyUserEmailModelResponseCopyWithImpl<$Res,
-        $Val extends VerifyUserEmailModelResponse>
+class _$VerifyUserEmailModelResponseCopyWithImpl<$Res>
     implements $VerifyUserEmailModelResponseCopyWith<$Res> {
-  _$VerifyUserEmailModelResponseCopyWithImpl(this._value, this._then);
+  _$VerifyUserEmailModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final VerifyUserEmailModelResponse _self;
+  final $Res Function(VerifyUserEmailModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-  }) {
-    return _then(_value.copyWith(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
+/// Create a copy of VerifyUserEmailModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? message = freezed,}) {
+  return _then(VerifyUserEmailModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$VerifyUserEmailModelResponseImplCopyWith<$Res>
-    implements $VerifyUserEmailModelResponseCopyWith<$Res> {
-  factory _$$VerifyUserEmailModelResponseImplCopyWith(
-          _$VerifyUserEmailModelResponseImpl value,
-          $Res Function(_$VerifyUserEmailModelResponseImpl) then) =
-      __$$VerifyUserEmailModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String? message});
 }
 
-/// @nodoc
-class __$$VerifyUserEmailModelResponseImplCopyWithImpl<$Res>
-    extends _$VerifyUserEmailModelResponseCopyWithImpl<$Res,
-        _$VerifyUserEmailModelResponseImpl>
-    implements _$$VerifyUserEmailModelResponseImplCopyWith<$Res> {
-  __$$VerifyUserEmailModelResponseImplCopyWithImpl(
-      _$VerifyUserEmailModelResponseImpl _value,
-      $Res Function(_$VerifyUserEmailModelResponseImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-  }) {
-    return _then(_$VerifyUserEmailModelResponseImpl(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [VerifyUserEmailModelResponse].
+extension VerifyUserEmailModelResponsePatterns on VerifyUserEmailModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _VerifyUserEmailModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _VerifyUserEmailModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _VerifyUserEmailModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _VerifyUserEmailModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _VerifyUserEmailModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _VerifyUserEmailModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _VerifyUserEmailModelResponse() when $default != null:
+return $default(_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? message)  $default,) {final _that = this;
+switch (_that) {
+case _VerifyUserEmailModelResponse():
+return $default(_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? message)?  $default,) {final _that = this;
+switch (_that) {
+case _VerifyUserEmailModelResponse() when $default != null:
+return $default(_that.message);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$VerifyUserEmailModelResponseImpl
-    implements _VerifyUserEmailModelResponse {
-  const _$VerifyUserEmailModelResponseImpl({this.message});
 
-  factory _$VerifyUserEmailModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$VerifyUserEmailModelResponseImplFromJson(json);
+class _VerifyUserEmailModelResponse implements VerifyUserEmailModelResponse {
+  const _VerifyUserEmailModelResponse({this.message});
+  factory _VerifyUserEmailModelResponse.fromJson(Map<String, dynamic> json) => _$VerifyUserEmailModelResponseFromJson(json);
 
-  @override
-  final String? message;
+@override final  String? message;
 
-  @override
-  String toString() {
+/// Create a copy of VerifyUserEmailModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$VerifyUserEmailModelResponseCopyWith<_VerifyUserEmailModelResponse> get copyWith => __$VerifyUserEmailModelResponseCopyWithImpl<_VerifyUserEmailModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$VerifyUserEmailModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VerifyUserEmailModelResponse&&(identical(other.message, message) || other.message == message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
     return 'VerifyUserEmailModelResponse(message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$VerifyUserEmailModelResponseImpl &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$VerifyUserEmailModelResponseImplCopyWith<
-          _$VerifyUserEmailModelResponseImpl>
-      get copyWith => __$$VerifyUserEmailModelResponseImplCopyWithImpl<
-          _$VerifyUserEmailModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$VerifyUserEmailModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _VerifyUserEmailModelResponse
-    implements VerifyUserEmailModelResponse {
-  const factory _VerifyUserEmailModelResponse({final String? message}) =
-      _$VerifyUserEmailModelResponseImpl;
 
-  factory _VerifyUserEmailModelResponse.fromJson(Map<String, dynamic> json) =
-      _$VerifyUserEmailModelResponseImpl.fromJson;
-
-  @override
-  String? get message;
-  @override
-  @JsonKey(ignore: true)
-  _$$VerifyUserEmailModelResponseImplCopyWith<
-          _$VerifyUserEmailModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$VerifyUserEmailModelResponseCopyWith<$Res> implements $VerifyUserEmailModelResponseCopyWith<$Res> {
+  factory _$VerifyUserEmailModelResponseCopyWith(_VerifyUserEmailModelResponse value, $Res Function(_VerifyUserEmailModelResponse) _then) = __$VerifyUserEmailModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String? message
+});
+
+
+
+
+}
+/// @nodoc
+class __$VerifyUserEmailModelResponseCopyWithImpl<$Res>
+    implements _$VerifyUserEmailModelResponseCopyWith<$Res> {
+  __$VerifyUserEmailModelResponseCopyWithImpl(this._self, this._then);
+
+  final _VerifyUserEmailModelResponse _self;
+  final $Res Function(_VerifyUserEmailModelResponse) _then;
+
+/// Create a copy of VerifyUserEmailModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+  return _then(_VerifyUserEmailModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on

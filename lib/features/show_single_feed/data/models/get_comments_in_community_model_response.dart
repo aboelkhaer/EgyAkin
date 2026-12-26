@@ -8,7 +8,7 @@ part 'get_comments_in_community_model_response.freezed.dart';
 part 'get_comments_in_community_model_response.g.dart';
 
 @freezed
-class GetCommentsInCommunityModelResponse
+abstract class GetCommentsInCommunityModelResponse
     with _$GetCommentsInCommunityModelResponse {
   const factory GetCommentsInCommunityModelResponse({
     bool? value,
@@ -22,7 +22,7 @@ class GetCommentsInCommunityModelResponse
 }
 
 @freezed
-class PostCommentsData with _$PostCommentsData {
+abstract class PostCommentsData with _$PostCommentsData {
   const factory PostCommentsData({
     @JsonKey(name: 'current_page') int? currentPage,
     List<CommentModelInCommunity>? data,
@@ -44,7 +44,7 @@ class PostCommentsData with _$PostCommentsData {
 }
 
 @freezed
-class CommentModelInCommunity with _$CommentModelInCommunity {
+abstract class CommentModelInCommunity with _$CommentModelInCommunity {
   const factory CommentModelInCommunity({
     int? id,
     @JsonKey(name: 'feed_post_id') int? feedPostId,

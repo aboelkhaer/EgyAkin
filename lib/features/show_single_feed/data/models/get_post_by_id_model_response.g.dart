@@ -6,18 +6,15 @@ part of 'get_post_by_id_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$GetPostByIdModelResponseImpl _$$GetPostByIdModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$GetPostByIdModelResponseImpl(
-      value: json['value'] as bool?,
-      data: json['data'] == null
-          ? null
-          : PostCommunityModel.fromJson(json['data'] as Map<String, dynamic>),
-    );
+_GetPostByIdModelResponse _$GetPostByIdModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _GetPostByIdModelResponse(
+  value: json['value'] as bool?,
+  data: json['data'] == null
+      ? null
+      : PostCommunityModel.fromJson(json['data'] as Map<String, dynamic>),
+);
 
-Map<String, dynamic> _$$GetPostByIdModelResponseImplToJson(
-        _$GetPostByIdModelResponseImpl instance) =>
-    <String, dynamic>{
-      'value': instance.value,
-      'data': instance.data,
-    };
+Map<String, dynamic> _$GetPostByIdModelResponseToJson(
+  _GetPostByIdModelResponse instance,
+) => <String, dynamic>{'value': instance.value, 'data': instance.data};

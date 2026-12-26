@@ -5,7 +5,7 @@ import 'package:egy_akin/features/chat_room/presentation/models/chat_message_ite
 part 'chat_room_state.freezed.dart';
 
 @freezed
-class ChatRoomState with _$ChatRoomState {
+abstract class ChatRoomState with _$ChatRoomState {
   const factory ChatRoomState.initial() = _Initial;
   const factory ChatRoomState.loading() = _Loading;
   const factory ChatRoomState.loaded({

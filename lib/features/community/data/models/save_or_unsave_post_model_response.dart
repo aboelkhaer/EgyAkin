@@ -5,7 +5,7 @@ part 'save_or_unsave_post_model_response.freezed.dart';
 part 'save_or_unsave_post_model_response.g.dart';
 
 @freezed
-class SaveOrUnsavePostModelResponse with _$SaveOrUnsavePostModelResponse {
+abstract class SaveOrUnsavePostModelResponse with _$SaveOrUnsavePostModelResponse {
   const factory SaveOrUnsavePostModelResponse({
     String? message,
   }) = _SaveOrUnsavePostModelResponse;

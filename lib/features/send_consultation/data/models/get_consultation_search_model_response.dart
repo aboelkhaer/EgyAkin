@@ -6,7 +6,7 @@ part 'get_consultation_search_model_response.freezed.dart';
 part 'get_consultation_search_model_response.g.dart';
 
 @freezed
-class GetConsultationSearchModelResponse
+abstract class GetConsultationSearchModelResponse
     with _$GetConsultationSearchModelResponse {
   const factory GetConsultationSearchModelResponse({
     bool? value,
@@ -18,7 +18,7 @@ class GetConsultationSearchModelResponse
 }
 
 @freezed
-class DoctorModelInConsultationModelResponse
+abstract class DoctorModelInConsultationModelResponse
     with _$DoctorModelInConsultationModelResponse {
   const factory DoctorModelInConsultationModelResponse({
     @JsonKey(fromJson: _parseId) int? id,

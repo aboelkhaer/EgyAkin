@@ -10,7 +10,7 @@ part 'ai_form_upload_analysis_model_response.freezed.dart';
 part 'ai_form_upload_analysis_model_response.g.dart';
 
 @freezed
-class AiFormUploadAnalysisModelResponse with _$AiFormUploadAnalysisModelResponse {
+abstract class AiFormUploadAnalysisModelResponse with _$AiFormUploadAnalysisModelResponse {
   const factory AiFormUploadAnalysisModelResponse({
     @JsonKey(name: 'extracted_text') String? extractedText,
     List<QuestionModel>? data,

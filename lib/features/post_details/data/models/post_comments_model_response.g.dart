@@ -6,24 +6,21 @@ part of 'post_comments_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$PostCommentsModelResponseImpl _$$PostCommentsModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$PostCommentsModelResponseImpl(
-      value: json['value'] as bool?,
-      data: (json['data'] as List<dynamic>?)
-          ?.map((e) => CommentModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
+_PostCommentsModelResponse _$PostCommentsModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _PostCommentsModelResponse(
+  value: json['value'] as bool?,
+  data: (json['data'] as List<dynamic>?)
+      ?.map((e) => CommentModel.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
 
-Map<String, dynamic> _$$PostCommentsModelResponseImplToJson(
-        _$PostCommentsModelResponseImpl instance) =>
-    <String, dynamic>{
-      'value': instance.value,
-      'data': instance.data,
-    };
+Map<String, dynamic> _$PostCommentsModelResponseToJson(
+  _PostCommentsModelResponse instance,
+) => <String, dynamic>{'value': instance.value, 'data': instance.data};
 
-_$CommentModelImpl _$$CommentModelImplFromJson(Map<String, dynamic> json) =>
-    _$CommentModelImpl(
+_CommentModel _$CommentModelFromJson(Map<String, dynamic> json) =>
+    _CommentModel(
       id: (json['id'] as num?)?.toInt(),
       content: json['content'] as String?,
       updatedAt: json['updated_at'] as String?,
@@ -32,7 +29,7 @@ _$CommentModelImpl _$$CommentModelImplFromJson(Map<String, dynamic> json) =>
           : DoctorModel.fromJson(json['doctor'] as Map<String, dynamic>),
     );
 
-Map<String, dynamic> _$$CommentModelImplToJson(_$CommentModelImpl instance) =>
+Map<String, dynamic> _$CommentModelToJson(_CommentModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'content': instance.content,

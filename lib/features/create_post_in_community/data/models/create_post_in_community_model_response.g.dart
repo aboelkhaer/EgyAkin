@@ -6,15 +6,10 @@ part of 'create_post_in_community_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$CreatePostInCommunityModelResponseImpl
-    _$$CreatePostInCommunityModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$CreatePostInCommunityModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_CreatePostInCommunityModelResponse
+_$CreatePostInCommunityModelResponseFromJson(Map<String, dynamic> json) =>
+    _CreatePostInCommunityModelResponse(message: json['message'] as String?);
 
-Map<String, dynamic> _$$CreatePostInCommunityModelResponseImplToJson(
-        _$CreatePostInCommunityModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$CreatePostInCommunityModelResponseToJson(
+  _CreatePostInCommunityModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

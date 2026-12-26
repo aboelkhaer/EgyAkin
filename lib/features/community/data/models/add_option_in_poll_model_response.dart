@@ -5,7 +5,7 @@ part 'add_option_in_poll_model_response.freezed.dart';
 part 'add_option_in_poll_model_response.g.dart';
 
 @freezed
-class AddOptionInPollModelResponse with _$AddOptionInPollModelResponse {
+abstract class AddOptionInPollModelResponse with _$AddOptionInPollModelResponse {
   const factory AddOptionInPollModelResponse({
     AddOptionInPollDataModelResponse? data,
     String? message,
@@ -15,7 +15,7 @@ class AddOptionInPollModelResponse with _$AddOptionInPollModelResponse {
 }
 
 @freezed
-class AddOptionInPollDataModelResponse with _$AddOptionInPollDataModelResponse {
+abstract class AddOptionInPollDataModelResponse with _$AddOptionInPollDataModelResponse {
   const factory AddOptionInPollDataModelResponse({
     int? id,
     @JsonKey(name: 'poll_id') int? pollId,

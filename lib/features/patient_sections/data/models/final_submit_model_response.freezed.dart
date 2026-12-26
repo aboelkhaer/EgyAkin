@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'final_submit_model_response.dart';
@@ -9,167 +9,280 @@ part of 'final_submit_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-FinalSubmitModelResponse _$FinalSubmitModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _FinalSubmitModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$FinalSubmitModelResponse {
-  bool? get value => throw _privateConstructorUsedError;
-  String? get message => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $FinalSubmitModelResponseCopyWith<FinalSubmitModelResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+ bool? get value; String? get message;
+/// Create a copy of FinalSubmitModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FinalSubmitModelResponseCopyWith<FinalSubmitModelResponse> get copyWith => _$FinalSubmitModelResponseCopyWithImpl<FinalSubmitModelResponse>(this as FinalSubmitModelResponse, _$identity);
+
+  /// Serializes this FinalSubmitModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as FinalSubmitModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FinalSubmitModelResponse&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.message, _this.message) || other.message == _this.message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as FinalSubmitModelResponse;
+  return Object.hash(runtimeType,_this.value,_this.message);
+}
+
+@override
+String toString() {
+  final _this = this as FinalSubmitModelResponse;
+  return 'FinalSubmitModelResponse(value: ${_this.value}, message: ${_this.message})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $FinalSubmitModelResponseCopyWith<$Res> {
-  factory $FinalSubmitModelResponseCopyWith(FinalSubmitModelResponse value,
-          $Res Function(FinalSubmitModelResponse) then) =
-      _$FinalSubmitModelResponseCopyWithImpl<$Res, FinalSubmitModelResponse>;
-  @useResult
-  $Res call({bool? value, String? message});
-}
+abstract mixin class $FinalSubmitModelResponseCopyWith<$Res>  {
+  factory $FinalSubmitModelResponseCopyWith(FinalSubmitModelResponse value, $Res Function(FinalSubmitModelResponse) _then) = _$FinalSubmitModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ bool? value, String? message
+});
 
+
+
+
+}
 /// @nodoc
-class _$FinalSubmitModelResponseCopyWithImpl<$Res,
-        $Val extends FinalSubmitModelResponse>
+class _$FinalSubmitModelResponseCopyWithImpl<$Res>
     implements $FinalSubmitModelResponseCopyWith<$Res> {
-  _$FinalSubmitModelResponseCopyWithImpl(this._value, this._then);
+  _$FinalSubmitModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final FinalSubmitModelResponse _self;
+  final $Res Function(FinalSubmitModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? value = freezed,
-    Object? message = freezed,
-  }) {
-    return _then(_value.copyWith(
-      value: freezed == value
-          ? _value.value
-          : value // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
+/// Create a copy of FinalSubmitModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? value = freezed,Object? message = freezed,}) {
+  return _then(FinalSubmitModelResponse(
+value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as bool?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$FinalSubmitModelResponseImplCopyWith<$Res>
-    implements $FinalSubmitModelResponseCopyWith<$Res> {
-  factory _$$FinalSubmitModelResponseImplCopyWith(
-          _$FinalSubmitModelResponseImpl value,
-          $Res Function(_$FinalSubmitModelResponseImpl) then) =
-      __$$FinalSubmitModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({bool? value, String? message});
 }
 
-/// @nodoc
-class __$$FinalSubmitModelResponseImplCopyWithImpl<$Res>
-    extends _$FinalSubmitModelResponseCopyWithImpl<$Res,
-        _$FinalSubmitModelResponseImpl>
-    implements _$$FinalSubmitModelResponseImplCopyWith<$Res> {
-  __$$FinalSubmitModelResponseImplCopyWithImpl(
-      _$FinalSubmitModelResponseImpl _value,
-      $Res Function(_$FinalSubmitModelResponseImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? value = freezed,
-    Object? message = freezed,
-  }) {
-    return _then(_$FinalSubmitModelResponseImpl(
-      value: freezed == value
-          ? _value.value
-          : value // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [FinalSubmitModelResponse].
+extension FinalSubmitModelResponsePatterns on FinalSubmitModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _FinalSubmitModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _FinalSubmitModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _FinalSubmitModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _FinalSubmitModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _FinalSubmitModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _FinalSubmitModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool? value,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _FinalSubmitModelResponse() when $default != null:
+return $default(_that.value,_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool? value,  String? message)  $default,) {final _that = this;
+switch (_that) {
+case _FinalSubmitModelResponse():
+return $default(_that.value,_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool? value,  String? message)?  $default,) {final _that = this;
+switch (_that) {
+case _FinalSubmitModelResponse() when $default != null:
+return $default(_that.value,_that.message);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$FinalSubmitModelResponseImpl implements _FinalSubmitModelResponse {
-  const _$FinalSubmitModelResponseImpl({this.value, this.message});
 
-  factory _$FinalSubmitModelResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$FinalSubmitModelResponseImplFromJson(json);
+class _FinalSubmitModelResponse implements FinalSubmitModelResponse {
+  const _FinalSubmitModelResponse({this.value, this.message});
+  factory _FinalSubmitModelResponse.fromJson(Map<String, dynamic> json) => _$FinalSubmitModelResponseFromJson(json);
 
-  @override
-  final bool? value;
-  @override
-  final String? message;
+@override final  bool? value;
+@override final  String? message;
 
-  @override
-  String toString() {
+/// Create a copy of FinalSubmitModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$FinalSubmitModelResponseCopyWith<_FinalSubmitModelResponse> get copyWith => __$FinalSubmitModelResponseCopyWithImpl<_FinalSubmitModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$FinalSubmitModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FinalSubmitModelResponse&&(identical(other.value, value) || other.value == value)&&(identical(other.message, message) || other.message == message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,value,message);
+}
+
+@override
+String toString() {
     return 'FinalSubmitModelResponse(value: $value, message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$FinalSubmitModelResponseImpl &&
-            (identical(other.value, value) || other.value == value) &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, value, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$FinalSubmitModelResponseImplCopyWith<_$FinalSubmitModelResponseImpl>
-      get copyWith => __$$FinalSubmitModelResponseImplCopyWithImpl<
-          _$FinalSubmitModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$FinalSubmitModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _FinalSubmitModelResponse implements FinalSubmitModelResponse {
-  const factory _FinalSubmitModelResponse(
-      {final bool? value,
-      final String? message}) = _$FinalSubmitModelResponseImpl;
 
-  factory _FinalSubmitModelResponse.fromJson(Map<String, dynamic> json) =
-      _$FinalSubmitModelResponseImpl.fromJson;
-
-  @override
-  bool? get value;
-  @override
-  String? get message;
-  @override
-  @JsonKey(ignore: true)
-  _$$FinalSubmitModelResponseImplCopyWith<_$FinalSubmitModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$FinalSubmitModelResponseCopyWith<$Res> implements $FinalSubmitModelResponseCopyWith<$Res> {
+  factory _$FinalSubmitModelResponseCopyWith(_FinalSubmitModelResponse value, $Res Function(_FinalSubmitModelResponse) _then) = __$FinalSubmitModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ bool? value, String? message
+});
+
+
+
+
+}
+/// @nodoc
+class __$FinalSubmitModelResponseCopyWithImpl<$Res>
+    implements _$FinalSubmitModelResponseCopyWith<$Res> {
+  __$FinalSubmitModelResponseCopyWithImpl(this._self, this._then);
+
+  final _FinalSubmitModelResponse _self;
+  final $Res Function(_FinalSubmitModelResponse) _then;
+
+/// Create a copy of FinalSubmitModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? value = freezed,Object? message = freezed,}) {
+  return _then(_FinalSubmitModelResponse(
+value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as bool?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on

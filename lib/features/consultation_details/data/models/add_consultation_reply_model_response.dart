@@ -4,7 +4,7 @@ part 'add_consultation_reply_model_response.freezed.dart';
 part 'add_consultation_reply_model_response.g.dart';
 
 @freezed
-class AddConsultationReplyModelResponse
+abstract class AddConsultationReplyModelResponse
     with _$AddConsultationReplyModelResponse {
   const factory AddConsultationReplyModelResponse({
     String? message,

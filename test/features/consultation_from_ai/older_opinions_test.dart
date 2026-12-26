@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/consultation_from_ai/presentation/cubit/consultation_from_ai_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _History extends Fake implements GetAiConsultationHistoryUsecase {

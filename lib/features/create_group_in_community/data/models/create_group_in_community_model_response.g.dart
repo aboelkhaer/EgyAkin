@@ -6,19 +6,15 @@ part of 'create_group_in_community_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$CreateGroupInCommunityModelResponseImpl
-    _$$CreateGroupInCommunityModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$CreateGroupInCommunityModelResponseImpl(
-          message: json['message'] as String?,
-          data: json['data'] == null
-              ? null
-              : GroupModel.fromJson(json['data'] as Map<String, dynamic>),
-        );
+_CreateGroupInCommunityModelResponse
+_$CreateGroupInCommunityModelResponseFromJson(Map<String, dynamic> json) =>
+    _CreateGroupInCommunityModelResponse(
+      message: json['message'] as String?,
+      data: json['data'] == null
+          ? null
+          : GroupModel.fromJson(json['data'] as Map<String, dynamic>),
+    );
 
-Map<String, dynamic> _$$CreateGroupInCommunityModelResponseImplToJson(
-        _$CreateGroupInCommunityModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-      'data': instance.data,
-    };
+Map<String, dynamic> _$CreateGroupInCommunityModelResponseToJson(
+  _CreateGroupInCommunityModelResponse instance,
+) => <String, dynamic>{'message': instance.message, 'data': instance.data};

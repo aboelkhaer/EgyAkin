@@ -6,7 +6,7 @@ part 'get_response_of_search_model.freezed.dart';
 part 'get_response_of_search_model.g.dart';
 
 @freezed
-class GetResponseOfSearchModel with _$GetResponseOfSearchModel {
+abstract class GetResponseOfSearchModel with _$GetResponseOfSearchModel {
   const factory GetResponseOfSearchModel({
     GetPostsCommunityDataModelResponse? data,
   }) = _GetResponseOfSearchModel;

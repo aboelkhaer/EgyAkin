@@ -3,7 +3,7 @@ part 'send_email_for_verification_model_response.freezed.dart';
 part 'send_email_for_verification_model_response.g.dart';
 
 @freezed
-class SendEmailForVerificationModelResponse
+abstract class SendEmailForVerificationModelResponse
     with _$SendEmailForVerificationModelResponse {
   const factory SendEmailForVerificationModelResponse({
     bool? success,

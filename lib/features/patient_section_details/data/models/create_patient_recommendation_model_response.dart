@@ -5,7 +5,7 @@ part 'create_patient_recommendation_model_response.freezed.dart';
 part 'create_patient_recommendation_model_response.g.dart';
 
 @freezed
-class CreatePatientRecommendationModelResponse with _$CreatePatientRecommendationModelResponse {
+abstract class CreatePatientRecommendationModelResponse with _$CreatePatientRecommendationModelResponse {
   const factory CreatePatientRecommendationModelResponse({
    String? message,
    List<GetRecommendationsDataModelResponse>? data,

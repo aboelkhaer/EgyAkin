@@ -5,6 +5,7 @@ import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.d
 import 'package:egy_akin/features/inbox/data/models/get_inbox_model_response.dart';
 import 'package:egy_akin/features/inbox/domain/usecases/get_inbox_usecase.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
+import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';

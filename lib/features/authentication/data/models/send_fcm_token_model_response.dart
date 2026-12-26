@@ -5,7 +5,7 @@ part 'send_fcm_token_model_response.freezed.dart';
 part 'send_fcm_token_model_response.g.dart';
 
 @freezed
-class SendFCMTokenModelResponse with _$SendFCMTokenModelResponse {
+abstract class SendFCMTokenModelResponse with _$SendFCMTokenModelResponse {
   const factory SendFCMTokenModelResponse({
     String? message,
   }) = _SendFCMTokenModelResponse;

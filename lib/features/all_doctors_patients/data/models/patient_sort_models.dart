@@ -5,7 +5,7 @@ part 'patient_sort_models.freezed.dart';
 part 'patient_sort_models.g.dart';
 
 @freezed
-class SortOptionModelResponse with _$SortOptionModelResponse {
+abstract class SortOptionModelResponse with _$SortOptionModelResponse {
   const factory SortOptionModelResponse({
     String? key,
     String? label,
@@ -17,7 +17,7 @@ class SortOptionModelResponse with _$SortOptionModelResponse {
 }
 
 @freezed
-class AppliedSortModelResponse with _$AppliedSortModelResponse {
+abstract class AppliedSortModelResponse with _$AppliedSortModelResponse {
   const factory AppliedSortModelResponse({
     String? key,
     String? direction,

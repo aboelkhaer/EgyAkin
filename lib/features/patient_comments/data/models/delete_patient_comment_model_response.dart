@@ -3,7 +3,7 @@ part 'delete_patient_comment_model_response.freezed.dart';
 part 'delete_patient_comment_model_response.g.dart';
 
 @freezed
-class DeletePatientCommentsModelResponse
+abstract class DeletePatientCommentsModelResponse
     with _$DeletePatientCommentsModelResponse {
   const factory DeletePatientCommentsModelResponse({
     String? message,

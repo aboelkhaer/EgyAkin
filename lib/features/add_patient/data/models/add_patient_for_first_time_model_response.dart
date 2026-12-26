@@ -5,7 +5,7 @@ part 'add_patient_for_first_time_model_response.freezed.dart';
 part 'add_patient_for_first_time_model_response.g.dart';
 
 @freezed
-class AddPatientForFirstTimeModelResponse
+abstract class AddPatientForFirstTimeModelResponse
     with _$AddPatientForFirstTimeModelResponse {
   const factory AddPatientForFirstTimeModelResponse({
     int? id,

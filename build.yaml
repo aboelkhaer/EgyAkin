@@ -1,7 +1,7 @@
-# retrofit_generator 8.2.1 does not support single @Part() MultipartFile
-# (only File and List<MultipartFile>). Web uploads need MultipartFile, so
-# lib/app/api_services/api_services.g.dart is maintained by hand for those
-# endpoints. Re-enable both after upgrading retrofit_generator to 10+.
+# retrofit_generator stays off: lib/app/api_services/api_services.g.dart is
+# maintained by hand, including the MultipartFile upload endpoints. The
+# generator is only kept so `dart run build_runner` can resolve a parser that
+# understands this project's Dart syntax.
 targets:
   $default:
     builders:

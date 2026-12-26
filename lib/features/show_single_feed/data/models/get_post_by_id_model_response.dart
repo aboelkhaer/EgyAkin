@@ -7,7 +7,7 @@ part 'get_post_by_id_model_response.freezed.dart';
 part 'get_post_by_id_model_response.g.dart';
 
 @freezed
-class GetPostByIdModelResponse with _$GetPostByIdModelResponse {
+abstract class GetPostByIdModelResponse with _$GetPostByIdModelResponse {
   const factory GetPostByIdModelResponse({
     bool? value,
     PostCommunityModel? data,

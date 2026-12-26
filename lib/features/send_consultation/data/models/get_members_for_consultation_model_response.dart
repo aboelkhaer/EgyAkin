@@ -7,7 +7,7 @@ part 'get_members_for_consultation_model_response.freezed.dart';
 part 'get_members_for_consultation_model_response.g.dart';
 
 @freezed
-class GetMembersForConsultationModelResponse
+abstract class GetMembersForConsultationModelResponse
     with _$GetMembersForConsultationModelResponse {
   const factory GetMembersForConsultationModelResponse({
     bool? value,

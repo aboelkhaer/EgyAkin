@@ -5,7 +5,7 @@ part 'get_app_settings_model_response.freezed.dart';
 part 'get_app_settings_model_response.g.dart';
 
 @freezed
-class GetAppSettingsModelResponse with _$GetAppSettingsModelResponse {
+abstract class GetAppSettingsModelResponse with _$GetAppSettingsModelResponse {
   const factory GetAppSettingsModelResponse({
     @JsonKey(name: 'app_freeze') bool? appFreeze,
     @JsonKey(name: 'force_update') bool? forceUpdate,

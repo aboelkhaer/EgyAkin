@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'delete_group_in_community_model_response.dart';
@@ -9,159 +9,277 @@ part of 'delete_group_in_community_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-DeleteGroupInCommunityModelResponse
-    _$DeleteGroupInCommunityModelResponseFromJson(Map<String, dynamic> json) {
-  return _DeleteGroupInCommunityModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$DeleteGroupInCommunityModelResponse {
-  String? get message => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $DeleteGroupInCommunityModelResponseCopyWith<
-          DeleteGroupInCommunityModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ String? get message;
+/// Create a copy of DeleteGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DeleteGroupInCommunityModelResponseCopyWith<DeleteGroupInCommunityModelResponse> get copyWith => _$DeleteGroupInCommunityModelResponseCopyWithImpl<DeleteGroupInCommunityModelResponse>(this as DeleteGroupInCommunityModelResponse, _$identity);
+
+  /// Serializes this DeleteGroupInCommunityModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DeleteGroupInCommunityModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteGroupInCommunityModelResponse&&(identical(other.message, _this.message) || other.message == _this.message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DeleteGroupInCommunityModelResponse;
+  return Object.hash(runtimeType,_this.message);
+}
+
+@override
+String toString() {
+  final _this = this as DeleteGroupInCommunityModelResponse;
+  return 'DeleteGroupInCommunityModelResponse(message: ${_this.message})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $DeleteGroupInCommunityModelResponseCopyWith<$Res> {
-  factory $DeleteGroupInCommunityModelResponseCopyWith(
-          DeleteGroupInCommunityModelResponse value,
-          $Res Function(DeleteGroupInCommunityModelResponse) then) =
-      _$DeleteGroupInCommunityModelResponseCopyWithImpl<$Res,
-          DeleteGroupInCommunityModelResponse>;
-  @useResult
-  $Res call({String? message});
-}
+abstract mixin class $DeleteGroupInCommunityModelResponseCopyWith<$Res>  {
+  factory $DeleteGroupInCommunityModelResponseCopyWith(DeleteGroupInCommunityModelResponse value, $Res Function(DeleteGroupInCommunityModelResponse) _then) = _$DeleteGroupInCommunityModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ String? message
+});
 
+
+
+
+}
 /// @nodoc
-class _$DeleteGroupInCommunityModelResponseCopyWithImpl<$Res,
-        $Val extends DeleteGroupInCommunityModelResponse>
+class _$DeleteGroupInCommunityModelResponseCopyWithImpl<$Res>
     implements $DeleteGroupInCommunityModelResponseCopyWith<$Res> {
-  _$DeleteGroupInCommunityModelResponseCopyWithImpl(this._value, this._then);
+  _$DeleteGroupInCommunityModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final DeleteGroupInCommunityModelResponse _self;
+  final $Res Function(DeleteGroupInCommunityModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-  }) {
-    return _then(_value.copyWith(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
+/// Create a copy of DeleteGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? message = freezed,}) {
+  return _then(DeleteGroupInCommunityModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$DeleteGroupInCommunityModelResponseImplCopyWith<$Res>
-    implements $DeleteGroupInCommunityModelResponseCopyWith<$Res> {
-  factory _$$DeleteGroupInCommunityModelResponseImplCopyWith(
-          _$DeleteGroupInCommunityModelResponseImpl value,
-          $Res Function(_$DeleteGroupInCommunityModelResponseImpl) then) =
-      __$$DeleteGroupInCommunityModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String? message});
 }
 
-/// @nodoc
-class __$$DeleteGroupInCommunityModelResponseImplCopyWithImpl<$Res>
-    extends _$DeleteGroupInCommunityModelResponseCopyWithImpl<$Res,
-        _$DeleteGroupInCommunityModelResponseImpl>
-    implements _$$DeleteGroupInCommunityModelResponseImplCopyWith<$Res> {
-  __$$DeleteGroupInCommunityModelResponseImplCopyWithImpl(
-      _$DeleteGroupInCommunityModelResponseImpl _value,
-      $Res Function(_$DeleteGroupInCommunityModelResponseImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-  }) {
-    return _then(_$DeleteGroupInCommunityModelResponseImpl(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [DeleteGroupInCommunityModelResponse].
+extension DeleteGroupInCommunityModelResponsePatterns on DeleteGroupInCommunityModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DeleteGroupInCommunityModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DeleteGroupInCommunityModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DeleteGroupInCommunityModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _DeleteGroupInCommunityModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DeleteGroupInCommunityModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DeleteGroupInCommunityModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DeleteGroupInCommunityModelResponse() when $default != null:
+return $default(_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? message)  $default,) {final _that = this;
+switch (_that) {
+case _DeleteGroupInCommunityModelResponse():
+return $default(_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? message)?  $default,) {final _that = this;
+switch (_that) {
+case _DeleteGroupInCommunityModelResponse() when $default != null:
+return $default(_that.message);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$DeleteGroupInCommunityModelResponseImpl
-    implements _DeleteGroupInCommunityModelResponse {
-  const _$DeleteGroupInCommunityModelResponseImpl({this.message});
 
-  factory _$DeleteGroupInCommunityModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$DeleteGroupInCommunityModelResponseImplFromJson(json);
+class _DeleteGroupInCommunityModelResponse implements DeleteGroupInCommunityModelResponse {
+  const _DeleteGroupInCommunityModelResponse({this.message});
+  factory _DeleteGroupInCommunityModelResponse.fromJson(Map<String, dynamic> json) => _$DeleteGroupInCommunityModelResponseFromJson(json);
 
-  @override
-  final String? message;
+@override final  String? message;
 
-  @override
-  String toString() {
+/// Create a copy of DeleteGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DeleteGroupInCommunityModelResponseCopyWith<_DeleteGroupInCommunityModelResponse> get copyWith => __$DeleteGroupInCommunityModelResponseCopyWithImpl<_DeleteGroupInCommunityModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DeleteGroupInCommunityModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeleteGroupInCommunityModelResponse&&(identical(other.message, message) || other.message == message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
     return 'DeleteGroupInCommunityModelResponse(message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$DeleteGroupInCommunityModelResponseImpl &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$DeleteGroupInCommunityModelResponseImplCopyWith<
-          _$DeleteGroupInCommunityModelResponseImpl>
-      get copyWith => __$$DeleteGroupInCommunityModelResponseImplCopyWithImpl<
-          _$DeleteGroupInCommunityModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$DeleteGroupInCommunityModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _DeleteGroupInCommunityModelResponse
-    implements DeleteGroupInCommunityModelResponse {
-  const factory _DeleteGroupInCommunityModelResponse({final String? message}) =
-      _$DeleteGroupInCommunityModelResponseImpl;
 
-  factory _DeleteGroupInCommunityModelResponse.fromJson(
-          Map<String, dynamic> json) =
-      _$DeleteGroupInCommunityModelResponseImpl.fromJson;
-
-  @override
-  String? get message;
-  @override
-  @JsonKey(ignore: true)
-  _$$DeleteGroupInCommunityModelResponseImplCopyWith<
-          _$DeleteGroupInCommunityModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$DeleteGroupInCommunityModelResponseCopyWith<$Res> implements $DeleteGroupInCommunityModelResponseCopyWith<$Res> {
+  factory _$DeleteGroupInCommunityModelResponseCopyWith(_DeleteGroupInCommunityModelResponse value, $Res Function(_DeleteGroupInCommunityModelResponse) _then) = __$DeleteGroupInCommunityModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String? message
+});
+
+
+
+
+}
+/// @nodoc
+class __$DeleteGroupInCommunityModelResponseCopyWithImpl<$Res>
+    implements _$DeleteGroupInCommunityModelResponseCopyWith<$Res> {
+  __$DeleteGroupInCommunityModelResponseCopyWithImpl(this._self, this._then);
+
+  final _DeleteGroupInCommunityModelResponse _self;
+  final $Res Function(_DeleteGroupInCommunityModelResponse) _then;
+
+/// Create a copy of DeleteGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+  return _then(_DeleteGroupInCommunityModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on

@@ -4,7 +4,7 @@ part 'lock_or_unlock_consultation_model_response.freezed.dart';
 part 'lock_or_unlock_consultation_model_response.g.dart';
 
 @freezed
-class LockOrUnlockConsultationModelResponse
+abstract class LockOrUnlockConsultationModelResponse
     with _$LockOrUnlockConsultationModelResponse {
   const factory LockOrUnlockConsultationModelResponse({
     String? message,
@@ -16,7 +16,7 @@ class LockOrUnlockConsultationModelResponse
 }
 
 @freezed
-class LockOrUnlockConsultationModelResponseData
+abstract class LockOrUnlockConsultationModelResponseData
     with _$LockOrUnlockConsultationModelResponseData {
   const factory LockOrUnlockConsultationModelResponseData({
       @JsonKey(name: 'consultation_id') int? consultationId,

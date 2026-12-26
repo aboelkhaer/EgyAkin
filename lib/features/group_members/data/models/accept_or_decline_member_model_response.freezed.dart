@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'accept_or_decline_member_model_response.dart';
@@ -9,159 +9,277 @@ part of 'accept_or_decline_member_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-AcceptOrDeclineMemberModelResponse _$AcceptOrDeclineMemberModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _AcceptOrDeclineMemberModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$AcceptOrDeclineMemberModelResponse {
-  String? get message => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $AcceptOrDeclineMemberModelResponseCopyWith<
-          AcceptOrDeclineMemberModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ String? get message;
+/// Create a copy of AcceptOrDeclineMemberModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AcceptOrDeclineMemberModelResponseCopyWith<AcceptOrDeclineMemberModelResponse> get copyWith => _$AcceptOrDeclineMemberModelResponseCopyWithImpl<AcceptOrDeclineMemberModelResponse>(this as AcceptOrDeclineMemberModelResponse, _$identity);
+
+  /// Serializes this AcceptOrDeclineMemberModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AcceptOrDeclineMemberModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AcceptOrDeclineMemberModelResponse&&(identical(other.message, _this.message) || other.message == _this.message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AcceptOrDeclineMemberModelResponse;
+  return Object.hash(runtimeType,_this.message);
+}
+
+@override
+String toString() {
+  final _this = this as AcceptOrDeclineMemberModelResponse;
+  return 'AcceptOrDeclineMemberModelResponse(message: ${_this.message})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $AcceptOrDeclineMemberModelResponseCopyWith<$Res> {
-  factory $AcceptOrDeclineMemberModelResponseCopyWith(
-          AcceptOrDeclineMemberModelResponse value,
-          $Res Function(AcceptOrDeclineMemberModelResponse) then) =
-      _$AcceptOrDeclineMemberModelResponseCopyWithImpl<$Res,
-          AcceptOrDeclineMemberModelResponse>;
-  @useResult
-  $Res call({String? message});
-}
+abstract mixin class $AcceptOrDeclineMemberModelResponseCopyWith<$Res>  {
+  factory $AcceptOrDeclineMemberModelResponseCopyWith(AcceptOrDeclineMemberModelResponse value, $Res Function(AcceptOrDeclineMemberModelResponse) _then) = _$AcceptOrDeclineMemberModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ String? message
+});
 
+
+
+
+}
 /// @nodoc
-class _$AcceptOrDeclineMemberModelResponseCopyWithImpl<$Res,
-        $Val extends AcceptOrDeclineMemberModelResponse>
+class _$AcceptOrDeclineMemberModelResponseCopyWithImpl<$Res>
     implements $AcceptOrDeclineMemberModelResponseCopyWith<$Res> {
-  _$AcceptOrDeclineMemberModelResponseCopyWithImpl(this._value, this._then);
+  _$AcceptOrDeclineMemberModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final AcceptOrDeclineMemberModelResponse _self;
+  final $Res Function(AcceptOrDeclineMemberModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-  }) {
-    return _then(_value.copyWith(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
+/// Create a copy of AcceptOrDeclineMemberModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? message = freezed,}) {
+  return _then(AcceptOrDeclineMemberModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$AcceptOrDeclineMemberModelResponseImplCopyWith<$Res>
-    implements $AcceptOrDeclineMemberModelResponseCopyWith<$Res> {
-  factory _$$AcceptOrDeclineMemberModelResponseImplCopyWith(
-          _$AcceptOrDeclineMemberModelResponseImpl value,
-          $Res Function(_$AcceptOrDeclineMemberModelResponseImpl) then) =
-      __$$AcceptOrDeclineMemberModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String? message});
 }
 
-/// @nodoc
-class __$$AcceptOrDeclineMemberModelResponseImplCopyWithImpl<$Res>
-    extends _$AcceptOrDeclineMemberModelResponseCopyWithImpl<$Res,
-        _$AcceptOrDeclineMemberModelResponseImpl>
-    implements _$$AcceptOrDeclineMemberModelResponseImplCopyWith<$Res> {
-  __$$AcceptOrDeclineMemberModelResponseImplCopyWithImpl(
-      _$AcceptOrDeclineMemberModelResponseImpl _value,
-      $Res Function(_$AcceptOrDeclineMemberModelResponseImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-  }) {
-    return _then(_$AcceptOrDeclineMemberModelResponseImpl(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [AcceptOrDeclineMemberModelResponse].
+extension AcceptOrDeclineMemberModelResponsePatterns on AcceptOrDeclineMemberModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AcceptOrDeclineMemberModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AcceptOrDeclineMemberModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AcceptOrDeclineMemberModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _AcceptOrDeclineMemberModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AcceptOrDeclineMemberModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AcceptOrDeclineMemberModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AcceptOrDeclineMemberModelResponse() when $default != null:
+return $default(_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? message)  $default,) {final _that = this;
+switch (_that) {
+case _AcceptOrDeclineMemberModelResponse():
+return $default(_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? message)?  $default,) {final _that = this;
+switch (_that) {
+case _AcceptOrDeclineMemberModelResponse() when $default != null:
+return $default(_that.message);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$AcceptOrDeclineMemberModelResponseImpl
-    implements _AcceptOrDeclineMemberModelResponse {
-  const _$AcceptOrDeclineMemberModelResponseImpl({this.message});
 
-  factory _$AcceptOrDeclineMemberModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$AcceptOrDeclineMemberModelResponseImplFromJson(json);
+class _AcceptOrDeclineMemberModelResponse implements AcceptOrDeclineMemberModelResponse {
+  const _AcceptOrDeclineMemberModelResponse({this.message});
+  factory _AcceptOrDeclineMemberModelResponse.fromJson(Map<String, dynamic> json) => _$AcceptOrDeclineMemberModelResponseFromJson(json);
 
-  @override
-  final String? message;
+@override final  String? message;
 
-  @override
-  String toString() {
+/// Create a copy of AcceptOrDeclineMemberModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AcceptOrDeclineMemberModelResponseCopyWith<_AcceptOrDeclineMemberModelResponse> get copyWith => __$AcceptOrDeclineMemberModelResponseCopyWithImpl<_AcceptOrDeclineMemberModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AcceptOrDeclineMemberModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AcceptOrDeclineMemberModelResponse&&(identical(other.message, message) || other.message == message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
     return 'AcceptOrDeclineMemberModelResponse(message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$AcceptOrDeclineMemberModelResponseImpl &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$AcceptOrDeclineMemberModelResponseImplCopyWith<
-          _$AcceptOrDeclineMemberModelResponseImpl>
-      get copyWith => __$$AcceptOrDeclineMemberModelResponseImplCopyWithImpl<
-          _$AcceptOrDeclineMemberModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$AcceptOrDeclineMemberModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _AcceptOrDeclineMemberModelResponse
-    implements AcceptOrDeclineMemberModelResponse {
-  const factory _AcceptOrDeclineMemberModelResponse({final String? message}) =
-      _$AcceptOrDeclineMemberModelResponseImpl;
 
-  factory _AcceptOrDeclineMemberModelResponse.fromJson(
-          Map<String, dynamic> json) =
-      _$AcceptOrDeclineMemberModelResponseImpl.fromJson;
-
-  @override
-  String? get message;
-  @override
-  @JsonKey(ignore: true)
-  _$$AcceptOrDeclineMemberModelResponseImplCopyWith<
-          _$AcceptOrDeclineMemberModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$AcceptOrDeclineMemberModelResponseCopyWith<$Res> implements $AcceptOrDeclineMemberModelResponseCopyWith<$Res> {
+  factory _$AcceptOrDeclineMemberModelResponseCopyWith(_AcceptOrDeclineMemberModelResponse value, $Res Function(_AcceptOrDeclineMemberModelResponse) _then) = __$AcceptOrDeclineMemberModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String? message
+});
+
+
+
+
+}
+/// @nodoc
+class __$AcceptOrDeclineMemberModelResponseCopyWithImpl<$Res>
+    implements _$AcceptOrDeclineMemberModelResponseCopyWith<$Res> {
+  __$AcceptOrDeclineMemberModelResponseCopyWithImpl(this._self, this._then);
+
+  final _AcceptOrDeclineMemberModelResponse _self;
+  final $Res Function(_AcceptOrDeclineMemberModelResponse) _then;
+
+/// Create a copy of AcceptOrDeclineMemberModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+  return _then(_AcceptOrDeclineMemberModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on

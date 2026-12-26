@@ -6,15 +6,12 @@ part of 'update_patient_recommendation_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$UpdatePatientRecommendationModelResponseImpl
-    _$$UpdatePatientRecommendationModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$UpdatePatientRecommendationModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_UpdatePatientRecommendationModelResponse
+_$UpdatePatientRecommendationModelResponseFromJson(Map<String, dynamic> json) =>
+    _UpdatePatientRecommendationModelResponse(
+      message: json['message'] as String?,
+    );
 
-Map<String, dynamic> _$$UpdatePatientRecommendationModelResponseImplToJson(
-        _$UpdatePatientRecommendationModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$UpdatePatientRecommendationModelResponseToJson(
+  _UpdatePatientRecommendationModelResponse instance,
+) => <String, dynamic>{'message': instance.message};
