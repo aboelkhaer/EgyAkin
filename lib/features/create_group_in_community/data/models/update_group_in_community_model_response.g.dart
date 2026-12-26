@@ -6,15 +6,10 @@ part of 'update_group_in_community_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$UpdateGroupInCommunityModelResponseImpl
-    _$$UpdateGroupInCommunityModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$UpdateGroupInCommunityModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_UpdateGroupInCommunityModelResponse
+_$UpdateGroupInCommunityModelResponseFromJson(Map<String, dynamic> json) =>
+    _UpdateGroupInCommunityModelResponse(message: json['message'] as String?);
 
-Map<String, dynamic> _$$UpdateGroupInCommunityModelResponseImplToJson(
-        _$UpdateGroupInCommunityModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$UpdateGroupInCommunityModelResponseToJson(
+  _UpdateGroupInCommunityModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

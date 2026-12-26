@@ -6,7 +6,7 @@ part 'apply_patient_filters_model_response.freezed.dart';
 part 'apply_patient_filters_model_response.g.dart';
 
 @freezed
-class ApplyPatientFiltersModelResponse with _$ApplyPatientFiltersModelResponse {
+abstract class ApplyPatientFiltersModelResponse with _$ApplyPatientFiltersModelResponse {
   const factory ApplyPatientFiltersModelResponse({
     bool? value,
     @JsonKey(name: 'sort_options') List<SortOptionModelResponse>? sortOptions,
@@ -20,7 +20,7 @@ class ApplyPatientFiltersModelResponse with _$ApplyPatientFiltersModelResponse {
 }
 
 @freezed
-class PaginationFiltersModelResponse with _$PaginationFiltersModelResponse {
+abstract class PaginationFiltersModelResponse with _$PaginationFiltersModelResponse {
   const factory PaginationFiltersModelResponse({
     int? total,
     @JsonKey(name: 'last_page') int? lastPage,

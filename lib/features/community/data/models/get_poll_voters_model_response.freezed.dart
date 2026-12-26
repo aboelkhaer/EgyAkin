@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'get_poll_voters_model_response.dart';
@@ -9,181 +9,288 @@ part of 'get_poll_voters_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-GetPollVotersModelResponse _$GetPollVotersModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _GetPollVotersModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$GetPollVotersModelResponse {
-  List<DoctorModel>? get data => throw _privateConstructorUsedError;
-  String? get message => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $GetPollVotersModelResponseCopyWith<GetPollVotersModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ List<DoctorModel>? get data; String? get message;
+/// Create a copy of GetPollVotersModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GetPollVotersModelResponseCopyWith<GetPollVotersModelResponse> get copyWith => _$GetPollVotersModelResponseCopyWithImpl<GetPollVotersModelResponse>(this as GetPollVotersModelResponse, _$identity);
+
+  /// Serializes this GetPollVotersModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GetPollVotersModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GetPollVotersModelResponse&&const DeepCollectionEquality().equals(other.data, _this.data)&&(identical(other.message, _this.message) || other.message == _this.message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GetPollVotersModelResponse;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.data),_this.message);
+}
+
+@override
+String toString() {
+  final _this = this as GetPollVotersModelResponse;
+  return 'GetPollVotersModelResponse(data: ${_this.data}, message: ${_this.message})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $GetPollVotersModelResponseCopyWith<$Res> {
-  factory $GetPollVotersModelResponseCopyWith(GetPollVotersModelResponse value,
-          $Res Function(GetPollVotersModelResponse) then) =
-      _$GetPollVotersModelResponseCopyWithImpl<$Res,
-          GetPollVotersModelResponse>;
-  @useResult
-  $Res call({List<DoctorModel>? data, String? message});
-}
+abstract mixin class $GetPollVotersModelResponseCopyWith<$Res>  {
+  factory $GetPollVotersModelResponseCopyWith(GetPollVotersModelResponse value, $Res Function(GetPollVotersModelResponse) _then) = _$GetPollVotersModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ List<DoctorModel>? data, String? message
+});
 
+
+
+
+}
 /// @nodoc
-class _$GetPollVotersModelResponseCopyWithImpl<$Res,
-        $Val extends GetPollVotersModelResponse>
+class _$GetPollVotersModelResponseCopyWithImpl<$Res>
     implements $GetPollVotersModelResponseCopyWith<$Res> {
-  _$GetPollVotersModelResponseCopyWithImpl(this._value, this._then);
+  _$GetPollVotersModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final GetPollVotersModelResponse _self;
+  final $Res Function(GetPollVotersModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? message = freezed,
-  }) {
-    return _then(_value.copyWith(
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as List<DoctorModel>?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
+/// Create a copy of GetPollVotersModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? data = freezed,Object? message = freezed,}) {
+  return _then(GetPollVotersModelResponse(
+data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as List<DoctorModel>?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$GetPollVotersModelResponseImplCopyWith<$Res>
-    implements $GetPollVotersModelResponseCopyWith<$Res> {
-  factory _$$GetPollVotersModelResponseImplCopyWith(
-          _$GetPollVotersModelResponseImpl value,
-          $Res Function(_$GetPollVotersModelResponseImpl) then) =
-      __$$GetPollVotersModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({List<DoctorModel>? data, String? message});
 }
 
-/// @nodoc
-class __$$GetPollVotersModelResponseImplCopyWithImpl<$Res>
-    extends _$GetPollVotersModelResponseCopyWithImpl<$Res,
-        _$GetPollVotersModelResponseImpl>
-    implements _$$GetPollVotersModelResponseImplCopyWith<$Res> {
-  __$$GetPollVotersModelResponseImplCopyWithImpl(
-      _$GetPollVotersModelResponseImpl _value,
-      $Res Function(_$GetPollVotersModelResponseImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? message = freezed,
-  }) {
-    return _then(_$GetPollVotersModelResponseImpl(
-      data: freezed == data
-          ? _value._data
-          : data // ignore: cast_nullable_to_non_nullable
-              as List<DoctorModel>?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [GetPollVotersModelResponse].
+extension GetPollVotersModelResponsePatterns on GetPollVotersModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GetPollVotersModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GetPollVotersModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GetPollVotersModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _GetPollVotersModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GetPollVotersModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GetPollVotersModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DoctorModel>? data,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GetPollVotersModelResponse() when $default != null:
+return $default(_that.data,_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DoctorModel>? data,  String? message)  $default,) {final _that = this;
+switch (_that) {
+case _GetPollVotersModelResponse():
+return $default(_that.data,_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DoctorModel>? data,  String? message)?  $default,) {final _that = this;
+switch (_that) {
+case _GetPollVotersModelResponse() when $default != null:
+return $default(_that.data,_that.message);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$GetPollVotersModelResponseImpl implements _GetPollVotersModelResponse {
-  const _$GetPollVotersModelResponseImpl(
-      {final List<DoctorModel>? data, this.message})
-      : _data = data;
 
-  factory _$GetPollVotersModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$GetPollVotersModelResponseImplFromJson(json);
+class _GetPollVotersModelResponse implements GetPollVotersModelResponse {
+  const _GetPollVotersModelResponse({ List<DoctorModel>? data, this.message}): _data = data;
+  factory _GetPollVotersModelResponse.fromJson(Map<String, dynamic> json) => _$GetPollVotersModelResponseFromJson(json);
 
-  final List<DoctorModel>? _data;
-  @override
-  List<DoctorModel>? get data {
-    final value = _data;
-    if (value == null) return null;
-    if (_data is EqualUnmodifiableListView) return _data;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
-  }
+ final  List<DoctorModel>? _data;
+@override List<DoctorModel>? get data {
+  final value = _data;
+  if (value == null) return null;
+  if (_data is EqualUnmodifiableListView) return _data;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
 
-  @override
-  final String? message;
+@override final  String? message;
 
-  @override
-  String toString() {
+/// Create a copy of GetPollVotersModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GetPollVotersModelResponseCopyWith<_GetPollVotersModelResponse> get copyWith => __$GetPollVotersModelResponseCopyWithImpl<_GetPollVotersModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$GetPollVotersModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GetPollVotersModelResponse&&const DeepCollectionEquality().equals(other.data, _data)&&(identical(other.message, message) || other.message == message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_data),message);
+}
+
+@override
+String toString() {
     return 'GetPollVotersModelResponse(data: $data, message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$GetPollVotersModelResponseImpl &&
-            const DeepCollectionEquality().equals(other._data, _data) &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(
-      runtimeType, const DeepCollectionEquality().hash(_data), message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$GetPollVotersModelResponseImplCopyWith<_$GetPollVotersModelResponseImpl>
-      get copyWith => __$$GetPollVotersModelResponseImplCopyWithImpl<
-          _$GetPollVotersModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$GetPollVotersModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _GetPollVotersModelResponse
-    implements GetPollVotersModelResponse {
-  const factory _GetPollVotersModelResponse(
-      {final List<DoctorModel>? data,
-      final String? message}) = _$GetPollVotersModelResponseImpl;
 
-  factory _GetPollVotersModelResponse.fromJson(Map<String, dynamic> json) =
-      _$GetPollVotersModelResponseImpl.fromJson;
-
-  @override
-  List<DoctorModel>? get data;
-  @override
-  String? get message;
-  @override
-  @JsonKey(ignore: true)
-  _$$GetPollVotersModelResponseImplCopyWith<_$GetPollVotersModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$GetPollVotersModelResponseCopyWith<$Res> implements $GetPollVotersModelResponseCopyWith<$Res> {
+  factory _$GetPollVotersModelResponseCopyWith(_GetPollVotersModelResponse value, $Res Function(_GetPollVotersModelResponse) _then) = __$GetPollVotersModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ List<DoctorModel>? data, String? message
+});
+
+
+
+
+}
+/// @nodoc
+class __$GetPollVotersModelResponseCopyWithImpl<$Res>
+    implements _$GetPollVotersModelResponseCopyWith<$Res> {
+  __$GetPollVotersModelResponseCopyWithImpl(this._self, this._then);
+
+  final _GetPollVotersModelResponse _self;
+  final $Res Function(_GetPollVotersModelResponse) _then;
+
+/// Create a copy of GetPollVotersModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? data = freezed,Object? message = freezed,}) {
+  return _then(_GetPollVotersModelResponse(
+data: freezed == data ? _self._data : data // ignore: cast_nullable_to_non_nullable
+as List<DoctorModel>?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on

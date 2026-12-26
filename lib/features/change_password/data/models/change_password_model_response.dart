@@ -4,7 +4,7 @@ part 'change_password_model_response.freezed.dart';
 part 'change_password_model_response.g.dart';
 
 @freezed
-class ChangePasswordModelResponse with _$ChangePasswordModelResponse {
+abstract class ChangePasswordModelResponse with _$ChangePasswordModelResponse {
   const factory ChangePasswordModelResponse({
     String? message,
   }) = _ChangePasswordModelResponse;

@@ -6,14 +6,10 @@ part of 'add_patient_comment_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$AddPatientCommentsModelResponseImpl
-    _$$AddPatientCommentsModelResponseImplFromJson(Map<String, dynamic> json) =>
-        _$AddPatientCommentsModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_AddPatientCommentsModelResponse _$AddPatientCommentsModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _AddPatientCommentsModelResponse(message: json['message'] as String?);
 
-Map<String, dynamic> _$$AddPatientCommentsModelResponseImplToJson(
-        _$AddPatientCommentsModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$AddPatientCommentsModelResponseToJson(
+  _AddPatientCommentsModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

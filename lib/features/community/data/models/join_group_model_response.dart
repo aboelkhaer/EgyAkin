@@ -5,7 +5,7 @@ part 'join_group_model_response.freezed.dart';
 part 'join_group_model_response.g.dart';
 
 @freezed
-class JoinGroupModelResponse with _$JoinGroupModelResponse {
+abstract class JoinGroupModelResponse with _$JoinGroupModelResponse {
   const factory JoinGroupModelResponse({
     String? message,
   }) = _JoinGroupModelResponse;

@@ -6,16 +6,13 @@ part of 'final_submit_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$FinalSubmitModelResponseImpl _$$FinalSubmitModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$FinalSubmitModelResponseImpl(
-      value: json['value'] as bool?,
-      message: json['message'] as String?,
-    );
+_FinalSubmitModelResponse _$FinalSubmitModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _FinalSubmitModelResponse(
+  value: json['value'] as bool?,
+  message: json['message'] as String?,
+);
 
-Map<String, dynamic> _$$FinalSubmitModelResponseImplToJson(
-        _$FinalSubmitModelResponseImpl instance) =>
-    <String, dynamic>{
-      'value': instance.value,
-      'message': instance.message,
-    };
+Map<String, dynamic> _$FinalSubmitModelResponseToJson(
+  _FinalSubmitModelResponse instance,
+) => <String, dynamic>{'value': instance.value, 'message': instance.message};

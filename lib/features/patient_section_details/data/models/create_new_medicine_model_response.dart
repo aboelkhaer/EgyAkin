@@ -4,7 +4,7 @@ part 'create_new_medicine_model_response.freezed.dart';
 part 'create_new_medicine_model_response.g.dart';
 
 @freezed
-class CreateNewMedicineModelResponse with _$CreateNewMedicineModelResponse {
+abstract class CreateNewMedicineModelResponse with _$CreateNewMedicineModelResponse {
   const factory CreateNewMedicineModelResponse({
    String? message,
   }) = _CreateNewMedicineModelResponse;

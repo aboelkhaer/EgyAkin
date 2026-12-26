@@ -4,7 +4,7 @@ part 'get_achievements_model_response.freezed.dart';
 part 'get_achievements_model_response.g.dart';
 
 @freezed
-class GetAchievementsModelResponse with _$GetAchievementsModelResponse {
+abstract class GetAchievementsModelResponse with _$GetAchievementsModelResponse {
   const factory GetAchievementsModelResponse({
     int? id,
     String? name,
@@ -19,7 +19,7 @@ class GetAchievementsModelResponse with _$GetAchievementsModelResponse {
 }
 
 @freezed
-class PivotAchievementsModelResponse with _$PivotAchievementsModelResponse {
+abstract class PivotAchievementsModelResponse with _$PivotAchievementsModelResponse {
   const factory PivotAchievementsModelResponse({
     @JsonKey(name: 'user_id') String? userId,
     @JsonKey(name: 'achievement_id') String? achievementId,

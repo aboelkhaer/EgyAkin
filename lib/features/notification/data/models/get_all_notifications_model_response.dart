@@ -6,7 +6,7 @@ part 'get_all_notifications_model_response.freezed.dart';
 part 'get_all_notifications_model_response.g.dart';
 
 @freezed
-class GetAllNotificationsModelResponse with _$GetAllNotificationsModelResponse {
+abstract class GetAllNotificationsModelResponse with _$GetAllNotificationsModelResponse {
   const factory GetAllNotificationsModelResponse({
     bool? value,
     String? unreadCount,
@@ -19,7 +19,7 @@ class GetAllNotificationsModelResponse with _$GetAllNotificationsModelResponse {
 }
 
 @freezed
-class RecentNotificationForPagenationModel
+abstract class RecentNotificationForPagenationModel
     with _$RecentNotificationForPagenationModel {
   const factory RecentNotificationForPagenationModel({
     List<NotificationsModel>? data,
@@ -42,7 +42,7 @@ class RecentNotificationForPagenationModel
 }
 
 @freezed
-class NotificationsModel with _$NotificationsModel {
+abstract class NotificationsModel with _$NotificationsModel {
   const factory NotificationsModel({
     int? id,
     bool? read,
@@ -65,7 +65,7 @@ class NotificationsModel with _$NotificationsModel {
 }
 
 @freezed
-class TypeDoctorForNotificationModel with _$TypeDoctorForNotificationModel {
+abstract class TypeDoctorForNotificationModel with _$TypeDoctorForNotificationModel {
   const factory TypeDoctorForNotificationModel({
     int? id,
     @JsonKey(name: 'name') String? firstName,
@@ -79,7 +79,7 @@ class TypeDoctorForNotificationModel with _$TypeDoctorForNotificationModel {
 }
 
 @freezed
-class PatientNotificationModel with _$PatientNotificationModel {
+abstract class PatientNotificationModel with _$PatientNotificationModel {
   const factory PatientNotificationModel({
     String? id,
     String? name,
@@ -93,7 +93,7 @@ class PatientNotificationModel with _$PatientNotificationModel {
 }
 
 @freezed
-class SectionsNotificationDataModel with _$SectionsNotificationDataModel {
+abstract class SectionsNotificationDataModel with _$SectionsNotificationDataModel {
   const factory SectionsNotificationDataModel({
     int? id,
     @JsonKey(name: 'submit_status') bool? submitStatus,

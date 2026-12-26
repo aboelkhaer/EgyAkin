@@ -6,7 +6,7 @@ part 'post_comments_model_response.freezed.dart';
 part 'post_comments_model_response.g.dart';
 
 @freezed
-class PostCommentsModelResponse with _$PostCommentsModelResponse {
+abstract class PostCommentsModelResponse with _$PostCommentsModelResponse {
   const factory PostCommentsModelResponse({
     bool? value,
     List<CommentModel>? data,
@@ -16,7 +16,7 @@ class PostCommentsModelResponse with _$PostCommentsModelResponse {
 }
 
 @freezed
-class CommentModel with _$CommentModel {
+abstract class CommentModel with _$CommentModel {
   const factory CommentModel({
     int? id,
     String? content,

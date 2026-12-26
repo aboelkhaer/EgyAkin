@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'add_option_in_poll_model_response.dart';
@@ -9,443 +9,586 @@ part of 'add_option_in_poll_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-AddOptionInPollModelResponse _$AddOptionInPollModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _AddOptionInPollModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$AddOptionInPollModelResponse {
-  AddOptionInPollDataModelResponse? get data =>
-      throw _privateConstructorUsedError;
-  String? get message => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $AddOptionInPollModelResponseCopyWith<AddOptionInPollModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ AddOptionInPollDataModelResponse? get data; String? get message;
+/// Create a copy of AddOptionInPollModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AddOptionInPollModelResponseCopyWith<AddOptionInPollModelResponse> get copyWith => _$AddOptionInPollModelResponseCopyWithImpl<AddOptionInPollModelResponse>(this as AddOptionInPollModelResponse, _$identity);
+
+  /// Serializes this AddOptionInPollModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AddOptionInPollModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddOptionInPollModelResponse&&(identical(other.data, _this.data) || other.data == _this.data)&&(identical(other.message, _this.message) || other.message == _this.message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AddOptionInPollModelResponse;
+  return Object.hash(runtimeType,_this.data,_this.message);
+}
+
+@override
+String toString() {
+  final _this = this as AddOptionInPollModelResponse;
+  return 'AddOptionInPollModelResponse(data: ${_this.data}, message: ${_this.message})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $AddOptionInPollModelResponseCopyWith<$Res> {
-  factory $AddOptionInPollModelResponseCopyWith(
-          AddOptionInPollModelResponse value,
-          $Res Function(AddOptionInPollModelResponse) then) =
-      _$AddOptionInPollModelResponseCopyWithImpl<$Res,
-          AddOptionInPollModelResponse>;
-  @useResult
-  $Res call({AddOptionInPollDataModelResponse? data, String? message});
+abstract mixin class $AddOptionInPollModelResponseCopyWith<$Res>  {
+  factory $AddOptionInPollModelResponseCopyWith(AddOptionInPollModelResponse value, $Res Function(AddOptionInPollModelResponse) _then) = _$AddOptionInPollModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ AddOptionInPollDataModelResponse? data, String? message
+});
 
-  $AddOptionInPollDataModelResponseCopyWith<$Res>? get data;
+
+$AddOptionInPollDataModelResponseCopyWith<$Res>? get data;
+
 }
-
 /// @nodoc
-class _$AddOptionInPollModelResponseCopyWithImpl<$Res,
-        $Val extends AddOptionInPollModelResponse>
+class _$AddOptionInPollModelResponseCopyWithImpl<$Res>
     implements $AddOptionInPollModelResponseCopyWith<$Res> {
-  _$AddOptionInPollModelResponseCopyWithImpl(this._value, this._then);
+  _$AddOptionInPollModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final AddOptionInPollModelResponse _self;
+  final $Res Function(AddOptionInPollModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? message = freezed,
-  }) {
-    return _then(_value.copyWith(
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as AddOptionInPollDataModelResponse?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+/// Create a copy of AddOptionInPollModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? data = freezed,Object? message = freezed,}) {
+  return _then(AddOptionInPollModelResponse(
+data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as AddOptionInPollDataModelResponse?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+/// Create a copy of AddOptionInPollModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AddOptionInPollDataModelResponseCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $AddOptionInPollDataModelResponseCopyWith<$Res>? get data {
-    if (_value.data == null) {
-      return null;
-    }
-
-    return $AddOptionInPollDataModelResponseCopyWith<$Res>(_value.data!,
-        (value) {
-      return _then(_value.copyWith(data: value) as $Val);
-    });
-  }
+  return $AddOptionInPollDataModelResponseCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
 }
 
-/// @nodoc
-abstract class _$$AddOptionInPollModelResponseImplCopyWith<$Res>
-    implements $AddOptionInPollModelResponseCopyWith<$Res> {
-  factory _$$AddOptionInPollModelResponseImplCopyWith(
-          _$AddOptionInPollModelResponseImpl value,
-          $Res Function(_$AddOptionInPollModelResponseImpl) then) =
-      __$$AddOptionInPollModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({AddOptionInPollDataModelResponse? data, String? message});
 
-  @override
-  $AddOptionInPollDataModelResponseCopyWith<$Res>? get data;
+/// Adds pattern-matching-related methods to [AddOptionInPollModelResponse].
+extension AddOptionInPollModelResponsePatterns on AddOptionInPollModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AddOptionInPollModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AddOptionInPollModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AddOptionInPollModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _AddOptionInPollModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AddOptionInPollModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AddOptionInPollModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AddOptionInPollDataModelResponse? data,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AddOptionInPollModelResponse() when $default != null:
+return $default(_that.data,_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AddOptionInPollDataModelResponse? data,  String? message)  $default,) {final _that = this;
+switch (_that) {
+case _AddOptionInPollModelResponse():
+return $default(_that.data,_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AddOptionInPollDataModelResponse? data,  String? message)?  $default,) {final _that = this;
+switch (_that) {
+case _AddOptionInPollModelResponse() when $default != null:
+return $default(_that.data,_that.message);case _:
+  return null;
+
+}
 }
 
-/// @nodoc
-class __$$AddOptionInPollModelResponseImplCopyWithImpl<$Res>
-    extends _$AddOptionInPollModelResponseCopyWithImpl<$Res,
-        _$AddOptionInPollModelResponseImpl>
-    implements _$$AddOptionInPollModelResponseImplCopyWith<$Res> {
-  __$$AddOptionInPollModelResponseImplCopyWithImpl(
-      _$AddOptionInPollModelResponseImpl _value,
-      $Res Function(_$AddOptionInPollModelResponseImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? message = freezed,
-  }) {
-    return _then(_$AddOptionInPollModelResponseImpl(
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as AddOptionInPollDataModelResponse?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$AddOptionInPollModelResponseImpl
-    implements _AddOptionInPollModelResponse {
-  const _$AddOptionInPollModelResponseImpl({this.data, this.message});
 
-  factory _$AddOptionInPollModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$AddOptionInPollModelResponseImplFromJson(json);
+class _AddOptionInPollModelResponse implements AddOptionInPollModelResponse {
+  const _AddOptionInPollModelResponse({this.data, this.message});
+  factory _AddOptionInPollModelResponse.fromJson(Map<String, dynamic> json) => _$AddOptionInPollModelResponseFromJson(json);
 
-  @override
-  final AddOptionInPollDataModelResponse? data;
-  @override
-  final String? message;
+@override final  AddOptionInPollDataModelResponse? data;
+@override final  String? message;
 
-  @override
-  String toString() {
+/// Create a copy of AddOptionInPollModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AddOptionInPollModelResponseCopyWith<_AddOptionInPollModelResponse> get copyWith => __$AddOptionInPollModelResponseCopyWithImpl<_AddOptionInPollModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AddOptionInPollModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AddOptionInPollModelResponse&&(identical(other.data, data) || other.data == data)&&(identical(other.message, message) || other.message == message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,data,message);
+}
+
+@override
+String toString() {
     return 'AddOptionInPollModelResponse(data: $data, message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$AddOptionInPollModelResponseImpl &&
-            (identical(other.data, data) || other.data == data) &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, data, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$AddOptionInPollModelResponseImplCopyWith<
-          _$AddOptionInPollModelResponseImpl>
-      get copyWith => __$$AddOptionInPollModelResponseImplCopyWithImpl<
-          _$AddOptionInPollModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$AddOptionInPollModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _AddOptionInPollModelResponse
-    implements AddOptionInPollModelResponse {
-  const factory _AddOptionInPollModelResponse(
-      {final AddOptionInPollDataModelResponse? data,
-      final String? message}) = _$AddOptionInPollModelResponseImpl;
 
-  factory _AddOptionInPollModelResponse.fromJson(Map<String, dynamic> json) =
-      _$AddOptionInPollModelResponseImpl.fromJson;
-
-  @override
-  AddOptionInPollDataModelResponse? get data;
-  @override
-  String? get message;
-  @override
-  @JsonKey(ignore: true)
-  _$$AddOptionInPollModelResponseImplCopyWith<
-          _$AddOptionInPollModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
 
-AddOptionInPollDataModelResponse _$AddOptionInPollDataModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _AddOptionInPollDataModelResponse.fromJson(json);
+/// @nodoc
+abstract mixin class _$AddOptionInPollModelResponseCopyWith<$Res> implements $AddOptionInPollModelResponseCopyWith<$Res> {
+  factory _$AddOptionInPollModelResponseCopyWith(_AddOptionInPollModelResponse value, $Res Function(_AddOptionInPollModelResponse) _then) = __$AddOptionInPollModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ AddOptionInPollDataModelResponse? data, String? message
+});
+
+
+@override $AddOptionInPollDataModelResponseCopyWith<$Res>? get data;
+
 }
+/// @nodoc
+class __$AddOptionInPollModelResponseCopyWithImpl<$Res>
+    implements _$AddOptionInPollModelResponseCopyWith<$Res> {
+  __$AddOptionInPollModelResponseCopyWithImpl(this._self, this._then);
+
+  final _AddOptionInPollModelResponse _self;
+  final $Res Function(_AddOptionInPollModelResponse) _then;
+
+/// Create a copy of AddOptionInPollModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? data = freezed,Object? message = freezed,}) {
+  return _then(_AddOptionInPollModelResponse(
+data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as AddOptionInPollDataModelResponse?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+/// Create a copy of AddOptionInPollModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AddOptionInPollDataModelResponseCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
+  }
+
+  return $AddOptionInPollDataModelResponseCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
+}
+
 
 /// @nodoc
 mixin _$AddOptionInPollDataModelResponse {
-  int? get id => throw _privateConstructorUsedError;
-  @JsonKey(name: 'poll_id')
-  int? get pollId => throw _privateConstructorUsedError;
-  @JsonKey(name: 'option_text')
-  String? get option => throw _privateConstructorUsedError;
-  @JsonKey(name: 'created_at')
-  String? get createdAt => throw _privateConstructorUsedError;
-  @JsonKey(name: 'updated_at')
-  String? get updatedAt => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $AddOptionInPollDataModelResponseCopyWith<AddOptionInPollDataModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ int? get id;@JsonKey(name: 'poll_id') int? get pollId;@JsonKey(name: 'option_text') String? get option;@JsonKey(name: 'created_at') String? get createdAt;@JsonKey(name: 'updated_at') String? get updatedAt;
+/// Create a copy of AddOptionInPollDataModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AddOptionInPollDataModelResponseCopyWith<AddOptionInPollDataModelResponse> get copyWith => _$AddOptionInPollDataModelResponseCopyWithImpl<AddOptionInPollDataModelResponse>(this as AddOptionInPollDataModelResponse, _$identity);
+
+  /// Serializes this AddOptionInPollDataModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AddOptionInPollDataModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddOptionInPollDataModelResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.pollId, _this.pollId) || other.pollId == _this.pollId)&&(identical(other.option, _this.option) || other.option == _this.option)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AddOptionInPollDataModelResponse;
+  return Object.hash(runtimeType,_this.id,_this.pollId,_this.option,_this.createdAt,_this.updatedAt);
+}
+
+@override
+String toString() {
+  final _this = this as AddOptionInPollDataModelResponse;
+  return 'AddOptionInPollDataModelResponse(id: ${_this.id}, pollId: ${_this.pollId}, option: ${_this.option}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $AddOptionInPollDataModelResponseCopyWith<$Res> {
-  factory $AddOptionInPollDataModelResponseCopyWith(
-          AddOptionInPollDataModelResponse value,
-          $Res Function(AddOptionInPollDataModelResponse) then) =
-      _$AddOptionInPollDataModelResponseCopyWithImpl<$Res,
-          AddOptionInPollDataModelResponse>;
-  @useResult
-  $Res call(
-      {int? id,
-      @JsonKey(name: 'poll_id') int? pollId,
-      @JsonKey(name: 'option_text') String? option,
-      @JsonKey(name: 'created_at') String? createdAt,
-      @JsonKey(name: 'updated_at') String? updatedAt});
-}
+abstract mixin class $AddOptionInPollDataModelResponseCopyWith<$Res>  {
+  factory $AddOptionInPollDataModelResponseCopyWith(AddOptionInPollDataModelResponse value, $Res Function(AddOptionInPollDataModelResponse) _then) = _$AddOptionInPollDataModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ int? id,@JsonKey(name: 'poll_id') int? pollId,@JsonKey(name: 'option_text') String? option,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt
+});
 
+
+
+
+}
 /// @nodoc
-class _$AddOptionInPollDataModelResponseCopyWithImpl<$Res,
-        $Val extends AddOptionInPollDataModelResponse>
+class _$AddOptionInPollDataModelResponseCopyWithImpl<$Res>
     implements $AddOptionInPollDataModelResponseCopyWith<$Res> {
-  _$AddOptionInPollDataModelResponseCopyWithImpl(this._value, this._then);
+  _$AddOptionInPollDataModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final AddOptionInPollDataModelResponse _self;
+  final $Res Function(AddOptionInPollDataModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = freezed,
-    Object? pollId = freezed,
-    Object? option = freezed,
-    Object? createdAt = freezed,
-    Object? updatedAt = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as int?,
-      pollId: freezed == pollId
-          ? _value.pollId
-          : pollId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      option: freezed == option
-          ? _value.option
-          : option // ignore: cast_nullable_to_non_nullable
-              as String?,
-      createdAt: freezed == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      updatedAt: freezed == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
+/// Create a copy of AddOptionInPollDataModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? pollId = freezed,Object? option = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
+  return _then(AddOptionInPollDataModelResponse(
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int?,pollId: freezed == pollId ? _self.pollId : pollId // ignore: cast_nullable_to_non_nullable
+as int?,option: freezed == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$AddOptionInPollDataModelResponseImplCopyWith<$Res>
-    implements $AddOptionInPollDataModelResponseCopyWith<$Res> {
-  factory _$$AddOptionInPollDataModelResponseImplCopyWith(
-          _$AddOptionInPollDataModelResponseImpl value,
-          $Res Function(_$AddOptionInPollDataModelResponseImpl) then) =
-      __$$AddOptionInPollDataModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {int? id,
-      @JsonKey(name: 'poll_id') int? pollId,
-      @JsonKey(name: 'option_text') String? option,
-      @JsonKey(name: 'created_at') String? createdAt,
-      @JsonKey(name: 'updated_at') String? updatedAt});
 }
 
-/// @nodoc
-class __$$AddOptionInPollDataModelResponseImplCopyWithImpl<$Res>
-    extends _$AddOptionInPollDataModelResponseCopyWithImpl<$Res,
-        _$AddOptionInPollDataModelResponseImpl>
-    implements _$$AddOptionInPollDataModelResponseImplCopyWith<$Res> {
-  __$$AddOptionInPollDataModelResponseImplCopyWithImpl(
-      _$AddOptionInPollDataModelResponseImpl _value,
-      $Res Function(_$AddOptionInPollDataModelResponseImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = freezed,
-    Object? pollId = freezed,
-    Object? option = freezed,
-    Object? createdAt = freezed,
-    Object? updatedAt = freezed,
-  }) {
-    return _then(_$AddOptionInPollDataModelResponseImpl(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as int?,
-      pollId: freezed == pollId
-          ? _value.pollId
-          : pollId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      option: freezed == option
-          ? _value.option
-          : option // ignore: cast_nullable_to_non_nullable
-              as String?,
-      createdAt: freezed == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      updatedAt: freezed == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [AddOptionInPollDataModelResponse].
+extension AddOptionInPollDataModelResponsePatterns on AddOptionInPollDataModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AddOptionInPollDataModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AddOptionInPollDataModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AddOptionInPollDataModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _AddOptionInPollDataModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AddOptionInPollDataModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AddOptionInPollDataModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id, @JsonKey(name: 'poll_id')  int? pollId, @JsonKey(name: 'option_text')  String? option, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AddOptionInPollDataModelResponse() when $default != null:
+return $default(_that.id,_that.pollId,_that.option,_that.createdAt,_that.updatedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id, @JsonKey(name: 'poll_id')  int? pollId, @JsonKey(name: 'option_text')  String? option, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt)  $default,) {final _that = this;
+switch (_that) {
+case _AddOptionInPollDataModelResponse():
+return $default(_that.id,_that.pollId,_that.option,_that.createdAt,_that.updatedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id, @JsonKey(name: 'poll_id')  int? pollId, @JsonKey(name: 'option_text')  String? option, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _AddOptionInPollDataModelResponse() when $default != null:
+return $default(_that.id,_that.pollId,_that.option,_that.createdAt,_that.updatedAt);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$AddOptionInPollDataModelResponseImpl
-    implements _AddOptionInPollDataModelResponse {
-  const _$AddOptionInPollDataModelResponseImpl(
-      {this.id,
-      @JsonKey(name: 'poll_id') this.pollId,
-      @JsonKey(name: 'option_text') this.option,
-      @JsonKey(name: 'created_at') this.createdAt,
-      @JsonKey(name: 'updated_at') this.updatedAt});
 
-  factory _$AddOptionInPollDataModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$AddOptionInPollDataModelResponseImplFromJson(json);
+class _AddOptionInPollDataModelResponse implements AddOptionInPollDataModelResponse {
+  const _AddOptionInPollDataModelResponse({this.id, @JsonKey(name: 'poll_id') this.pollId, @JsonKey(name: 'option_text') this.option, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt});
+  factory _AddOptionInPollDataModelResponse.fromJson(Map<String, dynamic> json) => _$AddOptionInPollDataModelResponseFromJson(json);
 
-  @override
-  final int? id;
-  @override
-  @JsonKey(name: 'poll_id')
-  final int? pollId;
-  @override
-  @JsonKey(name: 'option_text')
-  final String? option;
-  @override
-  @JsonKey(name: 'created_at')
-  final String? createdAt;
-  @override
-  @JsonKey(name: 'updated_at')
-  final String? updatedAt;
+@override final  int? id;
+@override@JsonKey(name: 'poll_id') final  int? pollId;
+@override@JsonKey(name: 'option_text') final  String? option;
+@override@JsonKey(name: 'created_at') final  String? createdAt;
+@override@JsonKey(name: 'updated_at') final  String? updatedAt;
 
-  @override
-  String toString() {
+/// Create a copy of AddOptionInPollDataModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AddOptionInPollDataModelResponseCopyWith<_AddOptionInPollDataModelResponse> get copyWith => __$AddOptionInPollDataModelResponseCopyWithImpl<_AddOptionInPollDataModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AddOptionInPollDataModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AddOptionInPollDataModelResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.pollId, pollId) || other.pollId == pollId)&&(identical(other.option, option) || other.option == option)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,pollId,option,createdAt,updatedAt);
+}
+
+@override
+String toString() {
     return 'AddOptionInPollDataModelResponse(id: $id, pollId: $pollId, option: $option, createdAt: $createdAt, updatedAt: $updatedAt)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$AddOptionInPollDataModelResponseImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.pollId, pollId) || other.pollId == pollId) &&
-            (identical(other.option, option) || other.option == option) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, pollId, option, createdAt, updatedAt);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$AddOptionInPollDataModelResponseImplCopyWith<
-          _$AddOptionInPollDataModelResponseImpl>
-      get copyWith => __$$AddOptionInPollDataModelResponseImplCopyWithImpl<
-          _$AddOptionInPollDataModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$AddOptionInPollDataModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _AddOptionInPollDataModelResponse
-    implements AddOptionInPollDataModelResponse {
-  const factory _AddOptionInPollDataModelResponse(
-          {final int? id,
-          @JsonKey(name: 'poll_id') final int? pollId,
-          @JsonKey(name: 'option_text') final String? option,
-          @JsonKey(name: 'created_at') final String? createdAt,
-          @JsonKey(name: 'updated_at') final String? updatedAt}) =
-      _$AddOptionInPollDataModelResponseImpl;
 
-  factory _AddOptionInPollDataModelResponse.fromJson(
-          Map<String, dynamic> json) =
-      _$AddOptionInPollDataModelResponseImpl.fromJson;
-
-  @override
-  int? get id;
-  @override
-  @JsonKey(name: 'poll_id')
-  int? get pollId;
-  @override
-  @JsonKey(name: 'option_text')
-  String? get option;
-  @override
-  @JsonKey(name: 'created_at')
-  String? get createdAt;
-  @override
-  @JsonKey(name: 'updated_at')
-  String? get updatedAt;
-  @override
-  @JsonKey(ignore: true)
-  _$$AddOptionInPollDataModelResponseImplCopyWith<
-          _$AddOptionInPollDataModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$AddOptionInPollDataModelResponseCopyWith<$Res> implements $AddOptionInPollDataModelResponseCopyWith<$Res> {
+  factory _$AddOptionInPollDataModelResponseCopyWith(_AddOptionInPollDataModelResponse value, $Res Function(_AddOptionInPollDataModelResponse) _then) = __$AddOptionInPollDataModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ int? id,@JsonKey(name: 'poll_id') int? pollId,@JsonKey(name: 'option_text') String? option,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$AddOptionInPollDataModelResponseCopyWithImpl<$Res>
+    implements _$AddOptionInPollDataModelResponseCopyWith<$Res> {
+  __$AddOptionInPollDataModelResponseCopyWithImpl(this._self, this._then);
+
+  final _AddOptionInPollDataModelResponse _self;
+  final $Res Function(_AddOptionInPollDataModelResponse) _then;
+
+/// Create a copy of AddOptionInPollDataModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? pollId = freezed,Object? option = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
+  return _then(_AddOptionInPollDataModelResponse(
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int?,pollId: freezed == pollId ? _self.pollId : pollId // ignore: cast_nullable_to_non_nullable
+as int?,option: freezed == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on

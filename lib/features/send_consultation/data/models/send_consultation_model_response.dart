@@ -5,7 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'send_consultation_model_response.freezed.dart';
 
 @freezed
-class SendConsultationModelResponse with _$SendConsultationModelResponse {
+abstract class SendConsultationModelResponse with _$SendConsultationModelResponse {
   const SendConsultationModelResponse._();
 
   const factory SendConsultationModelResponse({

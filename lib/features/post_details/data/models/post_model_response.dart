@@ -6,7 +6,7 @@ part 'post_model_response.freezed.dart';
 part 'post_model_response.g.dart';
 
 @freezed
-class PostModel with _$PostModel {
+abstract class PostModel with _$PostModel {
   const factory PostModel({
     int? id,
     String? title,

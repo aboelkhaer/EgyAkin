@@ -3,7 +3,7 @@ part 'upload_profile_image_model_response.freezed.dart';
 part 'upload_profile_image_model_response.g.dart';
 
 @freezed
-class UploadProfileImageModelResponse with _$UploadProfileImageModelResponse {
+abstract class UploadProfileImageModelResponse with _$UploadProfileImageModelResponse {
   const factory UploadProfileImageModelResponse({
     bool? value,
     String? message,

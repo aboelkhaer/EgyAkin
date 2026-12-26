@@ -6,14 +6,10 @@ part of 'change_language_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ChangeLanguageModelResponseImpl _$$ChangeLanguageModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$ChangeLanguageModelResponseImpl(
-      message: json['message'] as String?,
-    );
+_ChangeLanguageModelResponse _$ChangeLanguageModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _ChangeLanguageModelResponse(message: json['message'] as String?);
 
-Map<String, dynamic> _$$ChangeLanguageModelResponseImplToJson(
-        _$ChangeLanguageModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$ChangeLanguageModelResponseToJson(
+  _ChangeLanguageModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

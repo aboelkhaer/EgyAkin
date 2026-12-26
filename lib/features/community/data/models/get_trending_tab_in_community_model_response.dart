@@ -5,7 +5,7 @@ part 'get_trending_tab_in_community_model_response.freezed.dart';
 part 'get_trending_tab_in_community_model_response.g.dart';
 
 @freezed
-class GetTrendingTabInCommunityModelResponse
+abstract class GetTrendingTabInCommunityModelResponse
     with _$GetTrendingTabInCommunityModelResponse {
   const factory GetTrendingTabInCommunityModelResponse({
     List<TrendModel>? data,
@@ -27,7 +27,7 @@ class GetTrendingTabInCommunityModelResponse
 }
 
 @freezed
-class TrendModel with _$TrendModel {
+abstract class TrendModel with _$TrendModel {
   const factory TrendModel({
     int? id,
     String? tag,

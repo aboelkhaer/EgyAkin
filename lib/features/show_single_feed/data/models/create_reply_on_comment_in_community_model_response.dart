@@ -6,7 +6,7 @@ part 'create_reply_on_comment_in_community_model_response.freezed.dart';
 part 'create_reply_on_comment_in_community_model_response.g.dart';
 
 @freezed
-class CreateReplyOnCommentInCommunityModelResponse
+abstract class CreateReplyOnCommentInCommunityModelResponse
     with _$CreateReplyOnCommentInCommunityModelResponse {
   const factory CreateReplyOnCommentInCommunityModelResponse({
     String? message,

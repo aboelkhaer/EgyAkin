@@ -6,7 +6,7 @@ part 'add_doctors_for_consultation_model_response.freezed.dart';
 part 'add_doctors_for_consultation_model_response.g.dart';
 
 @freezed
-class AddDoctorsForConsultationModelResponse
+abstract class AddDoctorsForConsultationModelResponse
     with _$AddDoctorsForConsultationModelResponse {
   const factory AddDoctorsForConsultationModelResponse({
 

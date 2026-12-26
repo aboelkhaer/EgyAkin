@@ -5,7 +5,7 @@ part 'add_like_on_post_model_response.freezed.dart';
 part 'add_like_on_post_model_response.g.dart';
 
 @freezed
-class AddLikeOnPostModelResponse with _$AddLikeOnPostModelResponse {
+abstract class AddLikeOnPostModelResponse with _$AddLikeOnPostModelResponse {
   const factory AddLikeOnPostModelResponse({
     String? message,
   }) = _AddLikeOnPostModelResponse;

@@ -5,7 +5,7 @@ part 'leave_group_model_response.freezed.dart';
 part 'leave_group_model_response.g.dart';
 
 @freezed
-class LeaveGroupModelResponse with _$LeaveGroupModelResponse {
+abstract class LeaveGroupModelResponse with _$LeaveGroupModelResponse {
   const factory LeaveGroupModelResponse({
     String? message,
   }) = _LeaveGroupModelResponse;

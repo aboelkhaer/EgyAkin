@@ -7,7 +7,7 @@ part 'get_groups_tab_model_response.freezed.dart';
 part 'get_groups_tab_model_response.g.dart';
 
 @freezed
-class GetGroupsTabModelResponse with _$GetGroupsTabModelResponse {
+abstract class GetGroupsTabModelResponse with _$GetGroupsTabModelResponse {
   const factory GetGroupsTabModelResponse({
     LatestGroupsData? data,
     String? message,
@@ -17,7 +17,7 @@ class GetGroupsTabModelResponse with _$GetGroupsTabModelResponse {
 }
 
 @freezed
-class LatestGroupsData with _$LatestGroupsData {
+abstract class LatestGroupsData with _$LatestGroupsData {
   const factory LatestGroupsData({
     @JsonKey(name: 'latest_groups') List<GroupModel>? latestGroups,
     @JsonKey(name: 'random_posts')
@@ -29,7 +29,7 @@ class LatestGroupsData with _$LatestGroupsData {
 }
 
 @freezed
-class GroupModel with _$GroupModel {
+abstract class GroupModel with _$GroupModel {
   const factory GroupModel({
     int? id,
     String? name,

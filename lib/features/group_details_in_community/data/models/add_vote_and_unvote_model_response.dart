@@ -5,7 +5,7 @@ part 'add_vote_and_unvote_model_response.freezed.dart';
 part 'add_vote_and_unvote_model_response.g.dart';
 
 @freezed
-class AddVoteAndUnvoteModelResponse with _$AddVoteAndUnvoteModelResponse {
+abstract class AddVoteAndUnvoteModelResponse with _$AddVoteAndUnvoteModelResponse {
   const factory AddVoteAndUnvoteModelResponse({
     String? message,
   }) = _AddVoteAndUnvoteModelResponse;

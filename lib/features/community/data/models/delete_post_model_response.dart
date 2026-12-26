@@ -5,7 +5,7 @@ part 'delete_post_model_response.freezed.dart';
 part 'delete_post_model_response.g.dart';
 
 @freezed
-class DeletePostModelResponse with _$DeletePostModelResponse {
+abstract class DeletePostModelResponse with _$DeletePostModelResponse {
   const factory DeletePostModelResponse({
     String? message,
   }) = _DeletePostModelResponse;

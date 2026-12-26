@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'get_profile_patients_model_response.dart';
@@ -9,726 +9,664 @@ part of 'get_profile_patients_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-GetProfilePatientsModelResponse _$GetProfilePatientsModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _GetProfilePatientsModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$GetProfilePatientsModelResponse {
-  bool? get value => throw _privateConstructorUsedError;
-  @JsonKey(name: 'sort_options')
-  List<SortOptionModelResponse>? get sortOptions =>
-      throw _privateConstructorUsedError;
-  @JsonKey(name: 'sort')
-  AppliedSortModelResponse? get sort => throw _privateConstructorUsedError;
-  GetProfilePatientsDataModelResponse? get data =>
-      throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $GetProfilePatientsModelResponseCopyWith<GetProfilePatientsModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ bool? get value;@JsonKey(name: 'sort_options') List<SortOptionModelResponse>? get sortOptions;@JsonKey(name: 'sort') AppliedSortModelResponse? get sort; GetProfilePatientsDataModelResponse? get data;
+/// Create a copy of GetProfilePatientsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GetProfilePatientsModelResponseCopyWith<GetProfilePatientsModelResponse> get copyWith => _$GetProfilePatientsModelResponseCopyWithImpl<GetProfilePatientsModelResponse>(this as GetProfilePatientsModelResponse, _$identity);
+
+  /// Serializes this GetProfilePatientsModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GetProfilePatientsModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GetProfilePatientsModelResponse&&(identical(other.value, _this.value) || other.value == _this.value)&&const DeepCollectionEquality().equals(other.sortOptions, _this.sortOptions)&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.data, _this.data) || other.data == _this.data));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GetProfilePatientsModelResponse;
+  return Object.hash(runtimeType,_this.value,const DeepCollectionEquality().hash(_this.sortOptions),_this.sort,_this.data);
+}
+
+@override
+String toString() {
+  final _this = this as GetProfilePatientsModelResponse;
+  return 'GetProfilePatientsModelResponse(value: ${_this.value}, sortOptions: ${_this.sortOptions}, sort: ${_this.sort}, data: ${_this.data})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $GetProfilePatientsModelResponseCopyWith<$Res> {
-  factory $GetProfilePatientsModelResponseCopyWith(
-          GetProfilePatientsModelResponse value,
-          $Res Function(GetProfilePatientsModelResponse) then) =
-      _$GetProfilePatientsModelResponseCopyWithImpl<$Res,
-          GetProfilePatientsModelResponse>;
-  @useResult
-  $Res call(
-      {bool? value,
-      @JsonKey(name: 'sort_options') List<SortOptionModelResponse>? sortOptions,
-      @JsonKey(name: 'sort') AppliedSortModelResponse? sort,
-      GetProfilePatientsDataModelResponse? data});
+abstract mixin class $GetProfilePatientsModelResponseCopyWith<$Res>  {
+  factory $GetProfilePatientsModelResponseCopyWith(GetProfilePatientsModelResponse value, $Res Function(GetProfilePatientsModelResponse) _then) = _$GetProfilePatientsModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ bool? value,@JsonKey(name: 'sort_options') List<SortOptionModelResponse>? sortOptions,@JsonKey(name: 'sort') AppliedSortModelResponse? sort, GetProfilePatientsDataModelResponse? data
+});
 
-  $AppliedSortModelResponseCopyWith<$Res>? get sort;
-  $GetProfilePatientsDataModelResponseCopyWith<$Res>? get data;
+
+$AppliedSortModelResponseCopyWith<$Res>? get sort;$GetProfilePatientsDataModelResponseCopyWith<$Res>? get data;
+
 }
-
 /// @nodoc
-class _$GetProfilePatientsModelResponseCopyWithImpl<$Res,
-        $Val extends GetProfilePatientsModelResponse>
+class _$GetProfilePatientsModelResponseCopyWithImpl<$Res>
     implements $GetProfilePatientsModelResponseCopyWith<$Res> {
-  _$GetProfilePatientsModelResponseCopyWithImpl(this._value, this._then);
+  _$GetProfilePatientsModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final GetProfilePatientsModelResponse _self;
+  final $Res Function(GetProfilePatientsModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? value = freezed,
-    Object? sortOptions = freezed,
-    Object? sort = freezed,
-    Object? data = freezed,
-  }) {
-    return _then(_value.copyWith(
-      value: freezed == value
-          ? _value.value
-          : value // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      sortOptions: freezed == sortOptions
-          ? _value.sortOptions
-          : sortOptions // ignore: cast_nullable_to_non_nullable
-              as List<SortOptionModelResponse>?,
-      sort: freezed == sort
-          ? _value.sort
-          : sort // ignore: cast_nullable_to_non_nullable
-              as AppliedSortModelResponse?,
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as GetProfilePatientsDataModelResponse?,
-    ) as $Val);
+/// Create a copy of GetProfilePatientsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? value = freezed,Object? sortOptions = freezed,Object? sort = freezed,Object? data = freezed,}) {
+  return _then(GetProfilePatientsModelResponse(
+value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as bool?,sortOptions: freezed == sortOptions ? _self.sortOptions : sortOptions // ignore: cast_nullable_to_non_nullable
+as List<SortOptionModelResponse>?,sort: freezed == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
+as AppliedSortModelResponse?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as GetProfilePatientsDataModelResponse?,
+  ));
+}
+/// Create a copy of GetProfilePatientsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AppliedSortModelResponseCopyWith<$Res>? get sort {
+    if (_self.sort == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $AppliedSortModelResponseCopyWith<$Res>? get sort {
-    if (_value.sort == null) {
-      return null;
-    }
-
-    return $AppliedSortModelResponseCopyWith<$Res>(_value.sort!, (value) {
-      return _then(_value.copyWith(sort: value) as $Val);
-    });
+  return $AppliedSortModelResponseCopyWith<$Res>(_self.sort!, (value) {
+    return _then(_self.copyWith(sort: value));
+  });
+}/// Create a copy of GetProfilePatientsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GetProfilePatientsDataModelResponseCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $GetProfilePatientsDataModelResponseCopyWith<$Res>? get data {
-    if (_value.data == null) {
-      return null;
-    }
-
-    return $GetProfilePatientsDataModelResponseCopyWith<$Res>(_value.data!,
-        (value) {
-      return _then(_value.copyWith(data: value) as $Val);
-    });
-  }
+  return $GetProfilePatientsDataModelResponseCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
 }
 
-/// @nodoc
-abstract class _$$GetProfilePatientsModelResponseImplCopyWith<$Res>
-    implements $GetProfilePatientsModelResponseCopyWith<$Res> {
-  factory _$$GetProfilePatientsModelResponseImplCopyWith(
-          _$GetProfilePatientsModelResponseImpl value,
-          $Res Function(_$GetProfilePatientsModelResponseImpl) then) =
-      __$$GetProfilePatientsModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {bool? value,
-      @JsonKey(name: 'sort_options') List<SortOptionModelResponse>? sortOptions,
-      @JsonKey(name: 'sort') AppliedSortModelResponse? sort,
-      GetProfilePatientsDataModelResponse? data});
 
-  @override
-  $AppliedSortModelResponseCopyWith<$Res>? get sort;
-  @override
-  $GetProfilePatientsDataModelResponseCopyWith<$Res>? get data;
+/// Adds pattern-matching-related methods to [GetProfilePatientsModelResponse].
+extension GetProfilePatientsModelResponsePatterns on GetProfilePatientsModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GetProfilePatientsModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GetProfilePatientsModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GetProfilePatientsModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _GetProfilePatientsModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GetProfilePatientsModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GetProfilePatientsModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool? value, @JsonKey(name: 'sort_options')  List<SortOptionModelResponse>? sortOptions, @JsonKey(name: 'sort')  AppliedSortModelResponse? sort,  GetProfilePatientsDataModelResponse? data)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GetProfilePatientsModelResponse() when $default != null:
+return $default(_that.value,_that.sortOptions,_that.sort,_that.data);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool? value, @JsonKey(name: 'sort_options')  List<SortOptionModelResponse>? sortOptions, @JsonKey(name: 'sort')  AppliedSortModelResponse? sort,  GetProfilePatientsDataModelResponse? data)  $default,) {final _that = this;
+switch (_that) {
+case _GetProfilePatientsModelResponse():
+return $default(_that.value,_that.sortOptions,_that.sort,_that.data);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool? value, @JsonKey(name: 'sort_options')  List<SortOptionModelResponse>? sortOptions, @JsonKey(name: 'sort')  AppliedSortModelResponse? sort,  GetProfilePatientsDataModelResponse? data)?  $default,) {final _that = this;
+switch (_that) {
+case _GetProfilePatientsModelResponse() when $default != null:
+return $default(_that.value,_that.sortOptions,_that.sort,_that.data);case _:
+  return null;
+
+}
 }
 
-/// @nodoc
-class __$$GetProfilePatientsModelResponseImplCopyWithImpl<$Res>
-    extends _$GetProfilePatientsModelResponseCopyWithImpl<$Res,
-        _$GetProfilePatientsModelResponseImpl>
-    implements _$$GetProfilePatientsModelResponseImplCopyWith<$Res> {
-  __$$GetProfilePatientsModelResponseImplCopyWithImpl(
-      _$GetProfilePatientsModelResponseImpl _value,
-      $Res Function(_$GetProfilePatientsModelResponseImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? value = freezed,
-    Object? sortOptions = freezed,
-    Object? sort = freezed,
-    Object? data = freezed,
-  }) {
-    return _then(_$GetProfilePatientsModelResponseImpl(
-      value: freezed == value
-          ? _value.value
-          : value // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      sortOptions: freezed == sortOptions
-          ? _value._sortOptions
-          : sortOptions // ignore: cast_nullable_to_non_nullable
-              as List<SortOptionModelResponse>?,
-      sort: freezed == sort
-          ? _value.sort
-          : sort // ignore: cast_nullable_to_non_nullable
-              as AppliedSortModelResponse?,
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as GetProfilePatientsDataModelResponse?,
-    ));
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$GetProfilePatientsModelResponseImpl
-    implements _GetProfilePatientsModelResponse {
-  const _$GetProfilePatientsModelResponseImpl(
-      {this.value,
-      @JsonKey(name: 'sort_options')
-      final List<SortOptionModelResponse>? sortOptions,
-      @JsonKey(name: 'sort') this.sort,
-      this.data})
-      : _sortOptions = sortOptions;
 
-  factory _$GetProfilePatientsModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$GetProfilePatientsModelResponseImplFromJson(json);
+class _GetProfilePatientsModelResponse implements GetProfilePatientsModelResponse {
+  const _GetProfilePatientsModelResponse({this.value, @JsonKey(name: 'sort_options')  List<SortOptionModelResponse>? sortOptions, @JsonKey(name: 'sort') this.sort, this.data}): _sortOptions = sortOptions;
+  factory _GetProfilePatientsModelResponse.fromJson(Map<String, dynamic> json) => _$GetProfilePatientsModelResponseFromJson(json);
 
-  @override
-  final bool? value;
-  final List<SortOptionModelResponse>? _sortOptions;
-  @override
-  @JsonKey(name: 'sort_options')
-  List<SortOptionModelResponse>? get sortOptions {
-    final value = _sortOptions;
-    if (value == null) return null;
-    if (_sortOptions is EqualUnmodifiableListView) return _sortOptions;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
-  }
+@override final  bool? value;
+ final  List<SortOptionModelResponse>? _sortOptions;
+@override@JsonKey(name: 'sort_options') List<SortOptionModelResponse>? get sortOptions {
+  final value = _sortOptions;
+  if (value == null) return null;
+  if (_sortOptions is EqualUnmodifiableListView) return _sortOptions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
 
-  @override
-  @JsonKey(name: 'sort')
-  final AppliedSortModelResponse? sort;
-  @override
-  final GetProfilePatientsDataModelResponse? data;
+@override@JsonKey(name: 'sort') final  AppliedSortModelResponse? sort;
+@override final  GetProfilePatientsDataModelResponse? data;
 
-  @override
-  String toString() {
+/// Create a copy of GetProfilePatientsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GetProfilePatientsModelResponseCopyWith<_GetProfilePatientsModelResponse> get copyWith => __$GetProfilePatientsModelResponseCopyWithImpl<_GetProfilePatientsModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$GetProfilePatientsModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GetProfilePatientsModelResponse&&(identical(other.value, value) || other.value == value)&&const DeepCollectionEquality().equals(other.sortOptions, _sortOptions)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.data, data) || other.data == data));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,value,const DeepCollectionEquality().hash(_sortOptions),sort,data);
+}
+
+@override
+String toString() {
     return 'GetProfilePatientsModelResponse(value: $value, sortOptions: $sortOptions, sort: $sort, data: $data)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$GetProfilePatientsModelResponseImpl &&
-            (identical(other.value, value) || other.value == value) &&
-            const DeepCollectionEquality()
-                .equals(other._sortOptions, _sortOptions) &&
-            (identical(other.sort, sort) || other.sort == sort) &&
-            (identical(other.data, data) || other.data == data));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, value,
-      const DeepCollectionEquality().hash(_sortOptions), sort, data);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$GetProfilePatientsModelResponseImplCopyWith<
-          _$GetProfilePatientsModelResponseImpl>
-      get copyWith => __$$GetProfilePatientsModelResponseImplCopyWithImpl<
-          _$GetProfilePatientsModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$GetProfilePatientsModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _GetProfilePatientsModelResponse
-    implements GetProfilePatientsModelResponse {
-  const factory _GetProfilePatientsModelResponse(
-          {final bool? value,
-          @JsonKey(name: 'sort_options')
-          final List<SortOptionModelResponse>? sortOptions,
-          @JsonKey(name: 'sort') final AppliedSortModelResponse? sort,
-          final GetProfilePatientsDataModelResponse? data}) =
-      _$GetProfilePatientsModelResponseImpl;
 
-  factory _GetProfilePatientsModelResponse.fromJson(Map<String, dynamic> json) =
-      _$GetProfilePatientsModelResponseImpl.fromJson;
-
-  @override
-  bool? get value;
-  @override
-  @JsonKey(name: 'sort_options')
-  List<SortOptionModelResponse>? get sortOptions;
-  @override
-  @JsonKey(name: 'sort')
-  AppliedSortModelResponse? get sort;
-  @override
-  GetProfilePatientsDataModelResponse? get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$GetProfilePatientsModelResponseImplCopyWith<
-          _$GetProfilePatientsModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
 
-GetProfilePatientsDataModelResponse
-    _$GetProfilePatientsDataModelResponseFromJson(Map<String, dynamic> json) {
-  return _GetProfilePatientsDataModelResponse.fromJson(json);
+/// @nodoc
+abstract mixin class _$GetProfilePatientsModelResponseCopyWith<$Res> implements $GetProfilePatientsModelResponseCopyWith<$Res> {
+  factory _$GetProfilePatientsModelResponseCopyWith(_GetProfilePatientsModelResponse value, $Res Function(_GetProfilePatientsModelResponse) _then) = __$GetProfilePatientsModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ bool? value,@JsonKey(name: 'sort_options') List<SortOptionModelResponse>? sortOptions,@JsonKey(name: 'sort') AppliedSortModelResponse? sort, GetProfilePatientsDataModelResponse? data
+});
+
+
+@override $AppliedSortModelResponseCopyWith<$Res>? get sort;@override $GetProfilePatientsDataModelResponseCopyWith<$Res>? get data;
+
 }
+/// @nodoc
+class __$GetProfilePatientsModelResponseCopyWithImpl<$Res>
+    implements _$GetProfilePatientsModelResponseCopyWith<$Res> {
+  __$GetProfilePatientsModelResponseCopyWithImpl(this._self, this._then);
+
+  final _GetProfilePatientsModelResponse _self;
+  final $Res Function(_GetProfilePatientsModelResponse) _then;
+
+/// Create a copy of GetProfilePatientsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? value = freezed,Object? sortOptions = freezed,Object? sort = freezed,Object? data = freezed,}) {
+  return _then(_GetProfilePatientsModelResponse(
+value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as bool?,sortOptions: freezed == sortOptions ? _self._sortOptions : sortOptions // ignore: cast_nullable_to_non_nullable
+as List<SortOptionModelResponse>?,sort: freezed == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
+as AppliedSortModelResponse?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as GetProfilePatientsDataModelResponse?,
+  ));
+}
+
+/// Create a copy of GetProfilePatientsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AppliedSortModelResponseCopyWith<$Res>? get sort {
+    if (_self.sort == null) {
+    return null;
+  }
+
+  return $AppliedSortModelResponseCopyWith<$Res>(_self.sort!, (value) {
+    return _then(_self.copyWith(sort: value));
+  });
+}/// Create a copy of GetProfilePatientsModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GetProfilePatientsDataModelResponseCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
+  }
+
+  return $GetProfilePatientsDataModelResponseCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
+}
+
 
 /// @nodoc
 mixin _$GetProfilePatientsDataModelResponse {
-  @JsonKey(name: 'current_page')
-  int? get currentPage => throw _privateConstructorUsedError;
-  List<PatientHomeDataModel>? get data => throw _privateConstructorUsedError;
-  @JsonKey(name: 'first_page_url')
-  String? get firstPageUrl => throw _privateConstructorUsedError;
-  int? get from => throw _privateConstructorUsedError;
-  @JsonKey(name: 'last_page')
-  int? get lastPage => throw _privateConstructorUsedError;
-  @JsonKey(name: 'last_page_url')
-  String? get lastPageUrl => throw _privateConstructorUsedError;
-  List<Link>? get links => throw _privateConstructorUsedError;
-  @JsonKey(name: 'next_page_url')
-  String? get nextPageUrl => throw _privateConstructorUsedError;
-  String? get path => throw _privateConstructorUsedError;
-  int? get perPage => throw _privateConstructorUsedError;
-  @JsonKey(name: 'prev_page_url')
-  String? get prevPageUrl => throw _privateConstructorUsedError;
-  int? get to => throw _privateConstructorUsedError;
-  int? get total => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $GetProfilePatientsDataModelResponseCopyWith<
-          GetProfilePatientsDataModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+@JsonKey(name: 'current_page') int? get currentPage; List<PatientHomeDataModel>? get data;@JsonKey(name: 'first_page_url') String? get firstPageUrl; int? get from;@JsonKey(name: 'last_page') int? get lastPage;@JsonKey(name: 'last_page_url') String? get lastPageUrl; List<Link>? get links;@JsonKey(name: 'next_page_url') String? get nextPageUrl; String? get path; int? get perPage;@JsonKey(name: 'prev_page_url') String? get prevPageUrl; int? get to; int? get total;
+/// Create a copy of GetProfilePatientsDataModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GetProfilePatientsDataModelResponseCopyWith<GetProfilePatientsDataModelResponse> get copyWith => _$GetProfilePatientsDataModelResponseCopyWithImpl<GetProfilePatientsDataModelResponse>(this as GetProfilePatientsDataModelResponse, _$identity);
+
+  /// Serializes this GetProfilePatientsDataModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GetProfilePatientsDataModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GetProfilePatientsDataModelResponse&&(identical(other.currentPage, _this.currentPage) || other.currentPage == _this.currentPage)&&const DeepCollectionEquality().equals(other.data, _this.data)&&(identical(other.firstPageUrl, _this.firstPageUrl) || other.firstPageUrl == _this.firstPageUrl)&&(identical(other.from, _this.from) || other.from == _this.from)&&(identical(other.lastPage, _this.lastPage) || other.lastPage == _this.lastPage)&&(identical(other.lastPageUrl, _this.lastPageUrl) || other.lastPageUrl == _this.lastPageUrl)&&const DeepCollectionEquality().equals(other.links, _this.links)&&(identical(other.nextPageUrl, _this.nextPageUrl) || other.nextPageUrl == _this.nextPageUrl)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.perPage, _this.perPage) || other.perPage == _this.perPage)&&(identical(other.prevPageUrl, _this.prevPageUrl) || other.prevPageUrl == _this.prevPageUrl)&&(identical(other.to, _this.to) || other.to == _this.to)&&(identical(other.total, _this.total) || other.total == _this.total));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GetProfilePatientsDataModelResponse;
+  return Object.hash(runtimeType,_this.currentPage,const DeepCollectionEquality().hash(_this.data),_this.firstPageUrl,_this.from,_this.lastPage,_this.lastPageUrl,const DeepCollectionEquality().hash(_this.links),_this.nextPageUrl,_this.path,_this.perPage,_this.prevPageUrl,_this.to,_this.total);
+}
+
+@override
+String toString() {
+  final _this = this as GetProfilePatientsDataModelResponse;
+  return 'GetProfilePatientsDataModelResponse(currentPage: ${_this.currentPage}, data: ${_this.data}, firstPageUrl: ${_this.firstPageUrl}, from: ${_this.from}, lastPage: ${_this.lastPage}, lastPageUrl: ${_this.lastPageUrl}, links: ${_this.links}, nextPageUrl: ${_this.nextPageUrl}, path: ${_this.path}, perPage: ${_this.perPage}, prevPageUrl: ${_this.prevPageUrl}, to: ${_this.to}, total: ${_this.total})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $GetProfilePatientsDataModelResponseCopyWith<$Res> {
-  factory $GetProfilePatientsDataModelResponseCopyWith(
-          GetProfilePatientsDataModelResponse value,
-          $Res Function(GetProfilePatientsDataModelResponse) then) =
-      _$GetProfilePatientsDataModelResponseCopyWithImpl<$Res,
-          GetProfilePatientsDataModelResponse>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'current_page') int? currentPage,
-      List<PatientHomeDataModel>? data,
-      @JsonKey(name: 'first_page_url') String? firstPageUrl,
-      int? from,
-      @JsonKey(name: 'last_page') int? lastPage,
-      @JsonKey(name: 'last_page_url') String? lastPageUrl,
-      List<Link>? links,
-      @JsonKey(name: 'next_page_url') String? nextPageUrl,
-      String? path,
-      int? perPage,
-      @JsonKey(name: 'prev_page_url') String? prevPageUrl,
-      int? to,
-      int? total});
-}
+abstract mixin class $GetProfilePatientsDataModelResponseCopyWith<$Res>  {
+  factory $GetProfilePatientsDataModelResponseCopyWith(GetProfilePatientsDataModelResponse value, $Res Function(GetProfilePatientsDataModelResponse) _then) = _$GetProfilePatientsDataModelResponseCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'current_page') int? currentPage, List<PatientHomeDataModel>? data,@JsonKey(name: 'first_page_url') String? firstPageUrl, int? from,@JsonKey(name: 'last_page') int? lastPage,@JsonKey(name: 'last_page_url') String? lastPageUrl, List<Link>? links,@JsonKey(name: 'next_page_url') String? nextPageUrl, String? path, int? perPage,@JsonKey(name: 'prev_page_url') String? prevPageUrl, int? to, int? total
+});
 
+
+
+
+}
 /// @nodoc
-class _$GetProfilePatientsDataModelResponseCopyWithImpl<$Res,
-        $Val extends GetProfilePatientsDataModelResponse>
+class _$GetProfilePatientsDataModelResponseCopyWithImpl<$Res>
     implements $GetProfilePatientsDataModelResponseCopyWith<$Res> {
-  _$GetProfilePatientsDataModelResponseCopyWithImpl(this._value, this._then);
+  _$GetProfilePatientsDataModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final GetProfilePatientsDataModelResponse _self;
+  final $Res Function(GetProfilePatientsDataModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? currentPage = freezed,
-    Object? data = freezed,
-    Object? firstPageUrl = freezed,
-    Object? from = freezed,
-    Object? lastPage = freezed,
-    Object? lastPageUrl = freezed,
-    Object? links = freezed,
-    Object? nextPageUrl = freezed,
-    Object? path = freezed,
-    Object? perPage = freezed,
-    Object? prevPageUrl = freezed,
-    Object? to = freezed,
-    Object? total = freezed,
-  }) {
-    return _then(_value.copyWith(
-      currentPage: freezed == currentPage
-          ? _value.currentPage
-          : currentPage // ignore: cast_nullable_to_non_nullable
-              as int?,
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as List<PatientHomeDataModel>?,
-      firstPageUrl: freezed == firstPageUrl
-          ? _value.firstPageUrl
-          : firstPageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      from: freezed == from
-          ? _value.from
-          : from // ignore: cast_nullable_to_non_nullable
-              as int?,
-      lastPage: freezed == lastPage
-          ? _value.lastPage
-          : lastPage // ignore: cast_nullable_to_non_nullable
-              as int?,
-      lastPageUrl: freezed == lastPageUrl
-          ? _value.lastPageUrl
-          : lastPageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      links: freezed == links
-          ? _value.links
-          : links // ignore: cast_nullable_to_non_nullable
-              as List<Link>?,
-      nextPageUrl: freezed == nextPageUrl
-          ? _value.nextPageUrl
-          : nextPageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      path: freezed == path
-          ? _value.path
-          : path // ignore: cast_nullable_to_non_nullable
-              as String?,
-      perPage: freezed == perPage
-          ? _value.perPage
-          : perPage // ignore: cast_nullable_to_non_nullable
-              as int?,
-      prevPageUrl: freezed == prevPageUrl
-          ? _value.prevPageUrl
-          : prevPageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      to: freezed == to
-          ? _value.to
-          : to // ignore: cast_nullable_to_non_nullable
-              as int?,
-      total: freezed == total
-          ? _value.total
-          : total // ignore: cast_nullable_to_non_nullable
-              as int?,
-    ) as $Val);
-  }
+/// Create a copy of GetProfilePatientsDataModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? currentPage = freezed,Object? data = freezed,Object? firstPageUrl = freezed,Object? from = freezed,Object? lastPage = freezed,Object? lastPageUrl = freezed,Object? links = freezed,Object? nextPageUrl = freezed,Object? path = freezed,Object? perPage = freezed,Object? prevPageUrl = freezed,Object? to = freezed,Object? total = freezed,}) {
+  return _then(GetProfilePatientsDataModelResponse(
+currentPage: freezed == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
+as int?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as List<PatientHomeDataModel>?,firstPageUrl: freezed == firstPageUrl ? _self.firstPageUrl : firstPageUrl // ignore: cast_nullable_to_non_nullable
+as String?,from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
+as int?,lastPage: freezed == lastPage ? _self.lastPage : lastPage // ignore: cast_nullable_to_non_nullable
+as int?,lastPageUrl: freezed == lastPageUrl ? _self.lastPageUrl : lastPageUrl // ignore: cast_nullable_to_non_nullable
+as String?,links: freezed == links ? _self.links : links // ignore: cast_nullable_to_non_nullable
+as List<Link>?,nextPageUrl: freezed == nextPageUrl ? _self.nextPageUrl : nextPageUrl // ignore: cast_nullable_to_non_nullable
+as String?,path: freezed == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String?,perPage: freezed == perPage ? _self.perPage : perPage // ignore: cast_nullable_to_non_nullable
+as int?,prevPageUrl: freezed == prevPageUrl ? _self.prevPageUrl : prevPageUrl // ignore: cast_nullable_to_non_nullable
+as String?,to: freezed == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
+as int?,total: freezed == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$GetProfilePatientsDataModelResponseImplCopyWith<$Res>
-    implements $GetProfilePatientsDataModelResponseCopyWith<$Res> {
-  factory _$$GetProfilePatientsDataModelResponseImplCopyWith(
-          _$GetProfilePatientsDataModelResponseImpl value,
-          $Res Function(_$GetProfilePatientsDataModelResponseImpl) then) =
-      __$$GetProfilePatientsDataModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'current_page') int? currentPage,
-      List<PatientHomeDataModel>? data,
-      @JsonKey(name: 'first_page_url') String? firstPageUrl,
-      int? from,
-      @JsonKey(name: 'last_page') int? lastPage,
-      @JsonKey(name: 'last_page_url') String? lastPageUrl,
-      List<Link>? links,
-      @JsonKey(name: 'next_page_url') String? nextPageUrl,
-      String? path,
-      int? perPage,
-      @JsonKey(name: 'prev_page_url') String? prevPageUrl,
-      int? to,
-      int? total});
 }
 
-/// @nodoc
-class __$$GetProfilePatientsDataModelResponseImplCopyWithImpl<$Res>
-    extends _$GetProfilePatientsDataModelResponseCopyWithImpl<$Res,
-        _$GetProfilePatientsDataModelResponseImpl>
-    implements _$$GetProfilePatientsDataModelResponseImplCopyWith<$Res> {
-  __$$GetProfilePatientsDataModelResponseImplCopyWithImpl(
-      _$GetProfilePatientsDataModelResponseImpl _value,
-      $Res Function(_$GetProfilePatientsDataModelResponseImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? currentPage = freezed,
-    Object? data = freezed,
-    Object? firstPageUrl = freezed,
-    Object? from = freezed,
-    Object? lastPage = freezed,
-    Object? lastPageUrl = freezed,
-    Object? links = freezed,
-    Object? nextPageUrl = freezed,
-    Object? path = freezed,
-    Object? perPage = freezed,
-    Object? prevPageUrl = freezed,
-    Object? to = freezed,
-    Object? total = freezed,
-  }) {
-    return _then(_$GetProfilePatientsDataModelResponseImpl(
-      currentPage: freezed == currentPage
-          ? _value.currentPage
-          : currentPage // ignore: cast_nullable_to_non_nullable
-              as int?,
-      data: freezed == data
-          ? _value._data
-          : data // ignore: cast_nullable_to_non_nullable
-              as List<PatientHomeDataModel>?,
-      firstPageUrl: freezed == firstPageUrl
-          ? _value.firstPageUrl
-          : firstPageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      from: freezed == from
-          ? _value.from
-          : from // ignore: cast_nullable_to_non_nullable
-              as int?,
-      lastPage: freezed == lastPage
-          ? _value.lastPage
-          : lastPage // ignore: cast_nullable_to_non_nullable
-              as int?,
-      lastPageUrl: freezed == lastPageUrl
-          ? _value.lastPageUrl
-          : lastPageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      links: freezed == links
-          ? _value._links
-          : links // ignore: cast_nullable_to_non_nullable
-              as List<Link>?,
-      nextPageUrl: freezed == nextPageUrl
-          ? _value.nextPageUrl
-          : nextPageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      path: freezed == path
-          ? _value.path
-          : path // ignore: cast_nullable_to_non_nullable
-              as String?,
-      perPage: freezed == perPage
-          ? _value.perPage
-          : perPage // ignore: cast_nullable_to_non_nullable
-              as int?,
-      prevPageUrl: freezed == prevPageUrl
-          ? _value.prevPageUrl
-          : prevPageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      to: freezed == to
-          ? _value.to
-          : to // ignore: cast_nullable_to_non_nullable
-              as int?,
-      total: freezed == total
-          ? _value.total
-          : total // ignore: cast_nullable_to_non_nullable
-              as int?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [GetProfilePatientsDataModelResponse].
+extension GetProfilePatientsDataModelResponsePatterns on GetProfilePatientsDataModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GetProfilePatientsDataModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GetProfilePatientsDataModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GetProfilePatientsDataModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _GetProfilePatientsDataModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GetProfilePatientsDataModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GetProfilePatientsDataModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'current_page')  int? currentPage,  List<PatientHomeDataModel>? data, @JsonKey(name: 'first_page_url')  String? firstPageUrl,  int? from, @JsonKey(name: 'last_page')  int? lastPage, @JsonKey(name: 'last_page_url')  String? lastPageUrl,  List<Link>? links, @JsonKey(name: 'next_page_url')  String? nextPageUrl,  String? path,  int? perPage, @JsonKey(name: 'prev_page_url')  String? prevPageUrl,  int? to,  int? total)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GetProfilePatientsDataModelResponse() when $default != null:
+return $default(_that.currentPage,_that.data,_that.firstPageUrl,_that.from,_that.lastPage,_that.lastPageUrl,_that.links,_that.nextPageUrl,_that.path,_that.perPage,_that.prevPageUrl,_that.to,_that.total);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'current_page')  int? currentPage,  List<PatientHomeDataModel>? data, @JsonKey(name: 'first_page_url')  String? firstPageUrl,  int? from, @JsonKey(name: 'last_page')  int? lastPage, @JsonKey(name: 'last_page_url')  String? lastPageUrl,  List<Link>? links, @JsonKey(name: 'next_page_url')  String? nextPageUrl,  String? path,  int? perPage, @JsonKey(name: 'prev_page_url')  String? prevPageUrl,  int? to,  int? total)  $default,) {final _that = this;
+switch (_that) {
+case _GetProfilePatientsDataModelResponse():
+return $default(_that.currentPage,_that.data,_that.firstPageUrl,_that.from,_that.lastPage,_that.lastPageUrl,_that.links,_that.nextPageUrl,_that.path,_that.perPage,_that.prevPageUrl,_that.to,_that.total);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'current_page')  int? currentPage,  List<PatientHomeDataModel>? data, @JsonKey(name: 'first_page_url')  String? firstPageUrl,  int? from, @JsonKey(name: 'last_page')  int? lastPage, @JsonKey(name: 'last_page_url')  String? lastPageUrl,  List<Link>? links, @JsonKey(name: 'next_page_url')  String? nextPageUrl,  String? path,  int? perPage, @JsonKey(name: 'prev_page_url')  String? prevPageUrl,  int? to,  int? total)?  $default,) {final _that = this;
+switch (_that) {
+case _GetProfilePatientsDataModelResponse() when $default != null:
+return $default(_that.currentPage,_that.data,_that.firstPageUrl,_that.from,_that.lastPage,_that.lastPageUrl,_that.links,_that.nextPageUrl,_that.path,_that.perPage,_that.prevPageUrl,_that.to,_that.total);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$GetProfilePatientsDataModelResponseImpl
-    implements _GetProfilePatientsDataModelResponse {
-  const _$GetProfilePatientsDataModelResponseImpl(
-      {@JsonKey(name: 'current_page') this.currentPage,
-      final List<PatientHomeDataModel>? data,
-      @JsonKey(name: 'first_page_url') this.firstPageUrl,
-      this.from,
-      @JsonKey(name: 'last_page') this.lastPage,
-      @JsonKey(name: 'last_page_url') this.lastPageUrl,
-      final List<Link>? links,
-      @JsonKey(name: 'next_page_url') this.nextPageUrl,
-      this.path,
-      this.perPage,
-      @JsonKey(name: 'prev_page_url') this.prevPageUrl,
-      this.to,
-      this.total})
-      : _data = data,
-        _links = links;
 
-  factory _$GetProfilePatientsDataModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$GetProfilePatientsDataModelResponseImplFromJson(json);
+class _GetProfilePatientsDataModelResponse implements GetProfilePatientsDataModelResponse {
+  const _GetProfilePatientsDataModelResponse({@JsonKey(name: 'current_page') this.currentPage,  List<PatientHomeDataModel>? data, @JsonKey(name: 'first_page_url') this.firstPageUrl, this.from, @JsonKey(name: 'last_page') this.lastPage, @JsonKey(name: 'last_page_url') this.lastPageUrl,  List<Link>? links, @JsonKey(name: 'next_page_url') this.nextPageUrl, this.path, this.perPage, @JsonKey(name: 'prev_page_url') this.prevPageUrl, this.to, this.total}): _data = data,_links = links;
+  factory _GetProfilePatientsDataModelResponse.fromJson(Map<String, dynamic> json) => _$GetProfilePatientsDataModelResponseFromJson(json);
 
-  @override
-  @JsonKey(name: 'current_page')
-  final int? currentPage;
-  final List<PatientHomeDataModel>? _data;
-  @override
-  List<PatientHomeDataModel>? get data {
-    final value = _data;
-    if (value == null) return null;
-    if (_data is EqualUnmodifiableListView) return _data;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
-  }
+@override@JsonKey(name: 'current_page') final  int? currentPage;
+ final  List<PatientHomeDataModel>? _data;
+@override List<PatientHomeDataModel>? get data {
+  final value = _data;
+  if (value == null) return null;
+  if (_data is EqualUnmodifiableListView) return _data;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
 
-  @override
-  @JsonKey(name: 'first_page_url')
-  final String? firstPageUrl;
-  @override
-  final int? from;
-  @override
-  @JsonKey(name: 'last_page')
-  final int? lastPage;
-  @override
-  @JsonKey(name: 'last_page_url')
-  final String? lastPageUrl;
-  final List<Link>? _links;
-  @override
-  List<Link>? get links {
-    final value = _links;
-    if (value == null) return null;
-    if (_links is EqualUnmodifiableListView) return _links;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
-  }
+@override@JsonKey(name: 'first_page_url') final  String? firstPageUrl;
+@override final  int? from;
+@override@JsonKey(name: 'last_page') final  int? lastPage;
+@override@JsonKey(name: 'last_page_url') final  String? lastPageUrl;
+ final  List<Link>? _links;
+@override List<Link>? get links {
+  final value = _links;
+  if (value == null) return null;
+  if (_links is EqualUnmodifiableListView) return _links;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
 
-  @override
-  @JsonKey(name: 'next_page_url')
-  final String? nextPageUrl;
-  @override
-  final String? path;
-  @override
-  final int? perPage;
-  @override
-  @JsonKey(name: 'prev_page_url')
-  final String? prevPageUrl;
-  @override
-  final int? to;
-  @override
-  final int? total;
+@override@JsonKey(name: 'next_page_url') final  String? nextPageUrl;
+@override final  String? path;
+@override final  int? perPage;
+@override@JsonKey(name: 'prev_page_url') final  String? prevPageUrl;
+@override final  int? to;
+@override final  int? total;
 
-  @override
-  String toString() {
+/// Create a copy of GetProfilePatientsDataModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GetProfilePatientsDataModelResponseCopyWith<_GetProfilePatientsDataModelResponse> get copyWith => __$GetProfilePatientsDataModelResponseCopyWithImpl<_GetProfilePatientsDataModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$GetProfilePatientsDataModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GetProfilePatientsDataModelResponse&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&const DeepCollectionEquality().equals(other.data, _data)&&(identical(other.firstPageUrl, firstPageUrl) || other.firstPageUrl == firstPageUrl)&&(identical(other.from, from) || other.from == from)&&(identical(other.lastPage, lastPage) || other.lastPage == lastPage)&&(identical(other.lastPageUrl, lastPageUrl) || other.lastPageUrl == lastPageUrl)&&const DeepCollectionEquality().equals(other.links, _links)&&(identical(other.nextPageUrl, nextPageUrl) || other.nextPageUrl == nextPageUrl)&&(identical(other.path, path) || other.path == path)&&(identical(other.perPage, perPage) || other.perPage == perPage)&&(identical(other.prevPageUrl, prevPageUrl) || other.prevPageUrl == prevPageUrl)&&(identical(other.to, to) || other.to == to)&&(identical(other.total, total) || other.total == total));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,currentPage,const DeepCollectionEquality().hash(_data),firstPageUrl,from,lastPage,lastPageUrl,const DeepCollectionEquality().hash(_links),nextPageUrl,path,perPage,prevPageUrl,to,total);
+}
+
+@override
+String toString() {
     return 'GetProfilePatientsDataModelResponse(currentPage: $currentPage, data: $data, firstPageUrl: $firstPageUrl, from: $from, lastPage: $lastPage, lastPageUrl: $lastPageUrl, links: $links, nextPageUrl: $nextPageUrl, path: $path, perPage: $perPage, prevPageUrl: $prevPageUrl, to: $to, total: $total)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$GetProfilePatientsDataModelResponseImpl &&
-            (identical(other.currentPage, currentPage) ||
-                other.currentPage == currentPage) &&
-            const DeepCollectionEquality().equals(other._data, _data) &&
-            (identical(other.firstPageUrl, firstPageUrl) ||
-                other.firstPageUrl == firstPageUrl) &&
-            (identical(other.from, from) || other.from == from) &&
-            (identical(other.lastPage, lastPage) ||
-                other.lastPage == lastPage) &&
-            (identical(other.lastPageUrl, lastPageUrl) ||
-                other.lastPageUrl == lastPageUrl) &&
-            const DeepCollectionEquality().equals(other._links, _links) &&
-            (identical(other.nextPageUrl, nextPageUrl) ||
-                other.nextPageUrl == nextPageUrl) &&
-            (identical(other.path, path) || other.path == path) &&
-            (identical(other.perPage, perPage) || other.perPage == perPage) &&
-            (identical(other.prevPageUrl, prevPageUrl) ||
-                other.prevPageUrl == prevPageUrl) &&
-            (identical(other.to, to) || other.to == to) &&
-            (identical(other.total, total) || other.total == total));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      currentPage,
-      const DeepCollectionEquality().hash(_data),
-      firstPageUrl,
-      from,
-      lastPage,
-      lastPageUrl,
-      const DeepCollectionEquality().hash(_links),
-      nextPageUrl,
-      path,
-      perPage,
-      prevPageUrl,
-      to,
-      total);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$GetProfilePatientsDataModelResponseImplCopyWith<
-          _$GetProfilePatientsDataModelResponseImpl>
-      get copyWith => __$$GetProfilePatientsDataModelResponseImplCopyWithImpl<
-          _$GetProfilePatientsDataModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$GetProfilePatientsDataModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _GetProfilePatientsDataModelResponse
-    implements GetProfilePatientsDataModelResponse {
-  const factory _GetProfilePatientsDataModelResponse(
-      {@JsonKey(name: 'current_page') final int? currentPage,
-      final List<PatientHomeDataModel>? data,
-      @JsonKey(name: 'first_page_url') final String? firstPageUrl,
-      final int? from,
-      @JsonKey(name: 'last_page') final int? lastPage,
-      @JsonKey(name: 'last_page_url') final String? lastPageUrl,
-      final List<Link>? links,
-      @JsonKey(name: 'next_page_url') final String? nextPageUrl,
-      final String? path,
-      final int? perPage,
-      @JsonKey(name: 'prev_page_url') final String? prevPageUrl,
-      final int? to,
-      final int? total}) = _$GetProfilePatientsDataModelResponseImpl;
 
-  factory _GetProfilePatientsDataModelResponse.fromJson(
-          Map<String, dynamic> json) =
-      _$GetProfilePatientsDataModelResponseImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'current_page')
-  int? get currentPage;
-  @override
-  List<PatientHomeDataModel>? get data;
-  @override
-  @JsonKey(name: 'first_page_url')
-  String? get firstPageUrl;
-  @override
-  int? get from;
-  @override
-  @JsonKey(name: 'last_page')
-  int? get lastPage;
-  @override
-  @JsonKey(name: 'last_page_url')
-  String? get lastPageUrl;
-  @override
-  List<Link>? get links;
-  @override
-  @JsonKey(name: 'next_page_url')
-  String? get nextPageUrl;
-  @override
-  String? get path;
-  @override
-  int? get perPage;
-  @override
-  @JsonKey(name: 'prev_page_url')
-  String? get prevPageUrl;
-  @override
-  int? get to;
-  @override
-  int? get total;
-  @override
-  @JsonKey(ignore: true)
-  _$$GetProfilePatientsDataModelResponseImplCopyWith<
-          _$GetProfilePatientsDataModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$GetProfilePatientsDataModelResponseCopyWith<$Res> implements $GetProfilePatientsDataModelResponseCopyWith<$Res> {
+  factory _$GetProfilePatientsDataModelResponseCopyWith(_GetProfilePatientsDataModelResponse value, $Res Function(_GetProfilePatientsDataModelResponse) _then) = __$GetProfilePatientsDataModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'current_page') int? currentPage, List<PatientHomeDataModel>? data,@JsonKey(name: 'first_page_url') String? firstPageUrl, int? from,@JsonKey(name: 'last_page') int? lastPage,@JsonKey(name: 'last_page_url') String? lastPageUrl, List<Link>? links,@JsonKey(name: 'next_page_url') String? nextPageUrl, String? path, int? perPage,@JsonKey(name: 'prev_page_url') String? prevPageUrl, int? to, int? total
+});
+
+
+
+
+}
+/// @nodoc
+class __$GetProfilePatientsDataModelResponseCopyWithImpl<$Res>
+    implements _$GetProfilePatientsDataModelResponseCopyWith<$Res> {
+  __$GetProfilePatientsDataModelResponseCopyWithImpl(this._self, this._then);
+
+  final _GetProfilePatientsDataModelResponse _self;
+  final $Res Function(_GetProfilePatientsDataModelResponse) _then;
+
+/// Create a copy of GetProfilePatientsDataModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? currentPage = freezed,Object? data = freezed,Object? firstPageUrl = freezed,Object? from = freezed,Object? lastPage = freezed,Object? lastPageUrl = freezed,Object? links = freezed,Object? nextPageUrl = freezed,Object? path = freezed,Object? perPage = freezed,Object? prevPageUrl = freezed,Object? to = freezed,Object? total = freezed,}) {
+  return _then(_GetProfilePatientsDataModelResponse(
+currentPage: freezed == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
+as int?,data: freezed == data ? _self._data : data // ignore: cast_nullable_to_non_nullable
+as List<PatientHomeDataModel>?,firstPageUrl: freezed == firstPageUrl ? _self.firstPageUrl : firstPageUrl // ignore: cast_nullable_to_non_nullable
+as String?,from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
+as int?,lastPage: freezed == lastPage ? _self.lastPage : lastPage // ignore: cast_nullable_to_non_nullable
+as int?,lastPageUrl: freezed == lastPageUrl ? _self.lastPageUrl : lastPageUrl // ignore: cast_nullable_to_non_nullable
+as String?,links: freezed == links ? _self._links : links // ignore: cast_nullable_to_non_nullable
+as List<Link>?,nextPageUrl: freezed == nextPageUrl ? _self.nextPageUrl : nextPageUrl // ignore: cast_nullable_to_non_nullable
+as String?,path: freezed == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String?,perPage: freezed == perPage ? _self.perPage : perPage // ignore: cast_nullable_to_non_nullable
+as int?,prevPageUrl: freezed == prevPageUrl ? _self.prevPageUrl : prevPageUrl // ignore: cast_nullable_to_non_nullable
+as String?,to: freezed == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
+as int?,total: freezed == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+
+}
+
+// dart format on

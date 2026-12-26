@@ -46,7 +46,7 @@ Object? _readPointsEarned(Map json, String key) =>
     json['points_earned'] ?? json['point_earned'];
 
 @freezed
-class HomeModelResponse with _$HomeModelResponse {
+abstract class HomeModelResponse with _$HomeModelResponse {
   const factory HomeModelResponse({
     bool? value,
     bool? verified,
@@ -105,7 +105,7 @@ class HomeModelResponse with _$HomeModelResponse {
 
 /// A case with a critical alert; [title] is ready to show.
 @freezed
-class CriticalCaseModel with _$CriticalCaseModel {
+abstract class CriticalCaseModel with _$CriticalCaseModel {
   const factory CriticalCaseModel({
     @JsonKey(name: 'patient_id', fromJson: _flexibleIntFromJson) int? patientId,
     String? name,
@@ -120,7 +120,7 @@ class CriticalCaseModel with _$CriticalCaseModel {
 }
 
 @freezed
-class HomeDataModelResponse with _$HomeDataModelResponse {
+abstract class HomeDataModelResponse with _$HomeDataModelResponse {
   const factory HomeDataModelResponse({
     @JsonKey(name: 'all_patients') List<PatientHomeDataModel>? allPatients,
     @JsonKey(name: 'current_patient')
@@ -153,7 +153,7 @@ class HomeDataModelResponse with _$HomeDataModelResponse {
 }
 
 @freezed
-class ResearchInsightsModel with _$ResearchInsightsModel {
+abstract class ResearchInsightsModel with _$ResearchInsightsModel {
   const factory ResearchInsightsModel({
     ResearchPopulationModel? population,
     @JsonKey(name: 'aki_incidence_pct', fromJson: _flexibleNumFromJson)
@@ -176,7 +176,7 @@ class ResearchInsightsModel with _$ResearchInsightsModel {
 }
 
 @freezed
-class ResearchPopulationModel with _$ResearchPopulationModel {
+abstract class ResearchPopulationModel with _$ResearchPopulationModel {
   const factory ResearchPopulationModel({
     @JsonKey(name: 'patient_count', fromJson: _flexibleNumFromJson)
     num? patientCount,
@@ -189,7 +189,7 @@ class ResearchPopulationModel with _$ResearchPopulationModel {
 }
 
 @freezed
-class WeekRecapModel with _$WeekRecapModel {
+abstract class WeekRecapModel with _$WeekRecapModel {
   const factory WeekRecapModel({
     String? from,
     String? to,
@@ -212,7 +212,7 @@ class WeekRecapModel with _$WeekRecapModel {
 }
 
 @freezed
-class PatientHomeDataModel with _$PatientHomeDataModel {
+abstract class PatientHomeDataModel with _$PatientHomeDataModel {
   const factory PatientHomeDataModel({
     int? id,
     String? name,
@@ -256,7 +256,7 @@ class PatientHomeDataModel with _$PatientHomeDataModel {
 }
 
 @freezed
-class NextSectionModel with _$NextSectionModel {
+abstract class NextSectionModel with _$NextSectionModel {
   const factory NextSectionModel({
     int? id,
     String? name,
@@ -267,7 +267,7 @@ class NextSectionModel with _$NextSectionModel {
 }
 
 @freezed
-class SectionHomeDataModel with _$SectionHomeDataModel {
+abstract class SectionHomeDataModel with _$SectionHomeDataModel {
   const factory SectionHomeDataModel({
     @JsonKey(name: 'patient_id') int? patientId,
     @JsonKey(name: 'submit_status', fromJson: _flexibleBoolFromJson)
@@ -287,7 +287,7 @@ class SectionHomeDataModel with _$SectionHomeDataModel {
 }
 
 @freezed
-class HomeActivityModel with _$HomeActivityModel {
+abstract class HomeActivityModel with _$HomeActivityModel {
   const factory HomeActivityModel({
     int? id,
     HomeActivityActorModel? actor,
@@ -302,7 +302,7 @@ class HomeActivityModel with _$HomeActivityModel {
 }
 
 @freezed
-class HomeActivityActorModel with _$HomeActivityActorModel {
+abstract class HomeActivityActorModel with _$HomeActivityActorModel {
   const factory HomeActivityActorModel({
     int? id,
     @JsonKey(name: 'name') String? firstName,
@@ -317,7 +317,7 @@ class HomeActivityActorModel with _$HomeActivityActorModel {
 }
 
 @freezed
-class HomeActivityTargetModel with _$HomeActivityTargetModel {
+abstract class HomeActivityTargetModel with _$HomeActivityTargetModel {
   const factory HomeActivityTargetModel({
     @JsonKey(name: 'patient_id') int? patientId,
     @JsonKey(name: 'type_id') int? typeId,

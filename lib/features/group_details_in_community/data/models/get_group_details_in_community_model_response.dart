@@ -5,7 +5,7 @@ part 'get_group_details_in_community_model_response.freezed.dart';
 part 'get_group_details_in_community_model_response.g.dart';
 
 @freezed
-class GetGroupDetailsInCommunityModelResponse
+abstract class GetGroupDetailsInCommunityModelResponse
     with _$GetGroupDetailsInCommunityModelResponse {
   const factory GetGroupDetailsInCommunityModelResponse({
     GetGroupDetailsInCommunityDataModelResponse? data,
@@ -16,7 +16,7 @@ class GetGroupDetailsInCommunityModelResponse
 }
 
 @freezed
-class GetGroupDetailsInCommunityDataModelResponse
+abstract class GetGroupDetailsInCommunityDataModelResponse
     with _$GetGroupDetailsInCommunityDataModelResponse {
   const factory GetGroupDetailsInCommunityDataModelResponse({
     GroupModel? group,

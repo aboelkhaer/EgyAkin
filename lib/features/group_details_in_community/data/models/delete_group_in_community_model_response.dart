@@ -5,7 +5,7 @@ part 'delete_group_in_community_model_response.freezed.dart';
 part 'delete_group_in_community_model_response.g.dart';
 
 @freezed
-class DeleteGroupInCommunityModelResponse
+abstract class DeleteGroupInCommunityModelResponse
     with _$DeleteGroupInCommunityModelResponse {
   const factory DeleteGroupInCommunityModelResponse({
     String? message,

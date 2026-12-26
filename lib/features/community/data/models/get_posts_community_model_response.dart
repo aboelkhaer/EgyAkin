@@ -17,7 +17,7 @@ int? _parseInt(dynamic value) {
 }
 
 @freezed
-class GetPostsCommunityModelResponse with _$GetPostsCommunityModelResponse {
+abstract class GetPostsCommunityModelResponse with _$GetPostsCommunityModelResponse {
   const factory GetPostsCommunityModelResponse({
     GetPostsCommunityDataModelResponse? data,
   }) = _GetPostsCommunityModelResponse;
@@ -26,7 +26,7 @@ class GetPostsCommunityModelResponse with _$GetPostsCommunityModelResponse {
 }
 
 @freezed
-class GetPostsCommunityDataModelResponse
+abstract class GetPostsCommunityDataModelResponse
     with _$GetPostsCommunityDataModelResponse {
   const factory GetPostsCommunityDataModelResponse({
     List<PostCommunityModel>? data,
@@ -48,7 +48,7 @@ class GetPostsCommunityDataModelResponse
 }
 
 @freezed
-class PostCommunityModel with _$PostCommunityModel {
+abstract class PostCommunityModel with _$PostCommunityModel {
   const factory PostCommunityModel({
     @JsonKey(fromJson: _parseInt) int? id,
     String? content,
@@ -90,7 +90,7 @@ int _pollsRead = 0;
 int _readOrder(Map<dynamic, dynamic> json, String key) => ++_pollsRead;
 
 @freezed
-class PollModelResponse with _$PollModelResponse {
+abstract class PollModelResponse with _$PollModelResponse {
   const factory PollModelResponse({
     @JsonKey(fromJson: _parseInt) int? id,
     String? content,
@@ -115,7 +115,7 @@ class PollModelResponse with _$PollModelResponse {
 }
 
 @freezed
-class PollOptionsModelResponse with _$PollOptionsModelResponse {
+abstract class PollOptionsModelResponse with _$PollOptionsModelResponse {
   const factory PollOptionsModelResponse({
     @JsonKey(fromJson: _parseInt) int? id,
     @JsonKey(name: 'poll_id', fromJson: _parseInt) int? pollId,
@@ -130,7 +130,7 @@ class PollOptionsModelResponse with _$PollOptionsModelResponse {
 }
 
 @freezed
-class GroupDetails with _$GroupDetails {
+abstract class GroupDetails with _$GroupDetails {
   const factory GroupDetails({
     @JsonKey(fromJson: _parseInt) int? id,
     String? name,

@@ -3,7 +3,7 @@ part 'update_notification_model_response.freezed.dart';
 part 'update_notification_model_response.g.dart';
 
 @freezed
-class UpdateNotificationModelResponse with _$UpdateNotificationModelResponse {
+abstract class UpdateNotificationModelResponse with _$UpdateNotificationModelResponse {
   const factory UpdateNotificationModelResponse({
     bool? value,
     String? message,

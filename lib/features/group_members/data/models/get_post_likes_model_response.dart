@@ -5,7 +5,7 @@ part 'get_post_likes_model_response.freezed.dart';
 part 'get_post_likes_model_response.g.dart';
 
 @freezed
-class GetPostLikesModelResponse with _$GetPostLikesModelResponse {
+abstract class GetPostLikesModelResponse with _$GetPostLikesModelResponse {
   const factory GetPostLikesModelResponse({
     MembersDataModelResponse? data,
   }) = _GetPostLikesModelResponse;

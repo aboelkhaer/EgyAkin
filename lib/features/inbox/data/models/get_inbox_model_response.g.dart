@@ -6,32 +6,33 @@ part of 'get_inbox_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$GetInboxModelResponseImpl _$$GetInboxModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$GetInboxModelResponseImpl(
-      value: json['value'] as bool?,
-      message: json['message'] as String?,
-      data: json['data'] == null
-          ? null
-          : InboxDataModel.fromJson(json['data'] as Map<String, dynamic>),
-    );
+_GetInboxModelResponse _$GetInboxModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _GetInboxModelResponse(
+  value: json['value'] as bool?,
+  message: json['message'] as String?,
+  data: json['data'] == null
+      ? null
+      : InboxDataModel.fromJson(json['data'] as Map<String, dynamic>),
+);
 
-Map<String, dynamic> _$$GetInboxModelResponseImplToJson(
-        _$GetInboxModelResponseImpl instance) =>
-    <String, dynamic>{
-      'value': instance.value,
-      'message': instance.message,
-      'data': instance.data,
-    };
+Map<String, dynamic> _$GetInboxModelResponseToJson(
+  _GetInboxModelResponse instance,
+) => <String, dynamic>{
+  'value': instance.value,
+  'message': instance.message,
+  'data': instance.data,
+};
 
-_$InboxDataModelImpl _$$InboxDataModelImplFromJson(Map<String, dynamic> json) =>
-    _$InboxDataModelImpl(
+_InboxDataModel _$InboxDataModelFromJson(Map<String, dynamic> json) =>
+    _InboxDataModel(
       filter: json['filter'] as String?,
       counts: _inboxCountsFromJson(json['counts']),
       sectionCounts: json['section_counts'] == null
           ? null
           : InboxSectionCountsModel.fromJson(
-              json['section_counts'] as Map<String, dynamic>),
+              json['section_counts'] as Map<String, dynamic>,
+            ),
       totalUnread: _flexibleIntFromJson(json['total_unread']),
       filterTitles: (json['filter_titles'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(k, e as String),
@@ -45,11 +46,11 @@ _$InboxDataModelImpl _$$InboxDataModelImplFromJson(Map<String, dynamic> json) =>
       meta: json['meta'] == null
           ? null
           : InboxPaginatorMetaModel.fromJson(
-              json['meta'] as Map<String, dynamic>),
+              json['meta'] as Map<String, dynamic>,
+            ),
     );
 
-Map<String, dynamic> _$$InboxDataModelImplToJson(
-        _$InboxDataModelImpl instance) =>
+Map<String, dynamic> _$InboxDataModelToJson(_InboxDataModel instance) =>
     <String, dynamic>{
       'filter': instance.filter,
       'counts': _inboxCountsToJson(instance.counts),
@@ -61,22 +62,22 @@ Map<String, dynamic> _$$InboxDataModelImplToJson(
       'meta': instance.meta,
     };
 
-_$InboxSectionCountsModelImpl _$$InboxSectionCountsModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$InboxSectionCountsModelImpl(
-      priority: _flexibleIntFromJson(json['priority']),
-      earlier: _flexibleIntFromJson(json['earlier']),
-    );
+_InboxSectionCountsModel _$InboxSectionCountsModelFromJson(
+  Map<String, dynamic> json,
+) => _InboxSectionCountsModel(
+  priority: _flexibleIntFromJson(json['priority']),
+  earlier: _flexibleIntFromJson(json['earlier']),
+);
 
-Map<String, dynamic> _$$InboxSectionCountsModelImplToJson(
-        _$InboxSectionCountsModelImpl instance) =>
-    <String, dynamic>{
-      'priority': instance.priority,
-      'earlier': instance.earlier,
-    };
+Map<String, dynamic> _$InboxSectionCountsModelToJson(
+  _InboxSectionCountsModel instance,
+) => <String, dynamic>{
+  'priority': instance.priority,
+  'earlier': instance.earlier,
+};
 
-_$InboxItemModelImpl _$$InboxItemModelImplFromJson(Map<String, dynamic> json) =>
-    _$InboxItemModelImpl(
+_InboxItemModel _$InboxItemModelFromJson(Map<String, dynamic> json) =>
+    _InboxItemModel(
       source: json['source'] as String?,
       id: (json['id'] as num?)?.toInt(),
       chatType: json['chat_type'] as String?,
@@ -93,7 +94,8 @@ _$InboxItemModelImpl _$$InboxItemModelImplFromJson(Map<String, dynamic> json) =>
       lastMessage: json['last_message'] == null
           ? null
           : InboxLastMessageModel.fromJson(
-              json['last_message'] as Map<String, dynamic>),
+              json['last_message'] as Map<String, dynamic>,
+            ),
       isOpen: _flexibleBoolFromJson(json['is_open']),
       direction: json['direction'] as String?,
       lastActivityAt: json['last_activity_at'] as String?,
@@ -101,8 +103,7 @@ _$InboxItemModelImpl _$$InboxItemModelImplFromJson(Map<String, dynamic> json) =>
       isMuted: _flexibleBoolFromJson(json['is_muted']),
     );
 
-Map<String, dynamic> _$$InboxItemModelImplToJson(
-        _$InboxItemModelImpl instance) =>
+Map<String, dynamic> _$InboxItemModelToJson(_InboxItemModel instance) =>
     <String, dynamic>{
       'source': instance.source,
       'id': instance.id,
@@ -123,48 +124,48 @@ Map<String, dynamic> _$$InboxItemModelImplToJson(
       'is_muted': instance.isMuted,
     };
 
-_$InboxLastMessageModelImpl _$$InboxLastMessageModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$InboxLastMessageModelImpl(
-      id: (json['id'] as num?)?.toInt(),
-      type: json['type'] as String?,
-      content: json['content'] as String?,
-      senderId: _flexibleIntFromJson(json['sender_id']),
-      isMine: _flexibleBoolFromJson(json['is_mine']),
-      status: json['status'] as String?,
-      createdAt: json['created_at'] as String?,
-      attachments: (json['attachments'] as List<dynamic>?)
-          ?.map((e) => ChatAttachmentModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
+_InboxLastMessageModel _$InboxLastMessageModelFromJson(
+  Map<String, dynamic> json,
+) => _InboxLastMessageModel(
+  id: (json['id'] as num?)?.toInt(),
+  type: json['type'] as String?,
+  content: json['content'] as String?,
+  senderId: _flexibleIntFromJson(json['sender_id']),
+  isMine: _flexibleBoolFromJson(json['is_mine']),
+  status: json['status'] as String?,
+  createdAt: json['created_at'] as String?,
+  attachments: (json['attachments'] as List<dynamic>?)
+      ?.map((e) => ChatAttachmentModel.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
 
-Map<String, dynamic> _$$InboxLastMessageModelImplToJson(
-        _$InboxLastMessageModelImpl instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'type': instance.type,
-      'content': instance.content,
-      'sender_id': instance.senderId,
-      'is_mine': instance.isMine,
-      'status': instance.status,
-      'created_at': instance.createdAt,
-      'attachments': instance.attachments,
-    };
+Map<String, dynamic> _$InboxLastMessageModelToJson(
+  _InboxLastMessageModel instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'type': instance.type,
+  'content': instance.content,
+  'sender_id': instance.senderId,
+  'is_mine': instance.isMine,
+  'status': instance.status,
+  'created_at': instance.createdAt,
+  'attachments': instance.attachments,
+};
 
-_$InboxPaginatorMetaModelImpl _$$InboxPaginatorMetaModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$InboxPaginatorMetaModelImpl(
-      currentPage: _flexibleIntFromJson(json['current_page']),
-      perPage: _flexibleIntFromJson(json['per_page']),
-      total: _flexibleIntFromJson(json['total']),
-      lastPage: _flexibleIntFromJson(json['last_page']),
-    );
+_InboxPaginatorMetaModel _$InboxPaginatorMetaModelFromJson(
+  Map<String, dynamic> json,
+) => _InboxPaginatorMetaModel(
+  currentPage: _flexibleIntFromJson(json['current_page']),
+  perPage: _flexibleIntFromJson(json['per_page']),
+  total: _flexibleIntFromJson(json['total']),
+  lastPage: _flexibleIntFromJson(json['last_page']),
+);
 
-Map<String, dynamic> _$$InboxPaginatorMetaModelImplToJson(
-        _$InboxPaginatorMetaModelImpl instance) =>
-    <String, dynamic>{
-      'current_page': instance.currentPage,
-      'per_page': instance.perPage,
-      'total': instance.total,
-      'last_page': instance.lastPage,
-    };
+Map<String, dynamic> _$InboxPaginatorMetaModelToJson(
+  _InboxPaginatorMetaModel instance,
+) => <String, dynamic>{
+  'current_page': instance.currentPage,
+  'per_page': instance.perPage,
+  'total': instance.total,
+  'last_page': instance.lastPage,
+};

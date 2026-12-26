@@ -6,15 +6,13 @@ part of 'remove_member_from_consultation_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$RemoveMemberFromConsultationModelResponseImpl
-    _$$RemoveMemberFromConsultationModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$RemoveMemberFromConsultationModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_RemoveMemberFromConsultationModelResponse
+_$RemoveMemberFromConsultationModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _RemoveMemberFromConsultationModelResponse(
+  message: json['message'] as String?,
+);
 
-Map<String, dynamic> _$$RemoveMemberFromConsultationModelResponseImplToJson(
-        _$RemoveMemberFromConsultationModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$RemoveMemberFromConsultationModelResponseToJson(
+  _RemoveMemberFromConsultationModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

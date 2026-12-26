@@ -5,7 +5,7 @@ part 'download_patient_report_model_response.freezed.dart';
 part 'download_patient_report_model_response.g.dart';
 
 @freezed
-class DownloadPatientReportModelResponse
+abstract class DownloadPatientReportModelResponse
     with _$DownloadPatientReportModelResponse {
   const factory DownloadPatientReportModelResponse({
     @JsonKey(name: 'pdf_url') String? pdfUrl,

@@ -5,7 +5,7 @@ part 'get_all_doctor_posts_model_response.freezed.dart';
 part 'get_all_doctor_posts_model_response.g.dart';
 
 @freezed
-class GetAllDoctorPostsModelResponse with _$GetAllDoctorPostsModelResponse {
+abstract class GetAllDoctorPostsModelResponse with _$GetAllDoctorPostsModelResponse {
   const factory GetAllDoctorPostsModelResponse({
     GetPostsCommunityDataModelResponse? data,
   }) = _GetAllDoctorPostsModelResponse;

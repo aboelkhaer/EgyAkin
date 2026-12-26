@@ -6,14 +6,10 @@ part of 'delete_post_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$DeletePostModelResponseImpl _$$DeletePostModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$DeletePostModelResponseImpl(
-      message: json['message'] as String?,
-    );
+_DeletePostModelResponse _$DeletePostModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _DeletePostModelResponse(message: json['message'] as String?);
 
-Map<String, dynamic> _$$DeletePostModelResponseImplToJson(
-        _$DeletePostModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$DeletePostModelResponseToJson(
+  _DeletePostModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

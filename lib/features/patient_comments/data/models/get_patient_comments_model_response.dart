@@ -6,7 +6,7 @@ part 'get_patient_comments_model_response.freezed.dart';
 part 'get_patient_comments_model_response.g.dart';
 
 @freezed
-class GetPatientCommentsModelResponse with _$GetPatientCommentsModelResponse {
+abstract class GetPatientCommentsModelResponse with _$GetPatientCommentsModelResponse {
   const factory GetPatientCommentsModelResponse({
     bool? value,
     List<CommentModel>? data,

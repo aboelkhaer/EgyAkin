@@ -4,7 +4,7 @@ part 'syndicate_card_verify_model_response.freezed.dart';
 part 'syndicate_card_verify_model_response.g.dart';
 
 @freezed
-class SyndicateCardVerifyModelResponse with _$SyndicateCardVerifyModelResponse {
+abstract class SyndicateCardVerifyModelResponse with _$SyndicateCardVerifyModelResponse {
   const factory SyndicateCardVerifyModelResponse({
     String? message,
   }) = _SyndicateCardVerifyModelResponse;

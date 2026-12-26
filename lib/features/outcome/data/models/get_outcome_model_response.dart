@@ -5,7 +5,7 @@ part 'get_outcome_model_response.freezed.dart';
 part 'get_outcome_model_response.g.dart';
 
 @freezed
-class GetOutcomeModelResponse with _$GetOutcomeModelResponse {
+abstract class GetOutcomeModelResponse with _$GetOutcomeModelResponse {
   const factory GetOutcomeModelResponse({
     bool? value,
     List<QuestionModel>? data,
@@ -19,7 +19,7 @@ class GetOutcomeModelResponse with _$GetOutcomeModelResponse {
 }
 
 @freezed
-class OutcomeSubmitterModel with _$OutcomeSubmitterModel {
+abstract class OutcomeSubmitterModel with _$OutcomeSubmitterModel {
   const factory OutcomeSubmitterModel({
     String? id,
     String? name,

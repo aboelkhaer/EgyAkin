@@ -34,7 +34,7 @@ Map<String, dynamic> normalizePatientSectionsJson(Map<String, dynamic> json) {
 }
 
 @freezed
-class GetPatientSectionsModelResponse with _$GetPatientSectionsModelResponse {
+abstract class GetPatientSectionsModelResponse with _$GetPatientSectionsModelResponse {
   const factory GetPatientSectionsModelResponse({
     bool? value,
     @JsonKey(name: 'submit_status', fromJson: flexibleBoolFromJson)
@@ -55,7 +55,7 @@ class GetPatientSectionsModelResponse with _$GetPatientSectionsModelResponse {
 }
 
 @freezed
-class SectionModel with _$SectionModel {
+abstract class SectionModel with _$SectionModel {
   const factory SectionModel({
     @JsonKey(name: 'section_id') int? sectionId,
     @JsonKey(name: 'section_status', fromJson: flexibleBoolFromJson)
@@ -70,7 +70,7 @@ class SectionModel with _$SectionModel {
 }
 
 @freezed
-class GFRModel with _$GFRModel {
+abstract class GFRModel with _$GFRModel {
   const factory GFRModel({
     EquationModel? ckd,
     EquationModel? sobh,
@@ -81,7 +81,7 @@ class GFRModel with _$GFRModel {
 }
 
 @freezed
-class EquationModel with _$EquationModel {
+abstract class EquationModel with _$EquationModel {
   const factory EquationModel({
     @JsonKey(name: 'current_GFR') EquationDataModel? currentGFR,
     @JsonKey(name: 'basal_creatinine_GFR') EquationDataModel? basalCreatinine,
@@ -93,7 +93,7 @@ class EquationModel with _$EquationModel {
 }
 
 @freezed
-class EquationDataModel with _$EquationDataModel {
+abstract class EquationDataModel with _$EquationDataModel {
   const factory EquationDataModel({
     String? localization,
     String? value,

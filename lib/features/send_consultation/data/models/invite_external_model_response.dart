@@ -6,7 +6,7 @@ part 'invite_external_model_response.freezed.dart';
 part 'invite_external_model_response.g.dart';
 
 @freezed
-class InviteExternalModelResponse with _$InviteExternalModelResponse {
+abstract class InviteExternalModelResponse with _$InviteExternalModelResponse {
   const factory InviteExternalModelResponse({
     bool? value,
     String? message,
@@ -18,7 +18,7 @@ class InviteExternalModelResponse with _$InviteExternalModelResponse {
 }
 
 @freezed
-class InviteExternalData with _$InviteExternalData {
+abstract class InviteExternalData with _$InviteExternalData {
   const factory InviteExternalData({
     @JsonKey(name: 'invite_id') int? inviteId,
     @JsonKey(name: 'consultation_id') int? consultationId,

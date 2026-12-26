@@ -6,7 +6,7 @@ part 'get_current_doctor_consultation_model_response.freezed.dart';
 part 'get_current_doctor_consultation_model_response.g.dart';
 
 @freezed
-class GetCurrentDoctorConsultationModelResponse
+abstract class GetCurrentDoctorConsultationModelResponse
     with _$GetCurrentDoctorConsultationModelResponse {
   const factory GetCurrentDoctorConsultationModelResponse({
     String? id,

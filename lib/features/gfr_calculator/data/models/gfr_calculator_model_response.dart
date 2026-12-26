@@ -5,7 +5,7 @@ part 'gfr_calculator_model_response.freezed.dart';
 part 'gfr_calculator_model_response.g.dart';
 
 @freezed
-class GFRCalculatorModelResponse with _$GFRCalculatorModelResponse {
+abstract class GFRCalculatorModelResponse with _$GFRCalculatorModelResponse {
   const factory GFRCalculatorModelResponse({
     String? age,
     String? creatinine,
@@ -19,7 +19,7 @@ class GFRCalculatorModelResponse with _$GFRCalculatorModelResponse {
 }
 
 @freezed
-class GFRCalculatorHistoryModelResponse
+abstract class GFRCalculatorHistoryModelResponse
     with _$GFRCalculatorHistoryModelResponse {
   const factory GFRCalculatorHistoryModelResponse({
     String? age,

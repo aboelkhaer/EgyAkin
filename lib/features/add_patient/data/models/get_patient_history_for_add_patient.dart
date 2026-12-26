@@ -86,7 +86,7 @@ Object? _normalizeQuestionAnswerElement(Object? item) {
 Object? questionAnswerToJson(Object? answer) => answer;
 
 @freezed
-class GetPatientHistoryForAddPatientModelResponse
+abstract class GetPatientHistoryForAddPatientModelResponse
     with _$GetPatientHistoryForAddPatientModelResponse {
   const factory GetPatientHistoryForAddPatientModelResponse({
     bool? value,
@@ -146,7 +146,7 @@ Map<String, dynamic>? _validationByParentFromJson(Object? json) {
 }
 
 @freezed
-class QuestionModel with _$QuestionModel {
+abstract class QuestionModel with _$QuestionModel {
   const factory QuestionModel({
     int? id,
     String? question,

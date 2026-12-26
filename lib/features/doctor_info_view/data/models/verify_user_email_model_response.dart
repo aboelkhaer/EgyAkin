@@ -4,7 +4,7 @@ part 'verify_user_email_model_response.freezed.dart';
 part 'verify_user_email_model_response.g.dart';
 
 @freezed
-class VerifyUserEmailModelResponse with _$VerifyUserEmailModelResponse {
+abstract class VerifyUserEmailModelResponse with _$VerifyUserEmailModelResponse {
   const factory VerifyUserEmailModelResponse({
     String? message,
   }) = _VerifyUserEmailModelResponse;

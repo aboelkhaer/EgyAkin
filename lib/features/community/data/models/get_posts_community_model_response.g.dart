@@ -6,62 +6,58 @@ part of 'get_posts_community_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$GetPostsCommunityModelResponseImpl
-    _$$GetPostsCommunityModelResponseImplFromJson(Map<String, dynamic> json) =>
-        _$GetPostsCommunityModelResponseImpl(
-          data: json['data'] == null
-              ? null
-              : GetPostsCommunityDataModelResponse.fromJson(
-                  json['data'] as Map<String, dynamic>),
-        );
+_GetPostsCommunityModelResponse _$GetPostsCommunityModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _GetPostsCommunityModelResponse(
+  data: json['data'] == null
+      ? null
+      : GetPostsCommunityDataModelResponse.fromJson(
+          json['data'] as Map<String, dynamic>,
+        ),
+);
 
-Map<String, dynamic> _$$GetPostsCommunityModelResponseImplToJson(
-        _$GetPostsCommunityModelResponseImpl instance) =>
-    <String, dynamic>{
-      'data': instance.data,
-    };
+Map<String, dynamic> _$GetPostsCommunityModelResponseToJson(
+  _GetPostsCommunityModelResponse instance,
+) => <String, dynamic>{'data': instance.data};
 
-_$GetPostsCommunityDataModelResponseImpl
-    _$$GetPostsCommunityDataModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$GetPostsCommunityDataModelResponseImpl(
-          data: (json['data'] as List<dynamic>?)
-              ?.map(
-                  (e) => PostCommunityModel.fromJson(e as Map<String, dynamic>))
-              .toList(),
-          currentPage: _parseInt(json['current_page']),
-          firstPageUrl: json['first_page_url'] as String?,
-          from: _parseInt(json['from']),
-          lastPage: _parseInt(json['last_page']),
-          lastPageUrl: json['last_page_url'] as String?,
-          nextPageUrl: json['next_page_url'] as String?,
-          path: json['path'] as String?,
-          perPage: _parseInt(json['perPage']),
-          prevPageUrl: json['prev_page_url'] as String?,
-          to: _parseInt(json['to']),
-          total: _parseInt(json['total']),
-        );
+_GetPostsCommunityDataModelResponse
+_$GetPostsCommunityDataModelResponseFromJson(Map<String, dynamic> json) =>
+    _GetPostsCommunityDataModelResponse(
+      data: (json['data'] as List<dynamic>?)
+          ?.map((e) => PostCommunityModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      currentPage: _parseInt(json['current_page']),
+      firstPageUrl: json['first_page_url'] as String?,
+      from: _parseInt(json['from']),
+      lastPage: _parseInt(json['last_page']),
+      lastPageUrl: json['last_page_url'] as String?,
+      nextPageUrl: json['next_page_url'] as String?,
+      path: json['path'] as String?,
+      perPage: _parseInt(json['perPage']),
+      prevPageUrl: json['prev_page_url'] as String?,
+      to: _parseInt(json['to']),
+      total: _parseInt(json['total']),
+    );
 
-Map<String, dynamic> _$$GetPostsCommunityDataModelResponseImplToJson(
-        _$GetPostsCommunityDataModelResponseImpl instance) =>
-    <String, dynamic>{
-      'data': instance.data,
-      'current_page': instance.currentPage,
-      'first_page_url': instance.firstPageUrl,
-      'from': instance.from,
-      'last_page': instance.lastPage,
-      'last_page_url': instance.lastPageUrl,
-      'next_page_url': instance.nextPageUrl,
-      'path': instance.path,
-      'perPage': instance.perPage,
-      'prev_page_url': instance.prevPageUrl,
-      'to': instance.to,
-      'total': instance.total,
-    };
+Map<String, dynamic> _$GetPostsCommunityDataModelResponseToJson(
+  _GetPostsCommunityDataModelResponse instance,
+) => <String, dynamic>{
+  'data': instance.data,
+  'current_page': instance.currentPage,
+  'first_page_url': instance.firstPageUrl,
+  'from': instance.from,
+  'last_page': instance.lastPage,
+  'last_page_url': instance.lastPageUrl,
+  'next_page_url': instance.nextPageUrl,
+  'path': instance.path,
+  'perPage': instance.perPage,
+  'prev_page_url': instance.prevPageUrl,
+  'to': instance.to,
+  'total': instance.total,
+};
 
-_$PostCommunityModelImpl _$$PostCommunityModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$PostCommunityModelImpl(
+_PostCommunityModel _$PostCommunityModelFromJson(Map<String, dynamic> json) =>
+    _PostCommunityModel(
       id: _parseInt(json['id']),
       content: json['content'] as String?,
       mediaType: json['media_type'] as String?,
@@ -91,8 +87,7 @@ _$PostCommunityModelImpl _$$PostCommunityModelImplFromJson(
       mentions: Mention.listFromJson(json['mentions']),
     );
 
-Map<String, dynamic> _$$PostCommunityModelImplToJson(
-        _$PostCommunityModelImpl instance) =>
+Map<String, dynamic> _$PostCommunityModelToJson(_PostCommunityModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'content': instance.content,
@@ -113,9 +108,8 @@ Map<String, dynamic> _$$PostCommunityModelImplToJson(
       'mentions': Mention.listToJson(instance.mentions),
     };
 
-_$PollModelResponseImpl _$$PollModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$PollModelResponseImpl(
+_PollModelResponse _$PollModelResponseFromJson(Map<String, dynamic> json) =>
+    _PollModelResponse(
       id: _parseInt(json['id']),
       content: json['content'] as String?,
       feedPostId: _parseInt(json['feed_post_id']),
@@ -128,13 +122,13 @@ _$PollModelResponseImpl _$$PollModelResponseImplFromJson(
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
       options: (json['options'] as List<dynamic>?)
-          ?.map((e) =>
-              PollOptionsModelResponse.fromJson(e as Map<String, dynamic>))
+          ?.map(
+            (e) => PollOptionsModelResponse.fromJson(e as Map<String, dynamic>),
+          )
           .toList(),
     );
 
-Map<String, dynamic> _$$PollModelResponseImplToJson(
-        _$PollModelResponseImpl instance) =>
+Map<String, dynamic> _$PollModelResponseToJson(_PollModelResponse instance) =>
     <String, dynamic>{
       'id': instance.id,
       'content': instance.content,
@@ -149,38 +143,32 @@ Map<String, dynamic> _$$PollModelResponseImplToJson(
       'options': instance.options,
     };
 
-_$PollOptionsModelResponseImpl _$$PollOptionsModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$PollOptionsModelResponseImpl(
-      id: _parseInt(json['id']),
-      pollId: _parseInt(json['poll_id']),
-      optionText: json['option_text'] as String?,
-      createdAt: json['created_at'] as String?,
-      updatedAt: json['updated_at'] as String?,
-      votesCount: _parseInt(json['votes_count']),
-      isVoted: json['is_voted'] as bool?,
-    );
+_PollOptionsModelResponse _$PollOptionsModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _PollOptionsModelResponse(
+  id: _parseInt(json['id']),
+  pollId: _parseInt(json['poll_id']),
+  optionText: json['option_text'] as String?,
+  createdAt: json['created_at'] as String?,
+  updatedAt: json['updated_at'] as String?,
+  votesCount: _parseInt(json['votes_count']),
+  isVoted: json['is_voted'] as bool?,
+);
 
-Map<String, dynamic> _$$PollOptionsModelResponseImplToJson(
-        _$PollOptionsModelResponseImpl instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'poll_id': instance.pollId,
-      'option_text': instance.optionText,
-      'created_at': instance.createdAt,
-      'updated_at': instance.updatedAt,
-      'votes_count': instance.votesCount,
-      'is_voted': instance.isVoted,
-    };
+Map<String, dynamic> _$PollOptionsModelResponseToJson(
+  _PollOptionsModelResponse instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'poll_id': instance.pollId,
+  'option_text': instance.optionText,
+  'created_at': instance.createdAt,
+  'updated_at': instance.updatedAt,
+  'votes_count': instance.votesCount,
+  'is_voted': instance.isVoted,
+};
 
-_$GroupDetailsImpl _$$GroupDetailsImplFromJson(Map<String, dynamic> json) =>
-    _$GroupDetailsImpl(
-      id: _parseInt(json['id']),
-      name: json['name'] as String?,
-    );
+_GroupDetails _$GroupDetailsFromJson(Map<String, dynamic> json) =>
+    _GroupDetails(id: _parseInt(json['id']), name: json['name'] as String?);
 
-Map<String, dynamic> _$$GroupDetailsImplToJson(_$GroupDetailsImpl instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'name': instance.name,
-    };
+Map<String, dynamic> _$GroupDetailsToJson(_GroupDetails instance) =>
+    <String, dynamic>{'id': instance.id, 'name': instance.name};

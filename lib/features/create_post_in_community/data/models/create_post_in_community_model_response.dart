@@ -4,7 +4,7 @@ part 'create_post_in_community_model_response.freezed.dart';
 part 'create_post_in_community_model_response.g.dart';
 
 @freezed
-class CreatePostInCommunityModelResponse
+abstract class CreatePostInCommunityModelResponse
     with _$CreatePostInCommunityModelResponse {
   const factory CreatePostInCommunityModelResponse({
     String? message,

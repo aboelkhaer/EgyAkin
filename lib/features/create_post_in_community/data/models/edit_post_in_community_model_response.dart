@@ -4,7 +4,7 @@ part 'edit_post_in_community_model_response.freezed.dart';
 part 'edit_post_in_community_model_response.g.dart';
 
 @freezed
-class EditPostInCommunityModelResponse with _$EditPostInCommunityModelResponse {
+abstract class EditPostInCommunityModelResponse with _$EditPostInCommunityModelResponse {
   const factory EditPostInCommunityModelResponse({
     String? message,
   }) = _EditPostInCommunityModelResponse;

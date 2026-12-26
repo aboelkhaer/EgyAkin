@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'get_groups_tab_model_response.dart';
@@ -9,906 +9,973 @@ part of 'get_groups_tab_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-GetGroupsTabModelResponse _$GetGroupsTabModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _GetGroupsTabModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$GetGroupsTabModelResponse {
-  LatestGroupsData? get data => throw _privateConstructorUsedError;
-  String? get message => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $GetGroupsTabModelResponseCopyWith<GetGroupsTabModelResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+ LatestGroupsData? get data; String? get message;
+/// Create a copy of GetGroupsTabModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GetGroupsTabModelResponseCopyWith<GetGroupsTabModelResponse> get copyWith => _$GetGroupsTabModelResponseCopyWithImpl<GetGroupsTabModelResponse>(this as GetGroupsTabModelResponse, _$identity);
+
+  /// Serializes this GetGroupsTabModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GetGroupsTabModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GetGroupsTabModelResponse&&(identical(other.data, _this.data) || other.data == _this.data)&&(identical(other.message, _this.message) || other.message == _this.message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GetGroupsTabModelResponse;
+  return Object.hash(runtimeType,_this.data,_this.message);
+}
+
+@override
+String toString() {
+  final _this = this as GetGroupsTabModelResponse;
+  return 'GetGroupsTabModelResponse(data: ${_this.data}, message: ${_this.message})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $GetGroupsTabModelResponseCopyWith<$Res> {
-  factory $GetGroupsTabModelResponseCopyWith(GetGroupsTabModelResponse value,
-          $Res Function(GetGroupsTabModelResponse) then) =
-      _$GetGroupsTabModelResponseCopyWithImpl<$Res, GetGroupsTabModelResponse>;
-  @useResult
-  $Res call({LatestGroupsData? data, String? message});
+abstract mixin class $GetGroupsTabModelResponseCopyWith<$Res>  {
+  factory $GetGroupsTabModelResponseCopyWith(GetGroupsTabModelResponse value, $Res Function(GetGroupsTabModelResponse) _then) = _$GetGroupsTabModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ LatestGroupsData? data, String? message
+});
 
-  $LatestGroupsDataCopyWith<$Res>? get data;
+
+$LatestGroupsDataCopyWith<$Res>? get data;
+
 }
-
 /// @nodoc
-class _$GetGroupsTabModelResponseCopyWithImpl<$Res,
-        $Val extends GetGroupsTabModelResponse>
+class _$GetGroupsTabModelResponseCopyWithImpl<$Res>
     implements $GetGroupsTabModelResponseCopyWith<$Res> {
-  _$GetGroupsTabModelResponseCopyWithImpl(this._value, this._then);
+  _$GetGroupsTabModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final GetGroupsTabModelResponse _self;
+  final $Res Function(GetGroupsTabModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? message = freezed,
-  }) {
-    return _then(_value.copyWith(
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as LatestGroupsData?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+/// Create a copy of GetGroupsTabModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? data = freezed,Object? message = freezed,}) {
+  return _then(GetGroupsTabModelResponse(
+data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as LatestGroupsData?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+/// Create a copy of GetGroupsTabModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$LatestGroupsDataCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $LatestGroupsDataCopyWith<$Res>? get data {
-    if (_value.data == null) {
-      return null;
-    }
-
-    return $LatestGroupsDataCopyWith<$Res>(_value.data!, (value) {
-      return _then(_value.copyWith(data: value) as $Val);
-    });
-  }
+  return $LatestGroupsDataCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
 }
 
-/// @nodoc
-abstract class _$$GetGroupsTabModelResponseImplCopyWith<$Res>
-    implements $GetGroupsTabModelResponseCopyWith<$Res> {
-  factory _$$GetGroupsTabModelResponseImplCopyWith(
-          _$GetGroupsTabModelResponseImpl value,
-          $Res Function(_$GetGroupsTabModelResponseImpl) then) =
-      __$$GetGroupsTabModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({LatestGroupsData? data, String? message});
 
-  @override
-  $LatestGroupsDataCopyWith<$Res>? get data;
+/// Adds pattern-matching-related methods to [GetGroupsTabModelResponse].
+extension GetGroupsTabModelResponsePatterns on GetGroupsTabModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GetGroupsTabModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GetGroupsTabModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GetGroupsTabModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _GetGroupsTabModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GetGroupsTabModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GetGroupsTabModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LatestGroupsData? data,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GetGroupsTabModelResponse() when $default != null:
+return $default(_that.data,_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LatestGroupsData? data,  String? message)  $default,) {final _that = this;
+switch (_that) {
+case _GetGroupsTabModelResponse():
+return $default(_that.data,_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LatestGroupsData? data,  String? message)?  $default,) {final _that = this;
+switch (_that) {
+case _GetGroupsTabModelResponse() when $default != null:
+return $default(_that.data,_that.message);case _:
+  return null;
+
+}
 }
 
-/// @nodoc
-class __$$GetGroupsTabModelResponseImplCopyWithImpl<$Res>
-    extends _$GetGroupsTabModelResponseCopyWithImpl<$Res,
-        _$GetGroupsTabModelResponseImpl>
-    implements _$$GetGroupsTabModelResponseImplCopyWith<$Res> {
-  __$$GetGroupsTabModelResponseImplCopyWithImpl(
-      _$GetGroupsTabModelResponseImpl _value,
-      $Res Function(_$GetGroupsTabModelResponseImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? message = freezed,
-  }) {
-    return _then(_$GetGroupsTabModelResponseImpl(
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as LatestGroupsData?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$GetGroupsTabModelResponseImpl implements _GetGroupsTabModelResponse {
-  const _$GetGroupsTabModelResponseImpl({this.data, this.message});
 
-  factory _$GetGroupsTabModelResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$GetGroupsTabModelResponseImplFromJson(json);
+class _GetGroupsTabModelResponse implements GetGroupsTabModelResponse {
+  const _GetGroupsTabModelResponse({this.data, this.message});
+  factory _GetGroupsTabModelResponse.fromJson(Map<String, dynamic> json) => _$GetGroupsTabModelResponseFromJson(json);
 
-  @override
-  final LatestGroupsData? data;
-  @override
-  final String? message;
+@override final  LatestGroupsData? data;
+@override final  String? message;
 
-  @override
-  String toString() {
+/// Create a copy of GetGroupsTabModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GetGroupsTabModelResponseCopyWith<_GetGroupsTabModelResponse> get copyWith => __$GetGroupsTabModelResponseCopyWithImpl<_GetGroupsTabModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$GetGroupsTabModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GetGroupsTabModelResponse&&(identical(other.data, data) || other.data == data)&&(identical(other.message, message) || other.message == message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,data,message);
+}
+
+@override
+String toString() {
     return 'GetGroupsTabModelResponse(data: $data, message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$GetGroupsTabModelResponseImpl &&
-            (identical(other.data, data) || other.data == data) &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, data, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$GetGroupsTabModelResponseImplCopyWith<_$GetGroupsTabModelResponseImpl>
-      get copyWith => __$$GetGroupsTabModelResponseImplCopyWithImpl<
-          _$GetGroupsTabModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$GetGroupsTabModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _GetGroupsTabModelResponse implements GetGroupsTabModelResponse {
-  const factory _GetGroupsTabModelResponse(
-      {final LatestGroupsData? data,
-      final String? message}) = _$GetGroupsTabModelResponseImpl;
 
-  factory _GetGroupsTabModelResponse.fromJson(Map<String, dynamic> json) =
-      _$GetGroupsTabModelResponseImpl.fromJson;
-
-  @override
-  LatestGroupsData? get data;
-  @override
-  String? get message;
-  @override
-  @JsonKey(ignore: true)
-  _$$GetGroupsTabModelResponseImplCopyWith<_$GetGroupsTabModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
 
-LatestGroupsData _$LatestGroupsDataFromJson(Map<String, dynamic> json) {
-  return _LatestGroupsData.fromJson(json);
+/// @nodoc
+abstract mixin class _$GetGroupsTabModelResponseCopyWith<$Res> implements $GetGroupsTabModelResponseCopyWith<$Res> {
+  factory _$GetGroupsTabModelResponseCopyWith(_GetGroupsTabModelResponse value, $Res Function(_GetGroupsTabModelResponse) _then) = __$GetGroupsTabModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ LatestGroupsData? data, String? message
+});
+
+
+@override $LatestGroupsDataCopyWith<$Res>? get data;
+
 }
+/// @nodoc
+class __$GetGroupsTabModelResponseCopyWithImpl<$Res>
+    implements _$GetGroupsTabModelResponseCopyWith<$Res> {
+  __$GetGroupsTabModelResponseCopyWithImpl(this._self, this._then);
+
+  final _GetGroupsTabModelResponse _self;
+  final $Res Function(_GetGroupsTabModelResponse) _then;
+
+/// Create a copy of GetGroupsTabModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? data = freezed,Object? message = freezed,}) {
+  return _then(_GetGroupsTabModelResponse(
+data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as LatestGroupsData?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+/// Create a copy of GetGroupsTabModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$LatestGroupsDataCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
+  }
+
+  return $LatestGroupsDataCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
+}
+
 
 /// @nodoc
 mixin _$LatestGroupsData {
-  @JsonKey(name: 'latest_groups')
-  List<GroupModel>? get latestGroups => throw _privateConstructorUsedError;
-  @JsonKey(name: 'random_posts')
-  GetPostsCommunityDataModelResponse? get randomPosts =>
-      throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $LatestGroupsDataCopyWith<LatestGroupsData> get copyWith =>
-      throw _privateConstructorUsedError;
+@JsonKey(name: 'latest_groups') List<GroupModel>? get latestGroups;@JsonKey(name: 'random_posts') GetPostsCommunityDataModelResponse? get randomPosts;
+/// Create a copy of LatestGroupsData
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LatestGroupsDataCopyWith<LatestGroupsData> get copyWith => _$LatestGroupsDataCopyWithImpl<LatestGroupsData>(this as LatestGroupsData, _$identity);
+
+  /// Serializes this LatestGroupsData to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as LatestGroupsData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LatestGroupsData&&const DeepCollectionEquality().equals(other.latestGroups, _this.latestGroups)&&(identical(other.randomPosts, _this.randomPosts) || other.randomPosts == _this.randomPosts));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as LatestGroupsData;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.latestGroups),_this.randomPosts);
+}
+
+@override
+String toString() {
+  final _this = this as LatestGroupsData;
+  return 'LatestGroupsData(latestGroups: ${_this.latestGroups}, randomPosts: ${_this.randomPosts})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $LatestGroupsDataCopyWith<$Res> {
-  factory $LatestGroupsDataCopyWith(
-          LatestGroupsData value, $Res Function(LatestGroupsData) then) =
-      _$LatestGroupsDataCopyWithImpl<$Res, LatestGroupsData>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'latest_groups') List<GroupModel>? latestGroups,
-      @JsonKey(name: 'random_posts')
-      GetPostsCommunityDataModelResponse? randomPosts});
+abstract mixin class $LatestGroupsDataCopyWith<$Res>  {
+  factory $LatestGroupsDataCopyWith(LatestGroupsData value, $Res Function(LatestGroupsData) _then) = _$LatestGroupsDataCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'latest_groups') List<GroupModel>? latestGroups,@JsonKey(name: 'random_posts') GetPostsCommunityDataModelResponse? randomPosts
+});
 
-  $GetPostsCommunityDataModelResponseCopyWith<$Res>? get randomPosts;
+
+$GetPostsCommunityDataModelResponseCopyWith<$Res>? get randomPosts;
+
 }
-
 /// @nodoc
-class _$LatestGroupsDataCopyWithImpl<$Res, $Val extends LatestGroupsData>
+class _$LatestGroupsDataCopyWithImpl<$Res>
     implements $LatestGroupsDataCopyWith<$Res> {
-  _$LatestGroupsDataCopyWithImpl(this._value, this._then);
+  _$LatestGroupsDataCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final LatestGroupsData _self;
+  final $Res Function(LatestGroupsData) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? latestGroups = freezed,
-    Object? randomPosts = freezed,
-  }) {
-    return _then(_value.copyWith(
-      latestGroups: freezed == latestGroups
-          ? _value.latestGroups
-          : latestGroups // ignore: cast_nullable_to_non_nullable
-              as List<GroupModel>?,
-      randomPosts: freezed == randomPosts
-          ? _value.randomPosts
-          : randomPosts // ignore: cast_nullable_to_non_nullable
-              as GetPostsCommunityDataModelResponse?,
-    ) as $Val);
+/// Create a copy of LatestGroupsData
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? latestGroups = freezed,Object? randomPosts = freezed,}) {
+  return _then(LatestGroupsData(
+latestGroups: freezed == latestGroups ? _self.latestGroups : latestGroups // ignore: cast_nullable_to_non_nullable
+as List<GroupModel>?,randomPosts: freezed == randomPosts ? _self.randomPosts : randomPosts // ignore: cast_nullable_to_non_nullable
+as GetPostsCommunityDataModelResponse?,
+  ));
+}
+/// Create a copy of LatestGroupsData
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GetPostsCommunityDataModelResponseCopyWith<$Res>? get randomPosts {
+    if (_self.randomPosts == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $GetPostsCommunityDataModelResponseCopyWith<$Res>? get randomPosts {
-    if (_value.randomPosts == null) {
-      return null;
-    }
-
-    return $GetPostsCommunityDataModelResponseCopyWith<$Res>(
-        _value.randomPosts!, (value) {
-      return _then(_value.copyWith(randomPosts: value) as $Val);
-    });
-  }
+  return $GetPostsCommunityDataModelResponseCopyWith<$Res>(_self.randomPosts!, (value) {
+    return _then(_self.copyWith(randomPosts: value));
+  });
+}
 }
 
-/// @nodoc
-abstract class _$$LatestGroupsDataImplCopyWith<$Res>
-    implements $LatestGroupsDataCopyWith<$Res> {
-  factory _$$LatestGroupsDataImplCopyWith(_$LatestGroupsDataImpl value,
-          $Res Function(_$LatestGroupsDataImpl) then) =
-      __$$LatestGroupsDataImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'latest_groups') List<GroupModel>? latestGroups,
-      @JsonKey(name: 'random_posts')
-      GetPostsCommunityDataModelResponse? randomPosts});
 
-  @override
-  $GetPostsCommunityDataModelResponseCopyWith<$Res>? get randomPosts;
+/// Adds pattern-matching-related methods to [LatestGroupsData].
+extension LatestGroupsDataPatterns on LatestGroupsData {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _LatestGroupsData value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _LatestGroupsData() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _LatestGroupsData value)  $default,){
+final _that = this;
+switch (_that) {
+case _LatestGroupsData():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _LatestGroupsData value)?  $default,){
+final _that = this;
+switch (_that) {
+case _LatestGroupsData() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'latest_groups')  List<GroupModel>? latestGroups, @JsonKey(name: 'random_posts')  GetPostsCommunityDataModelResponse? randomPosts)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _LatestGroupsData() when $default != null:
+return $default(_that.latestGroups,_that.randomPosts);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'latest_groups')  List<GroupModel>? latestGroups, @JsonKey(name: 'random_posts')  GetPostsCommunityDataModelResponse? randomPosts)  $default,) {final _that = this;
+switch (_that) {
+case _LatestGroupsData():
+return $default(_that.latestGroups,_that.randomPosts);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'latest_groups')  List<GroupModel>? latestGroups, @JsonKey(name: 'random_posts')  GetPostsCommunityDataModelResponse? randomPosts)?  $default,) {final _that = this;
+switch (_that) {
+case _LatestGroupsData() when $default != null:
+return $default(_that.latestGroups,_that.randomPosts);case _:
+  return null;
+
+}
 }
 
-/// @nodoc
-class __$$LatestGroupsDataImplCopyWithImpl<$Res>
-    extends _$LatestGroupsDataCopyWithImpl<$Res, _$LatestGroupsDataImpl>
-    implements _$$LatestGroupsDataImplCopyWith<$Res> {
-  __$$LatestGroupsDataImplCopyWithImpl(_$LatestGroupsDataImpl _value,
-      $Res Function(_$LatestGroupsDataImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? latestGroups = freezed,
-    Object? randomPosts = freezed,
-  }) {
-    return _then(_$LatestGroupsDataImpl(
-      latestGroups: freezed == latestGroups
-          ? _value._latestGroups
-          : latestGroups // ignore: cast_nullable_to_non_nullable
-              as List<GroupModel>?,
-      randomPosts: freezed == randomPosts
-          ? _value.randomPosts
-          : randomPosts // ignore: cast_nullable_to_non_nullable
-              as GetPostsCommunityDataModelResponse?,
-    ));
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$LatestGroupsDataImpl implements _LatestGroupsData {
-  const _$LatestGroupsDataImpl(
-      {@JsonKey(name: 'latest_groups') final List<GroupModel>? latestGroups,
-      @JsonKey(name: 'random_posts') this.randomPosts})
-      : _latestGroups = latestGroups;
 
-  factory _$LatestGroupsDataImpl.fromJson(Map<String, dynamic> json) =>
-      _$$LatestGroupsDataImplFromJson(json);
+class _LatestGroupsData implements LatestGroupsData {
+  const _LatestGroupsData({@JsonKey(name: 'latest_groups')  List<GroupModel>? latestGroups, @JsonKey(name: 'random_posts') this.randomPosts}): _latestGroups = latestGroups;
+  factory _LatestGroupsData.fromJson(Map<String, dynamic> json) => _$LatestGroupsDataFromJson(json);
 
-  final List<GroupModel>? _latestGroups;
-  @override
-  @JsonKey(name: 'latest_groups')
-  List<GroupModel>? get latestGroups {
-    final value = _latestGroups;
-    if (value == null) return null;
-    if (_latestGroups is EqualUnmodifiableListView) return _latestGroups;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
-  }
+ final  List<GroupModel>? _latestGroups;
+@override@JsonKey(name: 'latest_groups') List<GroupModel>? get latestGroups {
+  final value = _latestGroups;
+  if (value == null) return null;
+  if (_latestGroups is EqualUnmodifiableListView) return _latestGroups;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
 
-  @override
-  @JsonKey(name: 'random_posts')
-  final GetPostsCommunityDataModelResponse? randomPosts;
+@override@JsonKey(name: 'random_posts') final  GetPostsCommunityDataModelResponse? randomPosts;
 
-  @override
-  String toString() {
+/// Create a copy of LatestGroupsData
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LatestGroupsDataCopyWith<_LatestGroupsData> get copyWith => __$LatestGroupsDataCopyWithImpl<_LatestGroupsData>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$LatestGroupsDataToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LatestGroupsData&&const DeepCollectionEquality().equals(other.latestGroups, _latestGroups)&&(identical(other.randomPosts, randomPosts) || other.randomPosts == randomPosts));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_latestGroups),randomPosts);
+}
+
+@override
+String toString() {
     return 'LatestGroupsData(latestGroups: $latestGroups, randomPosts: $randomPosts)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$LatestGroupsDataImpl &&
-            const DeepCollectionEquality()
-                .equals(other._latestGroups, _latestGroups) &&
-            (identical(other.randomPosts, randomPosts) ||
-                other.randomPosts == randomPosts));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType,
-      const DeepCollectionEquality().hash(_latestGroups), randomPosts);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$LatestGroupsDataImplCopyWith<_$LatestGroupsDataImpl> get copyWith =>
-      __$$LatestGroupsDataImplCopyWithImpl<_$LatestGroupsDataImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$LatestGroupsDataImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _LatestGroupsData implements LatestGroupsData {
-  const factory _LatestGroupsData(
-          {@JsonKey(name: 'latest_groups') final List<GroupModel>? latestGroups,
-          @JsonKey(name: 'random_posts')
-          final GetPostsCommunityDataModelResponse? randomPosts}) =
-      _$LatestGroupsDataImpl;
 
-  factory _LatestGroupsData.fromJson(Map<String, dynamic> json) =
-      _$LatestGroupsDataImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'latest_groups')
-  List<GroupModel>? get latestGroups;
-  @override
-  @JsonKey(name: 'random_posts')
-  GetPostsCommunityDataModelResponse? get randomPosts;
-  @override
-  @JsonKey(ignore: true)
-  _$$LatestGroupsDataImplCopyWith<_$LatestGroupsDataImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
 
-GroupModel _$GroupModelFromJson(Map<String, dynamic> json) {
-  return _GroupModel.fromJson(json);
+/// @nodoc
+abstract mixin class _$LatestGroupsDataCopyWith<$Res> implements $LatestGroupsDataCopyWith<$Res> {
+  factory _$LatestGroupsDataCopyWith(_LatestGroupsData value, $Res Function(_LatestGroupsData) _then) = __$LatestGroupsDataCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'latest_groups') List<GroupModel>? latestGroups,@JsonKey(name: 'random_posts') GetPostsCommunityDataModelResponse? randomPosts
+});
+
+
+@override $GetPostsCommunityDataModelResponseCopyWith<$Res>? get randomPosts;
+
 }
+/// @nodoc
+class __$LatestGroupsDataCopyWithImpl<$Res>
+    implements _$LatestGroupsDataCopyWith<$Res> {
+  __$LatestGroupsDataCopyWithImpl(this._self, this._then);
+
+  final _LatestGroupsData _self;
+  final $Res Function(_LatestGroupsData) _then;
+
+/// Create a copy of LatestGroupsData
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? latestGroups = freezed,Object? randomPosts = freezed,}) {
+  return _then(_LatestGroupsData(
+latestGroups: freezed == latestGroups ? _self._latestGroups : latestGroups // ignore: cast_nullable_to_non_nullable
+as List<GroupModel>?,randomPosts: freezed == randomPosts ? _self.randomPosts : randomPosts // ignore: cast_nullable_to_non_nullable
+as GetPostsCommunityDataModelResponse?,
+  ));
+}
+
+/// Create a copy of LatestGroupsData
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GetPostsCommunityDataModelResponseCopyWith<$Res>? get randomPosts {
+    if (_self.randomPosts == null) {
+    return null;
+  }
+
+  return $GetPostsCommunityDataModelResponseCopyWith<$Res>(_self.randomPosts!, (value) {
+    return _then(_self.copyWith(randomPosts: value));
+  });
+}
+}
+
 
 /// @nodoc
 mixin _$GroupModel {
-  int? get id => throw _privateConstructorUsedError;
-  String? get name => throw _privateConstructorUsedError;
-  String? get description => throw _privateConstructorUsedError;
-  @JsonKey(name: 'header_picture')
-  String? get headerPicture => throw _privateConstructorUsedError;
-  @JsonKey(name: 'group_image')
-  String? get groupImage => throw _privateConstructorUsedError;
-  @JsonKey(name: 'has_pending_invitations')
-  bool? get isHasPendingInvitations => throw _privateConstructorUsedError;
-  String? get privacy => throw _privateConstructorUsedError;
-  @JsonKey(name: 'owner_id')
-  int? get ownerId => throw _privateConstructorUsedError;
-  @JsonKey(name: 'invitation_id')
-  int? get invitationId => throw _privateConstructorUsedError;
-  @JsonKey(name: 'member_count')
-  int? get memberCount => throw _privateConstructorUsedError;
-  @JsonKey(name: 'created_at')
-  String? get createdAt => throw _privateConstructorUsedError;
-  @JsonKey(name: 'updated_at')
-  String? get updatedAt => throw _privateConstructorUsedError;
-  @JsonKey(name: 'user_status')
-  String? get userStatus => throw _privateConstructorUsedError;
-  DoctorModel? get owner => throw _privateConstructorUsedError;
 
-  /// Who sent the invitation, with the whole name in [DoctorModel.firstName]
-  /// (v4 invitations only).
-  @JsonKey(name: 'invited_by')
-  DoctorModel? get invitedBy => throw _privateConstructorUsedError;
+ int? get id; String? get name; String? get description;@JsonKey(name: 'header_picture') String? get headerPicture;@JsonKey(name: 'group_image') String? get groupImage;@JsonKey(name: 'has_pending_invitations') bool? get isHasPendingInvitations; String? get privacy;@JsonKey(name: 'owner_id') int? get ownerId;@JsonKey(name: 'invitation_id') int? get invitationId;@JsonKey(name: 'member_count') int? get memberCount;@JsonKey(name: 'created_at') String? get createdAt;@JsonKey(name: 'updated_at') String? get updatedAt;@JsonKey(name: 'user_status') String? get userStatus; DoctorModel? get owner;/// Who sent the invitation, with the whole name in [DoctorModel.firstName]
+/// (v4 invitations only).
+@JsonKey(name: 'invited_by') DoctorModel? get invitedBy;
+/// Create a copy of GroupModel
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GroupModelCopyWith<GroupModel> get copyWith => _$GroupModelCopyWithImpl<GroupModel>(this as GroupModel, _$identity);
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $GroupModelCopyWith<GroupModel> get copyWith =>
-      throw _privateConstructorUsedError;
+  /// Serializes this GroupModel to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GroupModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.headerPicture, _this.headerPicture) || other.headerPicture == _this.headerPicture)&&(identical(other.groupImage, _this.groupImage) || other.groupImage == _this.groupImage)&&(identical(other.isHasPendingInvitations, _this.isHasPendingInvitations) || other.isHasPendingInvitations == _this.isHasPendingInvitations)&&(identical(other.privacy, _this.privacy) || other.privacy == _this.privacy)&&(identical(other.ownerId, _this.ownerId) || other.ownerId == _this.ownerId)&&(identical(other.invitationId, _this.invitationId) || other.invitationId == _this.invitationId)&&(identical(other.memberCount, _this.memberCount) || other.memberCount == _this.memberCount)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.userStatus, _this.userStatus) || other.userStatus == _this.userStatus)&&(identical(other.owner, _this.owner) || other.owner == _this.owner)&&(identical(other.invitedBy, _this.invitedBy) || other.invitedBy == _this.invitedBy));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GroupModel;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.headerPicture,_this.groupImage,_this.isHasPendingInvitations,_this.privacy,_this.ownerId,_this.invitationId,_this.memberCount,_this.createdAt,_this.updatedAt,_this.userStatus,_this.owner,_this.invitedBy);
+}
+
+@override
+String toString() {
+  final _this = this as GroupModel;
+  return 'GroupModel(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, headerPicture: ${_this.headerPicture}, groupImage: ${_this.groupImage}, isHasPendingInvitations: ${_this.isHasPendingInvitations}, privacy: ${_this.privacy}, ownerId: ${_this.ownerId}, invitationId: ${_this.invitationId}, memberCount: ${_this.memberCount}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, userStatus: ${_this.userStatus}, owner: ${_this.owner}, invitedBy: ${_this.invitedBy})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $GroupModelCopyWith<$Res> {
-  factory $GroupModelCopyWith(
-          GroupModel value, $Res Function(GroupModel) then) =
-      _$GroupModelCopyWithImpl<$Res, GroupModel>;
-  @useResult
-  $Res call(
-      {int? id,
-      String? name,
-      String? description,
-      @JsonKey(name: 'header_picture') String? headerPicture,
-      @JsonKey(name: 'group_image') String? groupImage,
-      @JsonKey(name: 'has_pending_invitations') bool? isHasPendingInvitations,
-      String? privacy,
-      @JsonKey(name: 'owner_id') int? ownerId,
-      @JsonKey(name: 'invitation_id') int? invitationId,
-      @JsonKey(name: 'member_count') int? memberCount,
-      @JsonKey(name: 'created_at') String? createdAt,
-      @JsonKey(name: 'updated_at') String? updatedAt,
-      @JsonKey(name: 'user_status') String? userStatus,
-      DoctorModel? owner,
-      @JsonKey(name: 'invited_by') DoctorModel? invitedBy});
+abstract mixin class $GroupModelCopyWith<$Res>  {
+  factory $GroupModelCopyWith(GroupModel value, $Res Function(GroupModel) _then) = _$GroupModelCopyWithImpl;
+@useResult
+$Res call({
+ int? id, String? name, String? description,@JsonKey(name: 'header_picture') String? headerPicture,@JsonKey(name: 'group_image') String? groupImage,@JsonKey(name: 'has_pending_invitations') bool? isHasPendingInvitations, String? privacy,@JsonKey(name: 'owner_id') int? ownerId,@JsonKey(name: 'invitation_id') int? invitationId,@JsonKey(name: 'member_count') int? memberCount,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'user_status') String? userStatus, DoctorModel? owner,@JsonKey(name: 'invited_by') DoctorModel? invitedBy
+});
 
-  $DoctorModelCopyWith<$Res>? get owner;
-  $DoctorModelCopyWith<$Res>? get invitedBy;
+
+$DoctorModelCopyWith<$Res>? get owner;$DoctorModelCopyWith<$Res>? get invitedBy;
+
 }
-
 /// @nodoc
-class _$GroupModelCopyWithImpl<$Res, $Val extends GroupModel>
+class _$GroupModelCopyWithImpl<$Res>
     implements $GroupModelCopyWith<$Res> {
-  _$GroupModelCopyWithImpl(this._value, this._then);
+  _$GroupModelCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final GroupModel _self;
+  final $Res Function(GroupModel) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = freezed,
-    Object? name = freezed,
-    Object? description = freezed,
-    Object? headerPicture = freezed,
-    Object? groupImage = freezed,
-    Object? isHasPendingInvitations = freezed,
-    Object? privacy = freezed,
-    Object? ownerId = freezed,
-    Object? invitationId = freezed,
-    Object? memberCount = freezed,
-    Object? createdAt = freezed,
-    Object? updatedAt = freezed,
-    Object? userStatus = freezed,
-    Object? owner = freezed,
-    Object? invitedBy = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as int?,
-      name: freezed == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String?,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      headerPicture: freezed == headerPicture
-          ? _value.headerPicture
-          : headerPicture // ignore: cast_nullable_to_non_nullable
-              as String?,
-      groupImage: freezed == groupImage
-          ? _value.groupImage
-          : groupImage // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isHasPendingInvitations: freezed == isHasPendingInvitations
-          ? _value.isHasPendingInvitations
-          : isHasPendingInvitations // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      privacy: freezed == privacy
-          ? _value.privacy
-          : privacy // ignore: cast_nullable_to_non_nullable
-              as String?,
-      ownerId: freezed == ownerId
-          ? _value.ownerId
-          : ownerId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      invitationId: freezed == invitationId
-          ? _value.invitationId
-          : invitationId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      memberCount: freezed == memberCount
-          ? _value.memberCount
-          : memberCount // ignore: cast_nullable_to_non_nullable
-              as int?,
-      createdAt: freezed == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      updatedAt: freezed == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      userStatus: freezed == userStatus
-          ? _value.userStatus
-          : userStatus // ignore: cast_nullable_to_non_nullable
-              as String?,
-      owner: freezed == owner
-          ? _value.owner
-          : owner // ignore: cast_nullable_to_non_nullable
-              as DoctorModel?,
-      invitedBy: freezed == invitedBy
-          ? _value.invitedBy
-          : invitedBy // ignore: cast_nullable_to_non_nullable
-              as DoctorModel?,
-    ) as $Val);
+/// Create a copy of GroupModel
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = freezed,Object? description = freezed,Object? headerPicture = freezed,Object? groupImage = freezed,Object? isHasPendingInvitations = freezed,Object? privacy = freezed,Object? ownerId = freezed,Object? invitationId = freezed,Object? memberCount = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? userStatus = freezed,Object? owner = freezed,Object? invitedBy = freezed,}) {
+  return _then(GroupModel(
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,headerPicture: freezed == headerPicture ? _self.headerPicture : headerPicture // ignore: cast_nullable_to_non_nullable
+as String?,groupImage: freezed == groupImage ? _self.groupImage : groupImage // ignore: cast_nullable_to_non_nullable
+as String?,isHasPendingInvitations: freezed == isHasPendingInvitations ? _self.isHasPendingInvitations : isHasPendingInvitations // ignore: cast_nullable_to_non_nullable
+as bool?,privacy: freezed == privacy ? _self.privacy : privacy // ignore: cast_nullable_to_non_nullable
+as String?,ownerId: freezed == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
+as int?,invitationId: freezed == invitationId ? _self.invitationId : invitationId // ignore: cast_nullable_to_non_nullable
+as int?,memberCount: freezed == memberCount ? _self.memberCount : memberCount // ignore: cast_nullable_to_non_nullable
+as int?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as String?,userStatus: freezed == userStatus ? _self.userStatus : userStatus // ignore: cast_nullable_to_non_nullable
+as String?,owner: freezed == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
+as DoctorModel?,invitedBy: freezed == invitedBy ? _self.invitedBy : invitedBy // ignore: cast_nullable_to_non_nullable
+as DoctorModel?,
+  ));
+}
+/// Create a copy of GroupModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DoctorModelCopyWith<$Res>? get owner {
+    if (_self.owner == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $DoctorModelCopyWith<$Res>? get owner {
-    if (_value.owner == null) {
-      return null;
-    }
-
-    return $DoctorModelCopyWith<$Res>(_value.owner!, (value) {
-      return _then(_value.copyWith(owner: value) as $Val);
-    });
+  return $DoctorModelCopyWith<$Res>(_self.owner!, (value) {
+    return _then(_self.copyWith(owner: value));
+  });
+}/// Create a copy of GroupModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DoctorModelCopyWith<$Res>? get invitedBy {
+    if (_self.invitedBy == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $DoctorModelCopyWith<$Res>? get invitedBy {
-    if (_value.invitedBy == null) {
-      return null;
-    }
-
-    return $DoctorModelCopyWith<$Res>(_value.invitedBy!, (value) {
-      return _then(_value.copyWith(invitedBy: value) as $Val);
-    });
-  }
+  return $DoctorModelCopyWith<$Res>(_self.invitedBy!, (value) {
+    return _then(_self.copyWith(invitedBy: value));
+  });
+}
 }
 
-/// @nodoc
-abstract class _$$GroupModelImplCopyWith<$Res>
-    implements $GroupModelCopyWith<$Res> {
-  factory _$$GroupModelImplCopyWith(
-          _$GroupModelImpl value, $Res Function(_$GroupModelImpl) then) =
-      __$$GroupModelImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {int? id,
-      String? name,
-      String? description,
-      @JsonKey(name: 'header_picture') String? headerPicture,
-      @JsonKey(name: 'group_image') String? groupImage,
-      @JsonKey(name: 'has_pending_invitations') bool? isHasPendingInvitations,
-      String? privacy,
-      @JsonKey(name: 'owner_id') int? ownerId,
-      @JsonKey(name: 'invitation_id') int? invitationId,
-      @JsonKey(name: 'member_count') int? memberCount,
-      @JsonKey(name: 'created_at') String? createdAt,
-      @JsonKey(name: 'updated_at') String? updatedAt,
-      @JsonKey(name: 'user_status') String? userStatus,
-      DoctorModel? owner,
-      @JsonKey(name: 'invited_by') DoctorModel? invitedBy});
 
-  @override
-  $DoctorModelCopyWith<$Res>? get owner;
-  @override
-  $DoctorModelCopyWith<$Res>? get invitedBy;
+/// Adds pattern-matching-related methods to [GroupModel].
+extension GroupModelPatterns on GroupModel {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GroupModel value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GroupModel() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GroupModel value)  $default,){
+final _that = this;
+switch (_that) {
+case _GroupModel():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GroupModel value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GroupModel() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? name,  String? description, @JsonKey(name: 'header_picture')  String? headerPicture, @JsonKey(name: 'group_image')  String? groupImage, @JsonKey(name: 'has_pending_invitations')  bool? isHasPendingInvitations,  String? privacy, @JsonKey(name: 'owner_id')  int? ownerId, @JsonKey(name: 'invitation_id')  int? invitationId, @JsonKey(name: 'member_count')  int? memberCount, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'user_status')  String? userStatus,  DoctorModel? owner, @JsonKey(name: 'invited_by')  DoctorModel? invitedBy)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GroupModel() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.headerPicture,_that.groupImage,_that.isHasPendingInvitations,_that.privacy,_that.ownerId,_that.invitationId,_that.memberCount,_that.createdAt,_that.updatedAt,_that.userStatus,_that.owner,_that.invitedBy);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? name,  String? description, @JsonKey(name: 'header_picture')  String? headerPicture, @JsonKey(name: 'group_image')  String? groupImage, @JsonKey(name: 'has_pending_invitations')  bool? isHasPendingInvitations,  String? privacy, @JsonKey(name: 'owner_id')  int? ownerId, @JsonKey(name: 'invitation_id')  int? invitationId, @JsonKey(name: 'member_count')  int? memberCount, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'user_status')  String? userStatus,  DoctorModel? owner, @JsonKey(name: 'invited_by')  DoctorModel? invitedBy)  $default,) {final _that = this;
+switch (_that) {
+case _GroupModel():
+return $default(_that.id,_that.name,_that.description,_that.headerPicture,_that.groupImage,_that.isHasPendingInvitations,_that.privacy,_that.ownerId,_that.invitationId,_that.memberCount,_that.createdAt,_that.updatedAt,_that.userStatus,_that.owner,_that.invitedBy);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? name,  String? description, @JsonKey(name: 'header_picture')  String? headerPicture, @JsonKey(name: 'group_image')  String? groupImage, @JsonKey(name: 'has_pending_invitations')  bool? isHasPendingInvitations,  String? privacy, @JsonKey(name: 'owner_id')  int? ownerId, @JsonKey(name: 'invitation_id')  int? invitationId, @JsonKey(name: 'member_count')  int? memberCount, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'user_status')  String? userStatus,  DoctorModel? owner, @JsonKey(name: 'invited_by')  DoctorModel? invitedBy)?  $default,) {final _that = this;
+switch (_that) {
+case _GroupModel() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.headerPicture,_that.groupImage,_that.isHasPendingInvitations,_that.privacy,_that.ownerId,_that.invitationId,_that.memberCount,_that.createdAt,_that.updatedAt,_that.userStatus,_that.owner,_that.invitedBy);case _:
+  return null;
+
+}
 }
 
-/// @nodoc
-class __$$GroupModelImplCopyWithImpl<$Res>
-    extends _$GroupModelCopyWithImpl<$Res, _$GroupModelImpl>
-    implements _$$GroupModelImplCopyWith<$Res> {
-  __$$GroupModelImplCopyWithImpl(
-      _$GroupModelImpl _value, $Res Function(_$GroupModelImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = freezed,
-    Object? name = freezed,
-    Object? description = freezed,
-    Object? headerPicture = freezed,
-    Object? groupImage = freezed,
-    Object? isHasPendingInvitations = freezed,
-    Object? privacy = freezed,
-    Object? ownerId = freezed,
-    Object? invitationId = freezed,
-    Object? memberCount = freezed,
-    Object? createdAt = freezed,
-    Object? updatedAt = freezed,
-    Object? userStatus = freezed,
-    Object? owner = freezed,
-    Object? invitedBy = freezed,
-  }) {
-    return _then(_$GroupModelImpl(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as int?,
-      name: freezed == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String?,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      headerPicture: freezed == headerPicture
-          ? _value.headerPicture
-          : headerPicture // ignore: cast_nullable_to_non_nullable
-              as String?,
-      groupImage: freezed == groupImage
-          ? _value.groupImage
-          : groupImage // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isHasPendingInvitations: freezed == isHasPendingInvitations
-          ? _value.isHasPendingInvitations
-          : isHasPendingInvitations // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      privacy: freezed == privacy
-          ? _value.privacy
-          : privacy // ignore: cast_nullable_to_non_nullable
-              as String?,
-      ownerId: freezed == ownerId
-          ? _value.ownerId
-          : ownerId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      invitationId: freezed == invitationId
-          ? _value.invitationId
-          : invitationId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      memberCount: freezed == memberCount
-          ? _value.memberCount
-          : memberCount // ignore: cast_nullable_to_non_nullable
-              as int?,
-      createdAt: freezed == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      updatedAt: freezed == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      userStatus: freezed == userStatus
-          ? _value.userStatus
-          : userStatus // ignore: cast_nullable_to_non_nullable
-              as String?,
-      owner: freezed == owner
-          ? _value.owner
-          : owner // ignore: cast_nullable_to_non_nullable
-              as DoctorModel?,
-      invitedBy: freezed == invitedBy
-          ? _value.invitedBy
-          : invitedBy // ignore: cast_nullable_to_non_nullable
-              as DoctorModel?,
-    ));
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$GroupModelImpl implements _GroupModel {
-  const _$GroupModelImpl(
-      {this.id,
-      this.name,
-      this.description,
-      @JsonKey(name: 'header_picture') this.headerPicture,
-      @JsonKey(name: 'group_image') this.groupImage,
-      @JsonKey(name: 'has_pending_invitations') this.isHasPendingInvitations,
-      this.privacy,
-      @JsonKey(name: 'owner_id') this.ownerId,
-      @JsonKey(name: 'invitation_id') this.invitationId,
-      @JsonKey(name: 'member_count') this.memberCount,
-      @JsonKey(name: 'created_at') this.createdAt,
-      @JsonKey(name: 'updated_at') this.updatedAt,
-      @JsonKey(name: 'user_status') this.userStatus,
-      this.owner,
-      @JsonKey(name: 'invited_by') this.invitedBy});
 
-  factory _$GroupModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$GroupModelImplFromJson(json);
+class _GroupModel implements GroupModel {
+  const _GroupModel({this.id, this.name, this.description, @JsonKey(name: 'header_picture') this.headerPicture, @JsonKey(name: 'group_image') this.groupImage, @JsonKey(name: 'has_pending_invitations') this.isHasPendingInvitations, this.privacy, @JsonKey(name: 'owner_id') this.ownerId, @JsonKey(name: 'invitation_id') this.invitationId, @JsonKey(name: 'member_count') this.memberCount, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt, @JsonKey(name: 'user_status') this.userStatus, this.owner, @JsonKey(name: 'invited_by') this.invitedBy});
+  factory _GroupModel.fromJson(Map<String, dynamic> json) => _$GroupModelFromJson(json);
 
-  @override
-  final int? id;
-  @override
-  final String? name;
-  @override
-  final String? description;
-  @override
-  @JsonKey(name: 'header_picture')
-  final String? headerPicture;
-  @override
-  @JsonKey(name: 'group_image')
-  final String? groupImage;
-  @override
-  @JsonKey(name: 'has_pending_invitations')
-  final bool? isHasPendingInvitations;
-  @override
-  final String? privacy;
-  @override
-  @JsonKey(name: 'owner_id')
-  final int? ownerId;
-  @override
-  @JsonKey(name: 'invitation_id')
-  final int? invitationId;
-  @override
-  @JsonKey(name: 'member_count')
-  final int? memberCount;
-  @override
-  @JsonKey(name: 'created_at')
-  final String? createdAt;
-  @override
-  @JsonKey(name: 'updated_at')
-  final String? updatedAt;
-  @override
-  @JsonKey(name: 'user_status')
-  final String? userStatus;
-  @override
-  final DoctorModel? owner;
+@override final  int? id;
+@override final  String? name;
+@override final  String? description;
+@override@JsonKey(name: 'header_picture') final  String? headerPicture;
+@override@JsonKey(name: 'group_image') final  String? groupImage;
+@override@JsonKey(name: 'has_pending_invitations') final  bool? isHasPendingInvitations;
+@override final  String? privacy;
+@override@JsonKey(name: 'owner_id') final  int? ownerId;
+@override@JsonKey(name: 'invitation_id') final  int? invitationId;
+@override@JsonKey(name: 'member_count') final  int? memberCount;
+@override@JsonKey(name: 'created_at') final  String? createdAt;
+@override@JsonKey(name: 'updated_at') final  String? updatedAt;
+@override@JsonKey(name: 'user_status') final  String? userStatus;
+@override final  DoctorModel? owner;
+/// Who sent the invitation, with the whole name in [DoctorModel.firstName]
+/// (v4 invitations only).
+@override@JsonKey(name: 'invited_by') final  DoctorModel? invitedBy;
 
-  /// Who sent the invitation, with the whole name in [DoctorModel.firstName]
-  /// (v4 invitations only).
-  @override
-  @JsonKey(name: 'invited_by')
-  final DoctorModel? invitedBy;
+/// Create a copy of GroupModel
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GroupModelCopyWith<_GroupModel> get copyWith => __$GroupModelCopyWithImpl<_GroupModel>(this, _$identity);
 
-  @override
-  String toString() {
+@override
+Map<String, dynamic> toJson() {
+  return _$GroupModelToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.headerPicture, headerPicture) || other.headerPicture == headerPicture)&&(identical(other.groupImage, groupImage) || other.groupImage == groupImage)&&(identical(other.isHasPendingInvitations, isHasPendingInvitations) || other.isHasPendingInvitations == isHasPendingInvitations)&&(identical(other.privacy, privacy) || other.privacy == privacy)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.invitationId, invitationId) || other.invitationId == invitationId)&&(identical(other.memberCount, memberCount) || other.memberCount == memberCount)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.userStatus, userStatus) || other.userStatus == userStatus)&&(identical(other.owner, owner) || other.owner == owner)&&(identical(other.invitedBy, invitedBy) || other.invitedBy == invitedBy));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,description,headerPicture,groupImage,isHasPendingInvitations,privacy,ownerId,invitationId,memberCount,createdAt,updatedAt,userStatus,owner,invitedBy);
+}
+
+@override
+String toString() {
     return 'GroupModel(id: $id, name: $name, description: $description, headerPicture: $headerPicture, groupImage: $groupImage, isHasPendingInvitations: $isHasPendingInvitations, privacy: $privacy, ownerId: $ownerId, invitationId: $invitationId, memberCount: $memberCount, createdAt: $createdAt, updatedAt: $updatedAt, userStatus: $userStatus, owner: $owner, invitedBy: $invitedBy)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$GroupModelImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.description, description) ||
-                other.description == description) &&
-            (identical(other.headerPicture, headerPicture) ||
-                other.headerPicture == headerPicture) &&
-            (identical(other.groupImage, groupImage) ||
-                other.groupImage == groupImage) &&
-            (identical(
-                    other.isHasPendingInvitations, isHasPendingInvitations) ||
-                other.isHasPendingInvitations == isHasPendingInvitations) &&
-            (identical(other.privacy, privacy) || other.privacy == privacy) &&
-            (identical(other.ownerId, ownerId) || other.ownerId == ownerId) &&
-            (identical(other.invitationId, invitationId) ||
-                other.invitationId == invitationId) &&
-            (identical(other.memberCount, memberCount) ||
-                other.memberCount == memberCount) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt) &&
-            (identical(other.userStatus, userStatus) ||
-                other.userStatus == userStatus) &&
-            (identical(other.owner, owner) || other.owner == owner) &&
-            (identical(other.invitedBy, invitedBy) ||
-                other.invitedBy == invitedBy));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      name,
-      description,
-      headerPicture,
-      groupImage,
-      isHasPendingInvitations,
-      privacy,
-      ownerId,
-      invitationId,
-      memberCount,
-      createdAt,
-      updatedAt,
-      userStatus,
-      owner,
-      invitedBy);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$GroupModelImplCopyWith<_$GroupModelImpl> get copyWith =>
-      __$$GroupModelImplCopyWithImpl<_$GroupModelImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$GroupModelImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _GroupModel implements GroupModel {
-  const factory _GroupModel(
-          {final int? id,
-          final String? name,
-          final String? description,
-          @JsonKey(name: 'header_picture') final String? headerPicture,
-          @JsonKey(name: 'group_image') final String? groupImage,
-          @JsonKey(name: 'has_pending_invitations')
-          final bool? isHasPendingInvitations,
-          final String? privacy,
-          @JsonKey(name: 'owner_id') final int? ownerId,
-          @JsonKey(name: 'invitation_id') final int? invitationId,
-          @JsonKey(name: 'member_count') final int? memberCount,
-          @JsonKey(name: 'created_at') final String? createdAt,
-          @JsonKey(name: 'updated_at') final String? updatedAt,
-          @JsonKey(name: 'user_status') final String? userStatus,
-          final DoctorModel? owner,
-          @JsonKey(name: 'invited_by') final DoctorModel? invitedBy}) =
-      _$GroupModelImpl;
 
-  factory _GroupModel.fromJson(Map<String, dynamic> json) =
-      _$GroupModelImpl.fromJson;
-
-  @override
-  int? get id;
-  @override
-  String? get name;
-  @override
-  String? get description;
-  @override
-  @JsonKey(name: 'header_picture')
-  String? get headerPicture;
-  @override
-  @JsonKey(name: 'group_image')
-  String? get groupImage;
-  @override
-  @JsonKey(name: 'has_pending_invitations')
-  bool? get isHasPendingInvitations;
-  @override
-  String? get privacy;
-  @override
-  @JsonKey(name: 'owner_id')
-  int? get ownerId;
-  @override
-  @JsonKey(name: 'invitation_id')
-  int? get invitationId;
-  @override
-  @JsonKey(name: 'member_count')
-  int? get memberCount;
-  @override
-  @JsonKey(name: 'created_at')
-  String? get createdAt;
-  @override
-  @JsonKey(name: 'updated_at')
-  String? get updatedAt;
-  @override
-  @JsonKey(name: 'user_status')
-  String? get userStatus;
-  @override
-  DoctorModel? get owner;
-  @override
-
-  /// Who sent the invitation, with the whole name in [DoctorModel.firstName]
-  /// (v4 invitations only).
-  @JsonKey(name: 'invited_by')
-  DoctorModel? get invitedBy;
-  @override
-  @JsonKey(ignore: true)
-  _$$GroupModelImplCopyWith<_$GroupModelImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$GroupModelCopyWith<$Res> implements $GroupModelCopyWith<$Res> {
+  factory _$GroupModelCopyWith(_GroupModel value, $Res Function(_GroupModel) _then) = __$GroupModelCopyWithImpl;
+@override @useResult
+$Res call({
+ int? id, String? name, String? description,@JsonKey(name: 'header_picture') String? headerPicture,@JsonKey(name: 'group_image') String? groupImage,@JsonKey(name: 'has_pending_invitations') bool? isHasPendingInvitations, String? privacy,@JsonKey(name: 'owner_id') int? ownerId,@JsonKey(name: 'invitation_id') int? invitationId,@JsonKey(name: 'member_count') int? memberCount,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'user_status') String? userStatus, DoctorModel? owner,@JsonKey(name: 'invited_by') DoctorModel? invitedBy
+});
+
+
+@override $DoctorModelCopyWith<$Res>? get owner;@override $DoctorModelCopyWith<$Res>? get invitedBy;
+
+}
+/// @nodoc
+class __$GroupModelCopyWithImpl<$Res>
+    implements _$GroupModelCopyWith<$Res> {
+  __$GroupModelCopyWithImpl(this._self, this._then);
+
+  final _GroupModel _self;
+  final $Res Function(_GroupModel) _then;
+
+/// Create a copy of GroupModel
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? name = freezed,Object? description = freezed,Object? headerPicture = freezed,Object? groupImage = freezed,Object? isHasPendingInvitations = freezed,Object? privacy = freezed,Object? ownerId = freezed,Object? invitationId = freezed,Object? memberCount = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? userStatus = freezed,Object? owner = freezed,Object? invitedBy = freezed,}) {
+  return _then(_GroupModel(
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,headerPicture: freezed == headerPicture ? _self.headerPicture : headerPicture // ignore: cast_nullable_to_non_nullable
+as String?,groupImage: freezed == groupImage ? _self.groupImage : groupImage // ignore: cast_nullable_to_non_nullable
+as String?,isHasPendingInvitations: freezed == isHasPendingInvitations ? _self.isHasPendingInvitations : isHasPendingInvitations // ignore: cast_nullable_to_non_nullable
+as bool?,privacy: freezed == privacy ? _self.privacy : privacy // ignore: cast_nullable_to_non_nullable
+as String?,ownerId: freezed == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
+as int?,invitationId: freezed == invitationId ? _self.invitationId : invitationId // ignore: cast_nullable_to_non_nullable
+as int?,memberCount: freezed == memberCount ? _self.memberCount : memberCount // ignore: cast_nullable_to_non_nullable
+as int?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as String?,userStatus: freezed == userStatus ? _self.userStatus : userStatus // ignore: cast_nullable_to_non_nullable
+as String?,owner: freezed == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
+as DoctorModel?,invitedBy: freezed == invitedBy ? _self.invitedBy : invitedBy // ignore: cast_nullable_to_non_nullable
+as DoctorModel?,
+  ));
+}
+
+/// Create a copy of GroupModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DoctorModelCopyWith<$Res>? get owner {
+    if (_self.owner == null) {
+    return null;
+  }
+
+  return $DoctorModelCopyWith<$Res>(_self.owner!, (value) {
+    return _then(_self.copyWith(owner: value));
+  });
+}/// Create a copy of GroupModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DoctorModelCopyWith<$Res>? get invitedBy {
+    if (_self.invitedBy == null) {
+    return null;
+  }
+
+  return $DoctorModelCopyWith<$Res>(_self.invitedBy!, (value) {
+    return _then(_self.copyWith(invitedBy: value));
+  });
+}
+}
+
+// dart format on

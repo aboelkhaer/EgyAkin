@@ -6,7 +6,7 @@ part 'create_comment_on_post_in_community_model_response.freezed.dart';
 part 'create_comment_on_post_in_community_model_response.g.dart';
 
 @freezed
-class CreateCommentOnPostInCommunityModelResponse
+abstract class CreateCommentOnPostInCommunityModelResponse
     with _$CreateCommentOnPostInCommunityModelResponse {
   const factory CreateCommentOnPostInCommunityModelResponse({
     String? message,
@@ -19,7 +19,7 @@ class CreateCommentOnPostInCommunityModelResponse
 }
 
 @freezed
-class CreateCommentOnPostInCommunityDataModelResponse
+abstract class CreateCommentOnPostInCommunityDataModelResponse
     with _$CreateCommentOnPostInCommunityDataModelResponse {
   const factory CreateCommentOnPostInCommunityDataModelResponse({
     int? id,

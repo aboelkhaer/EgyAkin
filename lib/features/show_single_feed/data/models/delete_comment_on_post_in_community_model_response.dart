@@ -5,7 +5,7 @@ part 'delete_comment_on_post_in_community_model_response.freezed.dart';
 part 'delete_comment_on_post_in_community_model_response.g.dart';
 
 @freezed
-class DeleteCommentOnPostInCommunityModelResponse
+abstract class DeleteCommentOnPostInCommunityModelResponse
     with _$DeleteCommentOnPostInCommunityModelResponse {
   const factory DeleteCommentOnPostInCommunityModelResponse({
     String? message,

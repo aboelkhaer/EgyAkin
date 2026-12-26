@@ -4,7 +4,7 @@ part 'block_user_model_response.freezed.dart';
 part 'block_user_model_response.g.dart';
 
 @freezed
-class BlockUserModelResponse with _$BlockUserModelResponse {
+abstract class BlockUserModelResponse with _$BlockUserModelResponse {
   const factory BlockUserModelResponse({
     String? message,
   }) = _BlockUserModelResponse;

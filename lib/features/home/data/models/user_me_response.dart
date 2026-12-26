@@ -19,7 +19,7 @@ String? _flexibleStringFromJson(Object? value) {
 /// Do **not** parse this with [HomeModelResponse] — that model expects a `data`
 /// dashboard blob and would silently drop `profile`.
 @freezed
-class UserMeResponse with _$UserMeResponse {
+abstract class UserMeResponse with _$UserMeResponse {
   const factory UserMeResponse({
     bool? value,
     bool? verified,
@@ -60,7 +60,7 @@ class UserMeResponse with _$UserMeResponse {
 }
 
 @freezed
-class UserMeProfile with _$UserMeProfile {
+abstract class UserMeProfile with _$UserMeProfile {
   const factory UserMeProfile({
     int? id,
     String? name,

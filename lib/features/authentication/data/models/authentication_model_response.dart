@@ -6,7 +6,7 @@ part 'authentication_model_response.freezed.dart';
 part 'authentication_model_response.g.dart';
 
 @freezed
-class AuthenticationModelResponse with _$AuthenticationModelResponse {
+abstract class AuthenticationModelResponse with _$AuthenticationModelResponse {
   const factory AuthenticationModelResponse({
     bool? value,
     String? token,
@@ -21,7 +21,7 @@ class AuthenticationModelResponse with _$AuthenticationModelResponse {
 }
 
 @freezed
-class RegisterInviteInfo with _$RegisterInviteInfo {
+abstract class RegisterInviteInfo with _$RegisterInviteInfo {
   const factory RegisterInviteInfo({
     bool? accepted,
     bool? trusted,
@@ -37,7 +37,7 @@ class RegisterInviteInfo with _$RegisterInviteInfo {
 }
 
 @freezed
-class DoctorModel with _$DoctorModel {
+abstract class DoctorModel with _$DoctorModel {
   const factory DoctorModel({
     int? id,
     @JsonKey(name: 'name', readValue: _readDoctorFirstName) String? firstName,

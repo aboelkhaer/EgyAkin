@@ -6,7 +6,7 @@ part 'create_group_in_community_model_response.freezed.dart';
 part 'create_group_in_community_model_response.g.dart';
 
 @freezed
-class CreateGroupInCommunityModelResponse
+abstract class CreateGroupInCommunityModelResponse
     with _$CreateGroupInCommunityModelResponse {
   const factory CreateGroupInCommunityModelResponse({
     String? message,

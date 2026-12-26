@@ -4,7 +4,7 @@ part 'get_recommendations_model_response.freezed.dart';
 part 'get_recommendations_model_response.g.dart';
 
 @freezed
-class GetRecommendationsModelResponse with _$GetRecommendationsModelResponse {
+abstract class GetRecommendationsModelResponse with _$GetRecommendationsModelResponse {
   const factory GetRecommendationsModelResponse({
     List<GetRecommendationsDataModelResponse>? data,
   }) = _GetRecommendationsModelResponse;
@@ -13,7 +13,7 @@ class GetRecommendationsModelResponse with _$GetRecommendationsModelResponse {
 }
 
 @freezed
-class GetRecommendationsDataModelResponse
+abstract class GetRecommendationsDataModelResponse
     with _$GetRecommendationsDataModelResponse {
   const factory GetRecommendationsDataModelResponse({
     int? id,

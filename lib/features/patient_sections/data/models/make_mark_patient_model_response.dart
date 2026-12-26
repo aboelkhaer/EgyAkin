@@ -5,7 +5,7 @@ part 'make_mark_patient_model_response.freezed.dart';
 part 'make_mark_patient_model_response.g.dart';
 
 @freezed
-class MakeMarkPatientModelResponse with _$MakeMarkPatientModelResponse {
+abstract class MakeMarkPatientModelResponse with _$MakeMarkPatientModelResponse {
   const factory MakeMarkPatientModelResponse({
     String? message,
   }) = _MakeMarkPatientModelResponse;

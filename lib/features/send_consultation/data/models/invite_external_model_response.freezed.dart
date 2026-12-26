@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'invite_external_model_response.dart';
@@ -9,452 +9,591 @@ part of 'invite_external_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-InviteExternalModelResponse _$InviteExternalModelResponseFromJson(
-    Map<String, dynamic> json) {
-  return _InviteExternalModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$InviteExternalModelResponse {
-  bool? get value => throw _privateConstructorUsedError;
-  String? get message => throw _privateConstructorUsedError;
-  InviteExternalData? get data => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $InviteExternalModelResponseCopyWith<InviteExternalModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+ bool? get value; String? get message; InviteExternalData? get data;
+/// Create a copy of InviteExternalModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$InviteExternalModelResponseCopyWith<InviteExternalModelResponse> get copyWith => _$InviteExternalModelResponseCopyWithImpl<InviteExternalModelResponse>(this as InviteExternalModelResponse, _$identity);
+
+  /// Serializes this InviteExternalModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as InviteExternalModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InviteExternalModelResponse&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.data, _this.data) || other.data == _this.data));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as InviteExternalModelResponse;
+  return Object.hash(runtimeType,_this.value,_this.message,_this.data);
+}
+
+@override
+String toString() {
+  final _this = this as InviteExternalModelResponse;
+  return 'InviteExternalModelResponse(value: ${_this.value}, message: ${_this.message}, data: ${_this.data})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $InviteExternalModelResponseCopyWith<$Res> {
-  factory $InviteExternalModelResponseCopyWith(
-          InviteExternalModelResponse value,
-          $Res Function(InviteExternalModelResponse) then) =
-      _$InviteExternalModelResponseCopyWithImpl<$Res,
-          InviteExternalModelResponse>;
-  @useResult
-  $Res call({bool? value, String? message, InviteExternalData? data});
+abstract mixin class $InviteExternalModelResponseCopyWith<$Res>  {
+  factory $InviteExternalModelResponseCopyWith(InviteExternalModelResponse value, $Res Function(InviteExternalModelResponse) _then) = _$InviteExternalModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ bool? value, String? message, InviteExternalData? data
+});
 
-  $InviteExternalDataCopyWith<$Res>? get data;
+
+$InviteExternalDataCopyWith<$Res>? get data;
+
 }
-
 /// @nodoc
-class _$InviteExternalModelResponseCopyWithImpl<$Res,
-        $Val extends InviteExternalModelResponse>
+class _$InviteExternalModelResponseCopyWithImpl<$Res>
     implements $InviteExternalModelResponseCopyWith<$Res> {
-  _$InviteExternalModelResponseCopyWithImpl(this._value, this._then);
+  _$InviteExternalModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final InviteExternalModelResponse _self;
+  final $Res Function(InviteExternalModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? value = freezed,
-    Object? message = freezed,
-    Object? data = freezed,
-  }) {
-    return _then(_value.copyWith(
-      value: freezed == value
-          ? _value.value
-          : value // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as InviteExternalData?,
-    ) as $Val);
+/// Create a copy of InviteExternalModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? value = freezed,Object? message = freezed,Object? data = freezed,}) {
+  return _then(InviteExternalModelResponse(
+value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as bool?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as InviteExternalData?,
+  ));
+}
+/// Create a copy of InviteExternalModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$InviteExternalDataCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $InviteExternalDataCopyWith<$Res>? get data {
-    if (_value.data == null) {
-      return null;
-    }
-
-    return $InviteExternalDataCopyWith<$Res>(_value.data!, (value) {
-      return _then(_value.copyWith(data: value) as $Val);
-    });
-  }
+  return $InviteExternalDataCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
 }
 
-/// @nodoc
-abstract class _$$InviteExternalModelResponseImplCopyWith<$Res>
-    implements $InviteExternalModelResponseCopyWith<$Res> {
-  factory _$$InviteExternalModelResponseImplCopyWith(
-          _$InviteExternalModelResponseImpl value,
-          $Res Function(_$InviteExternalModelResponseImpl) then) =
-      __$$InviteExternalModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({bool? value, String? message, InviteExternalData? data});
 
-  @override
-  $InviteExternalDataCopyWith<$Res>? get data;
+/// Adds pattern-matching-related methods to [InviteExternalModelResponse].
+extension InviteExternalModelResponsePatterns on InviteExternalModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _InviteExternalModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _InviteExternalModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _InviteExternalModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _InviteExternalModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _InviteExternalModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _InviteExternalModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool? value,  String? message,  InviteExternalData? data)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _InviteExternalModelResponse() when $default != null:
+return $default(_that.value,_that.message,_that.data);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool? value,  String? message,  InviteExternalData? data)  $default,) {final _that = this;
+switch (_that) {
+case _InviteExternalModelResponse():
+return $default(_that.value,_that.message,_that.data);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool? value,  String? message,  InviteExternalData? data)?  $default,) {final _that = this;
+switch (_that) {
+case _InviteExternalModelResponse() when $default != null:
+return $default(_that.value,_that.message,_that.data);case _:
+  return null;
+
+}
 }
 
-/// @nodoc
-class __$$InviteExternalModelResponseImplCopyWithImpl<$Res>
-    extends _$InviteExternalModelResponseCopyWithImpl<$Res,
-        _$InviteExternalModelResponseImpl>
-    implements _$$InviteExternalModelResponseImplCopyWith<$Res> {
-  __$$InviteExternalModelResponseImplCopyWithImpl(
-      _$InviteExternalModelResponseImpl _value,
-      $Res Function(_$InviteExternalModelResponseImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? value = freezed,
-    Object? message = freezed,
-    Object? data = freezed,
-  }) {
-    return _then(_$InviteExternalModelResponseImpl(
-      value: freezed == value
-          ? _value.value
-          : value // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as InviteExternalData?,
-    ));
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$InviteExternalModelResponseImpl
-    implements _InviteExternalModelResponse {
-  const _$InviteExternalModelResponseImpl(
-      {this.value, this.message, this.data});
 
-  factory _$InviteExternalModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$InviteExternalModelResponseImplFromJson(json);
+class _InviteExternalModelResponse implements InviteExternalModelResponse {
+  const _InviteExternalModelResponse({this.value, this.message, this.data});
+  factory _InviteExternalModelResponse.fromJson(Map<String, dynamic> json) => _$InviteExternalModelResponseFromJson(json);
 
-  @override
-  final bool? value;
-  @override
-  final String? message;
-  @override
-  final InviteExternalData? data;
+@override final  bool? value;
+@override final  String? message;
+@override final  InviteExternalData? data;
 
-  @override
-  String toString() {
+/// Create a copy of InviteExternalModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$InviteExternalModelResponseCopyWith<_InviteExternalModelResponse> get copyWith => __$InviteExternalModelResponseCopyWithImpl<_InviteExternalModelResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$InviteExternalModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InviteExternalModelResponse&&(identical(other.value, value) || other.value == value)&&(identical(other.message, message) || other.message == message)&&(identical(other.data, data) || other.data == data));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,value,message,data);
+}
+
+@override
+String toString() {
     return 'InviteExternalModelResponse(value: $value, message: $message, data: $data)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$InviteExternalModelResponseImpl &&
-            (identical(other.value, value) || other.value == value) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.data, data) || other.data == data));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, value, message, data);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$InviteExternalModelResponseImplCopyWith<_$InviteExternalModelResponseImpl>
-      get copyWith => __$$InviteExternalModelResponseImplCopyWithImpl<
-          _$InviteExternalModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$InviteExternalModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _InviteExternalModelResponse
-    implements InviteExternalModelResponse {
-  const factory _InviteExternalModelResponse(
-      {final bool? value,
-      final String? message,
-      final InviteExternalData? data}) = _$InviteExternalModelResponseImpl;
 
-  factory _InviteExternalModelResponse.fromJson(Map<String, dynamic> json) =
-      _$InviteExternalModelResponseImpl.fromJson;
-
-  @override
-  bool? get value;
-  @override
-  String? get message;
-  @override
-  InviteExternalData? get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$InviteExternalModelResponseImplCopyWith<_$InviteExternalModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
 
-InviteExternalData _$InviteExternalDataFromJson(Map<String, dynamic> json) {
-  return _InviteExternalData.fromJson(json);
+/// @nodoc
+abstract mixin class _$InviteExternalModelResponseCopyWith<$Res> implements $InviteExternalModelResponseCopyWith<$Res> {
+  factory _$InviteExternalModelResponseCopyWith(_InviteExternalModelResponse value, $Res Function(_InviteExternalModelResponse) _then) = __$InviteExternalModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ bool? value, String? message, InviteExternalData? data
+});
+
+
+@override $InviteExternalDataCopyWith<$Res>? get data;
+
 }
+/// @nodoc
+class __$InviteExternalModelResponseCopyWithImpl<$Res>
+    implements _$InviteExternalModelResponseCopyWith<$Res> {
+  __$InviteExternalModelResponseCopyWithImpl(this._self, this._then);
+
+  final _InviteExternalModelResponse _self;
+  final $Res Function(_InviteExternalModelResponse) _then;
+
+/// Create a copy of InviteExternalModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? value = freezed,Object? message = freezed,Object? data = freezed,}) {
+  return _then(_InviteExternalModelResponse(
+value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as bool?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as InviteExternalData?,
+  ));
+}
+
+/// Create a copy of InviteExternalModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$InviteExternalDataCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
+  }
+
+  return $InviteExternalDataCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
+}
+
 
 /// @nodoc
 mixin _$InviteExternalData {
-  @JsonKey(name: 'invite_id')
-  int? get inviteId => throw _privateConstructorUsedError;
-  @JsonKey(name: 'consultation_id')
-  int? get consultationId => throw _privateConstructorUsedError;
-  String? get email => throw _privateConstructorUsedError;
-  @JsonKey(name: 'expires_at')
-  String? get expiresAt => throw _privateConstructorUsedError;
 
-  /// Present on 409 when the email already has an account.
-  @JsonKey(name: 'existing_user_id')
-  int? get existingUserId => throw _privateConstructorUsedError;
+@JsonKey(name: 'invite_id') int? get inviteId;@JsonKey(name: 'consultation_id') int? get consultationId; String? get email;@JsonKey(name: 'expires_at') String? get expiresAt;/// Present on 409 when the email already has an account.
+@JsonKey(name: 'existing_user_id') int? get existingUserId;
+/// Create a copy of InviteExternalData
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$InviteExternalDataCopyWith<InviteExternalData> get copyWith => _$InviteExternalDataCopyWithImpl<InviteExternalData>(this as InviteExternalData, _$identity);
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $InviteExternalDataCopyWith<InviteExternalData> get copyWith =>
-      throw _privateConstructorUsedError;
+  /// Serializes this InviteExternalData to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as InviteExternalData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InviteExternalData&&(identical(other.inviteId, _this.inviteId) || other.inviteId == _this.inviteId)&&(identical(other.consultationId, _this.consultationId) || other.consultationId == _this.consultationId)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.existingUserId, _this.existingUserId) || other.existingUserId == _this.existingUserId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as InviteExternalData;
+  return Object.hash(runtimeType,_this.inviteId,_this.consultationId,_this.email,_this.expiresAt,_this.existingUserId);
+}
+
+@override
+String toString() {
+  final _this = this as InviteExternalData;
+  return 'InviteExternalData(inviteId: ${_this.inviteId}, consultationId: ${_this.consultationId}, email: ${_this.email}, expiresAt: ${_this.expiresAt}, existingUserId: ${_this.existingUserId})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $InviteExternalDataCopyWith<$Res> {
-  factory $InviteExternalDataCopyWith(
-          InviteExternalData value, $Res Function(InviteExternalData) then) =
-      _$InviteExternalDataCopyWithImpl<$Res, InviteExternalData>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'invite_id') int? inviteId,
-      @JsonKey(name: 'consultation_id') int? consultationId,
-      String? email,
-      @JsonKey(name: 'expires_at') String? expiresAt,
-      @JsonKey(name: 'existing_user_id') int? existingUserId});
-}
+abstract mixin class $InviteExternalDataCopyWith<$Res>  {
+  factory $InviteExternalDataCopyWith(InviteExternalData value, $Res Function(InviteExternalData) _then) = _$InviteExternalDataCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'invite_id') int? inviteId,@JsonKey(name: 'consultation_id') int? consultationId, String? email,@JsonKey(name: 'expires_at') String? expiresAt,@JsonKey(name: 'existing_user_id') int? existingUserId
+});
 
+
+
+
+}
 /// @nodoc
-class _$InviteExternalDataCopyWithImpl<$Res, $Val extends InviteExternalData>
+class _$InviteExternalDataCopyWithImpl<$Res>
     implements $InviteExternalDataCopyWith<$Res> {
-  _$InviteExternalDataCopyWithImpl(this._value, this._then);
+  _$InviteExternalDataCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final InviteExternalData _self;
+  final $Res Function(InviteExternalData) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? inviteId = freezed,
-    Object? consultationId = freezed,
-    Object? email = freezed,
-    Object? expiresAt = freezed,
-    Object? existingUserId = freezed,
-  }) {
-    return _then(_value.copyWith(
-      inviteId: freezed == inviteId
-          ? _value.inviteId
-          : inviteId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      consultationId: freezed == consultationId
-          ? _value.consultationId
-          : consultationId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      email: freezed == email
-          ? _value.email
-          : email // ignore: cast_nullable_to_non_nullable
-              as String?,
-      expiresAt: freezed == expiresAt
-          ? _value.expiresAt
-          : expiresAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      existingUserId: freezed == existingUserId
-          ? _value.existingUserId
-          : existingUserId // ignore: cast_nullable_to_non_nullable
-              as int?,
-    ) as $Val);
-  }
+/// Create a copy of InviteExternalData
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? inviteId = freezed,Object? consultationId = freezed,Object? email = freezed,Object? expiresAt = freezed,Object? existingUserId = freezed,}) {
+  return _then(InviteExternalData(
+inviteId: freezed == inviteId ? _self.inviteId : inviteId // ignore: cast_nullable_to_non_nullable
+as int?,consultationId: freezed == consultationId ? _self.consultationId : consultationId // ignore: cast_nullable_to_non_nullable
+as int?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as String?,existingUserId: freezed == existingUserId ? _self.existingUserId : existingUserId // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$InviteExternalDataImplCopyWith<$Res>
-    implements $InviteExternalDataCopyWith<$Res> {
-  factory _$$InviteExternalDataImplCopyWith(_$InviteExternalDataImpl value,
-          $Res Function(_$InviteExternalDataImpl) then) =
-      __$$InviteExternalDataImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'invite_id') int? inviteId,
-      @JsonKey(name: 'consultation_id') int? consultationId,
-      String? email,
-      @JsonKey(name: 'expires_at') String? expiresAt,
-      @JsonKey(name: 'existing_user_id') int? existingUserId});
 }
 
-/// @nodoc
-class __$$InviteExternalDataImplCopyWithImpl<$Res>
-    extends _$InviteExternalDataCopyWithImpl<$Res, _$InviteExternalDataImpl>
-    implements _$$InviteExternalDataImplCopyWith<$Res> {
-  __$$InviteExternalDataImplCopyWithImpl(_$InviteExternalDataImpl _value,
-      $Res Function(_$InviteExternalDataImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? inviteId = freezed,
-    Object? consultationId = freezed,
-    Object? email = freezed,
-    Object? expiresAt = freezed,
-    Object? existingUserId = freezed,
-  }) {
-    return _then(_$InviteExternalDataImpl(
-      inviteId: freezed == inviteId
-          ? _value.inviteId
-          : inviteId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      consultationId: freezed == consultationId
-          ? _value.consultationId
-          : consultationId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      email: freezed == email
-          ? _value.email
-          : email // ignore: cast_nullable_to_non_nullable
-              as String?,
-      expiresAt: freezed == expiresAt
-          ? _value.expiresAt
-          : expiresAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      existingUserId: freezed == existingUserId
-          ? _value.existingUserId
-          : existingUserId // ignore: cast_nullable_to_non_nullable
-              as int?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [InviteExternalData].
+extension InviteExternalDataPatterns on InviteExternalData {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _InviteExternalData value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _InviteExternalData() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _InviteExternalData value)  $default,){
+final _that = this;
+switch (_that) {
+case _InviteExternalData():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _InviteExternalData value)?  $default,){
+final _that = this;
+switch (_that) {
+case _InviteExternalData() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'invite_id')  int? inviteId, @JsonKey(name: 'consultation_id')  int? consultationId,  String? email, @JsonKey(name: 'expires_at')  String? expiresAt, @JsonKey(name: 'existing_user_id')  int? existingUserId)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _InviteExternalData() when $default != null:
+return $default(_that.inviteId,_that.consultationId,_that.email,_that.expiresAt,_that.existingUserId);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'invite_id')  int? inviteId, @JsonKey(name: 'consultation_id')  int? consultationId,  String? email, @JsonKey(name: 'expires_at')  String? expiresAt, @JsonKey(name: 'existing_user_id')  int? existingUserId)  $default,) {final _that = this;
+switch (_that) {
+case _InviteExternalData():
+return $default(_that.inviteId,_that.consultationId,_that.email,_that.expiresAt,_that.existingUserId);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'invite_id')  int? inviteId, @JsonKey(name: 'consultation_id')  int? consultationId,  String? email, @JsonKey(name: 'expires_at')  String? expiresAt, @JsonKey(name: 'existing_user_id')  int? existingUserId)?  $default,) {final _that = this;
+switch (_that) {
+case _InviteExternalData() when $default != null:
+return $default(_that.inviteId,_that.consultationId,_that.email,_that.expiresAt,_that.existingUserId);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$InviteExternalDataImpl implements _InviteExternalData {
-  const _$InviteExternalDataImpl(
-      {@JsonKey(name: 'invite_id') this.inviteId,
-      @JsonKey(name: 'consultation_id') this.consultationId,
-      this.email,
-      @JsonKey(name: 'expires_at') this.expiresAt,
-      @JsonKey(name: 'existing_user_id') this.existingUserId});
 
-  factory _$InviteExternalDataImpl.fromJson(Map<String, dynamic> json) =>
-      _$$InviteExternalDataImplFromJson(json);
+class _InviteExternalData implements InviteExternalData {
+  const _InviteExternalData({@JsonKey(name: 'invite_id') this.inviteId, @JsonKey(name: 'consultation_id') this.consultationId, this.email, @JsonKey(name: 'expires_at') this.expiresAt, @JsonKey(name: 'existing_user_id') this.existingUserId});
+  factory _InviteExternalData.fromJson(Map<String, dynamic> json) => _$InviteExternalDataFromJson(json);
 
-  @override
-  @JsonKey(name: 'invite_id')
-  final int? inviteId;
-  @override
-  @JsonKey(name: 'consultation_id')
-  final int? consultationId;
-  @override
-  final String? email;
-  @override
-  @JsonKey(name: 'expires_at')
-  final String? expiresAt;
+@override@JsonKey(name: 'invite_id') final  int? inviteId;
+@override@JsonKey(name: 'consultation_id') final  int? consultationId;
+@override final  String? email;
+@override@JsonKey(name: 'expires_at') final  String? expiresAt;
+/// Present on 409 when the email already has an account.
+@override@JsonKey(name: 'existing_user_id') final  int? existingUserId;
 
-  /// Present on 409 when the email already has an account.
-  @override
-  @JsonKey(name: 'existing_user_id')
-  final int? existingUserId;
+/// Create a copy of InviteExternalData
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$InviteExternalDataCopyWith<_InviteExternalData> get copyWith => __$InviteExternalDataCopyWithImpl<_InviteExternalData>(this, _$identity);
 
-  @override
-  String toString() {
+@override
+Map<String, dynamic> toJson() {
+  return _$InviteExternalDataToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InviteExternalData&&(identical(other.inviteId, inviteId) || other.inviteId == inviteId)&&(identical(other.consultationId, consultationId) || other.consultationId == consultationId)&&(identical(other.email, email) || other.email == email)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.existingUserId, existingUserId) || other.existingUserId == existingUserId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,inviteId,consultationId,email,expiresAt,existingUserId);
+}
+
+@override
+String toString() {
     return 'InviteExternalData(inviteId: $inviteId, consultationId: $consultationId, email: $email, expiresAt: $expiresAt, existingUserId: $existingUserId)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$InviteExternalDataImpl &&
-            (identical(other.inviteId, inviteId) ||
-                other.inviteId == inviteId) &&
-            (identical(other.consultationId, consultationId) ||
-                other.consultationId == consultationId) &&
-            (identical(other.email, email) || other.email == email) &&
-            (identical(other.expiresAt, expiresAt) ||
-                other.expiresAt == expiresAt) &&
-            (identical(other.existingUserId, existingUserId) ||
-                other.existingUserId == existingUserId));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(
-      runtimeType, inviteId, consultationId, email, expiresAt, existingUserId);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$InviteExternalDataImplCopyWith<_$InviteExternalDataImpl> get copyWith =>
-      __$$InviteExternalDataImplCopyWithImpl<_$InviteExternalDataImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$InviteExternalDataImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _InviteExternalData implements InviteExternalData {
-  const factory _InviteExternalData(
-          {@JsonKey(name: 'invite_id') final int? inviteId,
-          @JsonKey(name: 'consultation_id') final int? consultationId,
-          final String? email,
-          @JsonKey(name: 'expires_at') final String? expiresAt,
-          @JsonKey(name: 'existing_user_id') final int? existingUserId}) =
-      _$InviteExternalDataImpl;
 
-  factory _InviteExternalData.fromJson(Map<String, dynamic> json) =
-      _$InviteExternalDataImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'invite_id')
-  int? get inviteId;
-  @override
-  @JsonKey(name: 'consultation_id')
-  int? get consultationId;
-  @override
-  String? get email;
-  @override
-  @JsonKey(name: 'expires_at')
-  String? get expiresAt;
-  @override
-
-  /// Present on 409 when the email already has an account.
-  @JsonKey(name: 'existing_user_id')
-  int? get existingUserId;
-  @override
-  @JsonKey(ignore: true)
-  _$$InviteExternalDataImplCopyWith<_$InviteExternalDataImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$InviteExternalDataCopyWith<$Res> implements $InviteExternalDataCopyWith<$Res> {
+  factory _$InviteExternalDataCopyWith(_InviteExternalData value, $Res Function(_InviteExternalData) _then) = __$InviteExternalDataCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'invite_id') int? inviteId,@JsonKey(name: 'consultation_id') int? consultationId, String? email,@JsonKey(name: 'expires_at') String? expiresAt,@JsonKey(name: 'existing_user_id') int? existingUserId
+});
+
+
+
+
+}
+/// @nodoc
+class __$InviteExternalDataCopyWithImpl<$Res>
+    implements _$InviteExternalDataCopyWith<$Res> {
+  __$InviteExternalDataCopyWithImpl(this._self, this._then);
+
+  final _InviteExternalData _self;
+  final $Res Function(_InviteExternalData) _then;
+
+/// Create a copy of InviteExternalData
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? inviteId = freezed,Object? consultationId = freezed,Object? email = freezed,Object? expiresAt = freezed,Object? existingUserId = freezed,}) {
+  return _then(_InviteExternalData(
+inviteId: freezed == inviteId ? _self.inviteId : inviteId // ignore: cast_nullable_to_non_nullable
+as int?,consultationId: freezed == consultationId ? _self.consultationId : consultationId // ignore: cast_nullable_to_non_nullable
+as int?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as String?,existingUserId: freezed == existingUserId ? _self.existingUserId : existingUserId // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+
+}
+
+// dart format on

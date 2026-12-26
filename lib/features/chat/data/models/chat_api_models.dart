@@ -73,7 +73,7 @@ abstract class ChatApiType {
 }
 
 @freezed
-class ChatEnvelopeModel with _$ChatEnvelopeModel {
+abstract class ChatEnvelopeModel with _$ChatEnvelopeModel {
   const factory ChatEnvelopeModel({
     bool? value,
     String? message,
@@ -85,7 +85,7 @@ class ChatEnvelopeModel with _$ChatEnvelopeModel {
 }
 
 @freezed
-class ChatUserModel with _$ChatUserModel {
+abstract class ChatUserModel with _$ChatUserModel {
   const factory ChatUserModel({
     int? id,
     String? name,
@@ -105,7 +105,7 @@ class ChatUserModel with _$ChatUserModel {
 }
 
 @freezed
-class ChatAttachmentModel with _$ChatAttachmentModel {
+abstract class ChatAttachmentModel with _$ChatAttachmentModel {
   const factory ChatAttachmentModel({
     int? id,
     String? type,
@@ -144,7 +144,7 @@ String? _attachmentUrlFromJson(Object? value) {
 }
 
 @freezed
-class ChatReactionModel with _$ChatReactionModel {
+abstract class ChatReactionModel with _$ChatReactionModel {
   const factory ChatReactionModel({
     String? emoji,
     @JsonKey(fromJson: _flexibleIntFromJson) int? count,
@@ -156,7 +156,7 @@ class ChatReactionModel with _$ChatReactionModel {
 }
 
 @freezed
-class ChatReplyToModel with _$ChatReplyToModel {
+abstract class ChatReplyToModel with _$ChatReplyToModel {
   const factory ChatReplyToModel({
     int? id,
     String? type,
@@ -170,7 +170,7 @@ class ChatReplyToModel with _$ChatReplyToModel {
 }
 
 @freezed
-class ChatDeliveryReceiptModel with _$ChatDeliveryReceiptModel {
+abstract class ChatDeliveryReceiptModel with _$ChatDeliveryReceiptModel {
   const factory ChatDeliveryReceiptModel({
     int? id,
     String? name,
@@ -188,7 +188,7 @@ class ChatDeliveryReceiptModel with _$ChatDeliveryReceiptModel {
 }
 
 @freezed
-class ChatMessageModel with _$ChatMessageModel {
+abstract class ChatMessageModel with _$ChatMessageModel {
   const factory ChatMessageModel({
     int? id,
     @JsonKey(name: 'conversation_id', fromJson: _flexibleIntFromJson)
@@ -231,7 +231,7 @@ class ChatMessageModel with _$ChatMessageModel {
 }
 
 @freezed
-class ChatMessagesListModelResponse with _$ChatMessagesListModelResponse {
+abstract class ChatMessagesListModelResponse with _$ChatMessagesListModelResponse {
   const factory ChatMessagesListModelResponse({
     bool? value,
     String? message,
@@ -246,7 +246,7 @@ class ChatMessagesListModelResponse with _$ChatMessagesListModelResponse {
 }
 
 @freezed
-class ChatMessageEnvelopeModelResponse with _$ChatMessageEnvelopeModelResponse {
+abstract class ChatMessageEnvelopeModelResponse with _$ChatMessageEnvelopeModelResponse {
   const factory ChatMessageEnvelopeModelResponse({
     bool? value,
     String? message,
@@ -259,7 +259,7 @@ class ChatMessageEnvelopeModelResponse with _$ChatMessageEnvelopeModelResponse {
 }
 
 @freezed
-class ChatReactionsEnvelopeModelResponse
+abstract class ChatReactionsEnvelopeModelResponse
     with _$ChatReactionsEnvelopeModelResponse {
   const factory ChatReactionsEnvelopeModelResponse({
     bool? value,
@@ -273,7 +273,7 @@ class ChatReactionsEnvelopeModelResponse
 }
 
 @freezed
-class ChatReactionsDataModel with _$ChatReactionsDataModel {
+abstract class ChatReactionsDataModel with _$ChatReactionsDataModel {
   const factory ChatReactionsDataModel({
     List<ChatReactionModel>? reactions,
   }) = _ChatReactionsDataModel;
@@ -283,7 +283,7 @@ class ChatReactionsDataModel with _$ChatReactionsDataModel {
 }
 
 @freezed
-class ChatUsersSearchModelResponse with _$ChatUsersSearchModelResponse {
+abstract class ChatUsersSearchModelResponse with _$ChatUsersSearchModelResponse {
   const factory ChatUsersSearchModelResponse({
     bool? value,
     String? message,
@@ -295,7 +295,7 @@ class ChatUsersSearchModelResponse with _$ChatUsersSearchModelResponse {
 }
 
 @freezed
-class ChatPaginatorMeta with _$ChatPaginatorMeta {
+abstract class ChatPaginatorMeta with _$ChatPaginatorMeta {
   const factory ChatPaginatorMeta({
     @JsonKey(name: 'current_page', fromJson: _flexibleIntFromJson)
     int? currentPage,
@@ -309,7 +309,7 @@ class ChatPaginatorMeta with _$ChatPaginatorMeta {
 }
 
 @freezed
-class ChatMessageSearchHit with _$ChatMessageSearchHit {
+abstract class ChatMessageSearchHit with _$ChatMessageSearchHit {
   const factory ChatMessageSearchHit({
     @JsonKey(name: 'message_id', fromJson: _flexibleIntFromJson) int? messageId,
     @JsonKey(name: 'conversation_id', fromJson: _flexibleIntFromJson)
@@ -330,7 +330,7 @@ class ChatMessageSearchHit with _$ChatMessageSearchHit {
 }
 
 @freezed
-class ChatMessageSearchData with _$ChatMessageSearchData {
+abstract class ChatMessageSearchData with _$ChatMessageSearchData {
   const factory ChatMessageSearchData({
     List<ChatMessageSearchHit>? items,
     ChatPaginatorMeta? meta,
@@ -347,7 +347,7 @@ class ChatMessageSearchData with _$ChatMessageSearchData {
 }
 
 @freezed
-class ChatMessageSearchModelResponse with _$ChatMessageSearchModelResponse {
+abstract class ChatMessageSearchModelResponse with _$ChatMessageSearchModelResponse {
   const factory ChatMessageSearchModelResponse({
     bool? value,
     String? message,
@@ -412,7 +412,7 @@ ChatPaginatorMeta? _parseMessageSearchMeta(Map<String, dynamic> json) {
 }
 
 @freezed
-class ChatConversationModel with _$ChatConversationModel {
+abstract class ChatConversationModel with _$ChatConversationModel {
   const factory ChatConversationModel({
     int? id,
     String? type,
@@ -433,7 +433,7 @@ class ChatConversationModel with _$ChatConversationModel {
 }
 
 @freezed
-class ChatConversationEnvelopeModelResponse
+abstract class ChatConversationEnvelopeModelResponse
     with _$ChatConversationEnvelopeModelResponse {
   const factory ChatConversationEnvelopeModelResponse({
     bool? value,
@@ -448,7 +448,7 @@ class ChatConversationEnvelopeModelResponse
 
 /// Ably signed TokenRequest from `POST /broadcasting/ably-token`.
 @freezed
-class AblyTokenRequestModel with _$AblyTokenRequestModel {
+abstract class AblyTokenRequestModel with _$AblyTokenRequestModel {
   const factory AblyTokenRequestModel({
     String? keyName,
     @JsonKey(fromJson: _flexibleIntFromJson) int? ttl,

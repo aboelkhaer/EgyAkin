@@ -6,14 +6,10 @@ part of 'leave_group_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$LeaveGroupModelResponseImpl _$$LeaveGroupModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$LeaveGroupModelResponseImpl(
-      message: json['message'] as String?,
-    );
+_LeaveGroupModelResponse _$LeaveGroupModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _LeaveGroupModelResponse(message: json['message'] as String?);
 
-Map<String, dynamic> _$$LeaveGroupModelResponseImplToJson(
-        _$LeaveGroupModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$LeaveGroupModelResponseToJson(
+  _LeaveGroupModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

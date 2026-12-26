@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'create_group_in_community_model_response.dart';
@@ -9,199 +9,306 @@ part of 'create_group_in_community_model_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-CreateGroupInCommunityModelResponse
-    _$CreateGroupInCommunityModelResponseFromJson(Map<String, dynamic> json) {
-  return _CreateGroupInCommunityModelResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$CreateGroupInCommunityModelResponse {
-  String? get message => throw _privateConstructorUsedError;
 
-  /// The new group.
-  GroupModel? get data => throw _privateConstructorUsedError;
+ String? get message;/// The new group.
+ GroupModel? get data;
+/// Create a copy of CreateGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CreateGroupInCommunityModelResponseCopyWith<CreateGroupInCommunityModelResponse> get copyWith => _$CreateGroupInCommunityModelResponseCopyWithImpl<CreateGroupInCommunityModelResponse>(this as CreateGroupInCommunityModelResponse, _$identity);
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $CreateGroupInCommunityModelResponseCopyWith<
-          CreateGroupInCommunityModelResponse>
-      get copyWith => throw _privateConstructorUsedError;
+  /// Serializes this CreateGroupInCommunityModelResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CreateGroupInCommunityModelResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateGroupInCommunityModelResponse&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.data, _this.data) || other.data == _this.data));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CreateGroupInCommunityModelResponse;
+  return Object.hash(runtimeType,_this.message,_this.data);
+}
+
+@override
+String toString() {
+  final _this = this as CreateGroupInCommunityModelResponse;
+  return 'CreateGroupInCommunityModelResponse(message: ${_this.message}, data: ${_this.data})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $CreateGroupInCommunityModelResponseCopyWith<$Res> {
-  factory $CreateGroupInCommunityModelResponseCopyWith(
-          CreateGroupInCommunityModelResponse value,
-          $Res Function(CreateGroupInCommunityModelResponse) then) =
-      _$CreateGroupInCommunityModelResponseCopyWithImpl<$Res,
-          CreateGroupInCommunityModelResponse>;
-  @useResult
-  $Res call({String? message, GroupModel? data});
+abstract mixin class $CreateGroupInCommunityModelResponseCopyWith<$Res>  {
+  factory $CreateGroupInCommunityModelResponseCopyWith(CreateGroupInCommunityModelResponse value, $Res Function(CreateGroupInCommunityModelResponse) _then) = _$CreateGroupInCommunityModelResponseCopyWithImpl;
+@useResult
+$Res call({
+ String? message, GroupModel? data
+});
 
-  $GroupModelCopyWith<$Res>? get data;
+
+$GroupModelCopyWith<$Res>? get data;
+
 }
-
 /// @nodoc
-class _$CreateGroupInCommunityModelResponseCopyWithImpl<$Res,
-        $Val extends CreateGroupInCommunityModelResponse>
+class _$CreateGroupInCommunityModelResponseCopyWithImpl<$Res>
     implements $CreateGroupInCommunityModelResponseCopyWith<$Res> {
-  _$CreateGroupInCommunityModelResponseCopyWithImpl(this._value, this._then);
+  _$CreateGroupInCommunityModelResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final CreateGroupInCommunityModelResponse _self;
+  final $Res Function(CreateGroupInCommunityModelResponse) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-    Object? data = freezed,
-  }) {
-    return _then(_value.copyWith(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as GroupModel?,
-    ) as $Val);
+/// Create a copy of CreateGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? message = freezed,Object? data = freezed,}) {
+  return _then(CreateGroupInCommunityModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as GroupModel?,
+  ));
+}
+/// Create a copy of CreateGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GroupModelCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
   }
 
-  @override
-  @pragma('vm:prefer-inline')
-  $GroupModelCopyWith<$Res>? get data {
-    if (_value.data == null) {
-      return null;
-    }
-
-    return $GroupModelCopyWith<$Res>(_value.data!, (value) {
-      return _then(_value.copyWith(data: value) as $Val);
-    });
-  }
+  return $GroupModelCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
 }
 
-/// @nodoc
-abstract class _$$CreateGroupInCommunityModelResponseImplCopyWith<$Res>
-    implements $CreateGroupInCommunityModelResponseCopyWith<$Res> {
-  factory _$$CreateGroupInCommunityModelResponseImplCopyWith(
-          _$CreateGroupInCommunityModelResponseImpl value,
-          $Res Function(_$CreateGroupInCommunityModelResponseImpl) then) =
-      __$$CreateGroupInCommunityModelResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String? message, GroupModel? data});
 
-  @override
-  $GroupModelCopyWith<$Res>? get data;
+/// Adds pattern-matching-related methods to [CreateGroupInCommunityModelResponse].
+extension CreateGroupInCommunityModelResponsePatterns on CreateGroupInCommunityModelResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CreateGroupInCommunityModelResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CreateGroupInCommunityModelResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CreateGroupInCommunityModelResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _CreateGroupInCommunityModelResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CreateGroupInCommunityModelResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CreateGroupInCommunityModelResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? message,  GroupModel? data)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CreateGroupInCommunityModelResponse() when $default != null:
+return $default(_that.message,_that.data);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? message,  GroupModel? data)  $default,) {final _that = this;
+switch (_that) {
+case _CreateGroupInCommunityModelResponse():
+return $default(_that.message,_that.data);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? message,  GroupModel? data)?  $default,) {final _that = this;
+switch (_that) {
+case _CreateGroupInCommunityModelResponse() when $default != null:
+return $default(_that.message,_that.data);case _:
+  return null;
+
+}
 }
 
-/// @nodoc
-class __$$CreateGroupInCommunityModelResponseImplCopyWithImpl<$Res>
-    extends _$CreateGroupInCommunityModelResponseCopyWithImpl<$Res,
-        _$CreateGroupInCommunityModelResponseImpl>
-    implements _$$CreateGroupInCommunityModelResponseImplCopyWith<$Res> {
-  __$$CreateGroupInCommunityModelResponseImplCopyWithImpl(
-      _$CreateGroupInCommunityModelResponseImpl _value,
-      $Res Function(_$CreateGroupInCommunityModelResponseImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = freezed,
-    Object? data = freezed,
-  }) {
-    return _then(_$CreateGroupInCommunityModelResponseImpl(
-      message: freezed == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String?,
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as GroupModel?,
-    ));
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$CreateGroupInCommunityModelResponseImpl
-    implements _CreateGroupInCommunityModelResponse {
-  const _$CreateGroupInCommunityModelResponseImpl({this.message, this.data});
 
-  factory _$CreateGroupInCommunityModelResponseImpl.fromJson(
-          Map<String, dynamic> json) =>
-      _$$CreateGroupInCommunityModelResponseImplFromJson(json);
+class _CreateGroupInCommunityModelResponse implements CreateGroupInCommunityModelResponse {
+  const _CreateGroupInCommunityModelResponse({this.message, this.data});
+  factory _CreateGroupInCommunityModelResponse.fromJson(Map<String, dynamic> json) => _$CreateGroupInCommunityModelResponseFromJson(json);
 
-  @override
-  final String? message;
+@override final  String? message;
+/// The new group.
+@override final  GroupModel? data;
 
-  /// The new group.
-  @override
-  final GroupModel? data;
+/// Create a copy of CreateGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CreateGroupInCommunityModelResponseCopyWith<_CreateGroupInCommunityModelResponse> get copyWith => __$CreateGroupInCommunityModelResponseCopyWithImpl<_CreateGroupInCommunityModelResponse>(this, _$identity);
 
-  @override
-  String toString() {
+@override
+Map<String, dynamic> toJson() {
+  return _$CreateGroupInCommunityModelResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateGroupInCommunityModelResponse&&(identical(other.message, message) || other.message == message)&&(identical(other.data, data) || other.data == data));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message,data);
+}
+
+@override
+String toString() {
     return 'CreateGroupInCommunityModelResponse(message: $message, data: $data)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$CreateGroupInCommunityModelResponseImpl &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.data, data) || other.data == data));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, message, data);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$CreateGroupInCommunityModelResponseImplCopyWith<
-          _$CreateGroupInCommunityModelResponseImpl>
-      get copyWith => __$$CreateGroupInCommunityModelResponseImplCopyWithImpl<
-          _$CreateGroupInCommunityModelResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$CreateGroupInCommunityModelResponseImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _CreateGroupInCommunityModelResponse
-    implements CreateGroupInCommunityModelResponse {
-  const factory _CreateGroupInCommunityModelResponse(
-      {final String? message,
-      final GroupModel? data}) = _$CreateGroupInCommunityModelResponseImpl;
 
-  factory _CreateGroupInCommunityModelResponse.fromJson(
-          Map<String, dynamic> json) =
-      _$CreateGroupInCommunityModelResponseImpl.fromJson;
-
-  @override
-  String? get message;
-  @override
-
-  /// The new group.
-  GroupModel? get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$CreateGroupInCommunityModelResponseImplCopyWith<
-          _$CreateGroupInCommunityModelResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$CreateGroupInCommunityModelResponseCopyWith<$Res> implements $CreateGroupInCommunityModelResponseCopyWith<$Res> {
+  factory _$CreateGroupInCommunityModelResponseCopyWith(_CreateGroupInCommunityModelResponse value, $Res Function(_CreateGroupInCommunityModelResponse) _then) = __$CreateGroupInCommunityModelResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String? message, GroupModel? data
+});
+
+
+@override $GroupModelCopyWith<$Res>? get data;
+
+}
+/// @nodoc
+class __$CreateGroupInCommunityModelResponseCopyWithImpl<$Res>
+    implements _$CreateGroupInCommunityModelResponseCopyWith<$Res> {
+  __$CreateGroupInCommunityModelResponseCopyWithImpl(this._self, this._then);
+
+  final _CreateGroupInCommunityModelResponse _self;
+  final $Res Function(_CreateGroupInCommunityModelResponse) _then;
+
+/// Create a copy of CreateGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,Object? data = freezed,}) {
+  return _then(_CreateGroupInCommunityModelResponse(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as GroupModel?,
+  ));
+}
+
+/// Create a copy of CreateGroupInCommunityModelResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GroupModelCopyWith<$Res>? get data {
+    if (_self.data == null) {
+    return null;
+  }
+
+  return $GroupModelCopyWith<$Res>(_self.data!, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}
+}
+
+// dart format on

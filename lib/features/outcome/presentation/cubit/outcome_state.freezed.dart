@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'outcome_state.dart';
@@ -9,798 +9,410 @@ part of 'outcome_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
 /// @nodoc
 mixin _$OutcomeState {
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)
-        loaded,
-    required TResult Function(String message) error,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OutcomeState);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'OutcomeState()';
+}
+
+
 }
 
 /// @nodoc
-abstract class $OutcomeStateCopyWith<$Res> {
-  factory $OutcomeStateCopyWith(
-          OutcomeState value, $Res Function(OutcomeState) then) =
-      _$OutcomeStateCopyWithImpl<$Res, OutcomeState>;
+class $OutcomeStateCopyWith<$Res>  {
+$OutcomeStateCopyWith(OutcomeState _, $Res Function(OutcomeState) __);
+}
+
+
+/// Adds pattern-matching-related methods to [OutcomeState].
+extension OutcomeStatePatterns on OutcomeState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Initial value)?  initial,TResult Function( _Loading value)?  loading,TResult Function( _Loaded value)?  loaded,TResult Function( _Error value)?  error,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Initial() when initial != null:
+return initial(_that);case _Loading() when loading != null:
+return loading(_that);case _Loaded() when loaded != null:
+return loaded(_that);case _Error() when error != null:
+return error(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Initial value)  initial,required TResult Function( _Loading value)  loading,required TResult Function( _Loaded value)  loaded,required TResult Function( _Error value)  error,}){
+final _that = this;
+switch (_that) {
+case _Initial():
+return initial(_that);case _Loading():
+return loading(_that);case _Loaded():
+return loaded(_that);case _Error():
+return error(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Initial value)?  initial,TResult? Function( _Loading value)?  loading,TResult? Function( _Loaded value)?  loaded,TResult? Function( _Error value)?  error,}){
+final _that = this;
+switch (_that) {
+case _Initial() when initial != null:
+return initial(_that);case _Loading() when loading != null:
+return loading(_that);case _Loaded() when loaded != null:
+return loaded(_that);case _Error() when error != null:
+return error(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<QuestionModel> questionList,  bool isSubmitedOutcome,  String message,  int snackbarErrorCounter,  bool isSubmitedOutcomeLoading,  OutcomeSubmitterModel submitter)?  loaded,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Initial() when initial != null:
+return initial();case _Loading() when loading != null:
+return loading();case _Loaded() when loaded != null:
+return loaded(_that.questionList,_that.isSubmitedOutcome,_that.message,_that.snackbarErrorCounter,_that.isSubmitedOutcomeLoading,_that.submitter);case _Error() when error != null:
+return error(_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<QuestionModel> questionList,  bool isSubmitedOutcome,  String message,  int snackbarErrorCounter,  bool isSubmitedOutcomeLoading,  OutcomeSubmitterModel submitter)  loaded,required TResult Function( String message)  error,}) {final _that = this;
+switch (_that) {
+case _Initial():
+return initial();case _Loading():
+return loading();case _Loaded():
+return loaded(_that.questionList,_that.isSubmitedOutcome,_that.message,_that.snackbarErrorCounter,_that.isSubmitedOutcomeLoading,_that.submitter);case _Error():
+return error(_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<QuestionModel> questionList,  bool isSubmitedOutcome,  String message,  int snackbarErrorCounter,  bool isSubmitedOutcomeLoading,  OutcomeSubmitterModel submitter)?  loaded,TResult? Function( String message)?  error,}) {final _that = this;
+switch (_that) {
+case _Initial() when initial != null:
+return initial();case _Loading() when loading != null:
+return loading();case _Loaded() when loaded != null:
+return loaded(_that.questionList,_that.isSubmitedOutcome,_that.message,_that.snackbarErrorCounter,_that.isSubmitedOutcomeLoading,_that.submitter);case _Error() when error != null:
+return error(_that.message);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-class _$OutcomeStateCopyWithImpl<$Res, $Val extends OutcomeState>
-    implements $OutcomeStateCopyWith<$Res> {
-  _$OutcomeStateCopyWithImpl(this._value, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+
+class _Initial implements OutcomeState {
+  const _Initial();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial);
 }
 
-/// @nodoc
-abstract class _$$InitialImplCopyWith<$Res> {
-  factory _$$InitialImplCopyWith(
-          _$InitialImpl value, $Res Function(_$InitialImpl) then) =
-      __$$InitialImplCopyWithImpl<$Res>;
-}
 
-/// @nodoc
-class __$$InitialImplCopyWithImpl<$Res>
-    extends _$OutcomeStateCopyWithImpl<$Res, _$InitialImpl>
-    implements _$$InitialImplCopyWith<$Res> {
-  __$$InitialImplCopyWithImpl(
-      _$InitialImpl _value, $Res Function(_$InitialImpl) _then)
-      : super(_value, _then);
-}
+@override
+int get hashCode => runtimeType.hashCode;
 
-/// @nodoc
-
-class _$InitialImpl implements _Initial {
-  const _$InitialImpl();
-
-  @override
-  String toString() {
+@override
+String toString() {
     return 'OutcomeState.initial()';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$InitialImpl);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)
-        loaded,
-    required TResult Function(String message) error,
-  }) {
-    return initial();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) {
-    return initial?.call();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) {
-    if (initial != null) {
-      return initial();
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) {
-    return initial(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) {
-    return initial?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) {
-    if (initial != null) {
-      return initial(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _Initial implements OutcomeState {
-  const factory _Initial() = _$InitialImpl;
+
 }
 
-/// @nodoc
-abstract class _$$LoadingImplCopyWith<$Res> {
-  factory _$$LoadingImplCopyWith(
-          _$LoadingImpl value, $Res Function(_$LoadingImpl) then) =
-      __$$LoadingImplCopyWithImpl<$Res>;
-}
 
-/// @nodoc
-class __$$LoadingImplCopyWithImpl<$Res>
-    extends _$OutcomeStateCopyWithImpl<$Res, _$LoadingImpl>
-    implements _$$LoadingImplCopyWith<$Res> {
-  __$$LoadingImplCopyWithImpl(
-      _$LoadingImpl _value, $Res Function(_$LoadingImpl) _then)
-      : super(_value, _then);
-}
+
 
 /// @nodoc
 
-class _$LoadingImpl implements _Loading {
-  const _$LoadingImpl();
 
-  @override
-  String toString() {
+class _Loading implements OutcomeState {
+  const _Loading();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loading);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
     return 'OutcomeState.loading()';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$LoadingImpl);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)
-        loaded,
-    required TResult Function(String message) error,
-  }) {
-    return loading();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) {
-    return loading?.call();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) {
-    if (loading != null) {
-      return loading();
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) {
-    return loading(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) {
-    return loading?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) {
-    if (loading != null) {
-      return loading(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _Loading implements OutcomeState {
-  const factory _Loading() = _$LoadingImpl;
+
 }
 
-/// @nodoc
-abstract class _$$LoadedImplCopyWith<$Res> {
-  factory _$$LoadedImplCopyWith(
-          _$LoadedImpl value, $Res Function(_$LoadedImpl) then) =
-      __$$LoadedImplCopyWithImpl<$Res>;
-  @useResult
-  $Res call(
-      {List<QuestionModel> questionList,
-      bool isSubmitedOutcome,
-      String message,
-      int snackbarErrorCounter,
-      bool isSubmitedOutcomeLoading,
-      OutcomeSubmitterModel submitter});
 
-  $OutcomeSubmitterModelCopyWith<$Res> get submitter;
-}
 
-/// @nodoc
-class __$$LoadedImplCopyWithImpl<$Res>
-    extends _$OutcomeStateCopyWithImpl<$Res, _$LoadedImpl>
-    implements _$$LoadedImplCopyWith<$Res> {
-  __$$LoadedImplCopyWithImpl(
-      _$LoadedImpl _value, $Res Function(_$LoadedImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? questionList = null,
-    Object? isSubmitedOutcome = null,
-    Object? message = null,
-    Object? snackbarErrorCounter = null,
-    Object? isSubmitedOutcomeLoading = null,
-    Object? submitter = null,
-  }) {
-    return _then(_$LoadedImpl(
-      null == questionList
-          ? _value._questionList
-          : questionList // ignore: cast_nullable_to_non_nullable
-              as List<QuestionModel>,
-      null == isSubmitedOutcome
-          ? _value.isSubmitedOutcome
-          : isSubmitedOutcome // ignore: cast_nullable_to_non_nullable
-              as bool,
-      null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      null == snackbarErrorCounter
-          ? _value.snackbarErrorCounter
-          : snackbarErrorCounter // ignore: cast_nullable_to_non_nullable
-              as int,
-      null == isSubmitedOutcomeLoading
-          ? _value.isSubmitedOutcomeLoading
-          : isSubmitedOutcomeLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      null == submitter
-          ? _value.submitter
-          : submitter // ignore: cast_nullable_to_non_nullable
-              as OutcomeSubmitterModel,
-    ));
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  $OutcomeSubmitterModelCopyWith<$Res> get submitter {
-    return $OutcomeSubmitterModelCopyWith<$Res>(_value.submitter, (value) {
-      return _then(_value.copyWith(submitter: value));
-    });
-  }
-}
 
 /// @nodoc
 
-class _$LoadedImpl implements _Loaded {
-  const _$LoadedImpl(
-      final List<QuestionModel> questionList,
-      this.isSubmitedOutcome,
-      this.message,
-      this.snackbarErrorCounter,
-      this.isSubmitedOutcomeLoading,
-      this.submitter)
-      : _questionList = questionList;
 
-  final List<QuestionModel> _questionList;
-  @override
-  List<QuestionModel> get questionList {
-    if (_questionList is EqualUnmodifiableListView) return _questionList;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_questionList);
-  }
+class _Loaded implements OutcomeState {
+  const _Loaded( List<QuestionModel> questionList, this.isSubmitedOutcome, this.message, this.snackbarErrorCounter, this.isSubmitedOutcomeLoading, this.submitter): _questionList = questionList;
+  
 
-  @override
-  final bool isSubmitedOutcome;
-  @override
-  final String message;
-  @override
-  final int snackbarErrorCounter;
-  @override
-  final bool isSubmitedOutcomeLoading;
-  @override
-  final OutcomeSubmitterModel submitter;
+ final  List<QuestionModel> _questionList;
+ List<QuestionModel> get questionList {
+  if (_questionList is EqualUnmodifiableListView) return _questionList;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_questionList);
+}
 
-  @override
-  String toString() {
+ final  bool isSubmitedOutcome;
+ final  String message;
+ final  int snackbarErrorCounter;
+ final  bool isSubmitedOutcomeLoading;
+ final  OutcomeSubmitterModel submitter;
+
+/// Create a copy of OutcomeState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&const DeepCollectionEquality().equals(other.questionList, _questionList)&&(identical(other.isSubmitedOutcome, isSubmitedOutcome) || other.isSubmitedOutcome == isSubmitedOutcome)&&(identical(other.message, message) || other.message == message)&&(identical(other.snackbarErrorCounter, snackbarErrorCounter) || other.snackbarErrorCounter == snackbarErrorCounter)&&(identical(other.isSubmitedOutcomeLoading, isSubmitedOutcomeLoading) || other.isSubmitedOutcomeLoading == isSubmitedOutcomeLoading)&&(identical(other.submitter, submitter) || other.submitter == submitter));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_questionList),isSubmitedOutcome,message,snackbarErrorCounter,isSubmitedOutcomeLoading,submitter);
+}
+
+@override
+String toString() {
     return 'OutcomeState.loaded(questionList: $questionList, isSubmitedOutcome: $isSubmitedOutcome, message: $message, snackbarErrorCounter: $snackbarErrorCounter, isSubmitedOutcomeLoading: $isSubmitedOutcomeLoading, submitter: $submitter)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$LoadedImpl &&
-            const DeepCollectionEquality()
-                .equals(other._questionList, _questionList) &&
-            (identical(other.isSubmitedOutcome, isSubmitedOutcome) ||
-                other.isSubmitedOutcome == isSubmitedOutcome) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.snackbarErrorCounter, snackbarErrorCounter) ||
-                other.snackbarErrorCounter == snackbarErrorCounter) &&
-            (identical(
-                    other.isSubmitedOutcomeLoading, isSubmitedOutcomeLoading) ||
-                other.isSubmitedOutcomeLoading == isSubmitedOutcomeLoading) &&
-            (identical(other.submitter, submitter) ||
-                other.submitter == submitter));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      const DeepCollectionEquality().hash(_questionList),
-      isSubmitedOutcome,
-      message,
-      snackbarErrorCounter,
-      isSubmitedOutcomeLoading,
-      submitter);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$LoadedImplCopyWith<_$LoadedImpl> get copyWith =>
-      __$$LoadedImplCopyWithImpl<_$LoadedImpl>(this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)
-        loaded,
-    required TResult Function(String message) error,
-  }) {
-    return loaded(questionList, isSubmitedOutcome, message,
-        snackbarErrorCounter, isSubmitedOutcomeLoading, submitter);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) {
-    return loaded?.call(questionList, isSubmitedOutcome, message,
-        snackbarErrorCounter, isSubmitedOutcomeLoading, submitter);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) {
-    if (loaded != null) {
-      return loaded(questionList, isSubmitedOutcome, message,
-          snackbarErrorCounter, isSubmitedOutcomeLoading, submitter);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) {
-    return loaded(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) {
-    return loaded?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) {
-    if (loaded != null) {
-      return loaded(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _Loaded implements OutcomeState {
-  const factory _Loaded(
-      final List<QuestionModel> questionList,
-      final bool isSubmitedOutcome,
-      final String message,
-      final int snackbarErrorCounter,
-      final bool isSubmitedOutcomeLoading,
-      final OutcomeSubmitterModel submitter) = _$LoadedImpl;
 
-  List<QuestionModel> get questionList;
-  bool get isSubmitedOutcome;
-  String get message;
-  int get snackbarErrorCounter;
-  bool get isSubmitedOutcomeLoading;
-  OutcomeSubmitterModel get submitter;
-  @JsonKey(ignore: true)
-  _$$LoadedImplCopyWith<_$LoadedImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class _$$ErrorImplCopyWith<$Res> {
-  factory _$$ErrorImplCopyWith(
-          _$ErrorImpl value, $Res Function(_$ErrorImpl) then) =
-      __$$ErrorImplCopyWithImpl<$Res>;
-  @useResult
-  $Res call({String message});
+abstract mixin class _$LoadedCopyWith<$Res> implements $OutcomeStateCopyWith<$Res> {
+  factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
+@useResult
+$Res call({
+ List<QuestionModel> questionList, bool isSubmitedOutcome, String message, int snackbarErrorCounter, bool isSubmitedOutcomeLoading, OutcomeSubmitterModel submitter
+});
+
+
+$OutcomeSubmitterModelCopyWith<$Res> get submitter;
+
+}
+/// @nodoc
+class __$LoadedCopyWithImpl<$Res>
+    implements _$LoadedCopyWith<$Res> {
+  __$LoadedCopyWithImpl(this._self, this._then);
+
+  final _Loaded _self;
+  final $Res Function(_Loaded) _then;
+
+/// Create a copy of OutcomeState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? questionList = null,Object? isSubmitedOutcome = null,Object? message = null,Object? snackbarErrorCounter = null,Object? isSubmitedOutcomeLoading = null,Object? submitter = null,}) {
+  return _then(_Loaded(
+null == questionList ? _self._questionList : questionList // ignore: cast_nullable_to_non_nullable
+as List<QuestionModel>,null == isSubmitedOutcome ? _self.isSubmitedOutcome : isSubmitedOutcome // ignore: cast_nullable_to_non_nullable
+as bool,null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,null == snackbarErrorCounter ? _self.snackbarErrorCounter : snackbarErrorCounter // ignore: cast_nullable_to_non_nullable
+as int,null == isSubmitedOutcomeLoading ? _self.isSubmitedOutcomeLoading : isSubmitedOutcomeLoading // ignore: cast_nullable_to_non_nullable
+as bool,null == submitter ? _self.submitter : submitter // ignore: cast_nullable_to_non_nullable
+as OutcomeSubmitterModel,
+  ));
 }
 
-/// @nodoc
-class __$$ErrorImplCopyWithImpl<$Res>
-    extends _$OutcomeStateCopyWithImpl<$Res, _$ErrorImpl>
-    implements _$$ErrorImplCopyWith<$Res> {
-  __$$ErrorImplCopyWithImpl(
-      _$ErrorImpl _value, $Res Function(_$ErrorImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = null,
-  }) {
-    return _then(_$ErrorImpl(
-      null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-    ));
-  }
+/// Create a copy of OutcomeState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$OutcomeSubmitterModelCopyWith<$Res> get submitter {
+  
+  return $OutcomeSubmitterModelCopyWith<$Res>(_self.submitter, (value) {
+    return _then(_self.copyWith(submitter: value));
+  });
+}
 }
 
 /// @nodoc
 
-class _$ErrorImpl implements _Error {
-  const _$ErrorImpl(this.message);
 
-  @override
-  final String message;
+class _Error implements OutcomeState {
+  const _Error(this.message);
+  
 
-  @override
-  String toString() {
+ final  String message;
+
+/// Create a copy of OutcomeState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
     return 'OutcomeState.error(message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ErrorImpl &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, message);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ErrorImplCopyWith<_$ErrorImpl> get copyWith =>
-      __$$ErrorImplCopyWithImpl<_$ErrorImpl>(this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function() loading,
-    required TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)
-        loaded,
-    required TResult Function(String message) error,
-  }) {
-    return error(message);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function()? loading,
-    TResult? Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult? Function(String message)? error,
-  }) {
-    return error?.call(message);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function()? loading,
-    TResult Function(
-            List<QuestionModel> questionList,
-            bool isSubmitedOutcome,
-            String message,
-            int snackbarErrorCounter,
-            bool isSubmitedOutcomeLoading,
-            OutcomeSubmitterModel submitter)?
-        loaded,
-    TResult Function(String message)? error,
-    required TResult orElse(),
-  }) {
-    if (error != null) {
-      return error(message);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_Initial value) initial,
-    required TResult Function(_Loading value) loading,
-    required TResult Function(_Loaded value) loaded,
-    required TResult Function(_Error value) error,
-  }) {
-    return error(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_Initial value)? initial,
-    TResult? Function(_Loading value)? loading,
-    TResult? Function(_Loaded value)? loaded,
-    TResult? Function(_Error value)? error,
-  }) {
-    return error?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_Initial value)? initial,
-    TResult Function(_Loading value)? loading,
-    TResult Function(_Loaded value)? loaded,
-    TResult Function(_Error value)? error,
-    required TResult orElse(),
-  }) {
-    if (error != null) {
-      return error(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _Error implements OutcomeState {
-  const factory _Error(final String message) = _$ErrorImpl;
 
-  String get message;
-  @JsonKey(ignore: true)
-  _$$ErrorImplCopyWith<_$ErrorImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$ErrorCopyWith<$Res> implements $OutcomeStateCopyWith<$Res> {
+  factory _$ErrorCopyWith(_Error value, $Res Function(_Error) _then) = __$ErrorCopyWithImpl;
+@useResult
+$Res call({
+ String message
+});
+
+
+
+
+}
+/// @nodoc
+class __$ErrorCopyWithImpl<$Res>
+    implements _$ErrorCopyWith<$Res> {
+  __$ErrorCopyWithImpl(this._self, this._then);
+
+  final _Error _self;
+  final $Res Function(_Error) _then;
+
+/// Create a copy of OutcomeState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+  return _then(_Error(
+null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+// dart format on

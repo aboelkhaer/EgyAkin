@@ -5,7 +5,7 @@ part 'search_for_dose_model_response.freezed.dart';
 part 'search_for_dose_model_response.g.dart';
 
 @freezed
-class SearchForDoseInMedicationSectionModelResponse with _$SearchForDoseInMedicationSectionModelResponse {
+abstract class SearchForDoseInMedicationSectionModelResponse with _$SearchForDoseInMedicationSectionModelResponse {
   const factory SearchForDoseInMedicationSectionModelResponse({
   SearchForDoseInMedicationSectionDataModelResponse? data,
   }) = _SearchForDoseInMedicationSectionModelResponse;
@@ -14,7 +14,7 @@ class SearchForDoseInMedicationSectionModelResponse with _$SearchForDoseInMedica
 }
 
 @freezed
-class SearchForDoseInMedicationSectionDataModelResponse with _$SearchForDoseInMedicationSectionDataModelResponse {
+abstract class SearchForDoseInMedicationSectionDataModelResponse with _$SearchForDoseInMedicationSectionDataModelResponse {
   const factory SearchForDoseInMedicationSectionDataModelResponse({
    List<DoseModelInSearch>? data,
   }) = _SearchForDoseInMedicationSectionDataModelResponse;
@@ -23,7 +23,7 @@ class SearchForDoseInMedicationSectionDataModelResponse with _$SearchForDoseInMe
 }
 
 @freezed
-class DoseModelInSearch with _$DoseModelInSearch {
+abstract class DoseModelInSearch with _$DoseModelInSearch {
   const factory DoseModelInSearch({
    int? id,
    String? title,

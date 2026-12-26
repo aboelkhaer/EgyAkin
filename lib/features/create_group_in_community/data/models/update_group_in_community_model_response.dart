@@ -5,7 +5,7 @@ part 'update_group_in_community_model_response.freezed.dart';
 part 'update_group_in_community_model_response.g.dart';
 
 @freezed
-class UpdateGroupInCommunityModelResponse
+abstract class UpdateGroupInCommunityModelResponse
     with _$UpdateGroupInCommunityModelResponse {
   const factory UpdateGroupInCommunityModelResponse({
     String? message,

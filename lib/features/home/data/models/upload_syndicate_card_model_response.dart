@@ -4,7 +4,7 @@ part 'upload_syndicate_card_model_response.freezed.dart';
 part 'upload_syndicate_card_model_response.g.dart';
 
 @freezed
-class UploadSyndicateCardModelResponse with _$UploadSyndicateCardModelResponse {
+abstract class UploadSyndicateCardModelResponse with _$UploadSyndicateCardModelResponse {
   const factory UploadSyndicateCardModelResponse({
     String? message,
   }) = _UploadSyndicateCardModelResponse;

@@ -8,7 +8,7 @@ part 'get_search_model_response.freezed.dart';
 part 'get_search_model_response.g.dart';
 
 @freezed
-class GetSearchModelResponse with _$GetSearchModelResponse {
+abstract class GetSearchModelResponse with _$GetSearchModelResponse {
   const factory GetSearchModelResponse({
     bool? value,
     @JsonKey(name: 'sort_options') List<SortOptionModelResponse>? sortOptions,
@@ -20,7 +20,7 @@ class GetSearchModelResponse with _$GetSearchModelResponse {
 }
 
 @freezed
-class GetSearchDataModelResponse with _$GetSearchDataModelResponse {
+abstract class GetSearchDataModelResponse with _$GetSearchDataModelResponse {
   const factory GetSearchDataModelResponse({
     List<PatientHomeDataModel>? patients,
     List<SearchDataForDosesModelResponse>? doses,
@@ -32,7 +32,7 @@ class GetSearchDataModelResponse with _$GetSearchDataModelResponse {
 }
 
 @freezed
-class SearchDataForDosesModelResponse with _$SearchDataForDosesModelResponse {
+abstract class SearchDataForDosesModelResponse with _$SearchDataForDosesModelResponse {
   const factory SearchDataForDosesModelResponse({
     int? id,
     String? title,

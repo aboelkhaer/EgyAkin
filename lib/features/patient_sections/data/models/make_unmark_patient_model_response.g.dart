@@ -6,14 +6,10 @@ part of 'make_unmark_patient_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$MakeUnMarkPatientModelResponseImpl
-    _$$MakeUnMarkPatientModelResponseImplFromJson(Map<String, dynamic> json) =>
-        _$MakeUnMarkPatientModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_MakeUnMarkPatientModelResponse _$MakeUnMarkPatientModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _MakeUnMarkPatientModelResponse(message: json['message'] as String?);
 
-Map<String, dynamic> _$$MakeUnMarkPatientModelResponseImplToJson(
-        _$MakeUnMarkPatientModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$MakeUnMarkPatientModelResponseToJson(
+  _MakeUnMarkPatientModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

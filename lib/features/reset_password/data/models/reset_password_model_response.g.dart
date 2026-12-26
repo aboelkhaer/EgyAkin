@@ -6,14 +6,10 @@ part of 'reset_password_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ResetPasswordModelResponseImpl _$$ResetPasswordModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$ResetPasswordModelResponseImpl(
-      success: json['success'] as bool?,
-    );
+_ResetPasswordModelResponse _$ResetPasswordModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _ResetPasswordModelResponse(success: json['success'] as bool?);
 
-Map<String, dynamic> _$$ResetPasswordModelResponseImplToJson(
-        _$ResetPasswordModelResponseImpl instance) =>
-    <String, dynamic>{
-      'success': instance.success,
-    };
+Map<String, dynamic> _$ResetPasswordModelResponseToJson(
+  _ResetPasswordModelResponse instance,
+) => <String, dynamic>{'success': instance.success};

@@ -4,7 +4,7 @@ part 'contact_us_model_response.freezed.dart';
 part 'contact_us_model_response.g.dart';
 
 @freezed
-class ContactUsModelResponseModelResponse
+abstract class ContactUsModelResponseModelResponse
     with _$ContactUsModelResponseModelResponse {
   const factory ContactUsModelResponseModelResponse({
     String? message,

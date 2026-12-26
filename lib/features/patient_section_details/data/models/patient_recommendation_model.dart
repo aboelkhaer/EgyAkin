@@ -4,7 +4,7 @@ part 'patient_recommendation_model.freezed.dart';
 part 'patient_recommendation_model.g.dart';
 
 @freezed
-class PatientRecommendationModel with _$PatientRecommendationModel {
+abstract class PatientRecommendationModel with _$PatientRecommendationModel {
   const factory PatientRecommendationModel({
     required String id,
     required String? doseName,

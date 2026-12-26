@@ -3,7 +3,7 @@ part 'role_model_response.freezed.dart';
 part 'role_model_response.g.dart';
 
 @freezed
-class RoleModel with _$RoleModel {
+abstract class RoleModel with _$RoleModel {
   const factory RoleModel({
     required int id,
     required String name,
@@ -15,7 +15,7 @@ class RoleModel with _$RoleModel {
 }
 
 @freezed
-class PermissionModel with _$PermissionModel {
+abstract class PermissionModel with _$PermissionModel {
   const factory PermissionModel({
     required int id,
     required String name,

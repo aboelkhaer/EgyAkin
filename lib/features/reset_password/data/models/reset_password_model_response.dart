@@ -3,7 +3,7 @@ part 'reset_password_model_response.freezed.dart';
 part 'reset_password_model_response.g.dart';
 
 @freezed
-class ResetPasswordModelResponse with _$ResetPasswordModelResponse {
+abstract class ResetPasswordModelResponse with _$ResetPasswordModelResponse {
   const factory ResetPasswordModelResponse({
     bool? success,
     // String? message,

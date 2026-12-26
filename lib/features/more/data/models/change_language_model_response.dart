@@ -4,7 +4,7 @@ part 'change_language_model_response.freezed.dart';
 part 'change_language_model_response.g.dart';
 
 @freezed
-class ChangeLanguageModelResponse with _$ChangeLanguageModelResponse {
+abstract class ChangeLanguageModelResponse with _$ChangeLanguageModelResponse {
   const factory ChangeLanguageModelResponse({
     String? message,
   }) = _ChangeLanguageModelResponse;

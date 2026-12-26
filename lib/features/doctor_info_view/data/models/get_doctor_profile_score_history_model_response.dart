@@ -5,7 +5,7 @@ part 'get_doctor_profile_score_history_model_response.freezed.dart';
 part 'get_doctor_profile_score_history_model_response.g.dart';
 
 @freezed
-class GetDoctorProfileScoreModelResponse
+abstract class GetDoctorProfileScoreModelResponse
     with _$GetDoctorProfileScoreModelResponse {
   const factory GetDoctorProfileScoreModelResponse({
     bool? value,
@@ -17,7 +17,7 @@ class GetDoctorProfileScoreModelResponse
 }
 
 @freezed
-class GetDoctorProfileScoreDataModelResponse
+abstract class GetDoctorProfileScoreDataModelResponse
     with _$GetDoctorProfileScoreDataModelResponse {
   const factory GetDoctorProfileScoreDataModelResponse({
     @JsonKey(name: 'current_page') int? currentPage,
@@ -40,7 +40,7 @@ class GetDoctorProfileScoreDataModelResponse
 }
 
 @freezed
-class ScoreModel with _$ScoreModel {
+abstract class ScoreModel with _$ScoreModel {
   const factory ScoreModel({
     int? id,
     String? score,

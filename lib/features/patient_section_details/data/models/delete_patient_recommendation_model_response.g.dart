@@ -6,15 +6,12 @@ part of 'delete_patient_recommendation_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$DeletePatientRecommendationModelResponseImpl
-    _$$DeletePatientRecommendationModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$DeletePatientRecommendationModelResponseImpl(
-          message: json['message'] as String?,
-        );
+_DeletePatientRecommendationModelResponse
+_$DeletePatientRecommendationModelResponseFromJson(Map<String, dynamic> json) =>
+    _DeletePatientRecommendationModelResponse(
+      message: json['message'] as String?,
+    );
 
-Map<String, dynamic> _$$DeletePatientRecommendationModelResponseImplToJson(
-        _$DeletePatientRecommendationModelResponseImpl instance) =>
-    <String, dynamic>{
-      'message': instance.message,
-    };
+Map<String, dynamic> _$DeletePatientRecommendationModelResponseToJson(
+  _DeletePatientRecommendationModelResponse instance,
+) => <String, dynamic>{'message': instance.message};

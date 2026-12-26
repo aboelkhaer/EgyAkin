@@ -5,7 +5,7 @@ part 'get_ai_consultation_history_model_response.freezed.dart';
 part 'get_ai_consultation_history_model_response.g.dart';
 
 @freezed
-class GetAiConsultationHistoryModelResponse
+abstract class GetAiConsultationHistoryModelResponse
     with _$GetAiConsultationHistoryModelResponse {
   const factory GetAiConsultationHistoryModelResponse({
     bool? value,
@@ -20,7 +20,7 @@ class GetAiConsultationHistoryModelResponse
 }
 
 @freezed
-class ConsultationHistory with _$ConsultationHistory {
+abstract class ConsultationHistory with _$ConsultationHistory {
   const factory ConsultationHistory({
     @JsonKey(name: 'current_page') int? currentPage,
     List<ConsultationData>? data,
@@ -33,7 +33,7 @@ class ConsultationHistory with _$ConsultationHistory {
 }
 
 @freezed
-class ConsultationData with _$ConsultationData {
+abstract class ConsultationData with _$ConsultationData {
   const factory ConsultationData({
     int? id,
     @JsonKey(name: 'doctor_id') int? doctorId,

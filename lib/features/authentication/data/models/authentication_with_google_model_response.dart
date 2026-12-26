@@ -6,7 +6,7 @@ part 'authentication_with_google_model_response.freezed.dart';
 part 'authentication_with_google_model_response.g.dart';
 
 @freezed
-class AuthenticationWithGoogleModelResponse
+abstract class AuthenticationWithGoogleModelResponse
     with _$AuthenticationWithGoogleModelResponse {
   const factory AuthenticationWithGoogleModelResponse({
     String? message,
@@ -18,7 +18,7 @@ class AuthenticationWithGoogleModelResponse
 }
 
 @freezed
-class AuthenticationWithGoogleDataModelResponse
+abstract class AuthenticationWithGoogleDataModelResponse
     with _$AuthenticationWithGoogleDataModelResponse {
   const factory AuthenticationWithGoogleDataModelResponse({
     @JsonKey(name: 'user') DoctorModel? doctorModel,

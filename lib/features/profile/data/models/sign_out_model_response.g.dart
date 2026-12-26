@@ -6,16 +6,13 @@ part of 'sign_out_model_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$SignOutModelResponseImpl _$$SignOutModelResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$SignOutModelResponseImpl(
-      value: json['value'] as bool?,
-      message: json['message'] as String?,
-    );
+_SignOutModelResponse _$SignOutModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _SignOutModelResponse(
+  value: json['value'] as bool?,
+  message: json['message'] as String?,
+);
 
-Map<String, dynamic> _$$SignOutModelResponseImplToJson(
-        _$SignOutModelResponseImpl instance) =>
-    <String, dynamic>{
-      'value': instance.value,
-      'message': instance.message,
-    };
+Map<String, dynamic> _$SignOutModelResponseToJson(
+  _SignOutModelResponse instance,
+) => <String, dynamic>{'value': instance.value, 'message': instance.message};

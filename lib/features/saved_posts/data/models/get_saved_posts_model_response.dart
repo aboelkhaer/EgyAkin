@@ -7,7 +7,7 @@ part 'get_saved_posts_model_response.freezed.dart';
 part 'get_saved_posts_model_response.g.dart';
 
 @freezed
-class GetSavedPostsModelResponse with _$GetSavedPostsModelResponse {
+abstract class GetSavedPostsModelResponse with _$GetSavedPostsModelResponse {
   const factory GetSavedPostsModelResponse({
     GetPostsCommunityDataModelResponse? data,
   }) = _GetSavedPostsModelResponse;

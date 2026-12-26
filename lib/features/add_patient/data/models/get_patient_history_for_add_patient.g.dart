@@ -6,29 +6,29 @@ part of 'get_patient_history_for_add_patient.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$GetPatientHistoryForAddPatientModelResponseImpl
-    _$$GetPatientHistoryForAddPatientModelResponseImplFromJson(
-            Map<String, dynamic> json) =>
-        _$GetPatientHistoryForAddPatientModelResponseImpl(
-          value: json['value'] as bool?,
-          aiHint: json['ai_hint'] as String?,
-          aiVoiceTime: (json['ai_voice_time'] as num?)?.toInt(),
-          data: (json['data'] as List<dynamic>?)
-              ?.map((e) => QuestionModel.fromJson(e as Map<String, dynamic>))
-              .toList(),
-        );
+_GetPatientHistoryForAddPatientModelResponse
+_$GetPatientHistoryForAddPatientModelResponseFromJson(
+  Map<String, dynamic> json,
+) => _GetPatientHistoryForAddPatientModelResponse(
+  value: json['value'] as bool?,
+  aiHint: json['ai_hint'] as String?,
+  aiVoiceTime: (json['ai_voice_time'] as num?)?.toInt(),
+  data: (json['data'] as List<dynamic>?)
+      ?.map((e) => QuestionModel.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
 
-Map<String, dynamic> _$$GetPatientHistoryForAddPatientModelResponseImplToJson(
-        _$GetPatientHistoryForAddPatientModelResponseImpl instance) =>
-    <String, dynamic>{
-      'value': instance.value,
-      'ai_hint': instance.aiHint,
-      'ai_voice_time': instance.aiVoiceTime,
-      'data': instance.data,
-    };
+Map<String, dynamic> _$GetPatientHistoryForAddPatientModelResponseToJson(
+  _GetPatientHistoryForAddPatientModelResponse instance,
+) => <String, dynamic>{
+  'value': instance.value,
+  'ai_hint': instance.aiHint,
+  'ai_voice_time': instance.aiVoiceTime,
+  'data': instance.data,
+};
 
-_$QuestionModelImpl _$$QuestionModelImplFromJson(Map<String, dynamic> json) =>
-    _$QuestionModelImpl(
+_QuestionModel _$QuestionModelFromJson(Map<String, dynamic> json) =>
+    _QuestionModel(
       id: (json['id'] as num?)?.toInt(),
       question: json['question'] as String?,
       values: json['values'] as List<dynamic>?,
@@ -42,11 +42,12 @@ _$QuestionModelImpl _$$QuestionModelImplFromJson(Map<String, dynamic> json) =>
       optionCodes: _optionCodesFromJson(json['option_codes']),
       optionLabels: _optionLabelsFromJson(json['option_labels']),
       validation: _mapFromJson(json['validation']),
-      validationByParent:
-          _validationByParentFromJson(json['validation_by_parent']),
+      validationByParent: _validationByParentFromJson(
+        json['validation_by_parent'],
+      ),
     );
 
-Map<String, dynamic> _$$QuestionModelImplToJson(_$QuestionModelImpl instance) =>
+Map<String, dynamic> _$QuestionModelToJson(_QuestionModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'question': instance.question,
