@@ -365,6 +365,7 @@ class _InviteCodeState extends State<_InviteCode> {
           key: const ValueKey('nl-register-invite-open'),
           label: context.tr('I have an invitation code'),
           icon: Icons.confirmation_number_outlined,
+          minHeight: 28,
           onTap: () => setState(() => _open = true),
         ),
       );
@@ -445,7 +446,7 @@ class NLRegisterStep1 extends StatelessWidget {
   /// Nothing to type when the invitation's link was opened: it says it all.
   List<Widget> _invite(BuildContext context) => [
     if (cubit.registerInviteToken == null) ...[
-      const SizedBox(height: _fieldGap),
+      const SizedBox(height: 12),
       _InviteCode(cubit: cubit),
     ],
   ];
@@ -595,7 +596,6 @@ class NLRegisterStep1 extends StatelessWidget {
         const SizedBox(height: _fieldGap),
         NLTextField(
           key: ValueKey('email-${cubit.inviteEmail}'),
-          reserveError: true,
           label: context.tr(AppStrings.email),
           required: true,
           initialValue: cubit.registerEmail.isEmpty
@@ -963,7 +963,9 @@ class NLDynamicField extends StatelessWidget {
       showObscureToggle: obscure,
       enableSuggestions: !obscure,
       ltr: ltr,
-      reserveError: true,
+      // The invitation link sits under the e-mail, so an empty error line
+      // would open a gap there.
+      reserveError: key != 'email',
       autofillHints: switch (key) {
         'email' => const [AutofillHints.email],
         'name' => const [AutofillHints.givenName],

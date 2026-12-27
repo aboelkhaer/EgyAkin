@@ -124,7 +124,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    final free = await context.read<AuthenticationCubit>().isRegisterEmailFree();
+    final free = await context
+        .read<AuthenticationCubit>()
+        .isRegisterEmailFree();
     if (!mounted) return;
     if (free) {
       setState(() => _step = 2);
@@ -416,7 +418,7 @@ class _RegisterForm extends StatelessWidget {
               label: context.tr(AppStrings.nlNext),
               icon: Icons.arrow_forward_rounded,
               arrow: true,
-              keepLine: true,
+              showMissingLine: false,
               loading: cubit.isCheckingEmail,
               missing: nlRegisterMissing(context, cubit, step1: true),
               onPressed: onNext,
@@ -507,7 +509,7 @@ class _RegisterForm extends StatelessWidget {
             key: const ValueKey('nl-register-button'),
             label: context.tr(AppStrings.nlCreateAccountButton),
             icon: Icons.person_add_alt_1_rounded,
-            keepLine: true,
+            showMissingLine: false,
             loading: loading,
             loadingLabel: context.tr(AppStrings.nlCreatingAccount),
             missing: [

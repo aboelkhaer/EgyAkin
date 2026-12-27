@@ -63,9 +63,7 @@ class _NLOfflineLineState extends State<NLOfflineLine> {
         widget.networkInfo ??
         (sl.isRegistered<NetworkInfo>() ? connectionProbe() : null);
     if (info == null) return;
-    info.isConnected
-        .then(_set)
-        .catchError((_) {});
+    info.isConnected.then(_set).catchError((_) {});
     _sub = info.onConnectivityChanged.listen(_set, onError: (_) {});
   }
 
@@ -217,30 +215,32 @@ class NLSocialButtons extends StatelessWidget {
           );
 
     // An account made this way has no "I agree" tick, so the line says it.
-    final privacy = Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 4,
-      children: [
-        Text(
-          context.tr(AppStrings.byContinuingYouAgreeToThe),
-          textAlign: TextAlign.center,
-          style: context.nlType.small.copyWith(color: c.muted),
-        ),
-        NLLink(
-          key: const ValueKey('nl-social-privacy'),
-          label: context.tr(AppStrings.privacyPolicy),
-          minHeight: 0,
-          fontSize: context.nlType.small.fontSize ?? 14,
-          onTap: () => launchURL(
-            url: WebsiteLinks.url(
-              WebsiteLinks.policy,
-              languageCode: context.currentLocale?.languageCode,
+    // One paragraph, so the sentence and the policy link wrap together.
+    final privacy = Text.rich(
+      TextSpan(
+        text: '${context.tr(AppStrings.byContinuingYouAgreeToThe)} ',
+        style: context.nlType.small.copyWith(color: c.muted),
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: NLLink(
+              key: const ValueKey('nl-social-privacy'),
+              label: context.tr(AppStrings.privacyPolicy),
+              minHeight: 0,
+              fontSize: context.nlType.small.fontSize ?? 14,
+              onTap: () => launchURL(
+                url: WebsiteLinks.url(
+                  WebsiteLinks.policy,
+                  languageCode: context.currentLocale?.languageCode,
+                ),
+                onError: (error) => showErrorDialog(context, error),
+              ),
             ),
-            onError: (error) => showErrorDialog(context, error),
           ),
-        ),
-      ],
+        ],
+      ),
+      textAlign: TextAlign.center,
     );
 
     if (!apple) {

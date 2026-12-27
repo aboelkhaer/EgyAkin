@@ -186,10 +186,9 @@ class _SignInFormState extends State<_SignInForm> {
   /// The typed e-mail goes along and comes back, so it is typed once.
   Future<void> _resetPassword() async {
     final cubit = AuthenticationCubit.get(context);
-    final result = await Navigator.of(context).pushNamed(
-      AppRoutes.resetPassword,
-      arguments: cubit.signInEmail.trim(),
-    );
+    final result = await Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.resetPassword, arguments: cubit.signInEmail.trim());
     if (!mounted || result is! ResetPasswordResult) return;
     setState(() {
       if (result.email.isNotEmpty) {
@@ -313,7 +312,6 @@ class _SignInFormState extends State<_SignInForm> {
                 const SizedBox(height: 2),
                 NLTextField(
                   key: const ValueKey('nl-signin-password'),
-                  reserveError: true,
                   below: error == null || error.isEmpty
                       ? null
                       : NLFieldMessage(
@@ -352,10 +350,10 @@ class _SignInFormState extends State<_SignInForm> {
               ],
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 16),
           NLPrimaryButton(
             icon: Icons.login_rounded,
-            keepLine: true,
+            showMissingLine: false,
             key: const ValueKey('nl-signin-button'),
             label: context.tr(AppStrings.nlSignInTab),
             loadingLabel: context.tr(AppStrings.nlSigningIn),
@@ -363,8 +361,7 @@ class _SignInFormState extends State<_SignInForm> {
             missing: [
               if (cubit.signInEmail.trim().isEmpty)
                 context.tr(AppStrings.email),
-              if (cubit.signInPassword.isEmpty)
-                context.tr(AppStrings.password),
+              if (cubit.signInPassword.isEmpty) context.tr(AppStrings.password),
             ],
             onPressed: submit,
           ),

@@ -23,6 +23,7 @@ class NLPrimaryButton extends StatelessWidget {
     this.missing = const [],
     this.onMissing,
     this.keepLine = false,
+    this.showMissingLine = true,
   });
 
   final String label;
@@ -40,6 +41,10 @@ class NLPrimaryButton extends StatelessWidget {
   /// Keeps the place of the "Still needed" line once nothing is missing, so
   /// the button does not move under the finger.
   final bool keepLine;
+
+  /// Names the empty fields above the button. Off, [missing] still keeps the
+  /// button from looking ready.
+  final bool showMissingLine;
 
   bool get enabled => onPressed != null && !loading && missing.isEmpty;
 
@@ -137,7 +142,9 @@ class NLPrimaryButton extends StatelessWidget {
         ),
       ),
     );
-    if (!keepLine && (loading || missing.isEmpty)) return button;
+    if (!showMissingLine || (!keepLine && (loading || missing.isEmpty))) {
+      return button;
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: expand

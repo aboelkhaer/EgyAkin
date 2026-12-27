@@ -428,7 +428,7 @@ void main() {
       await _tapVisible(tester, find.byKey(const ValueKey('nl-register-next')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('nl-step-2')), findsNothing);
-      expect(find.text('Still needed: name, lname, email'), findsOneWidget);
+      expect(find.textContaining('Still needed'), findsNothing);
 
       await tester.enterText(_input('nl-field-name'), 'Mona');
       await tester.enterText(_input('nl-field-lname'), 'Adel');
@@ -456,10 +456,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Neither type is chosen, and the rest of the form waits for it.
-      expect(
-        find.text('Still needed: ${AppStrings.nlJoiningAs}, Privacy Policy'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Still needed'), findsNothing);
       expect(find.byKey(const ValueKey('nl-field-specialty')), findsNothing);
       expect(
         find.byKey(const ValueKey('nl-account-type-doctor')),
@@ -470,10 +467,7 @@ void main() {
         find.byKey(const ValueKey('nl-account-type-member')),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.text('Still needed: specialty, Privacy Policy'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Still needed'), findsNothing);
       await tester.enterText(_input('nl-field-specialty'), 'Nephrology');
       await _tapVisible(
         tester,
