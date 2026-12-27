@@ -76,10 +76,42 @@ void main() {
     );
     await pump('5');
     expect(find.text('Shared by Mona Samir'), findsOneWidget);
-    // The doctor's own case says nothing about its doctor.
+    // The doctor's own case has the name alone, nobody shared it.
     await pump('9');
-    expect(find.textContaining('Mona Samir'), findsNothing);
+    expect(find.text('Mona Samir'), findsOneWidget);
     await pump(null);
     expect(find.text('Mona Samir'), findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('Outcome and Add comment are buttons on the card', (
+    tester,
+  ) async {
+    var outcomes = 0;
+    var comments = 0;
+    Future<void> pump({required bool submitted}) => pumpDesktop(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: HomePatientCard(
+            isDark: false,
+            patient: PatientHomeDataModel(
+              id: 7,
+              name: 'Case',
+              sections: SectionHomeDataModel(submitStatus: submitted),
+            ),
+            onOutcomeTap: () => outcomes++,
+            onAddCommentTap: () => comments++,
+          ),
+        ),
+      ),
+    );
+    // Before the case is submitted, Outcome is there but does not open.
+    await pump(submitted: false);
+    await tester.tap(find.text('Outcome'), warnIfMissed: false);
+    await tester.tap(find.text('Add comment'));
+    expect((outcomes, comments), (0, 1));
+    await pump(submitted: true);
+    await tester.tap(find.text('Outcome'));
+    expect((outcomes, comments), (1, 1));
   }, variant: desktopWidths);
 }
