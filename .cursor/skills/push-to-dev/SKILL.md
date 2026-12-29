@@ -11,7 +11,6 @@ Run this only when the user explicitly writes `pushToDev`, `push-to-dev`, or `/p
    - If the current branch is not `development`, stop and tell the user.
    - If a merge or rebase is in progress, stop and tell the user.
 2. Stage the changes, leaving out:
-   - The manual `baseUrl` switch in `lib/app/constants/api_end_point.dart`. Keep the committed `API_HOST` / `kReleaseMode` version on `development` and leave the manual switch in the working tree. If that file has other edits, stage only those. Include the manual switch only if the user asks for it.
    - Secrets: `.env`, `.p8`, `.p12`, `.jks`, `.keystore`, `key.properties`, service-account JSON, and credentials.
 3. If anything is staged, commit it with a short message in the repository's style, such as `Patients: ...`. Use the message the user gave with the command when there is one.
 4. Run `git fetch origin development`.

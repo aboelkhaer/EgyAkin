@@ -1,18 +1,13 @@
-import 'package:flutter/foundation.dart';
-
 class ApiEndPoint {
   /// The server every request goes to, and the only place that decides it:
   /// `DioFactory` also points the generated client's requests here.
   ///
-  /// Release builds use production and the others the test server, so a store
-  /// build cannot go out half on one and half on the other. To use another
-  /// server, pass for example `--dart-define=API_HOST=http://127.0.0.1:8000`.
-  static const baseUrl = String.fromEnvironment(
-    'API_HOST',
-    defaultValue: kReleaseMode
-        ? 'https://api.egyakin.com'
-        : 'https://test.egyakin.com',
-  );
+  /// Choose one line. Comment the other, then do a full restart.
+  //! test url
+  static const baseUrl = 'https://test.egyakin.com';
+
+  //! production url
+  // static const baseUrl = 'https://api.egyakin.com';
 
   // versioning
   static const versioning = 'v4';
@@ -210,6 +205,7 @@ class ApiEndPoint {
       '$baseUrl/api/v4/patients/$patientId/summary';
   static String patientFiles(String patientId) =>
       '$baseUrl/api/v4/patients/$patientId/files';
+
   /// Age, sex and governorate from an Egyptian national ID (v4 only).
   static const nationalIdParse = '$baseUrl/api/v4/national-id/parse';
 
