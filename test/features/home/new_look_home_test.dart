@@ -7,6 +7,7 @@ import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_consultations_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_network_insights_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_outcomes_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_patients_section.dart';
@@ -269,6 +270,37 @@ void main() {
         });
       }
     }
+
+    testWidgets('sections ease in and the counts settle', (tester) async {
+      final shown = ValueNotifier(false);
+      addTearDown(shown.dispose);
+      await _pump(
+        tester,
+        (_) => ValueListenableBuilder<bool>(
+          valueListenable: shown,
+          builder: (_, on, child) => HomeMotion(shown: on, child: child!),
+          child: const HomeReveal(
+            order: 2,
+            child: HomeStatsSection(
+              isDark: false,
+              myPatientsCount: 12,
+              allPatientsCount: 1084,
+              score: 150,
+              allPatientsDelta: 396,
+            ),
+          ),
+        ),
+        width: 320,
+      );
+      expect(find.text('1084'), findsNothing);
+      shown.value = true;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('1084'), findsNothing);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('1084'), findsOneWidget);
+    });
 
     // The test font draws every glyph a full square, so this header's title
     // row overflows with it on the old look too. Only a layout overflow is

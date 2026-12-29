@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_email_verification_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 import '../../../../../exports.dart';
 
@@ -38,7 +39,8 @@ class GetStarted {
   final bool addsPatients;
 
   bool get cardApproved => isVerifiedUser(cardStatus);
-  bool get cardWaiting => cardStatus == VerificationBySyndicateCard.Pending.name;
+  bool get cardWaiting =>
+      cardStatus == VerificationBySyndicateCard.Pending.name;
   bool get cardRefused => !cardApproved && !cardWaiting && refusal != null;
   List<bool> get steps => [
     emailVerified,
@@ -110,34 +112,44 @@ class GetStartedCard extends StatelessWidget {
             : canAdd
             ? 3
             : 0;
-        return NLCard(
+        return HomeSurface(
           key: const ValueKey('get-started'),
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Icon(Icons.flag_outlined, size: 18, color: c.accent),
-                  const SizedBox(width: 8),
+                  const NLIconTile(Icons.flag_outlined, size: 36),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      context.tr('Get started'),
-                      style: type.heading2.copyWith(
-                        fontSize: 15,
-                        color: c.text,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.tr('Get started'),
+                          style: type.heading2.copyWith(
+                            fontSize: 16,
+                            color: c.text,
+                          ),
+                        ),
+                        Text(
+                          context
+                              .tr('{done} of {all} done')
+                              .replaceAll('{done}', '${start.doneCount}')
+                              .replaceAll('{all}', '${start.steps.length}'),
+                          style: type.small.copyWith(
+                            fontSize: 12,
+                            color: c.muted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Text(
-                    context
-                        .tr('{done} of {all} done')
-                        .replaceAll('{done}', '${start.doneCount}')
-                        .replaceAll('{all}', '${start.steps.length}'),
-                    style: type.small.copyWith(fontSize: 12, color: c.muted),
-                  ),
+                  _ProgressRing(share: start.doneCount / start.steps.length),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               _Step(
                 id: 'email',
                 number: 1,
@@ -153,7 +165,7 @@ class GetStartedCard extends StatelessWidget {
                 filled: next == 1,
                 onPressed: onVerifyEmail,
               ),
-              Divider(height: 21, color: c.hairline),
+              const SizedBox(height: 6),
               _Step(
                 id: 'card',
                 number: 2,
@@ -190,24 +202,24 @@ class GetStartedCard extends StatelessWidget {
                 onPressed: onCard,
               ),
               if (start.addsPatients) ...[
-              Divider(height: 21, color: c.hairline),
-              _Step(
-                id: 'patient',
-                number: 3,
-                done: start.hasPatient,
-                title: context.tr('Add your first patient'),
-                text: start.hasPatient
-                    ? null
-                    : context.tr(
-                        canAdd
-                            ? 'Start with the history. You can stop and come back at any time.'
-                            : 'Opens after the first two steps.',
-                      ),
-                button: context.tr('Add patient'),
-                icon: Icons.person_add_alt_1_outlined,
-                filled: next == 3,
-                onPressed: canAdd ? onAddPatient : null,
-              ),
+                const SizedBox(height: 6),
+                _Step(
+                  id: 'patient',
+                  number: 3,
+                  done: start.hasPatient,
+                  title: context.tr('Add your first patient'),
+                  text: start.hasPatient
+                      ? null
+                      : context.tr(
+                          canAdd
+                              ? 'Start with the history. You can stop and come back at any time.'
+                              : 'Opens after the first two steps.',
+                        ),
+                  button: context.tr('Add patient'),
+                  icon: Icons.person_add_alt_1_outlined,
+                  filled: next == 3,
+                  onPressed: canAdd ? onAddPatient : null,
+                ),
               ],
             ],
           ),
@@ -250,20 +262,22 @@ class _Step extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    final (mark, color) = done
-        ? (Icons.check_rounded, c.success)
+    final (mark, color, fill) = done
+        ? (Icons.check_rounded, c.success, c.successFill)
         : waiting
-        ? (Icons.hourglass_top_rounded, c.warning)
+        ? (Icons.hourglass_top_rounded, c.warning, c.warningFill)
         : refused
-        ? (Icons.priority_high_rounded, c.danger)
-        : (null, c.muted);
+        ? (Icons.priority_high_rounded, c.danger, c.dangerFill)
+        : filled
+        ? (null, c.onPrimary, c.primary)
+        : (null, c.muted, c.segmentTrack);
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
           style: type.label.copyWith(
-            fontSize: 13,
+            fontSize: 13.5,
             color: done ? c.muted : c.text,
           ),
         ),
@@ -301,60 +315,120 @@ class _Step extends StatelessWidget {
             fontSize: 13,
             onPressed: onPressed,
           );
-    return Row(
+    return Container(
       key: ValueKey('get-started-step-$id'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 24,
-          height: 24,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: color, width: 1.5),
-          ),
-          child: mark == null
-              ? Text(
-                  '$number',
-                  style: type.label.copyWith(fontSize: 12, color: color),
-                )
-              : Icon(
-                  mark,
-                  size: 15,
-                  color: color,
-                  semanticLabel: done ? context.tr('Done') : null,
-                ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, box) => action == null
-                ? ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 24),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: words,
-                    ),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: done ? 4 : 12),
+      decoration: done
+          ? null
+          : BoxDecoration(
+              color: filled
+                  ? c.accent.withValues(alpha: c.isDark ? .08 : .04)
+                  : c.background,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: filled
+                    ? c.accent.withValues(alpha: c.isDark ? .22 : .14)
+                    : c.hairline.withValues(alpha: .7),
+              ),
+            ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: fill,
+              gradient: filled && mark == null ? c.primaryGradient : null,
+            ),
+            child: mark == null
+                ? Text(
+                    '$number',
+                    style: type.label.copyWith(fontSize: 12, color: color),
                   )
-                : box.maxWidth >= 480
-                ? Row(
-                    children: [
-                      Expanded(child: words),
-                      const SizedBox(width: 16),
-                      IntrinsicWidth(child: action),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      words,
-                      const SizedBox(height: 10),
-                      IntrinsicWidth(child: action),
-                    ],
+                : Icon(
+                    mark,
+                    size: 15,
+                    color: color,
+                    semanticLabel: done ? context.tr('Done') : null,
                   ),
           ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => action == null
+                  ? ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 26),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: words,
+                      ),
+                    )
+                  : box.maxWidth >= 480
+                  ? Row(
+                      children: [
+                        Expanded(child: words),
+                        const SizedBox(width: 16),
+                        IntrinsicWidth(child: action),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        words,
+                        const SizedBox(height: 10),
+                        IntrinsicWidth(child: action),
+                      ],
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressRing extends StatelessWidget {
+  const _ProgressRing({required this.share});
+
+  final double share;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: 44,
+        child: HomeEase(
+          value: share,
+          builder: (context, shown) => Stack(
+            fit: StackFit.expand,
+            children: [
+              CircularProgressIndicator(
+                value: shown,
+                strokeWidth: 4,
+                strokeCap: StrokeCap.round,
+                backgroundColor: c.segmentTrack,
+                color: c.accent,
+              ),
+              Center(
+                child: FittedBox(
+                  child: Text(
+                    '${(shown * 100).round()}%',
+                    style: context.nlType.label.copyWith(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: c.text,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }

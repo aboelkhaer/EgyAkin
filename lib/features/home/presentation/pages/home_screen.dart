@@ -19,8 +19,6 @@ import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patients_tab.dart';
-import 'package:egy_akin/features/home/presentation/widgets/patients/patients_collapsing_header.dart';
-import 'package:egy_akin/features/home/presentation/widgets/patients/patients_header.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
@@ -618,17 +616,17 @@ class _HomeScreenState extends State<HomeScreen>
                                   if (hideClinical) {
                                     return const SizedBox.shrink();
                                   }
+                                  // Patients draws its own header over its list.
                                   if (index == homeCubit.profileTabIndex ||
                                       index == homeCubit.communityTabIndex ||
+                                      index == homeCubit.patientsTabIndex ||
                                       index == homeCubit.inboxTabIndex) {
                                     return const SizedBox.shrink();
                                   }
-                                  // The desktop home dashboard and patients
-                                  // page draw their own header.
+                                  // The desktop home dashboard draws its own
+                                  // header.
                                   if (context.isDesktopLayout &&
-                                      (index == homeCubit.homeTabIndex ||
-                                          index ==
-                                              homeCubit.patientsTabIndex)) {
+                                      index == homeCubit.homeTabIndex) {
                                     return const SizedBox.shrink();
                                   }
 
@@ -637,23 +635,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     color: headerColor,
                                     child: SafeArea(
                                       bottom: false,
-                                      child: index ==
-                                              homeCubit.patientsTabIndex
-                                          ? PatientsCollapsingHeader(
-                                              hidden:
-                                                  homeCubit.hideFloatingNavBar,
-                                              child: Container(
-                                                width: double.infinity,
-                                                padding: EdgeInsets.fromLTRB(
-                                                    16.w, 6.h, 16.w, 10.h),
-                                                child: MaxWidthBox(
-                                                  maxWidth: ContentWidth.wide,
-                                                  child: PatientsHeader(
-                                                      cubit: homeCubit),
-                                                ),
-                                              ),
-                                            )
-                                          : Container(
+                                      child: Container(
                                         width: double.infinity,
                                         padding: EdgeInsets.fromLTRB(
                                             16.w, 6.h, 16.w, 10.h),
@@ -901,7 +883,7 @@ class _HomeScreenState extends State<HomeScreen>
     // Home · Patients · Community · Inbox · Profile
     return [
       HomeTab(cubit: cubit),
-      HomePatientsTab(cubit: cubit),
+      HomePatientsTab(cubit: cubit, withTitle: true),
       community,
       inbox,
       profile,

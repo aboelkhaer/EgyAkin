@@ -148,7 +148,9 @@ class HomeSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeLook.of(context).primary;
+    final look = HomeLook.of(context);
+    final primary = look.primary;
+    final nl = look.nl;
     final showAction = onAction != null &&
         (actionIconOnly || (actionLabel != null && actionLabel!.isNotEmpty));
 
@@ -160,16 +162,28 @@ class HomeSectionHeader extends StatelessWidget {
           child: Row(
             children: [
               if (leadingIcon != null) ...[
-                Icon(leadingIcon, size: 15.sp, color: primary),
-                SizedBox(width: 6.w),
+                if (nl != null)
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: look.primarySoft,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(leadingIcon, size: 16, color: primary),
+                  )
+                else
+                  Icon(leadingIcon, size: 15.sp, color: primary),
+                SizedBox(width: nl != null ? 9 : 6.w),
               ],
               Flexible(
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 13.sp,
+                    fontSize: nl != null ? 15 : 13.sp,
                     fontWeight: FontWeight.w700,
                     height: 1.2,
+                    letterSpacing: nl != null ? -.2 : null,
                     color: HomeLook.of(context).title,
                   ),
                 ),
@@ -182,9 +196,9 @@ class HomeSectionHeader extends StatelessWidget {
                     vertical: 2.h,
                   ),
                   decoration: BoxDecoration(
-                    color: HomeLook.of(context).soft(
-                      primary.withValues(alpha: isDark ? 0.25 : 0.12),
-                    ),
+                    color: nl != null
+                        ? look.primarySoft
+                        : primary.withValues(alpha: isDark ? 0.25 : 0.12),
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Text(
@@ -215,6 +229,16 @@ class HomeSectionHeader extends StatelessWidget {
               : GestureDetector(
                   onTap: onAction,
                   behavior: HitTestBehavior.opaque,
+                  child: Container(
+                  padding: nl != null
+                      ? const EdgeInsetsDirectional.fromSTEB(10, 5, 5, 5)
+                      : EdgeInsets.zero,
+                  decoration: nl != null
+                      ? BoxDecoration(
+                          color: look.primarySoft,
+                          borderRadius: BorderRadius.circular(99),
+                        )
+                      : null,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -230,6 +254,7 @@ class HomeSectionHeader extends StatelessWidget {
                       ),
                       Icon(Icons.chevron_right, size: 15.sp, color: primary),
                     ],
+                  ),
                   ),
                 ),
       ],

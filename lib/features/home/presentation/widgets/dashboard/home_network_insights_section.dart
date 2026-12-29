@@ -93,28 +93,39 @@ class HomeNetworkInsightsSection extends StatelessWidget {
     ];
 
     return Container(
-      padding: EdgeInsets.all(12.w),
+      padding: const EdgeInsets.all(14),
       decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(Icons.science_outlined, size: 15.sp, color: primary),
-              SizedBox(width: 6.w),
-              Text(
-                context.tr(AppStrings.networkInsights),
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w700,
-                  color: HomeLook.of(context).title,
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: HomeLook.of(context).primarySoft,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(Icons.science_outlined, size: 16, color: primary),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  context.tr(AppStrings.networkInsights),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -.2,
+                    color: HomeLook.of(context).title,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                 decoration: BoxDecoration(
-                  color: HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.25 : 0.12)),
+                  color: HomeLook.of(context).primarySoft,
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Text(
@@ -145,7 +156,10 @@ class HomeNetworkInsightsSection extends StatelessWidget {
           SizedBox(height: 10.h),
           for (final (i, row) in rows.indexed) ...[
             if (i > 0)
-              Divider(color: HomeLook.of(context).border, height: 20.h),
+              Divider(
+                color: look.nl?.hairline ?? look.border,
+                height: 20.h,
+              ),
             row,
           ],
           if (rows.isEmpty)

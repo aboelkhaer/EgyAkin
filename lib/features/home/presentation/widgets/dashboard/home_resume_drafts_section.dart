@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -98,7 +99,7 @@ class _PrimaryDraftCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: HomeLook.of(context).card(),
+      decoration: _inset(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -110,11 +111,18 @@ class _PrimaryDraftCard extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    CircularProgressIndicator(
-                      value: progress,
-                      strokeWidth: 4,
-                      backgroundColor: HomeLook.of(context).soft(primary.withOpacity(0.15)),
-                      valueColor: AlwaysStoppedAnimation(primary),
+                    Positioned.fill(
+                      child: HomeEase(
+                        value: progress,
+                        order: 5,
+                        builder: (context, shown) => CircularProgressIndicator(
+                          value: shown,
+                          strokeWidth: 4,
+                          strokeCap: StrokeCap.round,
+                          backgroundColor: HomeLook.of(context).soft(primary.withOpacity(0.15)),
+                          valueColor: AlwaysStoppedAnimation(primary),
+                        ),
+                      ),
                     ),
                     Text(
                       percent == null
@@ -226,7 +234,7 @@ class _SecondaryDraftRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-          decoration: HomeLook.of(context).card(),
+          decoration: _inset(context),
           child: Row(
             children: [
               HomeInitialsAvatar(
@@ -272,6 +280,17 @@ class _SecondaryDraftRow extends StatelessWidget {
       ),
     );
   }
+}
+
+BoxDecoration _inset(BuildContext context) {
+  final look = HomeLook.of(context);
+  final nl = look.nl;
+  if (nl == null) return look.card();
+  return BoxDecoration(
+    color: nl.background,
+    borderRadius: BorderRadius.circular(14),
+    border: Border.all(color: nl.hairline.withValues(alpha: .7)),
+  );
 }
 
 String _patientName(PatientHomeDataModel patient) {

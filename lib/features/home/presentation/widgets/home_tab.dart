@@ -6,6 +6,7 @@ import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/home/presentation/widgets/account_notices.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_consultations_section.dart';
@@ -239,7 +240,7 @@ class _HomeTabState extends State<HomeTab> {
               final Widget banners = start == null
                   ? const SizedBox.shrink()
                   : Padding(
-                      padding: EdgeInsets.only(bottom: 12.h),
+                      padding: EdgeInsets.only(bottom: context.isDesktopLayout ? 12.h : 14),
                       child: GetStartedCard(
                         start: start,
                         email: currentDoctor.email,
@@ -350,6 +351,7 @@ class _HomeTabState extends State<HomeTab> {
                   PatientApiSwitch.useV4 && ChallengeLinks.isOffered
                       ? NewLookTheme(
                           child: ChallengeHomeCard(
+                            featured: !context.isDesktopLayout,
                             api: sl<ChallengeApi>(),
                             home: homeData,
                             onOpen: ChallengeLinks(
@@ -483,7 +485,7 @@ class _HomeTabState extends State<HomeTab> {
                     );
                   },
                 ),
-                SizedBox(height: 12.h),
+                const SizedBox(height: 14),
                 // v4 only: the patient tools, in reach at the top.
                 if (v4Entries.isNotEmpty) ...[
                   HomeToolsSection(
@@ -493,7 +495,7 @@ class _HomeTabState extends State<HomeTab> {
                     homeDataModel: homeData,
                     extraEntries: v4Entries,
                   ),
-                  SizedBox(height: 12.h),
+                  const SizedBox(height: 14),
                 ],
                 ?limitedNotice,
                 banners,
@@ -534,7 +536,7 @@ class _HomeTabState extends State<HomeTab> {
                   onPatients: widget.cubit.jumpToPatientsTab,
                   onScore: () => _openScore(context, '${currentDoctor.id}'),
                 ),
-                SizedBox(height: 10.h),
+                const SizedBox(height: 14),
                 Builder(
                   builder: (context) {
                     final currentPatients = homeData.data?.currentPatients ??
@@ -670,6 +672,14 @@ class _HomeTabState extends State<HomeTab> {
                 ],
               ];
 
+              var order = 0;
+              List<Widget> reveal(List<Widget> sections) => [
+                for (final section in sections)
+                  section is SizedBox
+                      ? section
+                      : HomeReveal(order: order++, child: section),
+              ];
+
               // Desktop (≥ 900px): dashboard layout over the same data and
               // handlers.
               final Widget dashboard = context.isDesktopLayout
@@ -732,7 +742,9 @@ class _HomeTabState extends State<HomeTab> {
                         onCommentTap: openComments,
                       ),
                     )
-                  : Padding(
+                  : HomeMotion(
+                shown: !showLoadingSkeleton,
+                child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w) +
                     // Clear floating bottom nav (height 72 + margin ~20).
                     EdgeInsets.only(top: 6.h, bottom: wide ? 24.h : 100.h),
@@ -741,7 +753,7 @@ class _HomeTabState extends State<HomeTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ...topSections,
+                      ...reveal(topSections),
                       if (twoColumn)
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -750,7 +762,7 @@ class _HomeTabState extends State<HomeTab> {
                               flex: 3,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: mainSections,
+                                children: reveal(mainSections),
                               ),
                             ),
                             SizedBox(width: 20.w),
@@ -758,18 +770,19 @@ class _HomeTabState extends State<HomeTab> {
                               flex: 2,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: sideSections,
+                                children: reveal(sideSections),
                               ),
                             ),
                           ],
                         )
                       else ...[
-                        ...mainSections,
+                        ...reveal(mainSections),
                         if (mainSections.isNotEmpty) SizedBox(height: 14.h),
-                        ...sideSections,
+                        ...reveal(sideSections),
                       ],
                     ],
                   ),
+                ),
                 ),
               );
 

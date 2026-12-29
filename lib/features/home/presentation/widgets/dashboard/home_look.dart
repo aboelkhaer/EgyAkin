@@ -66,8 +66,9 @@ class HomeLook {
   Color get primary => nl?.accent ?? HomeDashboardColors.primary(isDark);
 
   /// Light tint behind an accent icon or chip.
-  Color get primarySoft =>
-      nl?.segmentTrack ?? primary.withValues(alpha: isDark ? 0.18 : 0.10);
+  Color get primarySoft => nl == null
+      ? primary.withValues(alpha: isDark ? 0.18 : 0.10)
+      : nl!.accent.withValues(alpha: nl!.isDark ? .16 : .08);
 
   /// Section cards that had a faint purple wash. Plain cards in the new look.
   Color get tintedCardBg =>
@@ -93,8 +94,17 @@ class HomeLook {
     if (nl == null) return HomeDashboardDecor.card(isDark, color: color);
     return BoxDecoration(
       color: color ?? nl!.surface,
-      borderRadius: BorderRadius.circular(16.r),
-      border: Border.all(color: nl!.hairline),
+      borderRadius: BorderRadius.circular(18.r),
+      border: Border.all(color: nl!.hairline.withValues(alpha: .8)),
+      boxShadow: nl!.isDark
+          ? null
+          : [
+              BoxShadow(
+                color: nl!.primary.withValues(alpha: .05),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
     );
   }
 }

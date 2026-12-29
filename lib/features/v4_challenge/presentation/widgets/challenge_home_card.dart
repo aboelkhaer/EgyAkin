@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:flutter/material.dart';
 
 import '../../../v4_doctor_profile/presentation/widgets/profile_parts.dart';
@@ -17,6 +18,7 @@ class ChallengeHomeCard extends StatefulWidget {
     required this.onOpen,
     this.home,
     this.now,
+    this.featured = false,
   });
 
   final ChallengeApi api;
@@ -28,6 +30,9 @@ class ChallengeHomeCard extends StatefulWidget {
   /// challenge again.
   final Object? home;
   final DateTime Function()? now;
+
+  /// Drawn as the phone Home's wine banner.
+  final bool featured;
 
   @override
   State<ChallengeHomeCard> createState() => _ChallengeHomeCardState();
@@ -106,7 +111,21 @@ class _ChallengeHomeCardState extends State<ChallengeHomeCard> {
   @override
   Widget build(BuildContext context) {
     final challenge = _challenge;
-    if (challenge == null || challenge.isOver(_now)) {
+    final open = challenge != null && !challenge.isOver(_now);
+    if (widget.featured) {
+      return AnimatedSize(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        clipBehavior: Clip.none,
+        child: open
+            ? _featured(context, challenge)
+            : const SizedBox(width: double.infinity),
+      );
+    }
+    if (!open) {
       return const SizedBox.shrink();
     }
     final c = context.nl;
@@ -163,6 +182,136 @@ class _ChallengeHomeCardState extends State<ChallengeHomeCard> {
                   const SizedBox(width: 8),
                   Icon(Icons.chevron_right_rounded, color: c.muted),
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _featured(BuildContext context, Challenge challenge) {
+    final c = context.nl;
+    final type = context.nlType;
+    final ink = c.onPrimary;
+    final radius = BorderRadius.circular(20);
+    Widget ring(double size, double alpha) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: ink.withValues(alpha: alpha), width: 1.2),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: HomePress(
+        scale: .98,
+        child: DecoratedBox(
+          key: const ValueKey('challenge-home-card'),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: homeShadow(c, tint: c.primary),
+          ),
+          child: Semantics(
+            button: true,
+            child: Material(
+              color: c.primary,
+              borderRadius: radius,
+              clipBehavior: Clip.antiAlias,
+              child: Ink(
+                decoration: BoxDecoration(gradient: c.primaryGradient),
+                child: InkWell(
+                  onTap: _open,
+                  child: Stack(
+                    children: [
+                      PositionedDirectional(
+                        end: -40,
+                        top: -50,
+                        child: ring(150, .1),
+                      ),
+                      PositionedDirectional(
+                        end: -10,
+                        top: -20,
+                        child: ring(90, .08),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: ink.withValues(alpha: .14),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: ink.withValues(alpha: .18),
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.emoji_events_rounded,
+                                size: 24,
+                                color: ink,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    context.tr('Weekly challenge'),
+                                    style: type.small.copyWith(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: ink.withValues(alpha: .75),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  NLOwnText(
+                                    challenge.titleFor(
+                                      profileLanguage(context),
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: type.label.copyWith(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    _status(context, challenge),
+                                    style: type.small.copyWith(
+                                      fontSize: 12,
+                                      color: ink.withValues(alpha: .8),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: ink,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 17,
+                                color: c.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

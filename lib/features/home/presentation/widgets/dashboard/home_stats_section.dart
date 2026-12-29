@@ -1,6 +1,6 @@
-import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../../exports.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 class HomeStatsSection extends StatelessWidget {
   final bool isDark;
@@ -36,160 +36,154 @@ class HomeStatsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _StatCard(
-            isDark: isDark,
-            icon: Icons.groups_rounded,
-            iconColor: HomeLook.of(context).primary,
-            tint: HomeLook.of(context).primary,
-            value: '$myPatientsCount',
-            delta: myPatientsDelta != 0 ? '+$myPatientsDelta' : null,
-            label: context.tr(AppStrings.myPatients),
-            onTap: onPatients,
-          ),
+    final c = context.nl;
+    final stats = [
+      _Stat(
+        icon: Icons.groups_rounded,
+        value: myPatientsCount,
+        delta: myPatientsDelta != 0 ? '+$myPatientsDelta' : null,
+        label: context.tr(AppStrings.myPatients),
+        onTap: onPatients,
+      ),
+      if (showAllPatients)
+        _Stat(
+          icon: Icons.apartment_rounded,
+          value: allPatientsCount,
+          delta: allPatientsDelta != 0 ? '+$allPatientsDelta' : null,
+          label: context.tr(AppStrings.allPatients),
+          onTap: onPatients,
         ),
-        if (showAllPatients) ...[
-          SizedBox(width: 8.w),
-          Expanded(
-            child: _StatCard(
-              isDark: isDark,
-              icon: Icons.apartment_rounded,
-              iconColor: HomeLook.of(context).primary,
-              tint: HomeLook.of(context).primary,
-              value: '$allPatientsCount',
-              delta: allPatientsDelta != 0 ? '+$allPatientsDelta' : null,
-              label: context.tr(AppStrings.allPatients),
-              onTap: onPatients,
-            ),
-          ),
-        ],
-        SizedBox(width: 8.w),
-        Expanded(
-          child: _StatCard(
-            isDark: isDark,
-            icon: Icons.workspace_premium_rounded,
-            iconColor: HomeLook.of(context).primary,
-            tint: HomeLook.of(context).primary,
-            value: '$score',
-            delta: scoreDelta != 0 ? '↑$scoreDelta' : null,
-            label: context.tr(AppStrings.score),
-            onTap: onScore,
-          ),
+      _Stat(
+        icon: Icons.workspace_premium_rounded,
+        value: score,
+        delta: scoreDelta != 0 ? '↑$scoreDelta' : null,
+        label: context.tr(AppStrings.score),
+        onTap: onScore,
+      ),
+    ];
+    return HomeSurface(
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, stat) in stats.indexed) ...[
+              if (i > 0)
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: c.hairline,
+                ),
+              Expanded(child: stat),
+            ],
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
-class _StatCard extends StatelessWidget {
-  final bool isDark;
-  final IconData icon;
-  final Color iconColor;
-  final Color tint;
-  final String value;
-  final String? delta;
-  final String label;
-  final VoidCallback? onTap;
-
-  const _StatCard({
-    required this.isDark,
+class _Stat extends StatelessWidget {
+  const _Stat({
     required this.icon,
-    required this.iconColor,
-    required this.tint,
     required this.value,
     required this.delta,
     required this.label,
     this.onTap,
   });
 
+  final IconData icon;
+  final int value;
+  final String? delta;
+  final String label;
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    final card = _card(context);
-    if (onTap == null) return card;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
-        child: card,
-      ),
+    final c = context.nl;
+    final number = TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      letterSpacing: -.4,
+      fontFeatures: const [FontFeature.tabularFigures()],
+      color: c.text,
     );
-  }
-
-  Widget _card(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(10.w, 10.h, 10.w, 10.h),
-      decoration: HomeLook.of(context).card(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 26.r,
-            height: 26.r,
-            decoration: BoxDecoration(
-              color: tint.withOpacity(isDark ? 0.25 : 0.15),
-              borderRadius: BorderRadius.circular(8.r),
+    return InkWell(
+      onTap: onTap,
+      splashColor: c.accent.withValues(alpha: .08),
+      highlightColor: c.accent.withValues(alpha: .04),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 14, 10, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                NLIconTile(icon, size: 30),
+                if (delta case final delta? when delta.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.successFill,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          delta,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: c.success,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-            child: Icon(icon, size: 14.sp, color: iconColor),
-          ),
-          SizedBox(height: 8.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Flexible(
-                fit: FlexFit.loose,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    value,
+            const SizedBox(height: 10),
+            Semantics(
+              label: '$value',
+              excludeSemantics: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: HomeEase(
+                  value: value.toDouble(),
+                  order: 4,
+                  builder: (context, shown) => Text(
+                    '${shown.round()}',
                     maxLines: 1,
                     softWrap: false,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w800,
-                      height: 1.1,
-                      color: HomeLook.of(context).title,
-                    ),
+                    style: number,
                   ),
                 ),
               ),
-              if (delta != null && delta!.isNotEmpty) ...[
-                SizedBox(width: 4.w),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
-                  decoration: BoxDecoration(
-                    color: HomeLook.of(context).success.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Text(
-                    delta!,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: TextStyle(
-                      fontSize: 9.5.sp,
-                      fontWeight: FontWeight.w700,
-                      color: context.tokens.successText,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          SizedBox(height: 4.h),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w600,
-              color: HomeLook.of(context).subtitle,
             ),
-          ),
-        ],
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+                color: c.muted,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

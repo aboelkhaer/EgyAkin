@@ -1,5 +1,7 @@
 import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import '../../../../../exports.dart';
@@ -92,166 +94,172 @@ class HomeToolsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nl = HomeLook.of(context).nl;
-    final cardBg =
-        nl?.surface ?? (isDark ? const Color(0xFF342E31) : Colors.white);
-    final iconBg = nl?.segmentTrack ??
-        (isDark
-            ? const Color(0xFF342E31)
-            : HomeLook.of(context).primary.withOpacity(0.1));
-    final iconColor = nl?.accent ??
-        (isDark ? const Color(0xFFD2566A) : HomeLook.of(context).primary);
-    final labelColor = nl?.text ??
-        (isDark ? const Color(0xFFE0E0E0) : HomeLook.of(context).title);
-
-    Widget tile({
-      required IconData icon,
-      required String label,
-      required VoidCallback onTap,
-      Key? key,
-      int? count,
-      String? hint,
-    }) {
-      final base = Material(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(18.r),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18.r),
-          child: Container(
-            padding: EdgeInsets.fromLTRB(4.w, 14.h, 4.w, 12.h),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18.r),
-              border: nl != null ? Border.all(color: nl.hairline) : null,
-              boxShadow: isDark || nl != null
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
+    final c = context.nl;
+    final rows = <List<Widget>>[
+      if (tools.isNotEmpty)
+        [
+          for (final tool in tools)
+            _Tool(
+              icon: _iconFor(tool.iconName),
+              label: _labelFor(context, tool),
+              onTap: () => _onToolTap(context, tool),
+              count: tool.iconName == 'stethoscope'
+                  ? homeDataModel.pendingConsultationCount
+                  : null,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 42.r,
-                  height: 42.r,
-                  decoration: BoxDecoration(
-                    color: iconBg,
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                  child: Icon(icon, size: 22.sp, color: iconColor),
-                ),
-                SizedBox(height: 10.h),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w600,
-                    color: labelColor,
-                  ),
-                ),
-                if (hint != null)
-                  Text(
-                    hint,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      color: nl?.muted ?? labelColor,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-      if ((count ?? 0) <= 0) {
-        return key == null ? base : KeyedSubtree(key: key, child: base);
-      }
-      return Stack(
-        key: key,
-        fit: StackFit.passthrough,
-        clipBehavior: Clip.none,
-        children: [
-          base,
-          PositionedDirectional(
-            top: 6.h,
-            end: 6.w,
-            child: HomeEntryBadge(count: count!),
-          ),
         ],
-      );
-    }
+      for (var r = 0; r < extraEntries.length; r += 4)
+        [
+          for (final entry in extraEntries.skip(r).take(4))
+            _Tool(
+              key: ValueKey('home-entry-${entry.key}'),
+              icon: entry.icon,
+              label: entry.label,
+              onTap: entry.open,
+              count: entry.count,
+              hint: entry.hint,
+            ),
+        ],
+    ];
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (tools.isNotEmpty) ...[
-        Text(
-          context.tr(AppStrings.tools),
-          style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w700,
-            color: HomeLook.of(context).title,
+          HomeSectionHeader(
+            title: context.tr(AppStrings.tools),
+            isDark: isDark,
           ),
-        ),
-        SizedBox(height: 12.h),
-        // A label may take two lines: the tiles of a row stay one height.
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < tools.length; i++) ...[
-                if (i > 0) SizedBox(width: 10.w),
-                Expanded(
-                  child: tile(
-                    icon: _iconFor(tools[i].iconName),
-                    label: _labelFor(context, tools[i]),
-                    onTap: () => _onToolTap(context, tools[i]),
-                    count: tools[i].iconName == 'stethoscope'
-                        ? homeDataModel.pendingConsultationCount
-                        : null,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+          SizedBox(height: 12.h),
         ],
-        for (var r = 0; r < extraEntries.length; r += 4) ...[
-          if (r > 0 || tools.isNotEmpty) SizedBox(height: 10.h),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        if (rows.isNotEmpty)
+          HomeSurface(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Column(
               children: [
-                for (var i = r; i < r + 4; i++) ...[
-                  if (i > r) SizedBox(width: 10.w),
-                  Expanded(
-                    child: i < extraEntries.length
-                        ? tile(
-                            key: ValueKey('home-entry-${extraEntries[i].key}'),
-                            icon: extraEntries[i].icon,
-                            label: extraEntries[i].label,
-                            onTap: extraEntries[i].open,
-                            count: extraEntries[i].count,
-                            hint: extraEntries[i].hint,
-                          )
-                        : const SizedBox.shrink(),
+                for (final (i, row) in rows.indexed) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 9,
+                      indent: 12,
+                      endIndent: 12,
+                      color: c.hairline,
+                    ),
+                  // A label may take two lines: the tiles of a row stay one height.
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final tile in row) Expanded(child: tile),
+                        if (rows.length > 1)
+                          for (var n = row.length; n < 4; n++) const Spacer(),
+                      ],
+                    ),
                   ),
                 ],
               ],
             ),
           ),
-        ],
       ],
+    );
+  }
+}
+
+class _Tool extends StatelessWidget {
+  const _Tool({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.count,
+    this.hint,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final int? count;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return HomePress(
+      scale: .92,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        splashColor: c.accent.withValues(alpha: .08),
+        highlightColor: c.accent.withValues(alpha: .04),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(3, 10, 3, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          c.accent.withValues(alpha: c.isDark ? .2 : .11),
+                          c.accent.withValues(alpha: c.isDark ? .08 : .04),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                        color: c.accent.withValues(alpha: c.isDark ? .18 : .1),
+                      ),
+                    ),
+                    child: Icon(icon, size: 23, color: c.accent),
+                  ),
+                  if ((count ?? 0) > 0)
+                    PositionedDirectional(
+                      top: -5,
+                      end: -7,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: c.surface,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(1.5),
+                          child: HomeEntryBadge(count: count!),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.25,
+                  fontWeight: FontWeight.w600,
+                  color: c.text,
+                ),
+              ),
+              if (hint != null)
+                Text(
+                  hint!,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 10.5, color: c.muted),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

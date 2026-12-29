@@ -2,7 +2,8 @@ import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/nothing_yet.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
-import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/patients/patients_header.dart';
 import 'package:egy_akin/features/all_doctors_patients/data/models/get_filters_options_model_response.dart';
 import 'package:egy_akin/features/all_doctors_patients/data/models/patient_sort_models.dart';
 import 'package:egy_akin/features/all_doctors_patients/domain/patient_filter_text.dart';
@@ -30,9 +31,13 @@ import '../../../../../exports.dart';
 class HomePatientsTab extends StatefulWidget {
   final HomeCubit cubit;
 
+  /// Draws the Patients title over the list, as the home tab needs.
+  final bool withTitle;
+
   const HomePatientsTab({
     super.key,
     required this.cubit,
+    this.withTitle = false,
   });
 
   @override
@@ -67,7 +72,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
   static const double _chromeThreshold = 40;
   static const double _chromeNearTop = 48;
   double _chromeScroll = 0;
-  DateTime _chromeHiddenAt = DateTime(0);
+  double _chromeInset = 0;
 
   static const String _finalSubmitFilterId = '9901';
   static const String _outcomeFilterId = '9902';
@@ -202,11 +207,13 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     if (widget.cubit.tabsController.index != widget.cubit.patientsTabIndex) {
       return;
     }
-    if (hidden && !widget.cubit.hideFloatingNavBar.value) {
-      _chromeHiddenAt = DateTime.now();
-    }
     widget.cubit.setHideFloatingNavBar(hidden);
   }
+
+  bool get _loadingMore =>
+      _filterCubit.isLoadingMoreForScrollForFilter ||
+      _filterCubit.isLoadingMoreForScroll ||
+      _myPatientsCubit.isLoadingMoreForScroll;
 
   /// Hides the header and the bottom bar on the way down the list and
   /// brings them back on the way up, as Community does.
@@ -228,12 +235,12 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     }
     // The bounce at the end of the list is not a way back up.
     if (metrics.outOfRange || delta.abs() < 1) return false;
-    // Nor is the list settling into the room the header left.
+    // Nor are the small jumps of loading more near the end.
     if (delta < 0 &&
         notification.dragDetails == null &&
-        (metrics.pixels >= metrics.maxScrollExtent - 1 ||
-            DateTime.now().difference(_chromeHiddenAt) <
-                const Duration(milliseconds: 300))) {
+        (_loadingMore ||
+            (metrics.maxScrollExtent - metrics.pixels < 420 &&
+                delta.abs() < 90))) {
       return false;
     }
     if (_chromeScroll != 0 && _chromeScroll.sign != delta.sign) {
@@ -241,8 +248,11 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     }
     _chromeScroll += delta;
     if (_chromeScroll > _chromeThreshold) {
-      // A short list would jump once the header leaves it more room.
-      if (metrics.maxScrollExtent > 400) _setChromeHidden(true);
+      // A short list would leave an empty band under the hidden header.
+      if (metrics.pixels > _chromeInset ||
+          metrics.maxScrollExtent > _chromeInset + 200) {
+        _setChromeHidden(true);
+      }
     } else if (_chromeScroll < -_chromeThreshold) {
       _setChromeHidden(false);
     }
@@ -1049,13 +1059,13 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                   } else {
                     selectedCount = _showMyOnly ? myCount : allCount;
                   }
-                  final selectedCountLabel =
-                      selectedCount == null ? '' : ' ($selectedCount)';
 
                   // Nothing to search, sort or filter in an empty list.
                   final nothingYet = patients.isEmpty &&
                       !_usingFilteredResults &&
                       (selectedCount ?? 0) == 0;
+
+                  final filterChips = _filterChips();
 
                   final showLoadMoreFooter = _usingFilteredResults
                       ? filterSeeMore
@@ -1105,16 +1115,44 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                     );
                   }
 
+                  final scaffold = HomeDashboardColors.scaffold(isDark);
                   return Material(
-                    color: HomeDashboardColors.scaffold(isDark),
-                    child: MaxWidthBox(
-                      maxWidth: ContentWidth.wide,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          PatientsCollapsingHeader(
-                            hidden: widget.cubit.hideFloatingNavBar,
-                            child: Padding(
+                    color: scaffold,
+                    child: PatientsChrome(
+                      hidden: widget.cubit.hideFloatingNavBar,
+                      header: ColoredBox(
+                        color: scaffold,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (widget.withTitle)
+                              NewLookTheme(
+                                isDark: isDark,
+                                child: ColoredBox(
+                                  color: HomeDashboardColors.header(isDark),
+                                  child: SafeArea(
+                                    bottom: false,
+                                    child: Padding(
+                                      padding: EdgeInsets.fromLTRB(
+                                        16.w,
+                                        6.h,
+                                        16.w,
+                                        10.h,
+                                      ),
+                                      child: MaxWidthBox(
+                                        maxWidth: ContentWidth.wide,
+                                        child: PatientsHeader(
+                                          cubit: widget.cubit,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            MaxWidthBox(
+                              maxWidth: ContentWidth.wide,
+                              child: Padding(
                               padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1135,21 +1173,24 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                     showAllPatientsTab: _canViewAllPatients,
                                     onChanged: _onToggleChanged,
                                   ),
-                                  SizedBox(height: 6.h),
+                                  const SizedBox(height: 12),
                                   PatientsListHeader(
                                     isDark: isDark,
                                     title: showClearFilters
-                                        ? (isPendingOutcomeFilter
-                                            ? '${context.tr(AppStrings.pendingOutcomesLabel)} · $selectedLabel$selectedCountLabel'
-                                            : '${context.tr(AppStrings.filteredLabel)} · $selectedLabel$selectedCountLabel')
-                                        : '$selectedLabel$selectedCountLabel',
+                                        ? context.tr(
+                                          isPendingOutcomeFilter
+                                              ? AppStrings.pendingOutcomesLabel
+                                              : AppStrings.filteredLabel,
+                                        )
+                                        : selectedLabel,
+                                    count: selectedCount,
                                     actions: [
-                                      if (showClearFilters)
+                                      if (showClearFilters &&
+                                          filterChips.isEmpty)
                                         PatientsListAction(
                                           label: context.tr(AppStrings.clear),
-                                          color: HomeDashboardColors.subtitle(
-                                            isDark,
-                                          ),
+                                          icon: Icons.close_rounded,
+                                          quiet: true,
                                           onTap: _clearFilters,
                                         ),
                                       if (showDownloadButton)
@@ -1157,7 +1198,6 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                           label: context.tr(AppStrings.download),
                                           icon: Icons.download_rounded,
                                           busy: isExportLoading,
-                                          color: primary,
                                           onTap: (isExportLoading ||
                                                   isApplyFilterLoading ||
                                                   isLoadingAllPatients ||
@@ -1174,38 +1214,45 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                           ),
                                           label: 'SPSS',
                                           icon: Icons.table_chart_outlined,
-                                          color: primary,
                                           onTap: _spssExport,
                                         ),
-                                      if (!nothingYet) ...[
-                                      PatientsListAction(
-                                        label: switch (_currentSortLabel()) {
-                                          final by? when by.isNotEmpty =>
-                                            '${context.tr(AppStrings.sort)}: $by',
-                                          _ => context.tr(AppStrings.sort),
-                                        },
-                                        icon: Icons.sort_rounded,
-                                        color: primary,
-                                        onTap: (_preparingFilters ||
-                                                isApplyFilterLoading)
-                                            ? null
-                                            : _openSort,
-                                      ),
-                                      PatientsListAction(
-                                        label: context.tr(AppStrings.filter),
-                                        icon: Icons.tune_rounded,
-                                        busy: _preparingFilters ||
-                                            isApplyFilterLoading,
-                                        color: primary,
-                                        onTap: (_preparingFilters ||
-                                                isApplyFilterLoading)
-                                            ? null
-                                            : _openFilter,
-                                      ),
-                                      ],
                                     ],
+                                    sort: nothingYet
+                                        ? null
+                                        : PatientsListAction(
+                                            label: context.tr(AppStrings.sort),
+                                            value: switch (_currentSortLabel()) {
+                                              final by? when by.isNotEmpty => by,
+                                              _ => null,
+                                            },
+                                            icon: Icons.swap_vert_rounded,
+                                            look: PatientsActionLook.select,
+                                            onTap: (_preparingFilters ||
+                                                    isApplyFilterLoading)
+                                                ? null
+                                                : _openSort,
+                                          ),
+                                    filter: nothingYet
+                                        ? null
+                                        : PatientsListAction(
+                                            label: context.tr(AppStrings.filter),
+                                            icon: Icons.tune_rounded,
+                                            look: PatientsActionLook.primary,
+                                            badge: filterChips.length,
+                                            busy: _preparingFilters ||
+                                                isApplyFilterLoading,
+                                            onTap: (_preparingFilters ||
+                                                    isApplyFilterLoading)
+                                                ? null
+                                                : _openFilter,
+                                          ),
                                   ),
-                                  PatientsFilterChips(chips: _filterChips()),
+                                  PatientsFilterChips(
+                                    chips: filterChips,
+                                    isDark: isDark,
+                                    clearLabel: context.tr(AppStrings.clear),
+                                    onClear: _clearFilters,
+                                  ),
                                   if (_isSorting) ...[
                                     SizedBox(height: 10.h),
                                     _SortingStatusBanner(
@@ -1213,13 +1260,19 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                       primary: primary,
                                     ),
                                   ],
-                                  SizedBox(height: 6.h),
+                                  const SizedBox(height: 12),
                                 ],
                               ),
                             ),
-                          ),
-                          Expanded(
-                            child: NotificationListener<ScrollNotification>(
+                            ),
+                          ],
+                        ),
+                      ),
+                      body: (context, inset) {
+                        _chromeInset = inset;
+                        return MaxWidthBox(
+                          maxWidth: ContentWidth.wide,
+                          child: NotificationListener<ScrollNotification>(
                               onNotification: _onChromeScroll,
                               child: _canViewAllPatients
                                   ? IndexedStack(
@@ -1227,6 +1280,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                       sizing: StackFit.expand,
                                       children: [
                                         _PatientsRefreshList(
+                                          topInset: inset,
                                           key: const PageStorageKey(
                                               'my_patients_list'),
                                           isDark: isDark,
@@ -1252,6 +1306,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                           onOpenDoctor: _openDoctorProfile,
                                         ),
                                         _PatientsRefreshList(
+                                          topInset: inset,
                                           key: const PageStorageKey(
                                               'all_patients_list'),
                                           isDark: isDark,
@@ -1276,6 +1331,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                       ],
                                     )
                                   : _PatientsRefreshList(
+                                          topInset: inset,
                                       key: const PageStorageKey(
                                           'my_patients_list'),
                                       isDark: isDark,
@@ -1296,9 +1352,8 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                       onOpenDoctor: _openDoctorProfile,
                                     ),
                             ),
-                          ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   );
                 },
@@ -1690,6 +1745,9 @@ class _PatientsRefreshList extends StatelessWidget {
   /// Set in "My patients" only, see [HomePatientCard.myDoctorId].
   final String? myDoctorId;
 
+  /// Room for the header floating over the list.
+  final double topInset;
+
   const _PatientsRefreshList({
     super.key,
     required this.isDark,
@@ -1706,6 +1764,7 @@ class _PatientsRefreshList extends StatelessWidget {
     required this.onOpenComments,
     required this.onOpenDoctor,
     this.myDoctorId,
+    this.topInset = 0,
   });
 
   Widget _card(BuildContext context, int index) {
@@ -1728,6 +1787,7 @@ class _PatientsRefreshList extends StatelessWidget {
       onRefresh: onRefresh,
       color: primary,
       displacement: 40,
+      edgeOffset: topInset,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final columns = wide
@@ -1744,7 +1804,12 @@ class _PatientsRefreshList extends StatelessWidget {
               parent: BouncingScrollPhysics(),
             ),
             // Phones clear the floating bottom nav.
-            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, wide ? 24.h : 100.h),
+            padding: EdgeInsets.fromLTRB(
+              16.w,
+              topInset,
+              16.w,
+              wide ? 24.h : 100.h,
+            ),
             itemCount: (patients.isEmpty ? 1 : rowCount) +
                 (showLoadMoreFooter ? 1 : 0),
             itemBuilder: (context, index) {

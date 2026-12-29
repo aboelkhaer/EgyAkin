@@ -33,7 +33,17 @@ class HomeTabLoading extends StatelessWidget {
             delayMs: 0,
             child: _SearchSkeleton(base: base, highlight: highlight, bone: bone),
           ),
-          SizedBox(height: 12.h),
+          const SizedBox(height: 14),
+          _FadeIn(
+            delayMs: 20,
+            child: _ToolsSkeleton(
+              isDark: isDark,
+              base: base,
+              highlight: highlight,
+              bone: bone,
+            ),
+          ),
+          const SizedBox(height: 14),
           _FadeIn(
             delayMs: 40,
             child: _StatsSkeleton(
@@ -265,11 +275,11 @@ class _SearchSkeleton extends StatelessWidget {
       baseColor: base,
       highlightColor: highlight,
       child: Container(
-        height: 38.h,
+        height: 50,
         padding: EdgeInsets.symmetric(horizontal: 12.w),
         decoration: BoxDecoration(
           color: bone,
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(16),
         ),
         alignment: AlignmentDirectional.centerStart,
         child: _Bone(width: 160.w, height: 10.h, color: bone, radius: 5.r),
@@ -293,32 +303,31 @@ class _StatsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: List.generate(3, (i) {
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 8.w),
-            child: Shimmer.fromColors(
-              baseColor: base,
-              highlightColor: highlight,
-              child: Container(
-                padding: EdgeInsets.fromLTRB(8.w, 10.h, 8.w, 10.h),
-                decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
+    return Container(
+      decoration: HomeLook.of(context).card(),
+      child: Shimmer.fromColors(
+        baseColor: base,
+        highlightColor: Color.lerp(base, highlight, .55)!,
+        child: Row(
+          children: List.generate(3, (i) {
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 14, 10, 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Bone(width: 26.r, height: 26.r, color: bone, radius: 8.r),
-                    SizedBox(height: 8.h),
-                    _Bone(width: 42.w, height: 16.h, color: bone, radius: 6.r),
-                    SizedBox(height: 6.h),
-                    _Bone(width: 54.w, height: 10.h, color: bone, radius: 5.r),
+                    _Bone(width: 30, height: 30, color: bone, radius: 9),
+                    const SizedBox(height: 12),
+                    _Bone(width: 48, height: 20, color: bone, radius: 6),
+                    const SizedBox(height: 6),
+                    _Bone(width: 60, height: 10, color: bone, radius: 5),
                   ],
                 ),
               ),
-            ),
-          ),
-        );
-      }),
+            );
+          }),
+        ),
+      ),
     );
   }
 }
@@ -656,28 +665,25 @@ class _ToolsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      child: Row(
-        children: List.generate(4, (i) {
-          return Expanded(
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 8.w),
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 12.h),
-                decoration: HomeLook.of(context).card(),
-                child: Column(
-                  children: [
-                    _Bone(width: 28.r, height: 28.r, color: bone, radius: 8.r),
-                    SizedBox(height: 8.h),
-                    _Bone(width: 40.w, height: 9.h, color: bone, radius: 4.r),
-                  ],
-                ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
+      decoration: HomeLook.of(context).card(),
+      child: Shimmer.fromColors(
+        baseColor: base,
+        highlightColor: Color.lerp(base, highlight, .55)!,
+        child: Row(
+          children: List.generate(4, (i) {
+            return Expanded(
+              child: Column(
+                children: [
+                  _Bone(width: 46, height: 46, color: bone, radius: 15),
+                  const SizedBox(height: 10),
+                  _Bone(width: 48, height: 10, color: bone, radius: 5),
+                ],
               ),
-            ),
-          );
-        }),
+            );
+          }),
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_list.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/patients_list_header.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,22 +17,25 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    ScreenUtilInit(
-      designSize: responsiveDesignSize(size),
-      builder: (_, __) => MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(text)),
-          child: Directionality(
-            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-            child: child!,
+    BlocProvider<LocalizationBloc>(
+      create: (_) => LocalizationBloc(),
+      child: ScreenUtilInit(
+        designSize: responsiveDesignSize(size),
+        builder: (_, __) => MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(text)),
+            child: Directionality(
+              textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+              child: child!,
+            ),
           ),
-        ),
-        home: Scaffold(
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(children: [child]),
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(children: [child]),
+            ),
           ),
         ),
       ),
@@ -39,35 +43,66 @@ Future<void> _pump(
   );
 }
 
-Widget _header(String title, List<String> actions, [VoidCallback? onTap]) =>
-    PatientsListHeader(
-      title: title,
-      isDark: false,
-      actions: [
-        for (final a in actions)
-          PatientsListAction(
-            label: a,
-            icon: Icons.sort_rounded,
-            color: Colors.red,
-            onTap: onTap ?? () {},
-          ),
-      ],
-    );
+Widget _header(
+  String title,
+  List<String> actions, {
+  String sort = 'Sort',
+  String by = 'Last Updated',
+  String filter = 'Filter',
+  VoidCallback? onTap,
+  bool isDark = false,
+}) => PatientsListHeader(
+  title: title,
+  isDark: isDark,
+  count: 128,
+  actions: [
+    for (final a in actions)
+      PatientsListAction(
+        label: a,
+        icon: Icons.download_rounded,
+        onTap: onTap ?? () {},
+      ),
+  ],
+  sort: PatientsListAction(
+    key: const ValueKey('sort'),
+    label: sort,
+    value: by,
+    icon: Icons.swap_vert_rounded,
+    look: PatientsActionLook.select,
+    onTap: onTap ?? () {},
+  ),
+  filter: PatientsListAction(
+    key: const ValueKey('filter'),
+    label: filter,
+    icon: Icons.tune_rounded,
+    look: PatientsActionLook.primary,
+    badge: 3,
+    onTap: onTap ?? () {},
+  ),
+);
 
 final _title = find.byKey(const ValueKey('patients-list-title'));
+final _sort = find.byKey(const ValueKey('sort'));
+final _filter = find.byKey(const ValueKey('filter'));
 
 void main() {
-  for (final (name, title, actions, rtl) in [
+  for (final (name, title, actions, sort, by, filter, rtl) in [
     (
       'English',
-      'Filtered · My patients (128)',
-      ['Clear', 'Download', 'SPSS', 'Sort', 'Filter'],
+      'Filtered · My patients',
+      ['Clear', 'Download', 'SPSS'],
+      'Sort',
+      'Last Updated',
+      'Filter',
       false,
     ),
     (
       'Arabic',
-      'تمت التصفية · مرضاي (128)',
-      ['مسح', 'تحميل', 'SPSS', 'ترتيب', 'تصفية'],
+      'تمت التصفية · مرضاي',
+      ['مسح', 'تحميل', 'SPSS'],
+      'ترتيب',
+      'آخر تحديث',
+      'تصفية',
       true,
     ),
   ]) {
@@ -77,7 +112,7 @@ void main() {
       ) async {
         await _pump(
           tester,
-          _header(title, actions),
+          _header(title, actions, sort: sort, by: by, filter: filter),
           width: width,
           text: text,
           rtl: rtl,
@@ -87,38 +122,85 @@ void main() {
         final line = tester.renderObject<RenderParagraph>(
           find.descendant(of: _title, matching: find.byType(RichText)),
         );
-        // One line where it fits, never a narrow column beside the actions.
-        expect(
-          line.getMaxIntrinsicWidth(double.infinity) <= width - 32
-              ? heading.height
-              : heading.height / 2,
-          lessThan(12 * text * 2),
-        );
+        // Never a narrow column beside the actions.
+        if (line.didExceedMaxLines) {
+          final count = tester.getRect(find.text('128'));
+          expect(heading.width + count.width, greaterThan((width - 32) * .8));
+        }
+        final sortBox = tester.getRect(_sort);
+        final filterBox = tester.getRect(_filter);
+        expect(sortBox.top, filterBox.top);
+        expect(sortBox.height, filterBox.height);
+        expect(sortBox.left < filterBox.left, !rtl);
         for (final a in actions) {
           final action = tester.getRect(find.text(a));
-          expect(action.top, greaterThanOrEqualTo(heading.bottom), reason: a);
+          expect(action.bottom, lessThanOrEqualTo(sortBox.top), reason: a);
           expect(action.left, greaterThanOrEqualTo(0));
           expect(action.right, lessThanOrEqualTo(width));
         }
+        expect(sortBox.top, greaterThanOrEqualTo(heading.bottom));
       });
     }
   }
 
-  testWidgets('without a filter the actions stay beside the title', (
+  testWidgets('without a filter download stays beside the title', (
     tester,
   ) async {
     var taps = 0;
     await _pump(
       tester,
-      _header('Mine (12)', ['Sort', 'Filter'], () => taps++),
+      _header('Mine', ['Download'], onTap: () => taps++),
       width: 390,
     );
+    expect(find.text('128'), findsOneWidget);
     expect(
-      tester.getCenter(find.text('Filter')).dy,
-      closeTo(tester.getCenter(_title).dy, 1),
+      tester.getCenter(find.text('Download')).dy,
+      closeTo(tester.getCenter(_title).dy, 2),
     );
-    await tester.tap(find.text('Filter'));
-    expect(taps, 1);
+    await tester.tap(find.text('Download'));
+    await tester.tap(_sort);
+    await tester.tap(_filter);
+    expect(taps, 3);
+  });
+
+  testWidgets('a dark header with nothing to sort shows only the title', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const PatientsListHeader(title: 'My patients', isDark: true, count: 0),
+      width: 320,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(PatientsListAction), findsNothing);
+  });
+
+  testWidgets('filter chips keep Clear on screen', (tester) async {
+    var cleared = 0;
+    var removed = 0;
+    await _pump(
+      tester,
+      PatientsFilterChips(
+        isDark: true,
+        clearLabel: 'Clear',
+        onClear: () => cleared++,
+        chips: [
+          for (var i = 0; i < 4; i++)
+            DesktopFilterChipData(
+              label: 'Outcome $i: Pending',
+              onRemove: () => removed++,
+            ),
+        ],
+      ),
+      width: 320,
+      text: 1.6,
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getRect(find.text('Clear')).right, lessThanOrEqualTo(320));
+    await tester.tap(find.text('Clear'));
+    await tester.tap(find.text('Outcome 0: Pending'));
+    expect(cleared, 1);
+    expect(removed, 1);
   });
 
   testWidgets('a long section title leaves its action on the screen', (
@@ -137,9 +219,6 @@ void main() {
       text: 1.6,
     );
     expect(tester.takeException(), isNull);
-    expect(
-      tester.getRect(find.text('View all')).right,
-      lessThanOrEqualTo(320),
-    );
+    expect(tester.getRect(find.text('View all')).right, lessThanOrEqualTo(320));
   });
 }

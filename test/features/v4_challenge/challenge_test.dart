@@ -457,6 +457,26 @@ void main() {
       expect(find.textContaining('Rank 2'), findsOneWidget);
     });
 
+    testWidgets('the featured Home banner opens and hides the same way', (
+      tester,
+    ) async {
+      Widget banner(_Api api) => onNewLook(
+        ChallengeHomeCard(
+          api: api,
+          featured: true,
+          now: () => DateTime.utc(2027, 2, 8),
+          onOpen: () async => opened++,
+        ),
+      );
+      await pumpProfile(tester, banner(_Api()));
+      expect(tester.takeException(), isNull);
+      await tapKey(tester, 'challenge-home-card');
+      expect(opened, 1);
+      await tester.pumpWidget(const SizedBox());
+      await pumpProfile(tester, banner(_Api()..now = null));
+      expect(byKey('challenge-home-card'), findsNothing);
+    });
+
     testWidgets('a newer home reads it again, at most once a minute', (
       tester,
     ) async {

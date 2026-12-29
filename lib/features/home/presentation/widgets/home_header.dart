@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 
@@ -102,8 +103,10 @@ class _HomeHeaderState extends State<HomeHeader> {
                                                 EdgeInsets.only(bottom: 2.h),
                                             child: Text(
                                               '${_greeting(context)} · ${_dateLabel(context)}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                fontSize: 10.sp,
+                                                fontSize: 11.5,
                                                 color: HomeLook.of(context)
                                                     .subtitle,
                                                 fontWeight: FontWeight.w500,
@@ -146,7 +149,8 @@ class _HomeHeaderState extends State<HomeHeader> {
                                         fontWeight: FontWeight.w700,
                                         color:
                                             HomeLook.of(context).title,
-                                        fontSize: 13.sp,
+                                        fontSize: 16,
+                                        letterSpacing: -.2,
                                       ),
                                     ),
                                   ),
@@ -219,15 +223,26 @@ class _HomeHeaderState extends State<HomeHeader> {
           builder: (context, state) {
             final image = widget.cubit.currentDoctorModel.image;
             final userId = widget.cubit.currentDoctorModel.id;
-            return CircleAvatar(
-              radius: 18.r,
-              backgroundColor: HomeLook.of(context).soft(primary.withOpacity(0.15)),
+            final look = HomeLook.of(context);
+            return Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: look.nl?.primaryGradient,
+                color: primary,
+              ),
+              child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: look.header),
+              child: CircleAvatar(
+              radius: 19,
+              backgroundColor: look.soft(primary.withValues(alpha: 0.15)),
               child: ClipOval(
                 child: LocalProfileAvatarImage(
                   imageUrl: image,
                   userId: userId,
-                  width: 36.w,
-                  height: 36.h,
+                  width: 38,
+                  height: 38,
                   fallback: Center(
                     child: Text(
                       _initials().isEmpty ? 'DR' : _initials(),
@@ -240,6 +255,8 @@ class _HomeHeaderState extends State<HomeHeader> {
                   ),
                 ),
               ),
+            ),
+            ),
             );
           },
         ),
@@ -299,46 +316,51 @@ class _NotificationBell extends StatelessWidget {
             ? (int.tryParse(unreadFromState) ?? 0) > 0
             : hasUnread;
 
+        final look = HomeLook.of(context);
+        final c = look.nl ?? context.nl;
         return Semantics(
           button: true,
           label: context.tr('Notifications'),
-          child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 34.r,
-            height: 34.r,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: HomeLook.of(context).surfaceBg,
-              border: Border.all(color: HomeLook.of(context).border),
-            ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Center(
-                  child: Icon(
-                    Icons.notifications_none_rounded,
-                    size: 18.sp,
-                    color: HomeLook.of(context).title,
-                  ),
+          child: HomePress(
+            scale: .9,
+            child: GestureDetector(
+              onTap: onTap,
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c.surface,
+                  border: Border.all(color: c.hairline),
+                  boxShadow: homeShadow(c),
                 ),
-                if (showBadge)
-                  PositionedDirectional(
-                    end: 7,
-                    top: 7,
-                    child: Container(
-                      width: 7.r,
-                      height: 7.r,
-                      decoration: BoxDecoration(
-                        color: HomeLook.of(context).danger,
-                        shape: BoxShape.circle,
-                      ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      Icons.notifications_none_rounded,
+                      size: 21,
+                      color: c.text,
                     ),
-                  ),
-              ],
+                    if (showBadge)
+                      PositionedDirectional(
+                        end: 10,
+                        top: 10,
+                        child: Container(
+                          width: 9,
+                          height: 9,
+                          decoration: BoxDecoration(
+                            color: c.accent,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: c.surface, width: 1.5),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
         );
       },
     );
@@ -402,20 +424,25 @@ class _AddButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: context.tr('Add patient'),
-      child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 36.r,
-        height: 36.r,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: fill,
-          gradient: nl?.primaryGradient,
-          border: Border.all(color: border, width: 1.2),
+      child: HomePress(
+        enabled: onTap != null,
+        scale: .9,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: fill,
+              gradient: nl?.primaryGradient,
+              border: nl == null ? Border.all(color: border, width: 1.2) : null,
+              boxShadow: nl == null ? null : homeShadow(nl, tint: nl.primary),
+            ),
+            child: Icon(Icons.add_rounded, color: iconColor, size: 24),
+          ),
         ),
-        child: Icon(Icons.add_rounded, color: iconColor, size: 22.sp),
       ),
-    ),
     );
   }
 }

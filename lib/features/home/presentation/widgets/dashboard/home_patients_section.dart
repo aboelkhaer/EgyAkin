@@ -4,6 +4,7 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 
 import '../../../../../exports.dart';
 import 'home_dashboard_shared.dart';
+import 'home_motion.dart';
 
 class HomePatientsSection extends StatefulWidget {
   final bool isDark;
@@ -88,6 +89,23 @@ class _HomePatientsSectionState extends State<HomePatientsSection> {
           ),
         ],
         SizedBox(height: 12.h),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          clipBehavior: Clip.none,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 260),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            layoutBuilder: (current, previous) => Stack(
+              alignment: Alignment.topCenter,
+              children: [...previous, ?current],
+            ),
+            child: Column(
+              key: ValueKey(showMyOnly),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
         if (trulyNoPatients || preview.isEmpty && activeCount <= 0)
           _EmptyPatientsCard(
             isDark: widget.isDark,
@@ -127,6 +145,10 @@ class _HomePatientsSectionState extends State<HomePatientsSection> {
                         ),
               ),
             ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -176,7 +198,9 @@ class _EmptyPatientsCard extends StatelessWidget {
         border: Border.all(
           color: nl?.hairline ?? primary.withOpacity(isDark ? 0.32 : 0.18),
         ),
-        boxShadow: isDark || nl != null
+        boxShadow: nl != null
+            ? homeShadow(nl)
+            : isDark
             ? null
             : [
                 BoxShadow(
@@ -196,13 +220,20 @@ class _EmptyPatientsCard extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.42 : 0.28)),
-                  HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.16 : 0.1)),
-                ],
+                colors: nl != null
+                    ? [
+                        primary.withValues(alpha: isDark ? .22 : .13),
+                        primary.withValues(alpha: isDark ? .08 : .04),
+                      ]
+                    : [
+                        primary.withValues(alpha: isDark ? 0.42 : 0.28),
+                        primary.withValues(alpha: isDark ? 0.16 : 0.1),
+                      ],
               ),
               border: Border.all(
-                color: HomeLook.of(context).line(primary.withOpacity(isDark ? 0.45 : 0.22)),
+                color: nl != null
+                    ? primary.withValues(alpha: .14)
+                    : primary.withValues(alpha: isDark ? 0.45 : 0.22),
               ),
               boxShadow: nl != null
                   ? null
@@ -341,7 +372,11 @@ class _ViewPatientsCard extends StatelessWidget {
     final title = HomeLook.of(context).title;
     final subtitle = HomeLook.of(context).subtitle;
 
-    return Material(
+    final look = HomeLook.of(context);
+    return HomePress(
+      enabled: onViewAll != null,
+      scale: .98,
+      child: Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onViewAll,
@@ -349,7 +384,9 @@ class _ViewPatientsCard extends StatelessWidget {
         child: Ink(
           width: double.infinity,
           padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
-          decoration: BoxDecoration(
+          decoration: look.isNewLook
+              ? look.card()
+              : BoxDecoration(
             borderRadius: BorderRadius.circular(18.r),
             color: HomeLook.of(context).cardBg,
             border: Border.all(
@@ -362,8 +399,8 @@ class _ViewPatientsCard extends StatelessWidget {
                 width: 44.r,
                 height: 44.r,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.22 : 0.12)),
+                  borderRadius: BorderRadius.circular(14),
+                  color: look.primarySoft,
                 ),
                 child: Icon(
                   Icons.groups_rounded,
@@ -406,6 +443,7 @@ class _ViewPatientsCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
