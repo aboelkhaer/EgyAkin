@@ -136,7 +136,7 @@ class ProfileSectionCard extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     return NLCard(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -145,7 +145,7 @@ class ProfileSectionCard extends StatelessWidget {
             child: Row(
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 20, color: c.accent),
+                  NLIconTile(icon!, size: 30),
                   const SizedBox(width: 8),
                 ],
                 Expanded(
@@ -165,23 +165,40 @@ class ProfileSectionCard extends StatelessWidget {
                         ),
                       ),
                       if (hiddenFromOthers)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.visibility_off_outlined,
-                              size: 15,
-                              color: c.muted,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.segmentTrack,
+                            borderRadius: BorderRadius.circular(
+                              NewLookMetrics.pillRadius,
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              context.tr('Only you'),
-                              style: type.small.copyWith(
-                                fontSize: 13,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.visibility_off_outlined,
+                                size: 13,
                                 color: c.muted,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  context.tr('Only you'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.small.copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: c.muted,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                     ],
                   ),
@@ -190,7 +207,7 @@ class ProfileSectionCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           child,
         ],
       ),

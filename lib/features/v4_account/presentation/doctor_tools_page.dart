@@ -32,23 +32,25 @@ class DoctorToolsPage extends StatelessWidget {
       title: context.tr('Center, templates and research'),
       maxWidth: 640,
       dragClosesKeyboard: true,
-      child: DoctorToolsLayout(
-        children: [
-          ProfileCenterCard(api: sl<CentersApi>()),
-          DoctorToolsLayout(
-            sideBySide: true,
-            gap: 12,
-            children: [
-              if (sl.isRegistered<AiApi>()) AiCreditsRow(api: sl<AiApi>()),
-              ProfileTemplatesCard(
-                api: sl<TemplatesApi>(),
-                medicationsApi: sl<MedicationsApi>(),
-              ),
-            ],
-          ),
-          CertificateCard(api: sl<ResearchMeApi>()),
-          ResearchProfileCard(api: sl<ResearchApi>()),
-        ],
+      child: DoctorToolsLoading(
+        child: DoctorToolsLayout(
+          children: [
+            ProfileCenterCard(api: sl<CentersApi>()),
+            DoctorToolsLayout(
+              sideBySide: true,
+              gap: 12,
+              children: [
+                if (sl.isRegistered<AiApi>()) AiCreditsRow(api: sl<AiApi>()),
+                ProfileTemplatesCard(
+                  api: sl<TemplatesApi>(),
+                  medicationsApi: sl<MedicationsApi>(),
+                ),
+              ],
+            ),
+            CertificateCard(api: sl<ResearchMeApi>()),
+            ResearchProfileCard(api: sl<ResearchApi>()),
+          ],
+        ),
       ),
     );
   }

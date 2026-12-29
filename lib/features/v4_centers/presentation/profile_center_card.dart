@@ -120,7 +120,7 @@ class _ProfileCenterCardState extends State<ProfileCenterCard> {
         ],
       );
     }
-    if (_mine == null) return const SizedBox.shrink();
+    if (_mine == null) return const DoctorToolSkeleton(DoctorToolShape.banner);
     final c = context.nl;
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';

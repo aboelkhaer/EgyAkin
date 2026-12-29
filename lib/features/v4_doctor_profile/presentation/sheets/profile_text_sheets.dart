@@ -21,6 +21,7 @@ class HeadlineSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _TextSheet(
     title: context.tr('Headline'),
+    icon: Icons.short_text_rounded,
     label: context.tr('One line about what you do'),
     hint: context.tr('For example: Dialysis unit lead, Mansoura'),
     initial: initial,
@@ -45,6 +46,7 @@ class AboutSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _TextSheet(
     title: context.tr('About the doctor'),
+    icon: Icons.notes_rounded,
     label: context.tr('Write about your work'),
     hint: context.tr(
       'What you treat, what you teach and what you are researching.',
@@ -59,6 +61,7 @@ class AboutSheet extends StatelessWidget {
 class _TextSheet extends StatefulWidget {
   const _TextSheet({
     required this.title,
+    required this.icon,
     required this.label,
     required this.hint,
     required this.initial,
@@ -68,6 +71,7 @@ class _TextSheet extends StatefulWidget {
   });
 
   final String title;
+  final IconData icon;
   final String label;
   final String hint;
   final String? initial;
@@ -95,6 +99,7 @@ class _TextSheetState extends State<_TextSheet> {
   @override
   Widget build(BuildContext context) => ProfileSheetFrame(
     title: widget.title,
+    icon: widget.icon,
     isDirty: () => _text.text.trim() != (widget.initial ?? ''),
     onSave: () => widget.save(_text.text),
     child: ProfileTextArea(

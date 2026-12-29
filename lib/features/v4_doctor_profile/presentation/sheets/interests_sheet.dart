@@ -67,6 +67,7 @@ class _InterestsSheetState extends State<InterestsSheet> {
   Widget build(BuildContext context) {
     final options = _options;
     return ProfileSheetFrame(
+      icon: Icons.interests_outlined,
       title: context.tr('Interests'),
       isDirty: () => !setEquals(_before, _chosen),
       onSave: _save,

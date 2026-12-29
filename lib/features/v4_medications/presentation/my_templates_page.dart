@@ -51,6 +51,7 @@ class ProfileTemplatesCard extends StatefulWidget {
 
 class _ProfileTemplatesCardState extends State<ProfileTemplatesCard> {
   int? _mine;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -64,6 +65,7 @@ class _ProfileTemplatesCardState extends State<ProfileTemplatesCard> {
       if (mounted) setState(() => _mine = list.where((t) => !t.shared).length);
     } catch (_) {
       // Hidden when the list cannot load.
+      if (mounted) setState(() => _failed = true);
     }
   }
 
@@ -79,7 +81,11 @@ class _ProfileTemplatesCardState extends State<ProfileTemplatesCard> {
   @override
   Widget build(BuildContext context) {
     final mine = _mine;
-    if (mine == null) return const SizedBox.shrink();
+    if (mine == null) {
+      return _failed
+          ? const SizedBox.shrink()
+          : const DoctorToolSkeleton(DoctorToolShape.tile);
+    }
     return DoctorToolTile(
       key: const ValueKey('profile-templates-card'),
       tapKey: const ValueKey('profile-templates'),

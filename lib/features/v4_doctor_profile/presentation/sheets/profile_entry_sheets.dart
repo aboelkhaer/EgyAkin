@@ -61,6 +61,11 @@ class ProfileYearField extends StatelessWidget {
     validator: validator,
     ltr: true,
     hint: context.tr('Year'),
+    suffixIcon: Icon(
+      Icons.calendar_today_outlined,
+      size: 18,
+      color: context.nl.muted,
+    ),
     keyboardType: TextInputType.number,
     inputFormatters: [
       const LatinDigitsFormatter(),
@@ -177,6 +182,7 @@ class _PositionSheetState extends State<PositionSheet> {
     final c = context.nl;
     final position = widget.position;
     return ProfileSheetFrame(
+      icon: Icons.work_outline_rounded,
       title: context.tr(position == null ? 'Add a job' : 'Edit job'),
       isDirty: () => !sameValues(_before, _now),
       onSave: _save,
@@ -227,54 +233,68 @@ class _PositionSheetState extends State<PositionSheet> {
               onChanged: (_) => _centerId = null,
               validator: (v) => filledProblem(context, v),
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.tr('I work here now'),
-                    style: context.nlType.label.copyWith(color: c.text),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: c.background,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: c.hairline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          context.tr('I work here now'),
+                          style: context.nlType.label.copyWith(color: c.text),
+                        ),
+                      ),
+                      Semantics(
+                        label: context.tr('I work here now'),
+                        child: Switch.adaptive(
+                          key: const ValueKey('position-current'),
+                          value: _current,
+                          onChanged: (v) => setState(() => _current = v),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                Semantics(
-                  label: context.tr('I work here now'),
-                  child: Switch.adaptive(
-                    key: const ValueKey('position-current'),
-                    value: _current,
-                    onChanged: (v) => setState(() => _current = v),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: ProfileYearField(
-                    key: const ValueKey('position-from'),
-                    label: context.tr('From year'),
-                    controller: _from,
-                    validator: (v) => yearProblem(context, v, last: _thisYear),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _current
-                      ? const SizedBox()
-                      : ProfileYearField(
-                          key: const ValueKey('position-to'),
-                          label: context.tr('To year'),
-                          controller: _to,
-                          validator: (v) => yearProblem(
-                            context,
-                            v,
-                            last: _thisYear,
-                            notBefore: int.tryParse(_from.text),
+                  Divider(height: 20, color: c.hairline),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: ProfileYearField(
+                          key: const ValueKey('position-from'),
+                          label: context.tr('From year'),
+                          controller: _from,
+                          validator: (v) =>
+                              yearProblem(context, v, last: _thisYear),
+                        ),
+                      ),
+                      if (!_current) ...[
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ProfileYearField(
+                            key: const ValueKey('position-to'),
+                            label: context.tr('To year'),
+                            controller: _to,
+                            validator: (v) => yearProblem(
+                              context,
+                              v,
+                              last: _thisYear,
+                              notBefore: int.tryParse(_from.text),
+                            ),
                           ),
                         ),
-                ),
-              ],
+                      ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -351,6 +371,7 @@ class _EducationSheetState extends State<EducationSheet> {
     // A degree still being studied for ends in the next few years.
     final last = (widget.now ?? DateTime.now()).year + 8;
     return ProfileSheetFrame(
+      icon: Icons.school_outlined,
       title: context.tr(education == null ? 'Add education' : 'Edit education'),
       isDirty: () => !sameValues(_before, _now),
       onSave: _save,

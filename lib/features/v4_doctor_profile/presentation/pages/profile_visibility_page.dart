@@ -129,7 +129,7 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
             children: [
               _publicCard(context, settings),
               if (widget.contributorSwitch case final contributor?) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 contributor,
               ],
             ],
@@ -142,7 +142,7 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
             builder: (context, box) => box.maxWidth < 760
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [public, const SizedBox(height: 16), ...sections],
+                    children: [public, const SizedBox(height: 14), ...sections],
                   )
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,17 +163,39 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
     );
   }
 
-  Widget _title(BuildContext context, String text) => Semantics(
-    header: true,
-    child: Text(
-      text,
-      style: context.nlType.label.copyWith(
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        color: context.nl.text,
+  Widget _title(BuildContext context, IconData icon, String text) => Row(
+    children: [
+      NLIconTile(icon, size: 38),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: Text(
+            text,
+            style: context.nlType.label.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: context.nl.text,
+            ),
+          ),
+        ),
       ),
-    ),
+    ],
   );
+
+  static IconData _iconOf(String section) => switch (section) {
+    ProfileSection.about => Icons.notes_rounded,
+    ProfileSection.positions => Icons.work_outline_rounded,
+    ProfileSection.education => Icons.school_outlined,
+    ProfileSection.interests => Icons.interests_outlined,
+    ProfileSection.research => Icons.insights_rounded,
+    ProfileSection.papers => Icons.article_outlined,
+    ProfileSection.certificates => Icons.workspace_premium_outlined,
+    ProfileSection.achievements => Icons.emoji_events_outlined,
+    ProfileSection.posts => Icons.forum_outlined,
+    ProfileSection.leaderboard => Icons.leaderboard_outlined,
+    _ => Icons.visibility_outlined,
+  };
 
   Widget _publicCard(BuildContext context, ProfileSettings settings) {
     final c = context.nl;
@@ -183,13 +205,20 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
     final preview = settings.previewUrl;
     return NLCard(
       key: const ValueKey('visibility-public'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(child: _title(context, context.tr('Public page'))),
+              Expanded(
+                child: _title(
+                  context,
+                  Icons.public_rounded,
+                  context.tr('Public page'),
+                ),
+              ),
+              const SizedBox(width: 8),
               Semantics(
                 label: context.tr('Public page'),
                 child: Switch.adaptive(
@@ -205,32 +234,24 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
               ),
             ],
           ),
+          const SizedBox(height: 12),
           Text(
             context.tr(
               'Anyone with the link can open it without an account, and search engines can find it. Your email, phone and patients are never on it.',
             ),
-            style: type.small.copyWith(color: c.muted),
+            style: type.small.copyWith(fontSize: 13.5, color: c.muted),
           ),
           if (preview != null) ...[
-            const SizedBox(height: 4),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: const ValueKey('visibility-preview'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(44, 44),
-                  foregroundColor: c.accent,
-                ),
-                onPressed: () => widget.onOpen(
-                  profileLanguage(context) == 'ar'
-                      ? '$preview&lang=ar'
-                      : preview,
-                ),
-                icon: const Icon(Icons.visibility_outlined, size: 20),
-                label: Text(
-                  context.tr('See how it looks'),
-                  style: type.label.copyWith(color: c.accent),
-                ),
+            const SizedBox(height: 14),
+            NLSecondaryButton(
+              key: const ValueKey('visibility-preview'),
+              label: context.tr('See how it looks'),
+              icon: Icons.visibility_outlined,
+              height: NewLookMetrics.denseButtonHeight,
+              fontSize: 14,
+              weight: FontWeight.w600,
+              onPressed: () => widget.onOpen(
+                profileLanguage(context) == 'ar' ? '$preview&lang=ar' : preview,
               ),
             ),
           ],
@@ -247,23 +268,41 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
           ],
           if (url != null) ...[
             const SizedBox(height: 12),
-            InkWell(
-              key: const ValueKey('visibility-url'),
-              borderRadius: BorderRadius.circular(6),
-              onTap: () => widget.onOpen(url),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    url.replaceFirst(RegExp('^https?://'), ''),
-                    textDirection: TextDirection.ltr,
-                    style: type.label.copyWith(color: c.accent),
+            Material(
+              color: c.background,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: c.hairline),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: const ValueKey('visibility-url'),
+                onTap: () => widget.onOpen(url),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.link_rounded, size: 18, color: c.accent),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          url.replaceFirst(RegExp('^https?://'), ''),
+                          textDirection: TextDirection.ltr,
+                          style: type.label.copyWith(
+                            fontSize: 14,
+                            color: c.accent,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -301,17 +340,21 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
     final options = _options;
     return NLCard(
       key: const ValueKey('visibility-sections'),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _title(context, context.tr('What other doctors see')),
-          const SizedBox(height: 4),
+          _title(
+            context,
+            Icons.visibility_outlined,
+            context.tr('What other doctors see'),
+          ),
+          const SizedBox(height: 12),
           Text(
             context.tr(
               'A part you turn off is hidden from everyone but you, in the app and on the public page.',
             ),
-            style: type.small.copyWith(color: c.muted),
+            style: type.small.copyWith(fontSize: 13.5, color: c.muted),
           ),
           const SizedBox(height: 8),
           if (options == null)
@@ -349,14 +392,19 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
         .firstOrNull;
     if (section == null) return null;
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: 14),
       child: NLCard(
         key: const ValueKey('visibility-challenge'),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _title(context, context.tr('Weekly challenge')),
+            _title(
+              context,
+              Icons.emoji_events_outlined,
+              context.tr('Weekly challenge'),
+            ),
+            const SizedBox(height: 8),
             _sectionRow(context, settings, section, first: true),
           ],
         ),
@@ -376,17 +424,35 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
     final label = section.labelFor(profileLanguage(context));
     return Container(
       key: ValueKey('visibility-${section.key}'),
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
         border: first ? null : Border(top: BorderSide(color: c.hairline)),
       ),
       child: Row(
         children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: c.background,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: c.hairline),
+            ),
+            child: Icon(_iconOf(section.key), size: 17, color: c.muted),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: type.body.copyWith(color: c.text)),
+                Text(
+                  label,
+                  style: type.label.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: c.text,
+                  ),
+                ),
                 if (appOnlyNote)
                   Text(
                     context.tr('In the app only, never on the public page'),

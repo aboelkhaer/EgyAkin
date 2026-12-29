@@ -423,3 +423,71 @@ class NLCard extends StatelessWidget {
     );
   }
 }
+
+/// An icon on a soft accent tile, at the start of a card or a sheet.
+class NLIconTile extends StatelessWidget {
+  const NLIconTile(this.icon, {super.key, this.size = 40});
+
+  final IconData icon;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: c.accent.withValues(alpha: c.isDark ? 0.16 : 0.08),
+        borderRadius: BorderRadius.circular(size * 0.3),
+      ),
+      child: Icon(icon, size: size / 2, color: c.accent),
+    );
+  }
+}
+
+/// The top of a sheet: its icon, title and a quieter line under it.
+class NLSheetHeader extends StatelessWidget {
+  const NLSheetHeader({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Row(
+      children: [
+        NLIconTile(icon, size: 44),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: type.heading2.copyWith(fontSize: 19, color: c.text),
+                ),
+              ),
+              if (subtitle case final subtitle?)
+                Text(
+                  subtitle,
+                  style: type.small.copyWith(fontSize: 13, color: c.muted),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

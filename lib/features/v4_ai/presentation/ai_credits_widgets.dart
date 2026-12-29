@@ -222,6 +222,7 @@ class AiCreditsRow extends StatefulWidget {
 
 class _AiCreditsRowState extends State<AiCreditsRow> {
   AiCredits? _credits;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -235,13 +236,18 @@ class _AiCreditsRowState extends State<AiCreditsRow> {
       if (mounted) setState(() => _credits = credits);
     } catch (_) {
       // The row stays hidden when the balance cannot be read.
+      if (mounted) setState(() => _failed = true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final credits = _credits;
-    if (credits == null) return const SizedBox.shrink();
+    if (credits == null) {
+      return _failed
+          ? const SizedBox.shrink()
+          : const DoctorToolSkeleton(DoctorToolShape.tile);
+    }
     return DoctorToolTile(
       tapKey: const ValueKey('ai-credits-row'),
       icon: Icons.auto_awesome_rounded,
@@ -329,13 +335,8 @@ class AiCreditsSheet extends StatelessWidget {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
-            Text(
-              context
-                  .tr('AI credits: {n}')
-                  .replaceAll('{n}', '${credits.balance}'),
-              style: type.heading2.copyWith(fontSize: 20, color: c.text),
-            ),
-            const SizedBox(height: 12),
+            _Balance(credits: credits),
+            const SizedBox(height: 14),
             if (credits.paused) ...[
               NLNotice(
                 text: context.tr(
@@ -345,10 +346,14 @@ class AiCreditsSheet extends StatelessWidget {
               ),
               const SizedBox(height: 12),
             ],
-            _Line(
+            _Source(
               key: const ValueKey('ai-credits-monthly'),
+              icon: Icons.calendar_month_outlined,
               title: context.tr('Monthly free credits'),
               value: '${credits.monthlyCredits} / ${credits.allowance}',
+              share: credits.allowance > 0
+                  ? (credits.monthlyCredits / credits.allowance).clamp(0, 1)
+                  : null,
               note: renews == null
                   ? null
                   : context
@@ -358,8 +363,10 @@ class AiCreditsSheet extends StatelessWidget {
                           context.nlDates().format(renews.toLocal()),
                         ),
             ),
-            _Line(
+            const SizedBox(height: 10),
+            _Source(
               key: const ValueKey('ai-credits-earned'),
+              icon: Icons.task_alt_rounded,
               title: context.tr('Earned credits'),
               value: '${credits.earned}',
               note: credits.perCompleteCase > 0
@@ -368,28 +375,49 @@ class AiCreditsSheet extends StatelessWidget {
                         .replaceAll('{n}', '${credits.perCompleteCase}')
                   : null,
             ),
-            if (credits.granted > 0)
-              _Line(
+            if (credits.granted > 0) ...[
+              const SizedBox(height: 10),
+              _Source(
+                icon: Icons.card_giftcard_rounded,
                 title: context.tr('Added by EGYAKIN'),
                 value: '${credits.granted}',
               ),
-            const SizedBox(height: 16),
+            ],
+            const SizedBox(height: 22),
             Text(
               context.tr('History'),
-              style: type.label.copyWith(color: c.text),
+              style: type.label.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 10),
             if (rows.isEmpty)
-              Text(
-                context.tr('Nothing yet.'),
-                style: type.small.copyWith(color: c.muted),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                decoration: BoxDecoration(
+                  color: c.background,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: c.hairline),
+                ),
+                child: Column(
+                  children: [
+                    Icon(Icons.history_rounded, size: 24, color: c.muted),
+                    const SizedBox(height: 6),
+                    Text(
+                      context.tr('Nothing yet.'),
+                      style: type.small.copyWith(color: c.muted),
+                    ),
+                  ],
+                ),
               )
             else
               for (final r in rows)
                 _Line(
                   key: ValueKey('ai-ledger-${r.id}'),
                   title: _title(context, r),
-                  value: r.delta > 0 ? '+${r.delta}' : '${r.delta}',
+                  delta: r.delta,
                   note: r.createdAt == null
                       ? null
                       : context.nlDates().format(r.createdAt!.toLocal()),
@@ -401,27 +429,216 @@ class AiCreditsSheet extends StatelessWidget {
   }
 }
 
-class _Line extends StatelessWidget {
-  const _Line({super.key, required this.title, required this.value, this.note});
+/// The balance on the wine panel.
+class _Balance extends StatelessWidget {
+  const _Balance({required this.credits});
 
+  final AiCredits credits;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final on = c.onPrimary;
+    return Semantics(
+      header: true,
+      label: context
+          .tr('AI credits: {n}')
+          .replaceAll('{n}', '${credits.balance}'),
+      excludeSemantics: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: DecoratedBox(
+          decoration: BoxDecoration(gradient: c.primaryGradient),
+          child: Stack(
+            children: [
+              PositionedDirectional(
+                end: -16,
+                bottom: -24,
+                child: Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 120,
+                  color: on.withValues(alpha: 0.08),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: on.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: on.withValues(alpha: 0.18)),
+                      ),
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
+                        color: on,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.tr('AI credits'),
+                            style: type.small.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: on.withValues(alpha: 0.8),
+                            ),
+                          ),
+                          Text(
+                            '${credits.balance}',
+                            textDirection: TextDirection.ltr,
+                            style: type.heading1.copyWith(
+                              fontSize: 30,
+                              height: 1.15,
+                              color: on,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Where credits come from.
+class _Source extends StatelessWidget {
+  const _Source({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.value,
+    this.note,
+    this.share,
+  });
+
+  final IconData icon;
   final String title;
   final String value;
+  final String? note;
+  final num? share;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: c.background,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: c.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              NLIconTile(icon, size: 38),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: type.label.copyWith(fontSize: 14.5, color: c.text),
+                    ),
+                    if (note != null)
+                      Text(
+                        note!,
+                        style: type.small.copyWith(
+                          fontSize: 12.5,
+                          color: c.muted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                value,
+                textDirection: TextDirection.ltr,
+                style: type.label.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: c.text,
+                ),
+              ),
+            ],
+          ),
+          if (share case final share?) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: share.toDouble(),
+                minHeight: 6,
+                color: c.accent,
+                backgroundColor: c.segmentTrack,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({super.key, required this.title, required this.delta, this.note});
+
+  final String title;
+  final int delta;
   final String? note;
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    final gain = delta > 0;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: gain ? c.successFill : c.segmentTrack,
+            ),
+            child: Icon(
+              gain ? Icons.south_west_rounded : Icons.north_east_rounded,
+              size: 16,
+              color: gain ? c.success : c.muted,
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: type.small.copyWith(color: c.text)),
+                Text(
+                  title,
+                  style: type.small.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: c.text,
+                  ),
+                ),
                 if (note != null)
                   Text(
                     note!,
@@ -430,10 +647,14 @@ class _Line extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 10),
           Text(
-            value,
+            gain ? '+$delta' : '$delta',
             textDirection: TextDirection.ltr,
-            style: type.label.copyWith(color: c.text),
+            style: type.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: gain ? c.success : c.text,
+            ),
           ),
         ],
       ),

@@ -28,6 +28,7 @@ class ProfileSheetFrame<T extends Object> extends StatefulWidget {
     required this.child,
     required this.onSave,
     required this.isDirty,
+    this.icon = Icons.edit_outlined,
     this.pinned,
     this.fields,
     this.missing,
@@ -36,6 +37,7 @@ class ProfileSheetFrame<T extends Object> extends StatefulWidget {
   });
 
   final String title;
+  final IconData icon;
   final Widget child;
 
   /// Stays above the scrolling [child], such as its search box.
@@ -161,20 +163,8 @@ class _ProfileSheetFrameState<T extends Object>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _inset(
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      widget.title,
-                      style: context.nlType.label.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: c.text,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
+                _inset(NLSheetHeader(icon: widget.icon, title: widget.title)),
+                const SizedBox(height: 18),
                 if (widget.pinned case final pinned?) _inset(pinned),
                 Flexible(
                   child: SingleChildScrollView(
@@ -194,7 +184,7 @@ class _ProfileSheetFrameState<T extends Object>
                       text: _error!,
                     ),
                   ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 _inset(
                   ListenableBuilder(
                     listenable:
@@ -204,6 +194,8 @@ class _ProfileSheetFrameState<T extends Object>
                       label: context.tr('Save'),
                       icon: Icons.check_rounded,
                       arrow: false,
+                      height: 50,
+                      fontSize: 16,
                       loading: _saving,
                       missing: widget.missing?.call() ?? const [],
                       onPressed: () => _run(widget.onSave),
@@ -272,30 +264,17 @@ class _ProfileTextAreaState extends State<ProfileTextArea> {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-      borderSide: BorderSide(color: color),
-    );
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: width),
+        );
     final multiline = widget.maxLines > 1;
+    final used = widget.controller.text.characters.length;
+    final near = used >= widget.limit * 0.9;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.label,
-                style: type.label.copyWith(color: c.text),
-              ),
-            ),
-            Text(
-              '${widget.controller.text.characters.length}/${widget.limit}',
-              textDirection: TextDirection.ltr,
-              style: type.small.copyWith(fontSize: 13, color: c.muted),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
         Semantics(
           label: widget.label,
           child: TextField(
@@ -323,16 +302,50 @@ class _ProfileTextAreaState extends State<ProfileTextArea> {
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: c.field,
+              fillColor: c.background,
               hintText: widget.hint,
               hintMaxLines: 3,
-              hintStyle: type.body.copyWith(height: 1.45, color: c.muted),
-              contentPadding: const EdgeInsets.all(14),
+              hintStyle: type.body.copyWith(
+                fontSize: 15,
+                height: 1.45,
+                color: c.muted,
+              ),
+              contentPadding: const EdgeInsets.all(16),
               border: border(c.fieldBorder),
               enabledBorder: border(c.fieldBorder),
-              focusedBorder: border(context.nlFocus),
+              focusedBorder: border(context.nlFocus, 1.5),
             ),
           ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: ExcludeSemantics(
+                child: Text(
+                  widget.label,
+                  style: type.small.copyWith(fontSize: 12.5, color: c.muted),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: near ? c.warningFill : c.segmentTrack,
+                borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+              ),
+              child: Text(
+                '$used/${widget.limit}',
+                textDirection: TextDirection.ltr,
+                style: type.small.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: near ? c.warning : c.muted,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

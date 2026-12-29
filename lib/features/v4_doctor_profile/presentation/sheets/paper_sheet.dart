@@ -119,6 +119,7 @@ class _PaperSheetState extends State<PaperSheet> {
   Widget build(BuildContext context) {
     final id = widget.paper?.id;
     return ProfileSheetFrame<MyPapers>(
+      icon: Icons.article_outlined,
       title: context.tr(id == null ? 'Add a paper by hand' : 'Edit paper'),
       isDirty: () => !sameValues(_before, _now),
       onSave: _save,

@@ -32,7 +32,10 @@ class _ProfileAboutTextState extends State<ProfileAboutText> {
 
   @override
   Widget build(BuildContext context) {
-    final style = context.nlType.body.copyWith(color: context.nl.text);
+    final style = context.nlType.body.copyWith(
+      fontSize: 15,
+      color: context.nl.text,
+    );
     return LayoutBuilder(
       builder: (context, box) {
         final painter = TextPainter(
@@ -170,12 +173,16 @@ class ProfileInterests extends StatelessWidget {
             key: ValueKey('interest-${interest.key}'),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: c.segmentTrack,
+              color: c.accent.withValues(alpha: c.isDark ? 0.14 : 0.07),
               borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
             ),
             child: Text(
               interest.labelFor(lang),
-              style: context.nlType.small.copyWith(color: c.text),
+              style: context.nlType.small.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: c.isDark ? c.text : c.primary,
+              ),
             ),
           ),
       ],
@@ -250,7 +257,7 @@ class ProfileResearchNumbers extends StatelessWidget {
       key: ValueKey('research-$key'),
       color: c.background,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: c.hairline),
       ),
       clipBehavior: Clip.antiAlias,
@@ -337,14 +344,50 @@ class ProfileCompletenessCard extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final lang = profileLanguage(context);
+    final missing = completeness.missing.take(shown).toList();
     return NLCard(
       key: const ValueKey('profile-completeness'),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              SizedBox(
+                width: 46,
+                height: 46,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: completeness.percent / 100,
+                      strokeWidth: 5,
+                      strokeCap: StrokeCap.round,
+                      color: c.accent,
+                      backgroundColor: c.segmentTrack,
+                      semanticsLabel: context.tr('Complete your profile'),
+                      semanticsValue: '${completeness.percent}%',
+                    ),
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: FittedBox(
+                          child: Text(
+                            '${completeness.percent}%',
+                            textDirection: TextDirection.ltr,
+                            style: type.label.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: c.text,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   context.tr('Complete your profile'),
@@ -355,48 +398,77 @@ class ProfileCompletenessCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                '${completeness.percent}%',
-                textDirection: TextDirection.ltr,
-                style: type.label.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: c.text,
-                ),
-              ),
             ],
           ),
-          const SizedBox(height: 8),
-          ProfileProgressBar(percent: completeness.percent),
-          const SizedBox(height: 4),
-          for (final item in completeness.missing.take(shown))
-            InkWell(
-              key: ValueKey('complete-${item.key}'),
-              onTap: () => onItem(item.key),
-              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.add_circle_outline_rounded,
-                      size: 20,
-                      color: c.accent,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        item.labelFor(lang),
-                        style: type.label.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: c.text,
+          if (missing.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Material(
+              color: c.background,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: c.hairline),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final (i, item) in missing.indexed) ...[
+                    if (i > 0)
+                      Divider(
+                        height: 1,
+                        indent: 46,
+                        endIndent: 12,
+                        color: c.hairline,
+                      ),
+                    InkWell(
+                      key: ValueKey('complete-${item.key}'),
+                      onTap: () => onItem(item.key),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: c.accent.withValues(
+                                    alpha: c.isDark ? 0.18 : 0.1,
+                                  ),
+                                ),
+                                child: Icon(
+                                  Icons.add_rounded,
+                                  size: 16,
+                                  color: c.accent,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  item.labelFor(lang),
+                                  style: type.label.copyWith(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: c.text,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                                color: c.muted,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded, color: c.muted),
                   ],
-                ),
+                ],
               ),
             ),
+          ],
         ],
       ),
     );

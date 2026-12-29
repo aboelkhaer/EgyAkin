@@ -5,26 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 /// The mark at the start of a doctor tool.
-class DoctorToolIcon extends StatelessWidget {
-  const DoctorToolIcon(this.icon, {super.key, this.size = 40});
-
-  final IconData icon;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: c.accent.withValues(alpha: c.isDark ? 0.16 : 0.08),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icon, size: size / 2, color: c.accent),
-    );
-  }
-}
+typedef DoctorToolIcon = NLIconTile;
 
 /// A doctor tool's card: its mark and name over its content.
 class DoctorToolCard extends StatelessWidget {
@@ -264,4 +245,156 @@ class RenderDoctorToolsLayout extends RenderBox
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       defaultHitTestChildren(result, position: position);
+}
+
+/// On the doctor tools page, a tool holds its place while it loads.
+class DoctorToolsLoading extends InheritedWidget {
+  const DoctorToolsLoading({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DoctorToolsLoading>() != null;
+
+  @override
+  bool updateShouldNotify(DoctorToolsLoading oldWidget) => false;
+}
+
+enum DoctorToolShape { banner, tile, certificate, research }
+
+/// The outline of a doctor tool while it loads. Elsewhere it takes no room.
+class DoctorToolSkeleton extends StatefulWidget {
+  const DoctorToolSkeleton(this.shape, {super.key});
+
+  final DoctorToolShape shape;
+
+  @override
+  State<DoctorToolSkeleton> createState() => _DoctorToolSkeletonState();
+}
+
+class _DoctorToolSkeletonState extends State<DoctorToolSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+    lowerBound: 0.45,
+    value: 1,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (DoctorToolsLoading.of(context) &&
+        !NewLookMetrics.reduceMotion(context)) {
+      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
+    } else {
+      _pulse.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!DoctorToolsLoading.of(context)) return const SizedBox.shrink();
+    final c = context.nl;
+    final banner = widget.shape == DoctorToolShape.banner;
+    final fill = banner ? c.onPrimary.withValues(alpha: 0.18) : c.segmentTrack;
+
+    Widget block(double? w, double h, {double r = 6}) => Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(r),
+      ),
+    );
+    Widget line(double share, double h) => FractionallySizedBox(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: share,
+      child: block(null, h),
+    );
+    final head = Row(
+      children: [
+        block(40, 40, r: 12),
+        const SizedBox(width: 12),
+        Expanded(child: line(0.5, 14)),
+      ],
+    );
+    Widget field() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        line(0.45, 12),
+        const SizedBox(height: 10),
+        block(null, 50, r: 10),
+      ],
+    );
+
+    final List<Widget> parts = switch (widget.shape) {
+      DoctorToolShape.banner => [
+        Row(
+          children: [
+            block(44, 44, r: 13),
+            const SizedBox(width: 12),
+            Expanded(child: line(0.35, 12)),
+          ],
+        ),
+        const SizedBox(height: 20),
+        line(0.55, 18),
+        const SizedBox(height: 4),
+      ],
+      DoctorToolShape.tile => [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: block(40, 40, r: 12),
+        ),
+        const SizedBox(height: 18),
+        line(0.85, 14),
+        const SizedBox(height: 10),
+        line(0.6, 11),
+        const SizedBox(height: 4),
+      ],
+      DoctorToolShape.certificate => [
+        head,
+        const SizedBox(height: 16),
+        block(null, 98, r: 14),
+      ],
+      DoctorToolShape.research => [
+        head,
+        const SizedBox(height: 20),
+        field(),
+        const SizedBox(height: 40),
+        field(),
+        const SizedBox(height: 18),
+        block(null, 48, r: 10),
+      ],
+    };
+    final content = FadeTransition(
+      opacity: _pulse,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: parts,
+      ),
+    );
+    return ExcludeSemantics(
+      child: banner
+          ? Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: c.primaryGradient,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: content,
+            )
+          : NLCard(
+              padding: EdgeInsets.all(
+                widget.shape == DoctorToolShape.tile ? 16 : 18,
+              ),
+              child: content,
+            ),
+    );
+  }
 }

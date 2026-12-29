@@ -144,15 +144,19 @@ class _CenterPickerState extends State<CenterPicker> {
           child: ColoredBox(
             color: c.surface,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _title(context, context.tr(widget.title ?? 'Main center')),
-                  const SizedBox(height: 12),
+                  NLSheetHeader(
+                    icon: Icons.local_hospital_outlined,
+                    title: context.tr(widget.title ?? 'Main center'),
+                    subtitle: context.tr('Search centers'),
+                  ),
+                  const SizedBox(height: 16),
                   NLTextField(
                     key: const ValueKey('center-search'),
-                    label: context.tr('Search centers'),
+                    label: '',
                     hint: context.tr('Hospital or unit name'),
                     initialValue: _query,
                     onChanged: _onQuery,
@@ -176,7 +180,7 @@ class _CenterPickerState extends State<CenterPicker> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           sliver: SliverMainAxisGroup(
             slivers: [
               if (_error != null)
@@ -190,12 +194,8 @@ class _CenterPickerState extends State<CenterPicker> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Column(
                       children: [
-                        Icon(
-                          Icons.search_off_rounded,
-                          size: 32,
-                          color: c.muted,
-                        ),
-                        const SizedBox(height: 8),
+                        const NLIconTile(Icons.search_off_rounded, size: 56),
+                        const SizedBox(height: 12),
                         Text(
                           context.tr('No center found'),
                           style: type.label.copyWith(color: c.text),
@@ -211,11 +211,24 @@ class _CenterPickerState extends State<CenterPicker> {
                     ),
                   ),
                 )
+              else if (results == null && _loading)
+                SliverList.separated(
+                  itemCount: 6,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (_, _) => Container(
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: c.segmentTrack,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                )
               else if (results != null)
                 SliverList.separated(
                   itemCount: results.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, i) => CenterTile(
+                    rich: true,
                     key: ValueKey('center-pick-${results[i].id}'),
                     center: results[i],
                     language: lang,
@@ -225,11 +238,13 @@ class _CenterPickerState extends State<CenterPicker> {
                 ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.only(top: 14),
                   child: NLSecondaryButton(
                     key: const ValueKey('center-request'),
                     label: context.tr('Request a new center'),
-                    leading: const Icon(Icons.add_rounded),
+                    icon: Icons.add_rounded,
+                    height: 48,
+                    fontSize: 15,
                     onPressed: () => setState(() {
                       _requesting = true;
                       _error = null;
@@ -246,7 +261,7 @@ class _CenterPickerState extends State<CenterPicker> {
   }
 
   Widget _requestForm(BuildContext context) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

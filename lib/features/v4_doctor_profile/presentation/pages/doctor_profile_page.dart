@@ -376,16 +376,19 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   Widget _photoButton(BuildContext context) {
     final c = context.nl;
     return Material(
-      color: c.surface,
-      shape: CircleBorder(side: BorderSide(color: c.border)),
+      color: c.primary,
+      shape: CircleBorder(side: BorderSide(color: c.surface, width: 2)),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: 36,
         height: 36,
         child: _savingPhoto
-            ? const Padding(
-                padding: EdgeInsets.all(9),
-                child: CircularProgressIndicator(strokeWidth: 2),
+            ? Padding(
+                padding: const EdgeInsets.all(9),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: c.onPrimary,
+                ),
               )
             : IconButton(
                 key: const ValueKey('profile-change-photo'),
@@ -395,7 +398,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
                 icon: Icon(
                   Icons.photo_camera_outlined,
                   size: 18,
-                  color: c.text,
+                  color: c.onPrimary,
                 ),
               ),
       ),
@@ -889,32 +892,42 @@ class _Invite extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.add_rounded, size: 20, color: context.nl.accent),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                text,
-                style: context.nlType.label.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: context.nl.accent,
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Material(
+      color: c.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: c.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              children: [
+                Icon(Icons.add_circle_rounded, size: 20, color: c.accent),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: context.nlType.label.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: c.accent,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _PostNumbers extends StatelessWidget {

@@ -35,6 +35,7 @@ class CertificateCard extends StatefulWidget {
 class _CertificateCardState extends State<CertificateCard> {
   CertificateStatus? _status;
   bool _requesting = false;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -48,6 +49,7 @@ class _CertificateCardState extends State<CertificateCard> {
       if (mounted) setState(() => _status = s);
     } catch (_) {
       // Hidden when the server has no certificates yet.
+      if (mounted) setState(() => _failed = true);
     }
   }
 
@@ -123,7 +125,11 @@ class _CertificateCardState extends State<CertificateCard> {
   @override
   Widget build(BuildContext context) {
     final s = _status;
-    if (s == null) return const SizedBox.shrink();
+    if (s == null) {
+      return _failed
+          ? const SizedBox.shrink()
+          : const DoctorToolSkeleton(DoctorToolShape.certificate);
+    }
     final cert = s.latest;
     return DoctorToolCard(
       key: const ValueKey('certificate-card'),

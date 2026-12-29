@@ -101,7 +101,11 @@ class CenterTile extends StatelessWidget {
     required this.language,
     required this.selected,
     required this.onTap,
+    this.rich = false,
   });
+
+  /// With a hospital mark and the choice at the end, for the picker.
+  final bool rich;
 
   final v4.Center center;
   final String language;
@@ -111,6 +115,7 @@ class CenterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chosen = context.nlSelected;
+    if (rich) return _rich(context);
     return Semantics(
       checked: selected,
       inMutuallyExclusiveGroup: true,
@@ -122,6 +127,102 @@ class CenterTile extends StatelessWidget {
         text: center.nameFor(language),
         detail: centerPlace(center),
         waiting: !center.verified,
+      ),
+    );
+  }
+
+  Widget _rich(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final chosen = context.nlSelected;
+    final place = centerPlace(center);
+    return Semantics(
+      checked: selected,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: selected ? chosen.fill : c.background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: selected ? chosen.line : c.hairline,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                const NLIconTile(Icons.local_hospital_outlined),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        center.nameFor(language),
+                        style: type.label.copyWith(
+                          fontSize: 14.5,
+                          height: 1.35,
+                          color: c.text,
+                        ),
+                      ),
+                      if (place != null) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 14,
+                              color: c.muted,
+                            ),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(
+                                place,
+                                style: type.small.copyWith(
+                                  fontSize: 13,
+                                  color: c.muted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (!center.verified)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.schedule_rounded,
+                                size: 14,
+                                color: c.warning,
+                              ),
+                              const SizedBox(width: 3),
+                              Flexible(
+                                child: Text(
+                                  context.tr('Waiting for review'),
+                                  style: type.small.copyWith(
+                                    fontSize: 12.5,
+                                    color: c.warning,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                NLRadioMark(selected: selected),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -20,17 +20,23 @@ class _ResearchProfileCardState extends State<ResearchProfileCard> {
   final _name = TextEditingController();
   final _orcid = TextEditingController();
   bool _loaded = false;
+  bool _failed = false;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
-    widget.api.researchProfile().then((p) {
-      if (!mounted) return;
-      _name.text = p.publicationName ?? '';
-      _orcid.text = p.orcid ?? '';
-      setState(() => _loaded = true);
-    }, onError: (Object _) {});
+    widget.api.researchProfile().then(
+      (p) {
+        if (!mounted) return;
+        _name.text = p.publicationName ?? '';
+        _orcid.text = p.orcid ?? '';
+        setState(() => _loaded = true);
+      },
+      onError: (Object _) {
+        if (mounted) setState(() => _failed = true);
+      },
+    );
   }
 
   @override
@@ -84,7 +90,11 @@ class _ResearchProfileCardState extends State<ResearchProfileCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_loaded) return const SizedBox.shrink();
+    if (!_loaded) {
+      return _failed
+          ? const SizedBox.shrink()
+          : const DoctorToolSkeleton(DoctorToolShape.research);
+    }
     final c = context.nl;
     final type = context.nlType;
     return Form(

@@ -61,7 +61,7 @@ class ProfileHeaderCard extends StatelessWidget {
       builder: (context, box) {
         final wide = box.maxWidth >= 640;
         final photo = wide ? 124.0 : 96.0;
-        final cover = wide ? 128.0 : 92.0;
+        final cover = wide ? 140.0 : 96.0;
         final gutter = wide ? 24.0 : 16.0;
         final actions = <Widget>[...buttons, if (menu.isNotEmpty) _menu()];
         return Material(
@@ -69,7 +69,7 @@ class ProfileHeaderCard extends StatelessWidget {
           color: c.surface,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+            borderRadius: BorderRadius.circular(20),
             side: BorderSide(color: c.hairline),
           ),
           child: Column(
@@ -84,7 +84,7 @@ class ProfileHeaderCard extends StatelessWidget {
                       left: 0,
                       right: 0,
                       height: cover,
-                      child: const NLGridPanel(child: SizedBox.expand()),
+                      child: const _Cover(),
                     ),
                     PositionedDirectional(
                       start: gutter,
@@ -109,7 +109,7 @@ class ProfileHeaderCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 16),
+                padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -157,7 +157,19 @@ class ProfileHeaderCard extends StatelessWidget {
           child: GestureDetector(
             key: const ValueKey('profile-photo'),
             onTap: canOpen ? onPhoto : null,
-            child: avatar,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: avatar,
+            ),
           ),
         ),
         if (photoAction != null)
@@ -209,11 +221,15 @@ class ProfileHeaderCard extends StatelessWidget {
               child: h.headline == null
                   ? Text(
                       context.tr('Add a headline, like "Dialysis unit lead"'),
-                      style: type.body.copyWith(color: c.muted),
+                      style: type.body.copyWith(fontSize: 15, color: c.muted),
                     )
                   : NLOwnText(
                       h.headline!,
-                      style: type.body.copyWith(color: c.text),
+                      style: type.body.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: c.text,
+                      ),
                     ),
             ),
             if (onEditHeadline != null)
@@ -226,16 +242,37 @@ class ProfileHeaderCard extends StatelessWidget {
           ],
         ),
       if (work.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: NLOwnText(work, style: type.small.copyWith(color: c.text)),
-        ),
-      if (more.isNotEmpty)
-        NLOwnText(more, style: type.small.copyWith(color: c.muted)),
+        _fact(context, Icons.medical_services_outlined, work, c.text),
+      if (more.isNotEmpty) _fact(context, Icons.badge_outlined, more, c.muted),
     ];
   }
 
+  Widget _fact(BuildContext context, IconData icon, String text, Color color) =>
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon, size: 16, color: context.nl.muted),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: NLOwnText(
+                text,
+                style: context.nlType.small.copyWith(
+                  fontSize: 13.5,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
   Widget _numbers(BuildContext context, bool wide) {
+    final c = context.nl;
     final counts = profile.counts;
     final posts = counts.posts;
     final numbers = [
@@ -266,28 +303,67 @@ class ProfileHeaderCard extends StatelessWidget {
           onTap: onPoints,
         ),
     ];
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.symmetric(
-          horizontal: BorderSide(color: context.nl.hairline),
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Material(
+        color: c.background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: c.hairline),
         ),
-      ),
-      child: Row(
-        children: [
-          for (final number in numbers)
-            if (wide)
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 112),
-                child: number,
-              )
-            else
-              Expanded(child: number),
-        ],
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          mainAxisSize: wide ? MainAxisSize.min : MainAxisSize.max,
+          children: [
+            for (final (i, number) in numbers.indexed) ...[
+              if (i > 0) Container(width: 1, height: 28, color: c.hairline),
+              if (wide)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 112),
+                  child: number,
+                )
+              else
+                Expanded(child: number),
+            ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _menu() => ProfileMoreMenu(actions: menu);
+}
+
+/// The wine cover behind the photo.
+class _Cover extends StatelessWidget {
+  const _Cover();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    Widget ring(double size) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: c.onPrimary.withValues(alpha: 0.1),
+          width: 18,
+        ),
+      ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: c.primaryGradient),
+      child: ClipRect(
+        child: Stack(
+          children: [
+            PositionedDirectional(end: -50, top: -70, child: ring(220)),
+            PositionedDirectional(end: 90, bottom: -90, child: ring(140)),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _FollowsYou extends StatelessWidget {
@@ -347,7 +423,7 @@ class _Number extends StatelessWidget {
                 child: Text(
                   label,
                   maxLines: 1,
-                  style: type.small.copyWith(fontSize: 13, color: c.muted),
+                  style: type.small.copyWith(fontSize: 12, color: c.muted),
                 ),
               ),
             ],
