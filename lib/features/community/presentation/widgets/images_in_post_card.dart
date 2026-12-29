@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/features/community/presentation/widgets/post_actions.dart';
 import 'package:egy_akin/app/shared/widgets/page_arrows.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
@@ -36,6 +37,9 @@ class _ImagesInPostCardState extends State<ImagesInPostCard> {
     final feed = widget.feed;
     final homeDataModel = widget.homeDataModel;
     final currentDoctorModel = widget.currentDoctorModel;
+    final desktop = context.isDesktopLayout;
+    final c = postActionColors(context);
+    final height = desktop ? 180.h : 240.0;
 
     return feed.mediaPath == null || feed.mediaPath!.isEmpty
         ? const SizedBox.shrink()
@@ -56,10 +60,22 @@ class _ImagesInPostCardState extends State<ImagesInPostCard> {
                   ),
                 );
               },
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14.r),
+              child: Container(
+                margin: desktop
+                    ? EdgeInsets.zero
+                    : const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(desktop ? 14.r : 14),
+                ),
+                foregroundDecoration: desktop
+                    ? null
+                    : BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: c.hairline),
+                      ),
                 child: SizedBox(
-                  height: 180.h,
+                  height: height,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -78,11 +94,13 @@ class _ImagesInPostCardState extends State<ImagesInPostCard> {
                                   : MediaQuery.sizeOf(context).width;
                               // The whole picture: an ECG must not be cut.
                               return ColoredBox(
-                                color: context.tokens.surfaceMuted,
+                                color: desktop
+                                    ? context.tokens.surfaceMuted
+                                    : c.segmentTrack,
                                 child: CustomCachedNetworkImage(
                                   imageUrl: imageUrl,
                                   width: w,
-                                  height: 180.h,
+                                  height: height,
                                   fit: BoxFit.contain,
                                   showLoaderPlaceholder: false,
                                 ),
@@ -98,6 +116,40 @@ class _ImagesInPostCardState extends State<ImagesInPostCard> {
                           size: 18,
                         ),
                       ),
+                      if (!desktop && feed.mediaPath!.length > 1)
+                        PositionedDirectional(
+                          top: 10,
+                          end: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: .6),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.photo_library_outlined,
+                                  size: 13,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${feed.mediaPath!.length}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       if (feed.mediaPath!.length > 1)
                         Positioned(
                           bottom: 8,

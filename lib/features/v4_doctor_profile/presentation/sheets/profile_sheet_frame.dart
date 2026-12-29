@@ -189,17 +189,51 @@ class _ProfileSheetFrameState<T extends Object>
                   ListenableBuilder(
                     listenable:
                         widget.fields ?? const AlwaysStoppedAnimation(0),
-                    builder: (context, _) => NLPrimaryButton(
-                      key: const ValueKey('profile-save'),
-                      label: context.tr('Save'),
-                      icon: Icons.check_rounded,
-                      arrow: false,
-                      height: 50,
-                      fontSize: 16,
-                      loading: _saving,
-                      missing: widget.missing?.call() ?? const [],
-                      onPressed: () => _run(widget.onSave),
-                    ),
+                    builder: (context, _) {
+                      final missing =
+                          widget.missing?.call() ?? const <String>[];
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!_saving && missing.isNotEmpty)
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: c.background,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 16,
+                                    color: c.muted,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: NLMissingLine(missing)),
+                                ],
+                              ),
+                            ),
+                          NLPrimaryButton(
+                            key: const ValueKey('profile-save'),
+                            label: context.tr('Save'),
+                            icon: Icons.check_rounded,
+                            arrow: false,
+                            height: 50,
+                            fontSize: 16,
+                            loading: _saving,
+                            missing: missing,
+                            showMissingLine: false,
+                            onPressed: () => _run(widget.onSave),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
                 if (widget.onDelete != null) ...[

@@ -23,10 +23,10 @@ import '../sheets/profile_entry_sheets.dart';
 import '../sheets/profile_sheet_frame.dart';
 import '../sheets/profile_text_sheets.dart';
 import '../widgets/follow_button.dart';
-import '../widgets/paper_parts.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/profile_parts.dart';
 import '../widgets/profile_sections.dart';
+import '../widgets/profile_work_cards.dart';
 import 'my_papers_page.dart';
 import 'profile_visibility_page.dart';
 
@@ -417,12 +417,13 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     List<Widget> actions = const [],
     String? invite,
     VoidCallback? onInvite,
+    Widget? invitation,
   }) {
     // A part with nothing in it is only shown to its owner, as an invitation.
     final body =
         child ??
         (p.isMe && invite != null && onInvite != null
-            ? _Invite(text: invite, onTap: onInvite)
+            ? invitation ?? _Invite(text: invite, onTap: onInvite)
             : null);
     if (body == null) return null;
     final card = ProfileSectionCard(
@@ -598,6 +599,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
       icon: Icons.article_outlined,
       invite: context.tr('Add your papers, thesis or posters'),
       onInvite: canAdd ? _openPapers : null,
+      invitation: ProfilePapersInvite(onTap: _openPapers),
       actions: canAdd
           ? _edit(context, p, ProfileSection.papers, _openPapers)
           : const [],
@@ -606,20 +608,14 @@ class _ProfileScreenState extends State<_ProfileScreen> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ProfileRows(
-                  rows: [
+                ProfileTiles(
+                  tiles: [
                     for (final paper in shown)
-                      ProfileRow(
-                        title: paper.title,
-                        lines: paperLines(context, paper),
-                        trailing: _opens(context, paper.url),
-                        onTap: _opener(paper.url),
-                      ),
+                      ProfilePaperTile(paper: paper, onTap: _opener(paper.url)),
                     if (orcid != null)
-                      ProfileRow(
+                      ProfileOrcidTile(
                         key: const ValueKey('profile-orcid'),
-                        title: 'ORCID $orcid',
-                        trailing: _opens(context, orcid),
+                        orcid: orcid,
                         onTap: () => _links.openUrl('https://orcid.org/$orcid'),
                       ),
                   ],
@@ -703,8 +699,6 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   }
 
   Widget? _posts(BuildContext context, DoctorProfile p) {
-    final c = context.nl;
-    final dates = context.nlDates();
     return _section(
       context,
       p,
@@ -716,19 +710,12 @@ class _ProfileScreenState extends State<_ProfileScreen> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ProfileRows(
-                  rows: [
+                ProfileTiles(
+                  tiles: [
                     for (final post in p.recentPosts)
-                      ProfileRow(
+                      ProfilePostTile(
                         key: ValueKey('post-${post.id}'),
-                        title:
-                            post.content ?? context.tr('A post with a photo'),
-                        maxTitleLines: 3,
-                        lines: [
-                          if (post.createdAt != null)
-                            dates.format(post.createdAt!.toLocal()),
-                        ],
-                        trailing: _PostNumbers(post: post, color: c.muted),
+                        post: post,
                         onTap: () => _links.openPost(post.id),
                       ),
                   ],
@@ -750,13 +737,15 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     Key key,
     String label,
     VoidCallback onTap,
-  ) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: NLLink(
+  ) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: NLSecondaryButton(
       key: key,
       label: label,
       icon: Icons.arrow_forward_rounded,
-      onTap: onTap,
+      height: 42,
+      fontSize: 14,
+      onPressed: onTap,
     ),
   );
 
@@ -926,40 +915,6 @@ class _Invite extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _PostNumbers extends StatelessWidget {
-  const _PostNumbers({required this.post, required this.color});
-
-  final ProfilePost post;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget number(IconData icon, int value, String label) => Semantics(
-      label: '$value ${context.tr(label)}',
-      excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 4),
-          Text(
-            '$value',
-            style: context.nlType.small.copyWith(fontSize: 13, color: color),
-          ),
-        ],
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        number(Icons.favorite_border_rounded, post.likes, 'likes'),
-        const SizedBox(height: 4),
-        number(Icons.mode_comment_outlined, post.comments, 'Comments'),
-      ],
     );
   }
 }

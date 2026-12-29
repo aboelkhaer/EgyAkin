@@ -1,6 +1,63 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/theme/new_look/new_look_theme.dart';
 
 import '../../exports.dart';
+
+/// Draws every [CustomTextFormField] below it in the new look.
+class NewLookFields extends InheritedWidget {
+  const NewLookFields({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NewLookFields>() != null;
+
+  /// The box of a field in the new look.
+  static InputDecoration decoration(
+    BuildContext context, {
+    String? hint,
+    Widget? prefix,
+    Widget? suffix,
+    BoxConstraints? prefixConstraints,
+  }) {
+    final c = context.nl;
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return InputDecoration(
+      isDense: true,
+      filled: true,
+      fillColor: c.background,
+      hintText: hint,
+      hintStyle: textStyle(context).copyWith(color: c.muted),
+      counterText: '',
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      errorMaxLines: 3,
+      errorStyle: context.nlType.small.copyWith(fontSize: 12.5, color: c.danger),
+      border: border(c.border),
+      enabledBorder: border(c.border),
+      disabledBorder: border(c.hairline),
+      focusedBorder: border(context.nlFocus, 1.5),
+      errorBorder: border(c.danger),
+      focusedErrorBorder: border(c.danger, 1.5),
+      prefixIcon: prefix,
+      prefixIconConstraints: prefix == null
+          ? null
+          : prefixConstraints ??
+                const BoxConstraints(minWidth: 44, minHeight: 44),
+      suffixIcon: suffix,
+      suffixIconConstraints: suffix == null
+          ? null
+          : const BoxConstraints(minWidth: 44, minHeight: 44),
+    );
+  }
+
+  static TextStyle textStyle(BuildContext context) => context.nlType.body
+      .copyWith(fontSize: 15, height: 1.35, color: context.nl.text);
+
+  @override
+  bool updateShouldNotify(NewLookFields oldWidget) => false;
+}
 
 class CustomTextFormField extends StatefulWidget {
   final String title;
@@ -177,6 +234,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
             !widget.isChatInput &&
             !widget.isCreatePostInCommunity;
         final t = context.tokens;
+        final newLook = NewLookFields.of(context);
         final borderColor = desktop
             ? t.inputBorder
             : isDarkMode
@@ -220,10 +278,20 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
           textAlignVertical: isMultiline
               ? TextAlignVertical.top
               : TextAlignVertical.center,
-          style: widget.style ?? (desktop ? AppText.body : null),
+          style: newLook
+              ? NewLookFields.textStyle(context)
+              : widget.style ?? (desktop ? AppText.body : null),
           obscureText: widget.obscureText,
           textInputAction: widget.textInputAction,
-          decoration: InputDecoration(
+          decoration: newLook
+              ? NewLookFields.decoration(
+                  context,
+                  hint: widget.title,
+                  prefix: widget.prefixIcon,
+                  suffix: widget.suffix,
+                  prefixConstraints: widget.prefixIconConstraints,
+                )
+              : InputDecoration(
             isDense: true,
             contentPadding: widget.contentPadding ??
                 (desktop
@@ -438,7 +506,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         // Desktop: the 44px comes from the padding, so an error line can
         // show under the field instead of being squeezed into it. The same
         // on a phone for a field whose error may be long.
-        if (desktop || widget.errorMaxLines != null) {
+        if (desktop || newLook || widget.errorMaxLines != null) {
           return ConstrainedBox(
             constraints: BoxConstraints(minHeight: widget.height ?? 0),
             child: field,

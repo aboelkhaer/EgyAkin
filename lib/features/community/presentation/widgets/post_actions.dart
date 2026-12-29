@@ -1,6 +1,18 @@
-import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
+
+/// The new-look colours for the app's light or dark setting.
+NewLookColors postActionColors(BuildContext context) {
+  try {
+    final state = context.watch<ThemeBloc>().state;
+    return state is ThemeLoaded && state.isDarkMode
+        ? NewLookColors.dark
+        : NewLookColors.light;
+  } catch (_) {
+    return context.nl;
+  }
+}
 
 /// Comments on a post: a bubble and how many. The same on a card in a list
 /// and on the post's own page.
@@ -16,31 +28,44 @@ class PostCommentAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = context.tokens.muted;
+    final c = postActionColors(context);
     return Semantics(
       button: true,
       label: '${context.tr(AppStrings.comment)} $count',
       excludeSemantics: true,
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10.r),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.mode_comment_outlined, color: muted, size: 20.sp),
-              SizedBox(width: 5.w),
-              Text(
-                '$count',
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                  height: 1.1,
-                  color: muted,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          height: 44,
+          alignment: Alignment.center,
+          child: Container(
+            height: 36,
+            padding: const EdgeInsetsDirectional.fromSTEB(11, 0, 12, 0),
+            decoration: BoxDecoration(
+              color: c.background,
+              borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+              border: Border.all(color: c.hairline),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: c.muted,
+                  size: 18,
                 ),
-              ),
-            ],
+                const SizedBox(width: 6),
+                Text(
+                  '$count',
+                  style: context.nlType.label.copyWith(
+                    fontSize: 13.5,
+                    height: 1.1,
+                    color: c.muted,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -57,30 +82,37 @@ class PostSaveAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
+    final c = postActionColors(context);
     return Semantics(
       button: true,
       selected: isSaved,
       label: context.tr('Save post'),
       excludeSemantics: true,
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10.r),
-        highlightColor: Colors.transparent,
-        splashColor: Colors.transparent,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
           width: 44,
           height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isSaved ? t.primarySoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(10.r),
-          ),
-          child: Icon(
-            isSaved ? Icons.bookmark : Icons.bookmark_outline,
-            size: 20.sp,
-            color: isSaved ? t.primaryText : t.muted,
+          alignment: AlignmentDirectional.centerEnd,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isSaved
+                  ? c.accent.withValues(alpha: c.isDark ? .18 : .09)
+                  : c.background,
+              border: Border.all(
+                color: isSaved ? c.accent.withValues(alpha: .25) : c.hairline,
+              ),
+            ),
+            child: Icon(
+              isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+              size: 19,
+              color: isSaved ? c.accent : c.muted,
+            ),
           ),
         ),
       ),

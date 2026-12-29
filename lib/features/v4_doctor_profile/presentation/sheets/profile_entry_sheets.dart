@@ -48,8 +48,10 @@ class ProfileYearField extends StatelessWidget {
     required this.label,
     required this.controller,
     required this.validator,
+    this.soft = false,
   });
 
+  final bool soft;
   final String label;
   final TextEditingController controller;
   final FormFieldValidator<String> validator;
@@ -61,9 +63,10 @@ class ProfileYearField extends StatelessWidget {
     validator: validator,
     ltr: true,
     hint: context.tr('Year'),
+    soft: soft,
     suffixIcon: Icon(
       Icons.calendar_today_outlined,
-      size: 18,
+      size: 17,
       color: context.nl.muted,
     ),
     keyboardType: TextInputType.number,
@@ -206,6 +209,8 @@ class _PositionSheetState extends State<PositionSheet> {
               key: const ValueKey('position-title'),
               label: context.tr('Job title'),
               required: true,
+              soft: true,
+              icon: Icons.badge_outlined,
               hint: context.tr('For example: Consultant nephrologist'),
               controller: _title,
               inputFormatters: [LengthLimitingTextInputFormatter(150)],
@@ -216,82 +221,113 @@ class _PositionSheetState extends State<PositionSheet> {
               key: const ValueKey('position-place'),
               label: context.tr('Workplace'),
               required: true,
+              soft: true,
+              icon: Icons.local_hospital_outlined,
               hint: context.tr('Hospital, university or clinic'),
               controller: _place,
               inputFormatters: [LengthLimitingTextInputFormatter(200)],
+              suffixIcon: _centerId == null
+                  ? null
+                  : Icon(
+                      Icons.check_circle_rounded,
+                      size: 19,
+                      color: c.success,
+                    ),
               trailing: widget.centers == null
                   ? null
-                  : NLLink(
+                  : _ListButton(
                       key: const ValueKey('position-center'),
-                      label: context.tr('Choose from the list'),
-                      icon: Icons.list_rounded,
-                      minHeight: 32,
-                      fontSize: 14,
                       onTap: _pickCenter,
                     ),
               // Typing another name leaves the listed center.
-              onChanged: (_) => _centerId = null,
+              onChanged: (_) {
+                if (_centerId != null) setState(() => _centerId = null);
+              },
               validator: (v) => filledProblem(context, v),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             Container(
-              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: c.background,
-                borderRadius: BorderRadius.circular(14),
+                color: c.surface,
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: c.hairline),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.tr('I work here now'),
-                          style: context.nlType.label.copyWith(color: c.text),
-                        ),
-                      ),
-                      Semantics(
-                        label: context.tr('I work here now'),
-                        child: Switch.adaptive(
-                          key: const ValueKey('position-current'),
-                          value: _current,
-                          onChanged: (v) => setState(() => _current = v),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Divider(height: 20, color: c.hairline),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: ProfileYearField(
-                          key: const ValueKey('position-from'),
-                          label: context.tr('From year'),
-                          controller: _from,
-                          validator: (v) =>
-                              yearProblem(context, v, last: _thisYear),
-                        ),
-                      ),
-                      if (!_current) ...[
-                        const SizedBox(width: 12),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      12,
+                      8,
+                      8,
+                      8,
+                    ),
+                    child: Row(
+                      children: [
+                        const NLIconTile(Icons.schedule_rounded, size: 32),
+                        const SizedBox(width: 10),
                         Expanded(
-                          child: ProfileYearField(
-                            key: const ValueKey('position-to'),
-                            label: context.tr('To year'),
-                            controller: _to,
-                            validator: (v) => yearProblem(
-                              context,
-                              v,
-                              last: _thisYear,
-                              notBefore: int.tryParse(_from.text),
+                          child: Text(
+                            context.tr('I work here now'),
+                            style: context.nlType.label.copyWith(
+                              fontSize: 14.5,
+                              color: c.text,
                             ),
                           ),
                         ),
+                        Semantics(
+                          label: context.tr('I work here now'),
+                          child: Switch.adaptive(
+                            key: const ValueKey('position-current'),
+                            value: _current,
+                            onChanged: (v) => setState(() => _current = v),
+                          ),
+                        ),
                       ],
-                    ],
+                    ),
+                  ),
+                  Divider(height: 1, color: c.hairline),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: ProfileYearField(
+                            key: const ValueKey('position-from'),
+                            label: context.tr('From year'),
+                            soft: true,
+                            controller: _from,
+                            validator: (v) =>
+                                yearProblem(context, v, last: _thisYear),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(6, 42, 6, 0),
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: c.muted,
+                          ),
+                        ),
+                        Expanded(
+                          child: _current
+                              ? const _Present()
+                              : ProfileYearField(
+                                  key: const ValueKey('position-to'),
+                                  label: context.tr('To year'),
+                                  soft: true,
+                                  controller: _to,
+                                  validator: (v) => yearProblem(
+                                    context,
+                                    v,
+                                    last: _thisYear,
+                                    notBefore: int.tryParse(_from.text),
+                                  ),
+                                ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -299,6 +335,95 @@ class _PositionSheetState extends State<PositionSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Opens the list of hospitals beside the workplace label.
+class _ListButton extends StatelessWidget {
+  const _ListButton({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: c.accent.withValues(alpha: c.isDark ? .16 : .08),
+        borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.search_rounded, size: 15, color: c.accent),
+                const SizedBox(width: 5),
+                Text(
+                  context.tr('Choose from the list'),
+                  style: context.nlType.label.copyWith(
+                    fontSize: 12.5,
+                    color: c.accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The end of a job that is still going on.
+class _Present extends StatelessWidget {
+  const _Present();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NLFieldLabel(context.tr('To year')),
+        const SizedBox(height: 6),
+        Container(
+          constraints: const BoxConstraints(
+            minHeight: NewLookMetrics.fieldHeight,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: c.successFill,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: c.success.withValues(alpha: .3)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: c.success,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  context.tr('Until now'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.nlType.label.copyWith(color: c.success),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -394,6 +519,8 @@ class _EducationSheetState extends State<EducationSheet> {
           children: [
             NLTextField(
               key: const ValueKey('education-degree'),
+              soft: true,
+              icon: Icons.school_outlined,
               label: context.tr('Degree'),
               required: true,
               hint: context.tr('For example: MD Nephrology'),
@@ -404,6 +531,8 @@ class _EducationSheetState extends State<EducationSheet> {
             const SizedBox(height: 16),
             NLTextField(
               key: const ValueKey('education-place'),
+              soft: true,
+              icon: Icons.account_balance_outlined,
               label: context.tr('University or institution'),
               required: true,
               controller: _place,
@@ -413,6 +542,7 @@ class _EducationSheetState extends State<EducationSheet> {
             const SizedBox(height: 16),
             ProfileYearField(
               key: const ValueKey('education-year'),
+              soft: true,
               label: context.tr('Graduation year'),
               controller: _year,
               validator: (v) => yearProblem(context, v, last: last),

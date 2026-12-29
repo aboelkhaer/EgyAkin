@@ -86,15 +86,9 @@ class FeedContentInCommunity extends StatelessWidget {
               ),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? AppColors.darkSubBG
-                : AppColors.subBG,
-            borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(12),
-              bottomRight: Radius.circular(12),
-            ),
+            border: Border(top: BorderSide(color: postActionColors(context).hairline)),
           ),
           child: BlocBuilder<ThemeBloc, ThemeState>(
             builder: (context, themeState) {

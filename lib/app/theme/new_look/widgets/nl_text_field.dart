@@ -41,9 +41,17 @@ class NLTextField extends StatefulWidget {
     this.autofocus = false,
     this.reserveError = false,
     this.below,
+    this.icon,
+    this.soft = false,
   });
 
   final String label;
+
+  /// A quiet icon at the start of the box.
+  final IconData? icon;
+
+  /// A tinted box with rounder corners.
+  final bool soft;
 
   /// Keeps the place of one error line under the field, so nothing below
   /// jumps when it comes.
@@ -102,7 +110,7 @@ class _NLTextFieldState extends State<NLTextField> {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    final radius = BorderRadius.circular(NewLookMetrics.radius);
+    final radius = BorderRadius.circular(widget.soft ? 12 : NewLookMetrics.radius);
     OutlineInputBorder border(Color color) => OutlineInputBorder(
           borderRadius: radius,
           borderSide: BorderSide(color: color),
@@ -158,19 +166,30 @@ class _NLTextFieldState extends State<NLTextField> {
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: c.field,
+        fillColor: widget.soft ? c.background : c.field,
         hintText: widget.hint,
-        hintStyle: inputStyle.copyWith(color: c.muted),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14.5),
+        hintStyle: inputStyle.copyWith(
+          color: c.muted,
+          fontSize: widget.soft ? 14 : null,
+        ),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: widget.soft ? 12 : 14,
+          vertical: 14.5,
+        ),
         constraints: const BoxConstraints(minHeight: NewLookMetrics.fieldHeight),
+        prefixIcon: widget.icon == null
+            ? null
+            : Icon(widget.icon, size: 19, color: c.muted),
+        prefixIconConstraints: widget.icon == null
+            ? null
+            : const BoxConstraints(minWidth: 42, minHeight: 44),
         suffixIcon: suffix,
         suffixIconConstraints:
             const BoxConstraints(minWidth: 44, minHeight: 44),
         helper: widget.below ??
             (widget.reserveError ? const NLFieldMessageSpace() : null),
-        border: border(c.fieldBorder),
-        enabledBorder: border(c.fieldBorder),
+        border: border(widget.soft ? c.border : c.fieldBorder),
+        enabledBorder: border(widget.soft ? c.border : c.fieldBorder),
         disabledBorder: border(c.border),
         focusedBorder: _RingBorder(
           borderRadius: radius,

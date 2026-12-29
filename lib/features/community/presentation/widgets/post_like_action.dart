@@ -1,4 +1,4 @@
-import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/group_members/presentation/pages/group_members_screen.dart';
 
 import '../../../../exports.dart';
@@ -55,78 +55,75 @@ class PostLikeAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final likedColor =
-        isDark ? const Color(0xFFFDA4AF) : const Color(0xFFC3122F);
-    final muted = context.tokens.muted;
-    final chipBg = isLiked
-        ? (isDark ? const Color(0xFF5C1A1A) : const Color(0xFFFBE9EC))
-        : (isDark
-            ? Colors.white.withOpacity(0.06)
-            : Colors.black.withOpacity(0.04));
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final ink = isLiked ? c.accent : c.muted;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
+    return Stack(
+      alignment: Alignment.center,
       children: [
-        // Compact heart — same visual height as comment icon
-        Semantics(
-          button: true,
-          selected: isLiked,
-          label: context.tr(AppStrings.likeTag),
-          excludeSemantics: true,
-          child: GestureDetector(
-            onTap: onToggleLike,
-            behavior: HitTestBehavior.opaque,
-            child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                child: Align(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: Icon(
-                      isLiked ? Icons.favorite : Icons.favorite_border,
-                      size: 20.sp,
-                      color: isLiked ? likedColor : muted,
-                    ))),
-          ),
-        ),
-        // Count chip — horizontal tap target, compact vertically
-        GestureDetector(
-          onTap: likesCount > 0 ? () => _openLikers(context) : null,
-          behavior: HitTestBehavior.opaque,
+        Positioned.fill(
+          top: 4,
+          bottom: 4,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            constraints: const BoxConstraints(minHeight: 32),
-            alignment: Alignment.center,
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
             decoration: BoxDecoration(
-              color: chipBg,
-              borderRadius: BorderRadius.circular(10.r),
+              color: isLiked
+                  ? c.accent.withValues(alpha: isDark ? .18 : .09)
+                  : c.background,
+              borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+              border: Border.all(
+                color: isLiked ? c.accent.withValues(alpha: .25) : c.hairline,
+              ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$likesCount',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
-                    height: 1.1,
-                    color: isLiked ? likedColor : muted,
+          ),
+        ),
+        SizedBox(
+          height: 44,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                button: true,
+                selected: isLiked,
+                label: context.tr(AppStrings.likeTag),
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: onToggleLike,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 6, 0),
+                    child: Icon(
+                      isLiked
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      size: 19,
+                      color: ink,
+                    ),
                   ),
                 ),
-                SizedBox(width: 1.w),
-                // Keeps its place at 0, so a like moves nothing beside it.
-                Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 14.sp,
-                  color: likesCount == 0
-                      ? Colors.transparent
-                      : isLiked
-                          ? likedColor.withOpacity(0.9)
-                          : muted,
+              ),
+              // The count opens who liked; with no likes it likes.
+              GestureDetector(
+                onTap: likesCount > 0
+                    ? () => _openLikers(context)
+                    : onToggleLike,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 13),
+                  child: Center(
+                    child: Text(
+                      '$likesCount',
+                      style: context.nlType.label.copyWith(
+                        fontSize: 13.5,
+                        height: 1.1,
+                        color: ink,
+                      ),
+                    ),
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],

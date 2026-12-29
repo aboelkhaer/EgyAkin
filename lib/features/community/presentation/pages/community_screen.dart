@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community/presentation/widgets/create_post_strip.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_challenge/data/challenge_api.dart';
@@ -704,16 +705,11 @@ class _CommunityScreenState extends State<CommunityScreen>
                       onNotification: _onScrollNotification,
                       child: _communityTabs(
                         feedHeader: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            horizontalInset,
-                            4.h,
-                            horizontalInset,
-                            8.h,
-                          ),
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _CreatePostStrip(
+                              CreatePostStrip(
                                 isDark: isDark,
                                 primary: primary,
                                 doctor: widget.currentDoctorModel,
@@ -883,88 +879,6 @@ class _CommunityTabs extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CreatePostStrip extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-  final DoctorModel doctor;
-  final VoidCallback onTap;
-
-  const _CreatePostStrip({
-    required this.isDark,
-    required this.primary,
-    required this.doctor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // Prefer HomeCubit's live doctor so the strip shows the real photo even
-    // when the route arg is a stale / incomplete DoctorModel.
-    final avatarDoctor = resolveDoctorForAvatar(doctor) ?? doctor;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF342E31) : Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(
-            color: isDark ? AppColors.darkBorder : const Color(0xFFE4DCCD),
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            DoctorCircleAvatar(
-              doctor: avatarDoctor,
-              primary: primary,
-              size: 32.r,
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: Text(
-                context.tr(AppStrings.shareUpdateWithCommunity),
-                maxLines: 2,
-                overflow: TextOverflow.visible,
-                softWrap: true,
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  height: 1.25,
-                  color: HomeDashboardColors.subtitle(isDark),
-                ),
-              ),
-            ),
-            SizedBox(width: 8.w),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(color: primary.withOpacity(0.7)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.edit_outlined, size: 14.sp, color: primary),
-                  SizedBox(width: 4.w),
-                  Text(
-                    context.tr(AppStrings.post),
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w700,
-                      color: primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

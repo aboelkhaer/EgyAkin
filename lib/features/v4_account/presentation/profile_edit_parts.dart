@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_account/data/account_api.dart';
 import 'package:egy_akin/features/v4_account/presentation/change_email_sheet.dart';
@@ -31,8 +32,67 @@ class SignInEmailField extends StatelessWidget {
   final String email;
   final ValueChanged<String> onChanged;
 
+  Future<void> _change(BuildContext context) async {
+    final changed = await showChangeEmailSheet(context);
+    if (changed == null) return;
+    onChanged(changed);
+    if (context.mounted) {
+      customSnackBar(
+        context: context,
+        message: context.tr('Your e-mail was changed'),
+      );
+    }
+  }
+
+  Widget _newLook(BuildContext context) {
+    final c = context.nl;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 6, 4),
+      decoration: BoxDecoration(
+        color: c.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.border),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.mail_outline_rounded, size: 19, color: c.muted),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              email,
+              key: const ValueKey('sign-in-email'),
+              textDirection: TextDirection.ltr,
+              textAlign: context.isRTL ? TextAlign.right : TextAlign.left,
+              overflow: TextOverflow.ellipsis,
+              style: NewLookFields.textStyle(context),
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton.icon(
+            key: const ValueKey('change-email'),
+            onPressed: () => _change(context),
+            style: TextButton.styleFrom(
+              foregroundColor: c.accent,
+              backgroundColor: c.accent.withValues(alpha: c.isDark ? .16 : .08),
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9),
+              ),
+              textStyle: context.nlType.label.copyWith(fontSize: 13),
+            ),
+            icon: const Icon(Icons.edit_outlined, size: 15),
+            label: Text(context.tr('Change')),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (NewLookFields.of(context)) return _newLook(context);
     final t = context.tokens;
     return Row(
       children: [
@@ -51,17 +111,7 @@ class SignInEmailField extends StatelessWidget {
           key: const ValueKey('change-email'),
           label: context.tr('Change'),
           icon: Icons.edit_outlined,
-          onPressed: () async {
-            final changed = await showChangeEmailSheet(context);
-            if (changed == null) return;
-            onChanged(changed);
-            if (context.mounted) {
-              customSnackBar(
-                context: context,
-                message: context.tr('Your e-mail was changed'),
-              );
-            }
-          },
+          onPressed: () => _change(context),
         ),
       ],
     );
@@ -81,6 +131,7 @@ class ProfileWordField extends StatefulWidget {
     this.style,
     this.inputFormatters,
     this.api,
+    this.prefixIcon,
   });
 
   final ProfileWords words;
@@ -91,6 +142,7 @@ class ProfileWordField extends StatefulWidget {
   final TextStyle? style;
   final List<TextInputFormatter>? inputFormatters;
   final AccountApi? api;
+  final Widget? prefixIcon;
 
   @override
   State<ProfileWordField> createState() => _ProfileWordFieldState();
@@ -157,6 +209,7 @@ class _ProfileWordFieldState extends State<ProfileWordField> {
           title: widget.title,
           textFormFieldController: _text,
           style: widget.style,
+          prefixIcon: widget.prefixIcon,
           textInputType: TextInputType.text,
           textInputAction: TextInputAction.next,
           inputFormatters: widget.inputFormatters,

@@ -2,6 +2,7 @@ import 'package:egy_akin/features/community_moderation/presentation/community_mo
 import 'package:egy_akin/features/community/presentation/widgets/post_actions.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/features/community/presentation/widgets/share_button.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_like_action.dart';
@@ -59,13 +60,15 @@ class PostCard extends StatelessWidget {
 
         final desktop = context.isDesktopLayout;
         final tokens = context.tokens;
+        final c = isDarkMode ? NewLookColors.dark : NewLookColors.light;
+        final type = context.nlType;
         return Container(
           margin: desktop
               ? EdgeInsets.only(bottom: isGroupPosts ? 0 : AppSpace.lg)
               : EdgeInsets.only(
-                  bottom: isGroupPosts ? 0 : 12.h,
-                  left: isGroupPosts ? 0 : 20,
-                  right: isGroupPosts ? 0 : 20,
+                  bottom: isGroupPosts ? 0 : 12,
+                  left: isGroupPosts ? 0 : 16,
+                  right: isGroupPosts ? 0 : 16,
                 ),
           // Desktop: the same flat card as the rest of the desktop kit.
           decoration: desktop
@@ -75,19 +78,17 @@ class PostCard extends StatelessWidget {
                   border: Border.all(color: tokens.border),
                 )
               : BoxDecoration(
-                  color: isDarkMode ? AppColors.darkCardBG : Colors.white,
-                  borderRadius: BorderRadius.circular(18.r),
-                  border: Border.all(
-                    color: isDarkMode
-                        ? AppColors.darkBorder.withOpacity(0.7)
-                        : const Color(0xFFE4DCCD),
-                  ),
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: c.hairline),
                   boxShadow: isDarkMode
                       ? null
                       : [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 12,
+                            color: const Color(0xFF3A1A22).withValues(
+                              alpha: 0.05,
+                            ),
+                            blurRadius: 16,
                             offset: const Offset(0, 4),
                           ),
                         ],
@@ -95,9 +96,9 @@ class PostCard extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                padding: isGroupPosts
-                    ? EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 14.h)
-                    : EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 12.h),
+                padding: desktop
+                    ? EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 12.h)
+                    : const EdgeInsets.fromLTRB(14, 14, 14, 12),
                 child: Column(
                   children: [
                     // Inside the group itself its name says nothing new.
@@ -121,13 +122,18 @@ class PostCard extends StatelessWidget {
                                 hoverColor: Colors.transparent,
                                 child: Row(
                                   children: [
+                                    Icon(
+                                      Icons.groups_outlined,
+                                      size: 17,
+                                      color: c.muted,
+                                    ),
+                                    const SizedBox(width: 6),
                                     Text(
                                       context.tr(AppStrings.postedAt),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        color: isDarkMode
-                                            ? AppColors.darkDescription
-                                            : Colors.grey.shade700,
+                                      style: type.small.copyWith(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: c.muted,
                                       ),
                                     ),
                                     const SizedBox(width: 5),
@@ -136,24 +142,16 @@ class PostCard extends StatelessWidget {
                                         feed.group!.name ?? '',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: isDarkMode
-                                              ? AppColors.darkPrimaryText
-                                              : AppColors.primary,
-                                          fontWeight: FontWeight.w600,
+                                        style: type.label.copyWith(
+                                          fontSize: 13,
+                                          color: c.accent,
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              Divider(
-                                color: isDarkMode
-                                    ? AppColors.darkBorder
-                                    : Colors.grey.shade300,
-                                thickness: 0.5,
-                              ),
-                              const SizedBox(height: 10),
+                              Divider(height: 22, color: c.hairline),
                             ],
                           )
                         : const SizedBox.shrink(),
@@ -179,17 +177,9 @@ class PostCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            margin: const EdgeInsets.only(bottom: 20),
-                            decoration: BoxDecoration(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.4),
-                                  spreadRadius: 2,
-                                  blurRadius: 9,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(80.r),
@@ -228,7 +218,7 @@ class PostCard extends StatelessWidget {
                                   child: DoctorCircleAvatar(
                                     doctor: feed.doctor,
                                     primary: AppColors.brand(context),
-                                    size: 40.r,
+                                    size: desktop ? 40.r : 42,
                                   ),
                                 ),
                               ),
@@ -239,7 +229,7 @@ class PostCard extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                SizedBox(width: 12.w),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -294,12 +284,10 @@ class PostCard extends StatelessWidget {
                                                   feed.doctor,
                                                   fallback: '',
                                                 ),
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: isDarkMode
-                                                      ? AppColors.darkTitle
-                                                      : AppColors.title,
-                                                  fontSize: 12.sp,
+                                                style: type.label.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                  color: c.text,
+                                                  fontSize: 15,
                                                 ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
@@ -337,11 +325,9 @@ class PostCard extends StatelessWidget {
                                         ]
                                             .where((e) => e.trim().isNotEmpty)
                                             .join(' · '),
-                                        style: TextStyle(
-                                          color: isDarkMode
-                                              ? AppColors.darkDescription
-                                              : AppColors.description,
-                                          fontSize: 11.sp,
+                                        style: type.small.copyWith(
+                                          color: c.muted,
+                                          fontSize: 12.5,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -437,6 +423,7 @@ class PostCard extends StatelessWidget {
                                                 ? const SizedBox.shrink()
                                                 : PostModerationMenuButton(
                                                     target: moderation,
+                                                    color: c.muted,
                                                   );
                                           }
 
@@ -510,8 +497,10 @@ class PostCard extends StatelessWidget {
                                           return PopupMenuButton<String>(
                                             // Over the home's bottom bar.
                                             useRootNavigator: true,
-                                            icon:
-                                                const Icon(Icons.more_vert),
+                                            icon: Icon(
+                                              Icons.more_vert,
+                                              color: c.muted,
+                                            ),
                                             onSelected: onSelected,
                                             itemBuilder:
                                                 (BuildContext context) {
@@ -629,6 +618,13 @@ class PostCard extends StatelessWidget {
                                     },
                                     child: HashtagText(
                                       content: feed.content.toString(),
+                                      style: desktop
+                                          ? null
+                                          : type.body.copyWith(
+                                              fontSize: 15.5,
+                                              height: 1.5,
+                                              color: c.text,
+                                            ),
                                       mentions: feed.mentions,
                                       trimLines: 4,
                                       currentDoctorModel: currentDoctorModel,
@@ -686,56 +682,68 @@ class PostCard extends StatelessWidget {
                 hoverColor: Colors.transparent,
                 focusColor: Colors.transparent,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                  margin: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   decoration: BoxDecoration(
-                    color: isDarkMode ? AppColors.darkSubBG : AppColors.subBG,
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(12),
-                      bottomRight: Radius.circular(12),
+                    border: Border(
+                      top: BorderSide(
+                        color: desktop ? tokens.divider : c.hairline,
+                      ),
                     ),
                   ),
                   child: Row(
                     children: [
-                      // Heart = like/unlike · count = open likers
-                      PostLikeAction(
-                        isLiked: feed.isLiked == true,
-                        likesCount: feed.likesCount ?? 0,
-                        isDark: isDarkMode,
-                        homeDataModel: homeDataModel,
-                        currentDoctorModel: currentDoctorModel,
-                        postId: feed.id.toString(),
-                        onToggleLike: () {
-                          if (isGroupPosts || isCommunitySearch) {
-                            onLikeAndUnlikeAdditional!();
-                          } else {
-                            cubit.addLikeOrUnlikeOnPost(
-                              feed.id.toString(),
-                              likeOrUnlike: feed.isLiked! ? 'unlike' : 'like',
-                            );
-                          }
-                        },
-                      ),
-                      SizedBox(width: 4.w),
-                      PostCommentAction(
-                        count: int.tryParse('${feed.commentsCount ?? 0}') ?? 0,
-                        onTap: () {
-                          navigatorKey.currentState?.pushNamed(
-                            AppRoutes.showSingleFeed,
-                            arguments: AppRoutesArgs.showSingleFeedRouteArgs(
-                              homeDataModel: homeDataModel,
-                              currentDoctorModel: currentDoctorModel,
-                              feed: feed,
-                              isComeFromNotification: false,
-                              feedId: '',
-                              showPostFrom: showPostFrom,
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                              // Heart = like/unlike · count = open likers
+                              PostLikeAction(
+                                isLiked: feed.isLiked == true,
+                                likesCount: feed.likesCount ?? 0,
+                                isDark: isDarkMode,
+                                homeDataModel: homeDataModel,
+                                currentDoctorModel: currentDoctorModel,
+                                postId: feed.id.toString(),
+                                onToggleLike: () {
+                                  if (isGroupPosts || isCommunitySearch) {
+                                    onLikeAndUnlikeAdditional!();
+                                  } else {
+                                    cubit.addLikeOrUnlikeOnPost(
+                                      feed.id.toString(),
+                                      likeOrUnlike: feed.isLiked! ? 'unlike' : 'like',
+                                    );
+                                  }
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              PostCommentAction(
+                                count: int.tryParse('${feed.commentsCount ?? 0}') ?? 0,
+                                onTap: () {
+                                  navigatorKey.currentState?.pushNamed(
+                                    AppRoutes.showSingleFeed,
+                                    arguments: AppRoutesArgs.showSingleFeedRouteArgs(
+                                      homeDataModel: homeDataModel,
+                                      currentDoctorModel: currentDoctorModel,
+                                      feed: feed,
+                                      isComeFromNotification: false,
+                                      feedId: '',
+                                      showPostFrom: showPostFrom,
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 4),
+                              ShareButton(feed: feed),
+                              ],
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
-                      SizedBox(width: 6.w),
-                      ShareButton(feed: feed),
-                      const Spacer(),
                       PostSaveAction(
                         isSaved: feed.isSaved == true,
                         onTap: () {

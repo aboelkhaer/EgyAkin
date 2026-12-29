@@ -1,4 +1,4 @@
-import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community/presentation/widgets/share_post_sheet.dart';
 
 import '../../../../exports.dart';
@@ -13,6 +13,7 @@ class ShareButton extends StatelessWidget {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
+        final c = isDarkMode ? NewLookColors.dark : NewLookColors.light;
 
         return InkWell(
           onTap: () => showSharePostSheet(context: context, feed: feed),
@@ -28,10 +29,19 @@ class ShareButton extends StatelessWidget {
                 child: Align(
                     widthFactor: 1,
                     heightFactor: 1,
-                    child: Icon(
-                      Icons.share_outlined,
-                      size: 20.sp,
-                      color: context.tokens.muted,
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: c.background,
+                        border: Border.all(color: c.hairline),
+                      ),
+                      child: Icon(
+                        Icons.share_outlined,
+                        size: 18,
+                        color: c.muted,
+                      ),
                     ))),
           ),
         );
