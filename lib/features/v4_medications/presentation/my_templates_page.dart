@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_account/presentation/doctor_tool_parts.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
@@ -79,36 +80,13 @@ class _ProfileTemplatesCardState extends State<ProfileTemplatesCard> {
   Widget build(BuildContext context) {
     final mine = _mine;
     if (mine == null) return const SizedBox.shrink();
-    final c = context.nl;
-    final type = context.nlType;
-    return NLCard(
+    return DoctorToolTile(
       key: const ValueKey('profile-templates-card'),
-      child: InkWell(
-        key: const ValueKey('profile-templates'),
-        onTap: _open,
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.tr('My templates'),
-                    style: type.label.copyWith(color: c.text),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    templatesCount(context, mine),
-                    style: type.small.copyWith(color: c.muted),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: c.muted, size: 20),
-          ],
-        ),
-      ),
+      tapKey: const ValueKey('profile-templates'),
+      icon: Icons.medication_outlined,
+      title: context.tr('My templates'),
+      detail: templatesCount(context, mine),
+      onTap: _open,
     );
   }
 }

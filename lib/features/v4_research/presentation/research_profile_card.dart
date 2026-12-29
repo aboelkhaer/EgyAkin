@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_account/presentation/doctor_tool_parts.dart';
 
 import '../../../exports.dart';
 import '../data/research_api.dart';
@@ -86,76 +87,81 @@ class _ResearchProfileCardState extends State<ResearchProfileCard> {
     if (!_loaded) return const SizedBox.shrink();
     final c = context.nl;
     final type = context.nlType;
-    return NLCard(
-      key: const ValueKey('research-profile-card'),
-      child: Form(
-        key: _form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.menu_book_outlined, color: c.accent),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    context.tr('Research'),
-                    style: type.label.copyWith(color: c.text),
-                  ),
-                ),
-              ],
+    return Form(
+      key: _form,
+      child: DoctorToolCard(
+        key: const ValueKey('research-profile-card'),
+        icon: Icons.menu_book_outlined,
+        title: context.tr('Research'),
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(
+            color: c.segmentTrack,
+            borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+          ),
+          child: Text(
+            context.tr('Optional'),
+            style: type.small.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: c.muted,
             ),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const ValueKey('publication-name'),
-              controller: _name,
-              validator: _checkName,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: context.tr('Name as it should appear on papers'),
-                helperText: context.tr('Latin letters, e.g. Mohamed A. Ali'),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const ValueKey('orcid'),
-              controller: _orcid,
-              validator: _checkOrcid,
-              textDirection: TextDirection.ltr,
-              keyboardType: TextInputType.visiblePassword,
-              decoration: const InputDecoration(
-                labelText: 'ORCID',
-                hintText: '0000-0000-0000-0000',
-              ),
-            ),
-            const SizedBox(height: 16),
-            // The desktop page has its own Save: this one says what it saves
-            // and stays small beside it.
-            if (context.isDesktopLayout)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: IntrinsicWidth(
-                  child: NLSecondaryButton(
-                    key: const ValueKey('research-profile-save'),
-                    label: context.tr('Save research details'),
-                    icon: Icons.check_rounded,
-                    height: NewLookMetrics.denseButtonHeight,
-                    fontSize: 14,
-                    onPressed: _saving ? null : _save,
-                  ),
-                ),
-              )
-            else
-              NLPrimaryButton(
-                key: const ValueKey('research-profile-save'),
-                label: context.tr('Save'),
-                icon: Icons.check_rounded,
-                arrow: false,
-                loading: _saving,
-                onPressed: _saving ? null : _save,
-              ),
-          ],
+          ),
         ),
+        children: [
+          NLTextField(
+            key: const ValueKey('publication-name'),
+            label: context.tr('Name as it should appear on papers'),
+            controller: _name,
+            validator: _checkName,
+            ltr: true,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.tr('Latin letters, e.g. Mohamed A. Ali'),
+            style: type.small.copyWith(fontSize: 12, color: c.muted),
+          ),
+          const SizedBox(height: 14),
+          NLTextField(
+            key: const ValueKey('orcid'),
+            label: 'ORCID',
+            controller: _orcid,
+            validator: _checkOrcid,
+            hint: '0000-0000-0000-0000',
+            ltr: true,
+            keyboardType: TextInputType.visiblePassword,
+            textInputAction: TextInputAction.done,
+            enableSuggestions: false,
+          ),
+          const SizedBox(height: 18),
+          // The desktop page has its own Save: this one says what it saves
+          // and stays small beside it.
+          if (context.isDesktopLayout)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: IntrinsicWidth(
+                child: NLSecondaryButton(
+                  key: const ValueKey('research-profile-save'),
+                  label: context.tr('Save research details'),
+                  icon: Icons.check_rounded,
+                  height: NewLookMetrics.denseButtonHeight,
+                  fontSize: 14,
+                  onPressed: _saving ? null : _save,
+                ),
+              ),
+            )
+          else
+            NLPrimaryButton(
+              key: const ValueKey('research-profile-save'),
+              label: context.tr('Save'),
+              icon: Icons.check_rounded,
+              arrow: false,
+              height: 48,
+              fontSize: 15,
+              loading: _saving,
+              onPressed: _saving ? null : _save,
+            ),
+        ],
       ),
     );
   }

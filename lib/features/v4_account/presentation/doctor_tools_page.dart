@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_account/presentation/doctor_tool_parts.dart';
 import 'package:egy_akin/features/v4_ai/data/ai_api.dart';
 import 'package:egy_akin/features/v4_ai/presentation/ai_credits_widgets.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
@@ -27,26 +28,26 @@ class DoctorToolsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cards = [
-      ProfileCenterCard(api: sl<CentersApi>()),
-      if (sl.isRegistered<AiApi>()) AiCreditsRow(api: sl<AiApi>()),
-      ProfileTemplatesCard(
-        api: sl<TemplatesApi>(),
-        medicationsApi: sl<MedicationsApi>(),
-      ),
-      CertificateCard(api: sl<ResearchMeApi>()),
-      ResearchProfileCard(api: sl<ResearchApi>()),
-    ];
     return NLPageScaffold(
       title: context.tr('Center, templates and research'),
       maxWidth: 640,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      dragClosesKeyboard: true,
+      child: DoctorToolsLayout(
         children: [
-          for (final (i, card) in cards.indexed) ...[
-            if (i > 0) const SizedBox(height: 16),
-            card,
-          ],
+          ProfileCenterCard(api: sl<CentersApi>()),
+          DoctorToolsLayout(
+            sideBySide: true,
+            gap: 12,
+            children: [
+              if (sl.isRegistered<AiApi>()) AiCreditsRow(api: sl<AiApi>()),
+              ProfileTemplatesCard(
+                api: sl<TemplatesApi>(),
+                medicationsApi: sl<MedicationsApi>(),
+              ),
+            ],
+          ),
+          CertificateCard(api: sl<ResearchMeApi>()),
+          ResearchProfileCard(api: sl<ResearchApi>()),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_account/presentation/doctor_tool_parts.dart';
 
 import '../../../exports.dart';
 import '../data/ai_api.dart';
@@ -241,33 +242,22 @@ class _AiCreditsRowState extends State<AiCreditsRow> {
   Widget build(BuildContext context) {
     final credits = _credits;
     if (credits == null) return const SizedBox.shrink();
-    final c = context.nl;
-    final type = context.nlType;
-    return InkWell(
-      key: const ValueKey('ai-credits-row'),
-      borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+    return DoctorToolTile(
+      tapKey: const ValueKey('ai-credits-row'),
+      icon: Icons.auto_awesome_rounded,
+      title: context
+          .tr('AI credits: {n}')
+          .replaceAll('{n}', '${credits.balance}'),
+      detail: switch (credits.renewsAt) {
+        final renews? => context
+            .tr('Renew on {date}')
+            .replaceAll('{date}', context.nlDates().format(renews.toLocal())),
+        null => null,
+      },
       onTap: () => showAiCreditsSheet(
         context,
         credits,
         track: widget.track ?? _defaultTrack,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-        child: Row(
-          children: [
-            Icon(Icons.auto_awesome_rounded, size: 20, color: c.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                context
-                    .tr('AI credits: {n}')
-                    .replaceAll('{n}', '${credits.balance}'),
-                style: type.label.copyWith(color: c.text),
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: c.muted),
-          ],
-        ),
       ),
     );
   }

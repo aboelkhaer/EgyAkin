@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_account/presentation/doctor_tool_parts.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../exports.dart';
@@ -123,36 +124,20 @@ class _CertificateCardState extends State<CertificateCard> {
   Widget build(BuildContext context) {
     final s = _status;
     if (s == null) return const SizedBox.shrink();
-    final c = context.nl;
-    final type = context.nlType;
     final cert = s.latest;
-    return NLCard(
+    return DoctorToolCard(
       key: const ValueKey('certificate-card'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.workspace_premium_outlined, color: c.accent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.tr('My certificate'),
-                  style: type.label.copyWith(color: c.text),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (cert == null)
-            ..._progress(context, s)
-          else ...[
-            ..._earned(context, cert),
-            // A later period earned one more.
-            if (s.eligible) ..._requestButton(context, 'Get a new certificate'),
-          ],
+      icon: Icons.workspace_premium_outlined,
+      title: context.tr('My certificate'),
+      children: [
+        if (cert == null)
+          ..._progress(context, s)
+        else ...[
+          ..._earned(context, cert),
+          // A later period earned one more.
+          if (s.eligible) ..._requestButton(context, 'Get a new certificate'),
         ],
-      ),
+      ],
     );
   }
 
@@ -160,34 +145,79 @@ class _CertificateCardState extends State<CertificateCard> {
     final c = context.nl;
     final type = context.nlType;
     final done = s.completeCases.clamp(0, s.requiredCases);
+    final share = s.requiredCases == 0 ? 0.0 : done / s.requiredCases;
     return [
-      Text(
-        context
-            .tr(
-              'You get a certificate after {required} cases that are at least {percent}% filled.',
-            )
-            .replaceAll('{required}', '${s.requiredCases}')
-            .replaceAll('{percent}', '${s.minCompleteness}'),
-        style: type.body.copyWith(color: c.text),
-      ),
-      const SizedBox(height: 6),
-      Text(
-        context
-            .tr('Cases above {percent}%: {done} of {required}')
-            .replaceAll('{done}', '$done')
-            .replaceAll('{required}', '${s.requiredCases}')
-            .replaceAll('{percent}', '${s.minCompleteness}'),
-        key: const ValueKey('certificate-progress'),
-        style: type.small.copyWith(color: c.muted),
-      ),
-      const SizedBox(height: 8),
-      ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: LinearProgressIndicator(
-          value: s.requiredCases == 0 ? 0 : done / s.requiredCases,
-          minHeight: 6,
-          color: c.accent,
-          backgroundColor: c.segmentTrack,
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: c.background,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: c.hairline),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 68,
+              height: 68,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CircularProgressIndicator(
+                    value: share,
+                    strokeWidth: 6,
+                    strokeCap: StrokeCap.round,
+                    color: c.accent,
+                    backgroundColor: c.segmentTrack,
+                  ),
+                  Center(
+                    child: ExcludeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: FittedBox(
+                          child: Text(
+                            '$done/${s.requiredCases}',
+                            textDirection: TextDirection.ltr,
+                            style: type.label.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: c.text,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context
+                        .tr('Cases above {percent}%: {done} of {required}')
+                        .replaceAll('{done}', '$done')
+                        .replaceAll('{required}', '${s.requiredCases}')
+                        .replaceAll('{percent}', '${s.minCompleteness}'),
+                    key: const ValueKey('certificate-progress'),
+                    style: type.label.copyWith(fontSize: 14, color: c.text),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    context
+                        .tr(
+                          'You get a certificate after {required} cases that are at least {percent}% filled.',
+                        )
+                        .replaceAll('{required}', '${s.requiredCases}')
+                        .replaceAll('{percent}', '${s.minCompleteness}'),
+                    style: type.small.copyWith(fontSize: 13, color: c.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
       if (s.eligible) ..._requestButton(context, 'Get my certificate'),
@@ -201,6 +231,8 @@ class _CertificateCardState extends State<CertificateCard> {
       label: context.tr(label),
       icon: Icons.workspace_premium_outlined,
       arrow: false,
+      height: 48,
+      fontSize: 15,
       loading: _requesting,
       onPressed: _requesting ? null : _request,
     ),
@@ -256,6 +288,8 @@ class _CertificateCardState extends State<CertificateCard> {
                 label: context.tr('Download PDF'),
                 icon: Icons.download_rounded,
                 arrow: false,
+                height: NewLookMetrics.denseButtonHeight,
+                fontSize: 14,
                 onPressed: () => _download(cert),
               ),
             ),
@@ -265,6 +299,8 @@ class _CertificateCardState extends State<CertificateCard> {
                 key: const ValueKey('certificate-share'),
                 label: context.tr('Share link'),
                 icon: Icons.share_outlined,
+                height: NewLookMetrics.denseButtonHeight,
+                fontSize: 14,
                 onPressed: () => _share(cert),
               ),
             ),

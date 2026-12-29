@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_account/presentation/doctor_tool_parts.dart';
 
 import '../../../exports.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
@@ -102,27 +103,21 @@ class _ProfileCenterCardState extends State<ProfileCenterCard> {
   @override
   Widget build(BuildContext context) {
     if (_failed) {
-      return NLCard(
+      return DoctorToolCard(
         key: const ValueKey('profile-center-failed'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              context.tr('Main center'),
-              style: context.nlType.label.copyWith(color: context.nl.text),
-            ),
-            const SizedBox(height: 8),
-            NLSecondaryButton(
-              key: const ValueKey('profile-center-retry'),
-              label: context.tr("Couldn't load. Try again."),
-              leading: const Icon(Icons.refresh_rounded),
-              onPressed: () {
-                setState(() => _failed = false);
-                _load();
-              },
-            ),
-          ],
-        ),
+        icon: Icons.local_hospital_outlined,
+        title: context.tr('Main center'),
+        children: [
+          NLSecondaryButton(
+            key: const ValueKey('profile-center-retry'),
+            label: context.tr("Couldn't load. Try again."),
+            leading: const Icon(Icons.refresh_rounded),
+            onPressed: () {
+              setState(() => _failed = false);
+              _load();
+            },
+          ),
+        ],
       );
     }
     if (_mine == null) return const SizedBox.shrink();
@@ -130,48 +125,203 @@ class _ProfileCenterCardState extends State<ProfileCenterCard> {
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
     final main = _mine!.main;
-    return NLCard(
+    final place = main == null ? null : centerPlace(main);
+    final onHero = c.onPrimary;
+    final soft = onHero.withValues(alpha: 0.78);
+    final radius = BorderRadius.circular(20);
+    return Column(
       key: const ValueKey('profile-center-card'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context.tr('Main center'),
-            style: type.label.copyWith(color: c.text),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: c.primaryGradient,
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(
+                color: c.primary.withValues(alpha: 0.22),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          PickBox.center(
-            key: const ValueKey('profile-center'),
-            center: main,
-            language: lang,
-            empty: context.tr('Pick your center'),
-            loading: _saving,
-            onTap: _saving ? null : _pickCenter,
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: radius,
+            clipBehavior: Clip.antiAlias,
+            child: Semantics(
+              button: true,
+              enabled: !_saving,
+              child: InkWell(
+                key: const ValueKey('profile-center'),
+                onTap: _saving ? null : _pickCenter,
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      end: -28,
+                      bottom: -36,
+                      child: ExcludeSemantics(
+                        child: Icon(
+                          Icons.local_hospital_rounded,
+                          size: 150,
+                          color: onHero.withValues(alpha: 0.06),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: onHero.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(13),
+                                  border: Border.all(
+                                    color: onHero.withValues(alpha: 0.18),
+                                  ),
+                                ),
+                                child: Icon(
+                                  Icons.local_hospital_outlined,
+                                  size: 22,
+                                  color: onHero,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  context.tr('Main center'),
+                                  style: type.small.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: soft,
+                                  ),
+                                ),
+                              ),
+                              if (_saving)
+                                SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: onHero,
+                                  ),
+                                )
+                              else if (main != null)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: onHero.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(
+                                      NewLookMetrics.pillRadius,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    context.tr('Change'),
+                                    style: type.small.copyWith(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: onHero,
+                                    ),
+                                  ),
+                                )
+                              else
+                                Icon(Icons.expand_more_rounded, color: onHero),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            main?.nameFor(lang) ??
+                                context.tr('Pick your center'),
+                            style: type.heading2.copyWith(
+                              fontSize: 19,
+                              color: onHero,
+                            ),
+                          ),
+                          if (place != null) ...[
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.location_on_outlined,
+                                  size: 15,
+                                  color: soft,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    place,
+                                    style: type.small.copyWith(
+                                      fontSize: 13,
+                                      color: soft,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          if (main != null && !main.verified) ...[
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.schedule_rounded,
+                                  size: 15,
+                                  color: soft,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    context.tr('Waiting for review'),
+                                    style: type.small.copyWith(
+                                      fontSize: 13,
+                                      color: soft,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            NLNotice(kind: NLNoticeKind.danger, text: _error!),
-          ],
-          if (_assistant.isAssistant) ...[
-            const SizedBox(height: 16),
-            Text(
-              context.tr('Your supervisor'),
-              style: type.label.copyWith(color: c.text),
-            ),
-            const SizedBox(height: 8),
-            PickBox(
-              key: const ValueKey('profile-supervisor'),
-              icon: Icons.person_outline_rounded,
-              text: _assistant.supervisor == null
-                  ? context.tr('Pick the doctor you enter data for')
-                  // The server's name already carries "Dr.".
-                  : _assistant.supervisor!.name,
-              placeholder: _assistant.supervisor == null,
-              onTap: _pickSupervisor,
-            ),
-          ],
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 10),
+          NLNotice(kind: NLNoticeKind.danger, text: _error!),
         ],
-      ),
+        if (_assistant.isAssistant) ...[
+          const SizedBox(height: 14),
+          DoctorToolCard(
+            icon: Icons.supervisor_account_outlined,
+            title: context.tr('Your supervisor'),
+            children: [
+              PickBox(
+                key: const ValueKey('profile-supervisor'),
+                icon: Icons.person_outline_rounded,
+                text: _assistant.supervisor == null
+                    ? context.tr('Pick the doctor you enter data for')
+                    // The server's name already carries "Dr.".
+                    : _assistant.supervisor!.name,
+                placeholder: _assistant.supervisor == null,
+                onTap: _pickSupervisor,
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
