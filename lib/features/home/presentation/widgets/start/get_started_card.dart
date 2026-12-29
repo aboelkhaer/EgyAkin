@@ -117,13 +117,13 @@ class GetStartedCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.flag_outlined, size: 22, color: c.accent),
-                  const SizedBox(width: 10),
+                  Icon(Icons.flag_outlined, size: 18, color: c.accent),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       context.tr('Get started'),
                       style: type.heading2.copyWith(
-                        fontSize: 19,
+                        fontSize: 15,
                         color: c.text,
                       ),
                     ),
@@ -133,11 +133,11 @@ class GetStartedCard extends StatelessWidget {
                         .tr('{done} of {all} done')
                         .replaceAll('{done}', '${start.doneCount}')
                         .replaceAll('{all}', '${start.steps.length}'),
-                    style: type.small.copyWith(color: c.muted),
+                    style: type.small.copyWith(fontSize: 12, color: c.muted),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               _Step(
                 id: 'email',
                 number: 1,
@@ -153,7 +153,7 @@ class GetStartedCard extends StatelessWidget {
                 filled: next == 1,
                 onPressed: onVerifyEmail,
               ),
-              Divider(height: 25, color: c.hairline),
+              Divider(height: 21, color: c.hairline),
               _Step(
                 id: 'card',
                 number: 2,
@@ -190,7 +190,7 @@ class GetStartedCard extends StatelessWidget {
                 onPressed: onCard,
               ),
               if (start.addsPatients) ...[
-              Divider(height: 25, color: c.hairline),
+              Divider(height: 21, color: c.hairline),
               _Step(
                 id: 'patient',
                 number: 3,
@@ -262,13 +262,20 @@ class _Step extends StatelessWidget {
       children: [
         Text(
           title,
-          style: type.label.copyWith(color: done ? c.muted : c.text),
+          style: type.label.copyWith(
+            fontSize: 13,
+            color: done ? c.muted : c.text,
+          ),
         ),
         if (text != null) ...[
           const SizedBox(height: 2),
           Text(
             text!,
-            style: type.small.copyWith(color: refused ? c.danger : c.muted),
+            style: type.small.copyWith(
+              fontSize: 12,
+              height: 1.4,
+              color: refused ? c.danger : c.muted,
+            ),
           ),
         ],
       ],
@@ -280,8 +287,8 @@ class _Step extends StatelessWidget {
             key: ValueKey('get-started-$id'),
             label: button,
             icon: icon,
-            height: 42,
-            fontSize: 14,
+            height: 38,
+            fontSize: 13,
             arrow: false,
             expand: false,
             onPressed: onPressed,
@@ -290,8 +297,8 @@ class _Step extends StatelessWidget {
             key: ValueKey('get-started-$id'),
             label: button,
             icon: icon,
-            height: 42,
-            fontSize: 14,
+            height: 38,
+            fontSize: 13,
             onPressed: onPressed,
           );
     return Row(
@@ -299,29 +306,35 @@ class _Step extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          width: 28,
-          height: 28,
+          width: 24,
+          height: 24,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(color: color, width: 1.5),
           ),
           child: mark == null
-              ? Text('$number', style: type.label.copyWith(color: color))
+              ? Text(
+                  '$number',
+                  style: type.label.copyWith(fontSize: 12, color: color),
+                )
               : Icon(
                   mark,
-                  size: 17,
+                  size: 15,
                   color: color,
                   semanticLabel: done ? context.tr('Done') : null,
                 ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) => action == null
-                ? Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: words,
+                ? ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 24),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: words,
+                    ),
                   )
                 : box.maxWidth >= 480
                 ? Row(

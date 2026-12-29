@@ -14,7 +14,7 @@ import 'package:egy_akin/features/home/presentation/widgets/patients/home_patien
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patients_loading.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/patients_list_header.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
-import 'package:egy_akin/features/home/presentation/widgets/account_notices.dart';
+import 'package:egy_akin/features/home/presentation/widgets/patients/patients_collapsing_header.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_list.dart';
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
@@ -63,6 +63,12 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
   /// the Marked tab.
   MarkedPatientsCubit? _markedCubit;
 
+  /// Scroll distance before the header and the bottom bar react.
+  static const double _chromeThreshold = 40;
+  static const double _chromeNearTop = 48;
+  double _chromeScroll = 0;
+  DateTime _chromeHiddenAt = DateTime(0);
+
   static const String _finalSubmitFilterId = '9901';
   static const String _outcomeFilterId = '9902';
 
@@ -108,7 +114,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     if (marked == null || !mounted) return;
     widget.cubit.markedTabSignal.value = null;
     if (marked) {
-      _onDesktopScope(DesktopPatientScope.marked);
+      if (context.isDesktopLayout) _onDesktopScope(DesktopPatientScope.marked);
     } else if (_showMarked) {
       setState(() => _showMarked = false);
     }
@@ -188,6 +194,59 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     });
 
     await _filterCubit.applyPatientFilters('true');
+  }
+
+  void _setChromeHidden(bool hidden) {
+    _chromeScroll = 0;
+    if (!mounted || widget.cubit.isClosed) return;
+    if (widget.cubit.tabsController.index != widget.cubit.patientsTabIndex) {
+      return;
+    }
+    if (hidden && !widget.cubit.hideFloatingNavBar.value) {
+      _chromeHiddenAt = DateTime.now();
+    }
+    widget.cubit.setHideFloatingNavBar(hidden);
+  }
+
+  /// Hides the header and the bottom bar on the way down the list and
+  /// brings them back on the way up, as Community does.
+  bool _onChromeScroll(ScrollNotification notification) {
+    final metrics = notification.metrics;
+    if (notification.depth != 0 || metrics.axis != Axis.vertical) {
+      return false;
+    }
+    if (notification is ScrollEndNotification) {
+      _chromeScroll = 0;
+      return false;
+    }
+    if (notification is! ScrollUpdateNotification) return false;
+
+    final delta = notification.scrollDelta ?? 0;
+    if (metrics.pixels <= _chromeNearTop) {
+      _setChromeHidden(false);
+      return false;
+    }
+    // The bounce at the end of the list is not a way back up.
+    if (metrics.outOfRange || delta.abs() < 1) return false;
+    // Nor is the list settling into the room the header left.
+    if (delta < 0 &&
+        notification.dragDetails == null &&
+        (metrics.pixels >= metrics.maxScrollExtent - 1 ||
+            DateTime.now().difference(_chromeHiddenAt) <
+                const Duration(milliseconds: 300))) {
+      return false;
+    }
+    if (_chromeScroll != 0 && _chromeScroll.sign != delta.sign) {
+      _chromeScroll = 0;
+    }
+    _chromeScroll += delta;
+    if (_chromeScroll > _chromeThreshold) {
+      // A short list would jump once the header leaves it more room.
+      if (metrics.maxScrollExtent > 400) _setChromeHidden(true);
+    } else if (_chromeScroll < -_chromeThreshold) {
+      _setChromeHidden(false);
+    }
+    return false;
   }
 
   void _onScroll() {
@@ -361,6 +420,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     }
     if (!_canViewAllPatients) return;
     if (showMyPatients == _showMyPatients) return;
+    _setChromeHidden(false);
     final wasFiltered = _usingFilteredResults;
     _resetFilterFlags();
     setState(() {
@@ -1037,13 +1097,11 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                     );
                   }
 
-                  if (_showMarked) {
-                    return _buildPhoneMarked(
-                      context,
-                      isDark: isDark,
-                      primary: primary,
-                      myCount: myCount,
-                      allCount: allCount,
+                  // Without a list there is nothing to scroll back up.
+                  if (patients.isEmpty &&
+                      widget.cubit.hideFloatingNavBar.value) {
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => _setChromeHidden(false),
                     );
                   }
 
@@ -1054,188 +1112,190 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                CaseRequestsNotice(
-                                  key: ValueKey('requests-$_refreshes'),
-                                  padding: EdgeInsets.only(bottom: 12.h),
-                                ),
-                                if (!nothingYet) ...[
-                                  _PatientsSearchField(isDark: isDark),
-                                  SizedBox(height: 12.h),
-                                ],
-                                HomePatientsToggle(
-                                  isDark: isDark,
-                                  showMyPatients: _showMyOnly,
-                                  myPatientsCount: myCount,
-                                  allPatientsCount: allCount,
-                                  showAllPatientsTab: _canViewAllPatients,
-                                  onChanged: _onToggleChanged,
-                                  markedCount: _markedCount(),
-                                  onMarked: () => _onDesktopScope(
-                                    DesktopPatientScope.marked,
+                          PatientsCollapsingHeader(
+                            hidden: widget.cubit.hideFloatingNavBar,
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  CaseRequestsNotice(
+                                    key: ValueKey('requests-$_refreshes'),
+                                    padding: EdgeInsets.only(bottom: 12.h),
                                   ),
-                                ),
-                                SizedBox(height: 6.h),
-                                PatientsListHeader(
-                                  isDark: isDark,
-                                  title: showClearFilters
-                                      ? (isPendingOutcomeFilter
-                                          ? '${context.tr(AppStrings.pendingOutcomesLabel)} · $selectedLabel$selectedCountLabel'
-                                          : '${context.tr(AppStrings.filteredLabel)} · $selectedLabel$selectedCountLabel')
-                                      : '$selectedLabel$selectedCountLabel',
-                                  actions: [
-                                    if (showClearFilters)
-                                      PatientsListAction(
-                                        label: context.tr(AppStrings.clear),
-                                        color: HomeDashboardColors.subtitle(
-                                          isDark,
-                                        ),
-                                        onTap: _clearFilters,
-                                      ),
-                                    if (showDownloadButton)
-                                      PatientsListAction(
-                                        label: context.tr(AppStrings.download),
-                                        icon: Icons.download_rounded,
-                                        busy: isExportLoading,
-                                        color: primary,
-                                        onTap: (isExportLoading ||
-                                                isApplyFilterLoading ||
-                                                isLoadingAllPatients ||
-                                                patients.isEmpty)
-                                            ? null
-                                            : _downloadPatients,
-                                      ),
-                                    if (_showMyOnly &&
-                                        !nothingYet &&
-                                        _spssExport != null)
-                                      PatientsListAction(
-                                        key: const ValueKey(
-                                          'patients-export-spss',
-                                        ),
-                                        label: 'SPSS',
-                                        icon: Icons.table_chart_outlined,
-                                        color: primary,
-                                        onTap: _spssExport,
-                                      ),
-                                    if (!nothingYet) ...[
-                                    PatientsListAction(
-                                      label: switch (_currentSortLabel()) {
-                                        final by? when by.isNotEmpty =>
-                                          '${context.tr(AppStrings.sort)}: $by',
-                                        _ => context.tr(AppStrings.sort),
-                                      },
-                                      icon: Icons.sort_rounded,
-                                      color: primary,
-                                      onTap: (_preparingFilters ||
-                                              isApplyFilterLoading)
-                                          ? null
-                                          : _openSort,
-                                    ),
-                                    PatientsListAction(
-                                      label: context.tr(AppStrings.filter),
-                                      icon: Icons.tune_rounded,
-                                      busy: _preparingFilters ||
-                                          isApplyFilterLoading,
-                                      color: primary,
-                                      onTap: (_preparingFilters ||
-                                              isApplyFilterLoading)
-                                          ? null
-                                          : _openFilter,
-                                    ),
-                                    ],
+                                  if (!nothingYet) ...[
+                                    _PatientsSearchField(isDark: isDark),
+                                    SizedBox(height: 12.h),
                                   ],
-                                ),
-                                PatientsFilterChips(chips: _filterChips()),
-                                if (_isSorting) ...[
-                                  SizedBox(height: 10.h),
-                                  _SortingStatusBanner(
+                                  HomePatientsToggle(
                                     isDark: isDark,
-                                    primary: primary,
+                                    showMyPatients: _showMyOnly,
+                                    myPatientsCount: myCount,
+                                    allPatientsCount: allCount,
+                                    showAllPatientsTab: _canViewAllPatients,
+                                    onChanged: _onToggleChanged,
                                   ),
+                                  SizedBox(height: 6.h),
+                                  PatientsListHeader(
+                                    isDark: isDark,
+                                    title: showClearFilters
+                                        ? (isPendingOutcomeFilter
+                                            ? '${context.tr(AppStrings.pendingOutcomesLabel)} · $selectedLabel$selectedCountLabel'
+                                            : '${context.tr(AppStrings.filteredLabel)} · $selectedLabel$selectedCountLabel')
+                                        : '$selectedLabel$selectedCountLabel',
+                                    actions: [
+                                      if (showClearFilters)
+                                        PatientsListAction(
+                                          label: context.tr(AppStrings.clear),
+                                          color: HomeDashboardColors.subtitle(
+                                            isDark,
+                                          ),
+                                          onTap: _clearFilters,
+                                        ),
+                                      if (showDownloadButton)
+                                        PatientsListAction(
+                                          label: context.tr(AppStrings.download),
+                                          icon: Icons.download_rounded,
+                                          busy: isExportLoading,
+                                          color: primary,
+                                          onTap: (isExportLoading ||
+                                                  isApplyFilterLoading ||
+                                                  isLoadingAllPatients ||
+                                                  patients.isEmpty)
+                                              ? null
+                                              : _downloadPatients,
+                                        ),
+                                      if (_showMyOnly &&
+                                          !nothingYet &&
+                                          _spssExport != null)
+                                        PatientsListAction(
+                                          key: const ValueKey(
+                                            'patients-export-spss',
+                                          ),
+                                          label: 'SPSS',
+                                          icon: Icons.table_chart_outlined,
+                                          color: primary,
+                                          onTap: _spssExport,
+                                        ),
+                                      if (!nothingYet) ...[
+                                      PatientsListAction(
+                                        label: switch (_currentSortLabel()) {
+                                          final by? when by.isNotEmpty =>
+                                            '${context.tr(AppStrings.sort)}: $by',
+                                          _ => context.tr(AppStrings.sort),
+                                        },
+                                        icon: Icons.sort_rounded,
+                                        color: primary,
+                                        onTap: (_preparingFilters ||
+                                                isApplyFilterLoading)
+                                            ? null
+                                            : _openSort,
+                                      ),
+                                      PatientsListAction(
+                                        label: context.tr(AppStrings.filter),
+                                        icon: Icons.tune_rounded,
+                                        busy: _preparingFilters ||
+                                            isApplyFilterLoading,
+                                        color: primary,
+                                        onTap: (_preparingFilters ||
+                                                isApplyFilterLoading)
+                                            ? null
+                                            : _openFilter,
+                                      ),
+                                      ],
+                                    ],
+                                  ),
+                                  PatientsFilterChips(chips: _filterChips()),
+                                  if (_isSorting) ...[
+                                    SizedBox(height: 10.h),
+                                    _SortingStatusBanner(
+                                      isDark: isDark,
+                                      primary: primary,
+                                    ),
+                                  ],
+                                  SizedBox(height: 6.h),
                                 ],
-                                SizedBox(height: 6.h),
-                              ],
+                              ),
                             ),
                           ),
                           Expanded(
-                            child: _canViewAllPatients
-                                ? IndexedStack(
-                                    index: _showMyOnly ? 0 : 1,
-                                    sizing: StackFit.expand,
-                                    children: [
-                                      _PatientsRefreshList(
-                                        key: const PageStorageKey(
-                                            'my_patients_list'),
-                                        isDark: isDark,
-                                        primary: primary,
-                                        scrollController: _myScrollController,
-                                        onRefresh: _onRefreshMyPatients,
-                                        myDoctorId: widget.cubit.currentDoctorModel.id?.toString(),
-                                        isInitialLoading: _isSorting ||
-                                            isLoadingMyPatients ||
-                                            isLoadingFilteredMyPatients,
-                                        patients: _showMyOnly
-                                            ? patients
-                                            : (_usingFilteredResults
-                                                ? filteredPatients
-                                                : myApiPatients),
-                                        showLoadMoreFooter:
-                                            _showMyOnly && showLoadMoreFooter,
-                                        showClearFilters: showClearFilters,
-                                        onAddPatient: _openAddPatient,
-                                        onOpenPatient: _openPatientSections,
-                                        onOpenOutcome: _openOutcome,
-                                        onOpenComments: _openComments,
-                                        onOpenDoctor: _openDoctorProfile,
-                                      ),
-                                      _PatientsRefreshList(
-                                        key: const PageStorageKey(
-                                            'all_patients_list'),
-                                        isDark: isDark,
-                                        primary: primary,
-                                        scrollController: _allScrollController,
-                                        onRefresh: _onRefreshAllPatients,
-                                        isInitialLoading:
-                                            _isSorting || isLoadingAllPatients,
-                                        patients: !_showMyOnly
-                                            ? patients
-                                            : (_usingFilteredResults
-                                                ? filteredPatients
-                                                : allApiPatients),
-                                        showLoadMoreFooter:
-                                            !_showMyOnly && showLoadMoreFooter,
-                                        showClearFilters: showClearFilters,
-                                        onOpenPatient: _openPatientSections,
-                                        onOpenOutcome: _openOutcome,
-                                        onOpenComments: _openComments,
-                                        onOpenDoctor: _openDoctorProfile,
-                                      ),
-                                    ],
-                                  )
-                                : _PatientsRefreshList(
-                                    key: const PageStorageKey(
-                                        'my_patients_list'),
-                                    isDark: isDark,
-                                    primary: primary,
-                                    scrollController: _myScrollController,
-                                    onRefresh: _onRefreshMyPatients,
-                                    myDoctorId: widget.cubit.currentDoctorModel.id?.toString(),
-                                    isInitialLoading: _isSorting ||
-                                        isLoadingMyPatients ||
-                                        isLoadingFilteredMyPatients,
-                                    patients: patients,
-                                    showLoadMoreFooter: showLoadMoreFooter,
-                                    showClearFilters: showClearFilters,
-                                        onAddPatient: _openAddPatient,
-                                    onOpenPatient: _openPatientSections,
-                                    onOpenOutcome: _openOutcome,
-                                    onOpenComments: _openComments,
-                                    onOpenDoctor: _openDoctorProfile,
-                                  ),
+                            child: NotificationListener<ScrollNotification>(
+                              onNotification: _onChromeScroll,
+                              child: _canViewAllPatients
+                                  ? IndexedStack(
+                                      index: _showMyOnly ? 0 : 1,
+                                      sizing: StackFit.expand,
+                                      children: [
+                                        _PatientsRefreshList(
+                                          key: const PageStorageKey(
+                                              'my_patients_list'),
+                                          isDark: isDark,
+                                          primary: primary,
+                                          scrollController: _myScrollController,
+                                          onRefresh: _onRefreshMyPatients,
+                                          myDoctorId: widget.cubit.currentDoctorModel.id?.toString(),
+                                          isInitialLoading: _isSorting ||
+                                              isLoadingMyPatients ||
+                                              isLoadingFilteredMyPatients,
+                                          patients: _showMyOnly
+                                              ? patients
+                                              : (_usingFilteredResults
+                                                  ? filteredPatients
+                                                  : myApiPatients),
+                                          showLoadMoreFooter:
+                                              _showMyOnly && showLoadMoreFooter,
+                                          showClearFilters: showClearFilters,
+                                          onAddPatient: _openAddPatient,
+                                          onOpenPatient: _openPatientSections,
+                                          onOpenOutcome: _openOutcome,
+                                          onOpenComments: _openComments,
+                                          onOpenDoctor: _openDoctorProfile,
+                                        ),
+                                        _PatientsRefreshList(
+                                          key: const PageStorageKey(
+                                              'all_patients_list'),
+                                          isDark: isDark,
+                                          primary: primary,
+                                          scrollController: _allScrollController,
+                                          onRefresh: _onRefreshAllPatients,
+                                          isInitialLoading:
+                                              _isSorting || isLoadingAllPatients,
+                                          patients: !_showMyOnly
+                                              ? patients
+                                              : (_usingFilteredResults
+                                                  ? filteredPatients
+                                                  : allApiPatients),
+                                          showLoadMoreFooter:
+                                              !_showMyOnly && showLoadMoreFooter,
+                                          showClearFilters: showClearFilters,
+                                          onOpenPatient: _openPatientSections,
+                                          onOpenOutcome: _openOutcome,
+                                          onOpenComments: _openComments,
+                                          onOpenDoctor: _openDoctorProfile,
+                                        ),
+                                      ],
+                                    )
+                                  : _PatientsRefreshList(
+                                      key: const PageStorageKey(
+                                          'my_patients_list'),
+                                      isDark: isDark,
+                                      primary: primary,
+                                      scrollController: _myScrollController,
+                                      onRefresh: _onRefreshMyPatients,
+                                      myDoctorId: widget.cubit.currentDoctorModel.id?.toString(),
+                                      isInitialLoading: _isSorting ||
+                                          isLoadingMyPatients ||
+                                          isLoadingFilteredMyPatients,
+                                      patients: patients,
+                                      showLoadMoreFooter: showLoadMoreFooter,
+                                      showClearFilters: showClearFilters,
+                                          onAddPatient: _openAddPatient,
+                                      onOpenPatient: _openPatientSections,
+                                      onOpenOutcome: _openOutcome,
+                                      onOpenComments: _openComments,
+                                      onOpenDoctor: _openDoctorProfile,
+                                    ),
+                            ),
                           ),
                         ],
                       ),
@@ -1249,99 +1309,6 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
       ),
     );
   }
-
-  /// How many are marked: what the list says once it is read, else Home.
-  int _markedCount() {
-    final marked = _markedCubit;
-    final listed = marked == null || marked.isClosed
-        ? null
-        : marked.state.maybeWhen(
-            loaded: (response, _) => response.data?.total,
-            orElse: () => null,
-          );
-    return listed ??
-        int.tryParse(widget.cubit.homeDataModel.markedPatientsCount ?? '') ??
-        0;
-  }
-
-  /// Phone: the marked patients, a tab beside "My patients".
-  Widget _buildPhoneMarked(
-    BuildContext context, {
-    required bool isDark,
-    required Color primary,
-    required int myCount,
-    required int allCount,
-  }) => Material(
-    color: HomeDashboardColors.scaffold(isDark),
-    child: MaxWidthBox(
-      maxWidth: ContentWidth.wide,
-      child: BlocBuilder<MarkedPatientsCubit, MarkedPatientsState>(
-        bloc: _marked,
-        builder: (context, state) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
-              child: HomePatientsToggle(
-                isDark: isDark,
-                showMyPatients: _showMyOnly,
-                myPatientsCount: myCount,
-                allPatientsCount: allCount,
-                showAllPatientsTab: _canViewAllPatients,
-                onChanged: _onToggleChanged,
-                showMarked: true,
-                markedCount: _markedCount(),
-                onMarked: () {},
-              ),
-            ),
-            Expanded(
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (moved) {
-                  if (moved.metrics.extentAfter < 200) _loadNextPage();
-                  return false;
-                },
-                child: _PatientsRefreshList(
-                  key: const PageStorageKey('marked_patients_list'),
-                  isDark: isDark,
-                  primary: primary,
-                  onRefresh: _marked.getMarkedPatients,
-                  isInitialLoading: state.maybeWhen(
-                    loading: () => true,
-                    initial: () => true,
-                    orElse: () => false,
-                  ),
-                  patients: state.maybeWhen(
-                    loaded: (response, _) =>
-                        response.data?.data ?? const <PatientHomeDataModel>[],
-                    orElse: () => const <PatientHomeDataModel>[],
-                  ),
-                  showLoadMoreFooter: state.maybeWhen(
-                    loaded: (_, isSeeMore) => isSeeMore,
-                    orElse: () => false,
-                  ),
-                  showClearFilters: false,
-                  whenEmpty: state.maybeWhen(
-                    error: (message) => Padding(
-                      padding: EdgeInsets.only(top: 24.h),
-                      child: HomeFailedNotice(
-                        message: message,
-                        onRetry: _marked.getMarkedPatients,
-                      ),
-                    ),
-                    orElse: () => const NothingYet.marked(),
-                  ),
-                  onOpenPatient: _openPatientSections,
-                  onOpenOutcome: _openOutcome,
-                  onOpenComments: _openComments,
-                  onOpenDoctor: _openDoctorProfile,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 
   // ---------------------------------------------------------------------------
   // Desktop (≥ 900px): one page with My / All / Marked and a table.
@@ -1708,8 +1675,6 @@ class _PatientsRefreshList extends StatelessWidget {
   final ScrollController? scrollController;
   final Future<void> Function() onRefresh;
 
-  /// In place of "no patients yet".
-  final Widget? whenEmpty;
   final bool isInitialLoading;
   final List<PatientHomeDataModel> patients;
   final bool showLoadMoreFooter;
@@ -1731,7 +1696,6 @@ class _PatientsRefreshList extends StatelessWidget {
     required this.primary,
     this.scrollController,
     required this.onRefresh,
-    this.whenEmpty,
     required this.isInitialLoading,
     required this.patients,
     required this.showLoadMoreFooter,
@@ -1789,8 +1753,7 @@ class _PatientsRefreshList extends StatelessWidget {
                   return HomePatientsLoadingList(isDark: isDark);
                 }
                 if (!showClearFilters) {
-                  return whenEmpty ??
-                      NothingYet.patients(onAddPatient: onAddPatient);
+                  return NothingYet.patients(onAddPatient: onAddPatient);
                 }
                 return SizedBox(
                   height: MediaQuery.sizeOf(context).height * 0.5,

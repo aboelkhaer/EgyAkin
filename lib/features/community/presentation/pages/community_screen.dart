@@ -8,10 +8,6 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_community.dart';
-import 'package:egy_akin/features/community/presentation/widgets/community_tabs/saved_tab.dart';
-import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_api.dart';
-import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
-import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/following_feed.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/v4_cases/presentation/widgets/week_case_banner.dart';
 
@@ -51,8 +47,10 @@ class _CommunityScreenState extends State<CommunityScreen>
   final GlobalKey _headerBodyKey = GlobalKey();
   int _settledCommunityTab = 0;
 
-  /// Desktop underline tabs: 0 Feeds, 1 Trending, 2 Groups, 3 Saved.
-  /// Kept separate from [_tabController] (mobile length 3).
+  /// 0 Feeds, 1 Trending, 2 Groups.
+  static const int _tabCount = 3;
+
+  /// Desktop underline tabs, in the same order as [_tabController].
   int _desktopTabIndex = 0;
 
   late CommunityCubit _communityCubit;
@@ -69,14 +67,16 @@ class _CommunityScreenState extends State<CommunityScreen>
         _homeCubit!.communityTabSignal.addListener(_showAskedTab);
       } catch (_) {}
     }
-    final startTab = _takeAskedTab() ?? widget.initialTab;
+    final startTab = _validTab(_takeAskedTab() ?? widget.initialTab);
     // Only auto-load when cubit has never fetched — avoids a second
     // getAllFeeds() if create-post already refreshed before opening this tab.
     final shouldLoad = _communityCubit.state.maybeWhen(
       initial: () => true,
       orElse: () => false,
     );
-    if (shouldLoad) {
+    if (_communityCubit.followingOnly) {
+      unawaited(_communityCubit.showFollowing(false));
+    } else if (shouldLoad) {
       _communityCubit.getAllFeeds();
     }
 
@@ -90,13 +90,13 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
 
     _tabController = TabController(
-      length: 4,
+      length: _tabCount,
       vsync: this,
       initialIndex: startTab,
     )..addListener(_handleTabChange);
 
     _settledCommunityTab = startTab;
-    _desktopTabIndex = startTab.clamp(0, 3);
+    _desktopTabIndex = startTab;
     WidgetsBinding.instance.addPostFrameCallback((_) => _measureHeaderBody());
   }
 
@@ -113,6 +113,9 @@ class _CommunityScreenState extends State<CommunityScreen>
     }
   }
 
+  /// A tab that is not offered opens the feeds.
+  int _validTab(int tab) => tab < 0 || tab >= _tabCount ? 0 : tab;
+
   int? _takeAskedTab() {
     final signal = _homeCubit?.communityTabSignal;
     final tab = signal?.value;
@@ -122,7 +125,7 @@ class _CommunityScreenState extends State<CommunityScreen>
 
   void _showAskedTab() {
     final tab = _takeAskedTab();
-    if (tab != null && mounted) _selectDesktopTab(tab);
+    if (tab != null && mounted) _selectDesktopTab(_validTab(tab));
   }
 
   /// The open tab in the browser's address bar.
@@ -396,24 +399,20 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
-  /// Following doctors came with API v4.
-  bool get _hasFollowing =>
-      PatientApiSwitch.useV4 && _communityCubit.canShowFollowing;
-
-  /// The "Doctors I follow" feed; null where following is not offered.
-  Widget? _feedScope(EdgeInsets padding) =>
-      _hasFollowing ? FeedScopeSwitch(padding: padding) : null;
-
-  Widget? _emptyFollowing(EdgeInsets padding) {
-    if (!_hasFollowing) return null;
-    return FollowingFeedEmpty(
-      api: sl<DoctorProfileApi>(),
-      padding: padding,
-      onRefresh: _communityCubit.getAllFeeds,
-      onOpenDoctor: (id) => DoctorProfileLinks(
-        doctor: widget.currentDoctorModel,
-        homeData: widget.homeDataModel,
-      ).openDoctor(id),
+  void _openSavedPosts() {
+    final doctor = widget.currentDoctorModel;
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.savedPosts,
+      arguments: AppRoutesArgs.savedPostsRouteArgs(
+        currentDoctorModel: doctor,
+        homeDataModel: widget.homeDataModel,
+        doctorId: doctor.id.toString(),
+        doctorName: doctorName(
+          firstName: doctor.firstName.toString(),
+          lastName: doctor.lastName.toString(),
+          role: widget.homeDataModel.isSyndicateCardRequired.toString(),
+        ),
+      ),
     );
   }
 
@@ -429,10 +428,7 @@ class _CommunityScreenState extends State<CommunityScreen>
 
   void _onDesktopTab(int index) => _selectDesktopTab(index);
 
-  Widget _communityTabs({
-    required Widget feedHeader,
-    required double inset,
-  }) {
+  Widget _communityTabs({required Widget feedHeader}) {
     return TabBarView(
       controller: _tabController,
       children: [
@@ -441,10 +437,6 @@ class _CommunityScreenState extends State<CommunityScreen>
           currentDoctorModel: widget.currentDoctorModel,
           feedsScrollController: feedsScrollController,
           listHeader: feedHeader,
-          feedScope: _feedScope(EdgeInsets.fromLTRB(inset, 0, inset, 8.h)),
-          emptyFollowing: _emptyFollowing(
-            EdgeInsets.symmetric(horizontal: inset),
-          ),
         ),
         TrendingTab(
           homeDataModel: widget.homeDataModel,
@@ -454,10 +446,6 @@ class _CommunityScreenState extends State<CommunityScreen>
           key: ValueKey(
             'community_groups_${widget.currentDoctorModel.id}',
           ),
-          homeDataModel: widget.homeDataModel,
-          currentDoctorModel: widget.currentDoctorModel,
-        ),
-        SavedTab(
           homeDataModel: widget.homeDataModel,
           currentDoctorModel: widget.currentDoctorModel,
         ),
@@ -497,7 +485,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           onOpenTrend: _openTrend,
           onOpenGroup: _openGroup,
           onBrowseGroups: _openAllGroups,
-          onOpenSaved: () => _selectDesktopTab(3),
+          onOpenSaved: _openSavedPosts,
           showTrending: _desktopTabIndex != 1,
         );
     final fallback = widget.homeDataModel.savedPosts;
@@ -529,8 +517,8 @@ class _CommunityScreenState extends State<CommunityScreen>
         ?_weeklyChallenge(EdgeInsets.zero),
       ],
     );
-    // Fade between Feeds / Trending / Groups / Saved underline tabs.
-    final index = _desktopTabIndex.clamp(0, 3);
+    // Fade between Feeds / Trending / Groups underline tabs.
+    final index = _validTab(_desktopTabIndex);
     final tabBody = AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),
       switchInCurve: Curves.easeOutCubic,
@@ -559,17 +547,11 @@ class _CommunityScreenState extends State<CommunityScreen>
               homeDataModel: widget.homeDataModel,
               currentDoctorModel: widget.currentDoctorModel,
             ),
-          3 => SavedTab(
-              homeDataModel: widget.homeDataModel,
-              currentDoctorModel: widget.currentDoctorModel,
-            ),
           _ => PostsTab(
               homeDataModel: widget.homeDataModel,
               currentDoctorModel: widget.currentDoctorModel,
               feedsScrollController: feedsScrollController,
               listHeader: feedHeader,
-              feedScope: _feedScope(const EdgeInsets.only(bottom: AppSpace.lg)),
-              emptyFollowing: _emptyFollowing(EdgeInsets.zero),
             ),
         },
       ),
@@ -721,7 +703,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                     child: NotificationListener<ScrollNotification>(
                       onNotification: _onScrollNotification,
                       child: _communityTabs(
-                        inset: horizontalInset,
                         feedHeader: Padding(
                           padding: EdgeInsets.fromLTRB(
                             horizontalInset,
@@ -876,7 +857,6 @@ class _CommunityTabs extends StatelessWidget {
           _tab(Icons.article_outlined, context.tr(AppStrings.feeds)),
           _tab(Icons.trending_up_rounded, context.tr(AppStrings.trending)),
           _tab(Icons.groups_rounded, context.tr(AppStrings.groups)),
-          _tab(Icons.bookmark_border_rounded, context.tr(AppStrings.saved)),
         ],
       ),
     );

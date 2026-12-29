@@ -414,12 +414,22 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     }
   }
 
+  /// The tallest the emoji and attachment panels may be on this screen.
+  double _maxPanelHeight(BuildContext context) =>
+      MediaQuery.sizeOf(context).height * 0.5;
+
+  /// The system can report an inset far taller than any keyboard for a
+  /// moment; such a value is not kept.
+  bool _isKeyboardHeight(double inset, double screenH) =>
+      inset >= 180 && inset <= screenH * 0.5;
+
   void _rememberKeyboardHeight(BuildContext context) {
     final inset = _liveKeyboardInset(context);
     // Only grow — while the keyboard dismisses, insets shrink through
     // intermediate values; storing those made the attach/emoji panel shorter
     // than the real keyboard next time.
-    if (inset >= 180 && inset > _keyboardHeight) {
+    if (_isKeyboardHeight(inset, MediaQuery.sizeOf(context).height) &&
+        inset > _keyboardHeight) {
       _keyboardHeight = inset;
     }
   }
@@ -445,9 +455,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
 
   /// Shared height for emoji + attachment panels (= last full keyboard height).
   double _composerPanelHeight(BuildContext context) {
-    if (_keyboardHeight >= 180) return _keyboardHeight;
     final screenH = MediaQuery.sizeOf(context).height;
-    return (screenH * 0.42).clamp(280.0, 360.0);
+    if (_isKeyboardHeight(_keyboardHeight, screenH)) return _keyboardHeight;
+    final fallback = (screenH * 0.42).clamp(280.0, 360.0);
+    final maxH = _maxPanelHeight(context);
+    return fallback > maxH ? maxH : fallback;
   }
 
   double _idleChromeHeight(BuildContext context) {
@@ -459,7 +471,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   /// WhatsApp: reserve bottom space for keyboard OR our panel — never collapse
   /// the composer to the screen bottom while switching.
   double _bottomInset(BuildContext context) {
-    if (_chromeAnimating) return _chromeHeight;
+    if (_chromeAnimating) {
+      final maxH = _maxPanelHeight(context);
+      return _chromeHeight > maxH ? maxH : _chromeHeight;
+    }
 
     if (_isBottomPanelOpen || _holdingKeyboardInset) {
       return _composerPanelHeight(context);
@@ -540,7 +555,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     final view = views.first;
     final inset = view.viewInsets.bottom / view.devicePixelRatio;
     // Only record the peak keyboard height (ignore dismiss animation).
-    if (inset >= 180 && inset > _keyboardHeight) {
+    final screenH = view.physicalSize.height / view.devicePixelRatio;
+    if (_isKeyboardHeight(inset, screenH) && inset > _keyboardHeight) {
       _keyboardHeight = inset;
     }
     if (!_holdingKeyboardInset || !mounted) return;
@@ -654,13 +670,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     // Capture full keyboard height BEFORE unfocus (dismiss shrinks insets).
     _rememberKeyboardHeight(context);
     final live = _liveKeyboardInset(context);
-    if (live >= 180) _keyboardHeight = live;
+    final comingFromKeyboard =
+        _isKeyboardHeight(live, MediaQuery.sizeOf(context).height);
+    if (comingFromKeyboard) _keyboardHeight = live;
     _holdKeyboardInsetTimer?.cancel();
     _holdKeyboardInsetTimer = null;
 
     final from = _bottomInset(context);
     final to = _composerPanelHeight(context);
-    final comingFromKeyboard = live >= 180;
     final alreadyAtPanelHeight = (from - to).abs() < 1;
 
     setState(() {
@@ -789,13 +806,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     }
     _rememberKeyboardHeight(context);
     final live = _liveKeyboardInset(context);
-    if (live >= 180) _keyboardHeight = live;
+    final comingFromKeyboard =
+        _isKeyboardHeight(live, MediaQuery.sizeOf(context).height);
+    if (comingFromKeyboard) _keyboardHeight = live;
     _holdKeyboardInsetTimer?.cancel();
     _holdKeyboardInsetTimer = null;
 
     final from = _bottomInset(context);
     final to = _composerPanelHeight(context);
-    final comingFromKeyboard = live >= 180;
     final alreadyAtPanelHeight = (from - to).abs() < 1;
 
     setState(() {

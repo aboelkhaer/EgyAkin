@@ -100,9 +100,9 @@ class _HomePatientsSectionState extends State<HomePatientsSection> {
             onViewAll: widget.onSeeAll,
           )
         else
-          ...preview.map(
-            (patient) => Padding(
-              padding: EdgeInsets.only(bottom: 12.h),
+          for (final (i, patient) in preview.indexed)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : 12.h),
               child: HomePatientCard(
                 isDark: widget.isDark,
                 patient: patient,
@@ -127,7 +127,6 @@ class _HomePatientsSectionState extends State<HomePatientsSection> {
                         ),
               ),
             ),
-          ),
       ],
     );
   }

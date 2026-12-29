@@ -64,10 +64,11 @@ void main() {
     await _pump(tester, layout());
     expect(find.text('side'), findsOneWidget);
     await tester.tap(find.text('Trending'));
-    await tester.tap(find.text('Saved'));
+    await tester.tap(find.text('Groups'));
+    expect(find.text('Saved'), findsNothing);
     await tester.tap(find.text('Search posts, people, hashtags...'));
     await tester.tap(find.text('Back'));
-    expect(calls, ['tab 1', 'tab 3', 'search', 'back']);
+    expect(calls, ['tab 1', 'tab 2', 'search', 'back']);
 
     await _pump(tester, layout(), width: 1000);
     expect(find.text('side'), findsNothing);

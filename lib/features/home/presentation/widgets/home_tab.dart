@@ -765,7 +765,7 @@ class _HomeTabState extends State<HomeTab> {
                         )
                       else ...[
                         ...mainSections,
-                        SizedBox(height: 22.h),
+                        if (mainSections.isNotEmpty) SizedBox(height: 14.h),
                         ...sideSections,
                       ],
                     ],

@@ -75,7 +75,7 @@ class DesktopCommunityLayout extends StatelessWidget {
     this.onBack,
   });
 
-  /// 0 Feed, 1 Trending, 2 Groups, 3 Saved.
+  /// 0 Feed, 1 Trending, 2 Groups.
   final int tabIndex;
   final ValueChanged<int> onTab;
   final VoidCallback onSearch;
@@ -133,7 +133,6 @@ class DesktopCommunityLayout extends StatelessWidget {
                         context.tr(AppStrings.feeds),
                         context.tr(AppStrings.trending),
                         context.tr(AppStrings.groups),
-                        context.tr(AppStrings.saved),
                       ],
                       selectedIndex: tabIndex,
                       onChanged: onTab,

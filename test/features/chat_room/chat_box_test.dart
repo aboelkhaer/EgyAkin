@@ -11,6 +11,7 @@ import 'package:egy_akin/features/chat_room/presentation/cubit/chat_room_cubit.d
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_pending_send_store.dart';
 import 'package:egy_akin/features/chat_room/presentation/pages/chat_room_screen.dart';
+import 'package:egy_akin/features/chat_room/presentation/widgets/chat_emoji_panel.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_input_bar.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_message_list.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_reply_banner.dart';
@@ -184,6 +185,58 @@ void main() {
   tearDown(() {
     ChatPendingSendStore.instance.forget();
     ChatDrafts.instance.forget(keep: false);
+  });
+
+  testWidgets('on a phone the emoji panel keeps a keyboard height after a '
+      'wrong inset from the system', (tester) async {
+    cubit = ChatRoomCubit(server, _Realtime(), _Network())
+      ..init(
+        contextId: 5,
+        chatType: _group,
+        currentUserId: 7,
+        conversationId: 5,
+      );
+    const size = Size(390, 844);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+          BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+          BlocProvider<ChatRoomCubit>.value(value: cubit),
+        ],
+        child: ScreenUtilInit(
+          designSize: responsiveDesignSize(size),
+          builder: (_, __) => const MaterialApp(
+            home: ChatRoomScreen(
+              currentDoctorModel: DoctorModel(id: 7),
+              homeDataModel: HomeModelResponse(verified: true),
+              peerDisplayName: 'Mansoura Nephrology',
+              chatType: _group,
+              contextId: 5,
+              conversationId: 5,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 55000);
+    tester.view.resetViewInsets();
+    await tester.pump();
+
+    tester.widget<ChatInputBar>(find.byType(ChatInputBar)).onEmoji!();
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    final panel = tester.getRect(find.byType(ChatEmojiPanel));
+    expect(panel.height, lessThanOrEqualTo(size.height / 2));
+    expect(panel.bottom, closeTo(size.height, 1));
+    expect(tester.takeException(), isNull);
+    await close(tester);
   });
 
   testWidgets('a half-written message is there when the chat opens again, '

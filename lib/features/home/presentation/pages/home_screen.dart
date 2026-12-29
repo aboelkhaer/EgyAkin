@@ -19,6 +19,7 @@ import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patients_tab.dart';
+import 'package:egy_akin/features/home/presentation/widgets/patients/patients_collapsing_header.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/patients_header.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
@@ -636,19 +637,28 @@ class _HomeScreenState extends State<HomeScreen>
                                     color: headerColor,
                                     child: SafeArea(
                                       bottom: false,
-                                      child: Container(
+                                      child: index ==
+                                              homeCubit.patientsTabIndex
+                                          ? PatientsCollapsingHeader(
+                                              hidden:
+                                                  homeCubit.hideFloatingNavBar,
+                                              child: Container(
+                                                width: double.infinity,
+                                                padding: EdgeInsets.fromLTRB(
+                                                    16.w, 6.h, 16.w, 10.h),
+                                                child: MaxWidthBox(
+                                                  maxWidth: ContentWidth.wide,
+                                                  child: PatientsHeader(
+                                                      cubit: homeCubit),
+                                                ),
+                                              ),
+                                            )
+                                          : Container(
                                         width: double.infinity,
                                         padding: EdgeInsets.fromLTRB(
                                             16.w, 6.h, 16.w, 10.h),
                                         // Lines up with the tab content below.
-                                        child: index ==
-                                                homeCubit.patientsTabIndex
-                                            ? MaxWidthBox(
-                                                maxWidth: ContentWidth.wide,
-                                                child: PatientsHeader(
-                                                    cubit: homeCubit),
-                                              )
-                                            : MaxWidthBox(
+                                        child: MaxWidthBox(
                                                 maxWidth:
                                                     MediaQuery.sizeOf(context)
                                                                 .width >=

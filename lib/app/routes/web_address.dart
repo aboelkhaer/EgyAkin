@@ -52,7 +52,6 @@ abstract final class WebAddress {
     'feeds',
     'trending',
     'groups',
-    'saved',
   ];
 
   static String community(int tab) => tab <= 0 || tab >= communityTabs.length
