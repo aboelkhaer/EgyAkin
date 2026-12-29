@@ -215,13 +215,7 @@ class _CenterPickerState extends State<CenterPicker> {
                 SliverList.separated(
                   itemCount: 6,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (_, _) => Container(
-                    height: 68,
-                    decoration: BoxDecoration(
-                      color: c.segmentTrack,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
+                  itemBuilder: (_, _) => const NLSkeletonBlock(68),
                 )
               else if (results != null)
                 SliverList.separated(

@@ -1,6 +1,6 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
-import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/outcome/presentation/widgets/if_outcome_not_submitted.dart';
@@ -173,9 +173,9 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
+        final c = context.nl;
         final scaffold = HomeDashboardColors.scaffold(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
+        final title = context.tr(AppStrings.outcome);
         final OutcomeCubit cubit = OutcomeCubit.get(context);
         final displayName = _displayPatientName;
         final isArabicName =
@@ -197,162 +197,102 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
             backgroundColor: scaffold,
             body: Column(
               children: [
-                AnimatedContainer(
-                  duration: Duration.zero,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        HomeDashboardColors.header(isDark),
-                        scaffold,
-                      ],
-                    ),
-                  ),
-                  child: SafeArea(
-                    bottom: false,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 8.h),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          _OutcomeRoundIconButton(
-                            isDark: isDark,
-                            icon: Icons.arrow_back_ios_new_rounded,
-                            onTap: () => Navigator.of(context).maybePop(),
+                NLWineHeader(
+                  title: title,
+                  onBack: () => Navigator.of(context).maybePop(),
+                  titleWidget: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      PageFromLine(
+                        name: title,
+                        color: c.panelMuted,
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.nlType.label.copyWith(
+                              fontSize: 18,
+                              height: 1.3,
+                              fontWeight: FontWeight.w700,
+                              color: c.panelText,
+                            ),
                           ),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                PageFromLine(
-                                  color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                                  child: Text(
-                                    context.tr(AppStrings.outcome),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w800,
-                                      color: titleColor,
-                                      letterSpacing: -0.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: _openPatientSections,
+                          borderRadius: BorderRadius.circular(99),
+                          child: Ink(
+                            decoration: nlWineGlass(radius: 99),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 4, 6, 4),
+                              child: Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.person_rounded,
+                                      size: 15,
+                                      color: c.panelAccent,
                                     ),
-                                  ),
-                                ),
-                                SizedBox(height: 4.h),
-                                Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    onTap: _openPatientSections,
-                                    borderRadius: BorderRadius.circular(99),
-                                    child: Ink(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(99),
-                                        color: isDark
-                                            ? Colors.white.withValues(alpha: 0.12)
-                                            : Colors.white.withValues(alpha: 0.75),
-                                        border: Border.all(
-                                          color: isDark
-                                              ? Colors.white.withValues(alpha: 0.14)
-                                              : primary.withValues(alpha: 0.18),
-                                        ),
-                                      ),
-                                      child: Padding(
-                                        padding: EdgeInsets.fromLTRB(
-                                          8.w,
-                                          4.h,
-                                          6.w,
-                                          4.h,
-                                        ),
-                                        child: Directionality(
-                                          textDirection: TextDirection.ltr,
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Container(
-                                                width: 18.r,
-                                                height: 18.r,
-                                                decoration: BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: isDark
-                                                      ? primary.withValues(alpha: 0.35)
-                                                      : primary.withValues(alpha: 0.12),
-                                                ),
-                                                child: Icon(
-                                                  Icons.person_rounded,
-                                                  size: 12.sp,
-                                                  color: isDark
-                                                      ? Colors.white
-                                                      : primary,
-                                                ),
-                                              ),
-                                              SizedBox(width: 6.w),
-                                              Flexible(
-                                                child: Tooltip(
-                                                  message: widget.patientName,
-                                                  child: Text(
-                                                    displayName,
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    textDirection: isArabicName
-                                                        ? ui.TextDirection.rtl
-                                                        : ui.TextDirection.ltr,
-                                                    style: TextStyle(
-                                                      fontSize: 11.5.sp,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: isDark
-                                                          ? Colors.white
-                                                              .withValues(alpha: 0.92)
-                                                          : titleColor,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(width: 2.w),
-                                              Icon(
-                                                Icons.chevron_right_rounded,
-                                                size: 16.sp,
-                                                color: isDark
-                                                    ? Colors.white
-                                                        .withValues(alpha: 0.7)
-                                                    : primary.withValues(alpha: 0.8),
-                                                textDirection:
-                                                    Directionality.of(context),
-                                              ),
-                                            ],
+                                    const SizedBox(width: 5),
+                                    Flexible(
+                                      child: Tooltip(
+                                        message: widget.patientName,
+                                        child: Text(
+                                          displayName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          textDirection: isArabicName
+                                              ? ui.TextDirection.rtl
+                                              : ui.TextDirection.ltr,
+                                          style: context.nlType.small.copyWith(
+                                            fontSize: 12.5,
+                                            height: 1.3,
+                                            fontWeight: FontWeight.w600,
+                                            color: c.panelText,
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
+                                    const SizedBox(width: 2),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 16,
+                                      color: c.panelMuted,
+                                      textDirection: Directionality.of(context),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
-                          BlocBuilder<OutcomeCubit, OutcomeState>(
-                            builder: (context, _) {
-                              final outcomeCubit = OutcomeCubit.get(context);
-                              final showMic = !widget.outcomeStatus &&
-                                  outcomeCubit.outcomeAiMode == 'voice';
-                              if (!showMic) return const SizedBox.shrink();
-                              return Padding(
-                                padding: EdgeInsetsDirectional.only(start: 8.w),
-                                child: _OutcomeAiActionButton(
-                                  primary: primary,
-                                  icon: Icons.mic_rounded,
-                                  onTap: () => _openVoice(outcomeCubit),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
+                  actions: [
+                    BlocBuilder<OutcomeCubit, OutcomeState>(
+                      builder: (context, _) {
+                        final outcomeCubit = OutcomeCubit.get(context);
+                        final showMic =
+                            !widget.outcomeStatus &&
+                            outcomeCubit.outcomeAiMode == 'voice';
+                        if (!showMic) return const SizedBox.shrink();
+                        return _OutcomeAiActionButton(
+                          icon: Icons.mic_rounded,
+                          onTap: () => _openVoice(outcomeCubit),
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 Expanded(child: _buildBody(cubit)),
               ],
@@ -364,125 +304,40 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
   }
 }
 
-class _OutcomeRoundIconButton extends StatelessWidget {
-  final bool isDark;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _OutcomeRoundIconButton({
-    required this.isDark,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: iconSemanticLabel(context, icon),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 38.r,
-        height: 38.r,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isDark ? const Color(0xFF3A3337) : Colors.white,
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : const Color(0xFFE4DCCD),
-          ),
-          boxShadow: isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Icon(
-          icon,
-          size: 15.sp,
-          color: HomeDashboardColors.title(isDark),
-          textDirection: Directionality.of(context),
-        ),
-      ),
-    ),
-    );
-  }
-}
-
 class _OutcomeAiActionButton extends StatelessWidget {
-  final Color primary;
   final IconData icon;
   final VoidCallback onTap;
 
-  const _OutcomeAiActionButton({
-    required this.primary,
-    required this.icon,
-    required this.onTap,
-  });
+  const _OutcomeAiActionButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: context.tr('Fill with AI'),
-      child: GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: 34.r,
-            height: 34.r,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: AppColors.brandGradientColors(context),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: primary.withValues(alpha: 0.35),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 16.sp,
-            ),
-          ),
-          Positioned(
-            top: -2.h,
-            right: -2.w,
+    final c = context.nl;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        NLWineButton(
+          icon: icon,
+          tooltip: context.tr('Fill with AI'),
+          onPressed: onTap,
+        ),
+        PositionedDirectional(
+          top: 1,
+          end: 1,
+          child: IgnorePointer(
             child: Container(
-              width: 13.r,
-              height: 13.r,
+              width: 15,
+              height: 15,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: c.panelText,
                 shape: BoxShape.circle,
-                border: Border.all(color: primary, width: 1),
+                border: Border.all(color: c.primary, width: 1),
               ),
-              child: Icon(
-                Icons.auto_awesome,
-                size: 7.sp,
-                color: primary,
-              ),
+              child: Icon(Icons.auto_awesome, size: 8, color: c.primary),
             ),
           ),
-        ],
-      ),
-    ),
+        ),
+      ],
     );
   }
 }

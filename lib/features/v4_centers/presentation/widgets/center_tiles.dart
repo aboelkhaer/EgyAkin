@@ -57,8 +57,12 @@ class PickBox extends StatelessWidget {
     button: true,
     enabled: onTap != null,
     child: _Card(
-      line: context.nl.fieldBorder,
-      fill: context.nl.field,
+      line: NLSoftFields.of(context)
+          ? context.nl.border
+          : context.nl.fieldBorder,
+      fill: NLSoftFields.of(context)
+          ? context.nl.background
+          : context.nl.field,
       onTap: onTap,
       start: Container(
         width: 40,

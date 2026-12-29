@@ -24,7 +24,10 @@ class NLPrimaryButton extends StatelessWidget {
     this.onMissing,
     this.keepLine = false,
     this.showMissingLine = true,
+    this.radius = NewLookMetrics.radius,
   });
+
+  final double radius;
 
   final String label;
   final VoidCallback? onPressed;
@@ -119,7 +122,7 @@ class NLPrimaryButton extends StatelessWidget {
             opacity: loading ? .85 : 1,
             child: Material(
               color: Colors.transparent,
-              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+              borderRadius: BorderRadius.circular(radius),
               clipBehavior: Clip.antiAlias,
               child: Ink(
                 // Wine black shaded towards the brand red.
@@ -210,7 +213,10 @@ class NLSecondaryButton extends StatelessWidget {
     this.weight = FontWeight.w700,
     this.highlighted = false,
     this.badge,
+    this.radius = NewLookMetrics.radius,
   });
+
+  final double radius;
 
   final String label;
   final VoidCallback? onPressed;
@@ -253,11 +259,11 @@ class NLSecondaryButton extends StatelessWidget {
       child: Material(
         color: c.field,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          borderRadius: BorderRadius.circular(radius),
           side: BorderSide(color: highlighted ? c.accent : c.border),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          borderRadius: BorderRadius.circular(radius),
           onTap: onPressed,
           child: Padding(
             // Keeps the label off the border when the button sizes itself

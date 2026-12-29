@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
@@ -91,14 +92,9 @@ class _SavedTabState extends State<SavedTab> {
                 ),
                 const SizedBox(height: AppSpace.lg),
                 if (loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: Center(
-                      child: SizedBox.square(
-                        dimension: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.4),
-                      ),
-                    ),
+                  const NLSkeleton(
+                    kind: NLSkeletonKind.cards,
+                    padding: EdgeInsets.zero,
                   )
                 else if (error != null)
                   AppCard(

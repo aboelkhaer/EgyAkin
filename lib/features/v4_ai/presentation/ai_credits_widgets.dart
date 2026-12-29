@@ -166,28 +166,61 @@ class AiBalanceCard extends StatelessWidget {
     final cost = credits.feature(feature)?.costNow ?? 1;
     return Container(
       key: const ValueKey('ai-balance-card'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        8,
+        6,
+        onDetails == null ? 12 : 2,
+        6,
+      ),
       decoration: BoxDecoration(
-        color: c.surface,
-        border: Border.all(color: c.border),
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        color: c.isDark ? c.text.withValues(alpha: .06) : c.background,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          Icon(Icons.auto_awesome_rounded, size: 18, color: c.primary),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              gradient: c.primaryGradient,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              size: 16,
+              color: c.onPrimary,
+            ),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               context
                   .tr('AI credits: {n}')
                   .replaceAll('{n}', '${credits.balance}'),
-              style: type.label.copyWith(color: c.text),
+              style: type.label.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
             ),
           ),
-          Text(
-            aiCostLabel(context, cost),
-            key: const ValueKey('ai-cost'),
-            style: type.small.copyWith(color: c.muted),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: c.hairline),
+            ),
+            child: Text(
+              aiCostLabel(context, cost),
+              key: const ValueKey('ai-cost'),
+              style: type.small.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: c.text,
+              ),
+            ),
           ),
           if (onDetails != null)
             IconButton(

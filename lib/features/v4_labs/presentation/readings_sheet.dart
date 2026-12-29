@@ -314,9 +314,11 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
               onPressed: _load,
             ),
           ] else if (readings == null)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
+            const NLSkeleton(
+              kind: NLSkeletonKind.rows,
+              count: 3,
+              padding: EdgeInsets.zero,
+              framed: false,
             )
           else if (readings.isEmpty)
             Padding(

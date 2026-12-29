@@ -1,4 +1,5 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
+    show homeShadow;
 import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/all_groups_in_community_state.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
@@ -236,17 +237,10 @@ class _CreateGroupInCommunityScreenState
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = HomeDashboardColors.primary(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
-        final top = MediaQuery.paddingOf(context).top;
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
+        final scaffold = c.background;
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness:
-                isDark ? Brightness.light : Brightness.dark,
-            statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-          ),
-          child: Scaffold(
+        return Scaffold(
             backgroundColor: scaffold,
             body: BlocConsumer<CreateGroupInCommunityCubit,
                 CreateGroupInCommunityState>(
@@ -272,7 +266,7 @@ class _CreateGroupInCommunityScreenState
                 final headerLoading = loaded?.headerLoading ?? false;
                 final imageLoading = loaded?.imageLoading ?? false;
                 final submitting = loaded?.submitting ?? false;
-                final coverH = top + 96.h;
+                final coverH = 120.h;
                 final avatar = 92.r;
                 final overlap = avatar / 2;
                 final existingCoverUrl =
@@ -280,9 +274,6 @@ class _CreateGroupInCommunityScreenState
                 final hasCoverImage = cubit.imagePickedForGroupHeader != null ||
                     (!widget.isCreateNewGroup && existingCoverUrl.isNotEmpty);
                 final useLightCoverChrome = !isDark && !hasCoverImage;
-                final coverFg = useLightCoverChrome
-                    ? const Color(0xFF16131A)
-                    : Colors.white;
 
                 return PopScope(
                   canPop: !submitting,
@@ -290,6 +281,15 @@ class _CreateGroupInCommunityScreenState
                   children: [
                     Column(
                       children: [
+                        NLWineHeader(
+                          title: widget.isCreateNewGroup
+                              ? context.tr(AppStrings.createGroup)
+                              : context.tr(AppStrings.updateGroup),
+                          backTooltip: context.tr('Back'),
+                          onBack: submitting
+                              ? () {}
+                              : () => Navigator.pop(context),
+                        ),
                         Expanded(
                           child: AbsorbPointer(
                             absorbing: submitting,
@@ -302,9 +302,10 @@ class _CreateGroupInCommunityScreenState
                                   children: [
                                     FadeTransition(
                                       opacity: _fade,
-                                      child: SizedBox(
-                                        height: coverH + overlap,
+                                      child: Container(
+                                        height: coverH + overlap + 16,
                                         width: double.infinity,
+                                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                                         child: Stack(
                                           children: [
                                             Positioned(
@@ -314,7 +315,9 @@ class _CreateGroupInCommunityScreenState
                                               height: coverH,
                                               child: GestureDetector(
                                                 onTap: cubit.pickGroupHeaderImage,
-                                                child: Stack(
+                                                child: ClipRRect(
+                                                  borderRadius: BorderRadius.circular(20),
+                                                  child: Stack(
                                                   fit: StackFit.expand,
                                                   children: [
                                                     _CoverPreview(
@@ -325,7 +328,6 @@ class _CreateGroupInCommunityScreenState
                                                           .groupModel?.headerPicture
                                                           ?.toString(),
                                                       isDark: isDark,
-                                                      primary: primary,
                                                     ),
                                                     DecoratedBox(
                                               decoration: BoxDecoration(
@@ -343,7 +345,7 @@ class _CreateGroupInCommunityScreenState
                                                         ]
                                                       : [
                                                           Colors.black
-                                                              .withOpacity(0.45),
+                                                              .withOpacity(0.15),
                                                           Colors.black
                                                               .withOpacity(0.05),
                                                           Colors.black
@@ -352,85 +354,7 @@ class _CreateGroupInCommunityScreenState
                                                 ),
                                               ),
                                             ),
-                                            Positioned(
-                                              top: top + 6.h,
-                                              left: 8.w,
-                                              right: 12.w,
-                                              child: Row(
-                                                children: [
-                                                  Material(
-                                                    color: useLightCoverChrome
-                                                        ? Colors.white
-                                                        : Colors.black
-                                                            .withOpacity(0.28),
-                                                    shape: const CircleBorder(),
-                                                    child: Semantics(
-                                                      button: true,
-                                                      label: context.tr('Back'),
-                                                      child: InkWell(
-                                                      customBorder:
-                                                          const CircleBorder(),
-                                                      onTap: () =>
-                                                          Navigator.pop(context),
-                                                      child: Container(
-                                                        width: 36.w,
-                                                        height: 36.w,
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          shape:
-                                                              BoxShape.circle,
-                                                          border: Border.all(
-                                                            color:
-                                                                useLightCoverChrome
-                                                                    ? const Color(
-                                                                        0xFFE6E2F0)
-                                                                    : Colors
-                                                                        .white
-                                                                        .withOpacity(
-                                                                            0.22),
-                                                          ),
-                                                        ),
-                                                        child: Icon(
-                                                          Icons
-                                                              .arrow_back_ios_new_rounded,
-                                                          size: 16.sp,
-                                                          color: coverFg,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(width: 10.w),
-                                                  Expanded(
-                                                    child: PageFromLine(
-                                                      color: coverFg,
-                                                      child: Text(
-                                                        widget.isCreateNewGroup
-                                                            ? context.tr(
-                                                                AppStrings
-                                                                    .createGroup,
-                                                              )
-                                                            : context.tr(
-                                                                AppStrings
-                                                                    .updateGroup,
-                                                              ),
-                                                        style: TextStyle(
-                                                          fontSize: 18.sp,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                          color: coverFg,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            Positioned(
-                                              left: 0,
-                                              right: 0,
-                                              top: top + 48.h,
-                                              bottom: 18.h,
+                                            Positioned.fill(
                                               child: Center(
                                                 child: headerLoading
                                                     ? SizedBox(
@@ -496,6 +420,7 @@ class _CreateGroupInCommunityScreenState
                                             ),
                                           ],
                                         ),
+                                                ),
                                       ),
                                     ),
                                     Positioned(
@@ -613,8 +538,16 @@ class _CreateGroupInCommunityScreenState
                                           width: double.infinity,
                                           padding: EdgeInsets.fromLTRB(
                                               12.w, 12.h, 12.w, 8.h),
-                                          decoration:
-                                              HomeDashboardDecor.card(isDark),
+                                          decoration: BoxDecoration(
+                                            color: c.surface,
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color: c.hairline
+                                                  .withValues(alpha: .8),
+                                            ),
+                                            boxShadow: homeShadow(c),
+                                          ),
                                           child: CustomTextFormField(
                                             title:
                                                 '${context.tr(AppStrings.title)} *',
@@ -646,8 +579,16 @@ class _CreateGroupInCommunityScreenState
                                           width: double.infinity,
                                           padding: EdgeInsets.fromLTRB(
                                               12.w, 12.h, 12.w, 8.h),
-                                          decoration:
-                                              HomeDashboardDecor.card(isDark),
+                                          decoration: BoxDecoration(
+                                            color: c.surface,
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color: c.hairline
+                                                  .withValues(alpha: .8),
+                                            ),
+                                            boxShadow: homeShadow(c),
+                                          ),
                                           child: CustomTextFormField(
                                             title: context
                                                 .tr(AppStrings.description),
@@ -686,11 +627,10 @@ class _CreateGroupInCommunityScreenState
                                             milliseconds: 110),
                                         child: Text(
                                           context.tr(AppStrings.privacy),
-                                          style: TextStyle(
-                                            fontSize: 13.sp,
+                                          style: context.nlType.label.copyWith(
+                                            fontSize: 15,
                                             fontWeight: FontWeight.w700,
-                                            color: HomeDashboardColors.title(
-                                                isDark),
+                                            color: c.text,
                                           ),
                                         ),
                                       ),
@@ -870,7 +810,6 @@ class _CreateGroupInCommunityScreenState
                 );
               },
             ),
-          ),
         );
       },
     );
@@ -1000,14 +939,12 @@ class _CoverPreview extends StatelessWidget {
   final bool isCreateNewGroup;
   final String? existingUrl;
   final bool isDark;
-  final Color primary;
 
   const _CoverPreview({
     required this.cubit,
     required this.isCreateNewGroup,
     required this.existingUrl,
     required this.isDark,
-    required this.primary,
   });
 
   @override
@@ -1111,6 +1048,8 @@ class _PrivacyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final type = context.nlType;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -1120,12 +1059,10 @@ class _PrivacyCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? primary.withOpacity(isDark ? 0.22 : 0.1)
-              : HomeDashboardColors.cardBg(isDark),
-          borderRadius: BorderRadius.circular(16.r),
+              : c.surface,
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected
-                ? primary
-                : HomeDashboardColors.border(isDark).withOpacity(0.8),
+            color: selected ? primary : c.hairline,
             width: selected ? 1.6 : 1,
           ),
           boxShadow: isDark || selected
@@ -1141,29 +1078,37 @@ class _PrivacyCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              icon,
-              size: 18.sp,
-              color: selected
-                  ? primary
-                  : HomeDashboardColors.subtitle(isDark),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: selected
+                    ? primary.withValues(alpha: .14)
+                    : c.segmentTrack,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: selected ? primary : c.muted,
+              ),
             ),
             SizedBox(height: 8.h),
             Text(
               title,
-              style: TextStyle(
-                fontSize: 13.sp,
+              style: type.label.copyWith(
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: HomeDashboardColors.title(isDark),
+                color: c.text,
               ),
             ),
             SizedBox(height: 4.h),
             Text(
               subtitle,
-              style: TextStyle(
-                fontSize: 10.sp,
+              style: type.small.copyWith(
+                fontSize: 12,
                 height: 1.3,
-                color: HomeDashboardColors.subtitle(isDark),
+                color: c.muted,
               ),
             ),
           ],

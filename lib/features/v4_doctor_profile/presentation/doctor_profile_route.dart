@@ -13,8 +13,8 @@ import 'doctor_profile_links.dart';
 import 'pages/doctor_profile_page.dart';
 
 /// The professional profile for the arguments of [AppRoutes.doctorInfoView],
-/// or null when the older screen should open: on API v3, for the contact and
-/// account details, and for an admin sent to review a syndicate card.
+/// or null when the older screen should open: on API v3. Administrators find
+/// the contact and account details and the card review on the same page.
 Widget? professionalProfileFor(
   Map<String, dynamic> args, {
   required WidgetBuilder olderScreen,
@@ -22,19 +22,19 @@ Widget? professionalProfileFor(
   final doctorId = args['doctorId'] as String;
   if (!PatientApiSwitch.useV4 ||
       !sl.isRegistered<DoctorProfileApi>() ||
-      int.tryParse(doctorId) == null ||
-      args['accountDetails'] == true) {
-    return null;
-  }
-  final toCardReview = args['isNavigateToTheButtonOfInformationTab'] == true;
-  if (toCardReview &&
-      PermissionHelper.canPermission(AppPermissions.viewAdminSideInProfiles)) {
+      int.tryParse(doctorId) == null) {
     return null;
   }
   final links = DoctorProfileLinks(
     doctor: args['currentDoctorModel'] as DoctorModel,
     homeData: args['homeDataModel'] as HomeModelResponse,
   );
+  final reviews =
+      !links.isMe(int.parse(doctorId)) &&
+      PermissionHelper.canPermission(AppPermissions.viewAdminSideInProfiles) &&
+      sl.isRegistered<DoctorInfoViewCubit>();
+  final toCardReview =
+      reviews && args['isNavigateToTheButtonOfInformationTab'] == true;
   return DoctorProfilePage(
     api: sl<DoctorProfileApi>(),
     links: links,
@@ -48,6 +48,9 @@ Widget? professionalProfileFor(
     // The achievements notification opens the older screen's second tab.
     openAt: args['initialIndex'] == 1 ? ProfileSection.achievements : null,
     olderScreen: olderScreen,
+    accountDetails: reviews ? () => sl<DoctorInfoViewCubit>() : null,
+    toCardReview: toCardReview,
+    toDetails: reviews && args['accountDetails'] == true,
   );
 }
 

@@ -896,7 +896,12 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
             },
             child: Scaffold(
               backgroundColor: scaffold,
-              appBar: AppBar(
+              appBar: !context.isDesktopLayout
+                  ? NLWineAppBar(
+                      title: context.tr(AppStrings.chatInfo),
+                      onBack: _popInfo,
+                    )
+                  : AppBar(
                 backgroundColor: scaffold,
                 elevation: 0,
                 scrolledUnderElevation: 0,
@@ -918,7 +923,12 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
               body: FadeTransition(
                 opacity: _fade,
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 28.h),
+                  padding: EdgeInsets.fromLTRB(
+                    16.w,
+                    context.isDesktopLayout ? 6.h : 18.h,
+                    16.w,
+                    28.h,
+                  ),
                   physics: const BouncingScrollPhysics(),
                   children: [
                     Center(
@@ -1102,10 +1112,9 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                               ),
                               child: Row(
                                 children: [
-                                  Icon(
+                                  _InfoIcon(
                                     Icons.flag_outlined,
                                     color: sub,
-                                    size: 20.sp,
                                   ),
                                   SizedBox(width: 10.w),
                                   Expanded(
@@ -1160,12 +1169,11 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                   ),
                                   child: Row(
                                     children: [
-                                      Icon(
+                                      _InfoIcon(
                                         blocked
                                             ? Icons.lock_open_rounded
                                             : Icons.block_rounded,
                                         color: const Color(0xFFD23A4E),
-                                        size: 20.sp,
                                       ),
                                       SizedBox(width: 10.w),
                                       Expanded(
@@ -1389,17 +1397,22 @@ class _QuickBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final phone = !context.isDesktopLayout;
+    final radius = BorderRadius.circular(phone ? 18 : 12.r);
     return Material(
       color: surface,
-      borderRadius: BorderRadius.circular(12.r),
+      borderRadius: radius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: radius,
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 12.h),
           child: Column(
             children: [
-              Icon(icon, color: primary, size: 18.sp),
+              if (phone)
+                _InfoIcon(icon, color: primary)
+              else
+                Icon(icon, color: primary, size: 18.sp),
               SizedBox(height: 5.h),
               Text(
                 label,
@@ -1432,15 +1445,40 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final phone = !context.isDesktopLayout;
+    final look = isDark ? NewLookColors.dark : NewLookColors.light;
     return Container(
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(12.r),
-        border:
-            isDark ? Border.all(color: Colors.white.withOpacity(0.04)) : null,
+        borderRadius: BorderRadius.circular(phone ? 18 : 12.r),
+        border: phone
+            ? Border.all(color: look.hairline.withValues(alpha: .8))
+            : isDark ? Border.all(color: Colors.white.withOpacity(0.04)) : null,
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
+    );
+  }
+}
+
+/// A row icon; on phones it sits on a soft tinted tile.
+class _InfoIcon extends StatelessWidget {
+  const _InfoIcon(this.icon, {required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return Icon(icon, color: color, size: 20.sp);
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Icon(icon, color: color, size: 19),
     );
   }
 }
@@ -1468,6 +1506,14 @@ class _MuteRow extends StatelessWidget {
       padding: EdgeInsetsDirectional.fromSTEB(12.w, 8.h, 8.w, 8.h),
       child: Row(
         children: [
+          if (!context.isDesktopLayout)
+            _InfoIcon(
+              muted
+                  ? Icons.notifications_off_rounded
+                  : Icons.notifications_none_rounded,
+              color: primary,
+            )
+          else
           Container(
             width: 28.w,
             height: 28.w,

@@ -47,11 +47,11 @@ class FindPatientScreen extends StatelessWidget {
           onChanged: cubit.setId,
         );
         final Widget? result = switch (s.lookup) {
-          LookupStatus.checking => const Center(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+          LookupStatus.checking => NLSkeleton(
+            kind: NLSkeletonKind.people,
+            count: 1,
+            padding: EdgeInsets.zero,
+            framed: !context.isDesktopLayout,
           ),
           LookupStatus.found when s.card != null => ExistingFileCard(
             card: s.card!,

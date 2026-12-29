@@ -7,6 +7,7 @@ import '../../../shared/widgets/keyboard_dismisser.dart';
 import '../../../shared/widgets/page_trail.dart';
 import '../new_look_theme.dart';
 import 'nl_own_text.dart';
+import 'nl_wine_header.dart';
 
 /// Frame for a signed-in page (v4 screens, change password, email
 /// verification).
@@ -29,7 +30,12 @@ class NLPageScaffold extends StatelessWidget {
     this.subtitle,
     this.subtitleOnPhone = false,
     this.dragClosesKeyboard = false,
+    this.phoneHeader,
   });
+
+  /// Phones and tablets: a dark head of the page's own, drawn up under the
+  /// status bar. It holds [pinned] itself.
+  final Widget? phoneHeader;
 
   /// Phones: dragging the page closes the keyboard, for a page with one long
   /// text and more to do under it.
@@ -61,75 +67,29 @@ class NLPageScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     if (context.isDesktopLayout) return _desktop(context);
     final c = context.nl;
-    final type = context.nlType;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final line = subtitleOnPhone ? subtitle : null;
+    final head = phoneHeader;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: c.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: c.background,
         body: SafeArea(
+          top: false,
           bottom: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                constraints: const BoxConstraints(minHeight: 56),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.hairline)),
-                ),
-                child: Row(
-                  children: [
-                    IconButton(
-                      key: const ValueKey('nl-page-back'),
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
-                      onPressed:
-                          onBack ?? () => Navigator.of(context).maybePop(),
-                      icon: Icon(Icons.arrow_back_rounded, color: c.text),
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          PageFromLine(
-                            name: title,
-                            child: Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: type.label.copyWith(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                  color: c.text,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (line != null && line.isNotEmpty)
-                            Text(
-                              line,
-                              key: const ValueKey('nl-page-subtitle'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.small.copyWith(
-                                fontSize: 13,
-                                color: c.muted,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              ?pinned,
+              head ??
+                  NLWineHeader(
+                    title: title,
+                    subtitle: line,
+                    subtitleKey: const ValueKey('nl-page-subtitle'),
+                    onBack: onBack,
+                    backKey: const ValueKey('nl-page-back'),
+                    maxWidth: maxWidth < 720 ? 720 : maxWidth,
+                  ),
+              if (head == null) ?pinned,
               Expanded(
                 child: NotificationListener<ScrollUpdateNotification>(
                   onNotification: (scroll) {
@@ -142,7 +102,9 @@ class NLPageScaffold extends StatelessWidget {
                     return false;
                   },
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(20, 24, 20, 32 + bottom),
+                    padding: head == null
+                        ? EdgeInsets.fromLTRB(20, 24, 20, 32 + bottom)
+                        : EdgeInsets.fromLTRB(16, 16, 16, 32 + bottom),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: maxWidth),
@@ -412,14 +374,29 @@ class NLCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    final radius = BorderRadius.circular(NewLookMetrics.cardRadius + 2);
     // A Material, so fields and ink work wherever the card is placed.
-    return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-        side: BorderSide(color: c.hairline),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: c.isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: c.primary.withValues(alpha: .05),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
-      child: Padding(padding: padding, child: child),
+      child: Material(
+        color: c.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: c.hairline.withValues(alpha: .85)),
+        ),
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 }

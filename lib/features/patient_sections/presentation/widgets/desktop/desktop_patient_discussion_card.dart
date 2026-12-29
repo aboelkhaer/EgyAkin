@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
@@ -70,14 +71,10 @@ class _DesktopPatientDiscussionCardState
           ),
           const SizedBox(height: AppSpace.sm),
           if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpace.md),
-              child: Center(
-                child: SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
+            const NLSkeleton(
+              kind: NLSkeletonKind.lines,
+              padding: EdgeInsets.zero,
+              framed: false,
             )
           else if (_latest.isEmpty)
             Text(

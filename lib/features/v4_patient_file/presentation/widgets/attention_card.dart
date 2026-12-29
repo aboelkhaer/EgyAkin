@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 import '../../../../exports.dart';
 import '../../../v4_centers/presentation/widgets/choice_row.dart'
@@ -14,6 +15,7 @@ import '../../domain/patient_overview.dart';
 import '../../domain/patient_summary.dart';
 import '../attention_cubit.dart';
 import '../registry_names.dart';
+import 'overview_cards.dart' show OverviewLook, OverviewTitle;
 
 /// What the card's rows do. A null callback leaves its row without a tap.
 class AttentionActions {
@@ -420,7 +422,7 @@ class _AttentionCardState extends State<AttentionCard> {
           ),
         ],
       );
-      return NLCard(
+      return HomeSurface(
         key: const ValueKey('attention-quiet'),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: _stack([line, ?_dismissed(data)], gap: 12),
@@ -444,15 +446,15 @@ class _AttentionCardState extends State<AttentionCard> {
     ];
     final split = widget.wide && alerts != null && rest.isNotEmpty;
 
-    return NLCard(
+    return HomeSurface(
       key: const ValueKey('overview-attention'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
             header: true,
-            child: NLCardTitle(
+            child: OverviewTitle(
               context.tr('Needs your attention'),
               icon: Icons.notifications_active_outlined,
             ),
@@ -531,7 +533,7 @@ class _Group extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 36),
           child: Row(
             children: [
-              Icon(icon, size: 18, color: c.muted),
+              Icon(icon, size: 17, color: c.accent),
               const SizedBox(width: 8),
               Expanded(
                 child: Wrap(
@@ -542,8 +544,9 @@ class _Group extends StatelessWidget {
                     Text(
                       count == null ? title : '$title · $count',
                       style: type.small.copyWith(
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: c.text,
+                        color: c.muted,
                       ),
                     ),
                     if (critical > 0)
@@ -591,7 +594,7 @@ class _Group extends StatelessWidget {
             ],
           ),
         ),
-        for (final child in children) ...[const SizedBox(height: 4), child],
+        for (final child in children) ...[const SizedBox(height: 6), child],
       ],
     );
   }
@@ -663,9 +666,10 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    final radius = BorderRadius.circular(NewLookMetrics.radius);
+    final radius = BorderRadius.circular(13);
+    final leading = this.leading;
     return Material(
-      color: fill ?? Colors.transparent,
+      color: fill ?? OverviewLook.inset(c),
       borderRadius: radius,
       child: InkWell(
         onTap: onTap,
@@ -673,13 +677,29 @@ class _Line extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: fill == null ? 0 : 12,
-              vertical: fill == null ? 6 : 10,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              leading == null ? 12 : 8,
+              fill == null ? 8 : 10,
+              6,
+              fill == null ? 8 : 10,
             ),
             child: Row(
               children: [
-                if (leading != null) ...[leading!, const SizedBox(width: 10)],
+                if (leading != null) ...[
+                  Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: leading is Icon && leading.color != null
+                          ? leading.color!.withValues(alpha: .12)
+                          : c.surface,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: leading,
+                  ),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -698,9 +718,11 @@ class _Line extends StatelessWidget {
                         maxLines: maxLines,
                         overflow: TextOverflow.ellipsis,
                         style: type.small.copyWith(
+                          fontSize: 13.5,
+                          height: 1.35,
                           color: c.text,
                           fontWeight: level == null
-                              ? FontWeight.w400
+                              ? FontWeight.w500
                               : FontWeight.w600,
                         ),
                       ),
@@ -720,7 +742,8 @@ class _Line extends StatelessWidget {
                 if (onTap != null)
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: c.muted,
+                    size: 20,
+                    color: c.muted.withValues(alpha: .8),
                   ),
               ],
             ),
@@ -779,18 +802,6 @@ class _Checking extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: context.tr('Loading the alerts'),
-    child: Column(
-      children: [
-        for (var i = 0; i < 2; i++)
-          Container(
-            height: 36,
-            margin: const EdgeInsets.only(bottom: 8),
-            decoration: BoxDecoration(
-              color: context.nl.segmentTrack,
-              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-            ),
-          ),
-      ],
-    ),
+    child: const NLSkeletonBlocks([36, 36], gap: 8),
   );
 }

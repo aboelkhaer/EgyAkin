@@ -1,6 +1,18 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../../exports.dart';
+
+/// Draws the admin tools below it in the look of the doctor's profile.
+class AdminToolsLook extends InheritedWidget {
+  const AdminToolsLook({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AdminToolsLook>() != null;
+
+  @override
+  bool updateShouldNotify(AdminToolsLook oldWidget) => false;
+}
 
 class AdminActionCard extends StatelessWidget {
   final bool isDark;
@@ -26,6 +38,7 @@ class AdminActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AdminToolsLook.of(context)) return _look(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 8.w, 12.h),
@@ -82,6 +95,79 @@ class AdminActionCard extends StatelessWidget {
           if (footer != null) ...[
             SizedBox(height: 10.h),
             footer!,
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _look(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 10),
+      decoration: BoxDecoration(
+        color: c.isDark ? c.text.withValues(alpha: .06) : c.background,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: c.isDark ? .2 : .12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 18, color: accent),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title.replaceAll(':', ''),
+                      style: type.label.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.small.copyWith(
+                        fontSize: 12.5,
+                        color: c.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: value,
+                onChanged: onChanged,
+                activeTrackColor: c.primary,
+                inactiveTrackColor: c.segmentTrack,
+                inactiveThumbColor: c.muted,
+                trackOutlineColor: WidgetStatePropertyAll(
+                  value ? Colors.transparent : c.border,
+                ),
+              ),
+            ],
+          ),
+          if (footer != null) ...[
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4),
+              child: footer!,
+            ),
           ],
         ],
       ),

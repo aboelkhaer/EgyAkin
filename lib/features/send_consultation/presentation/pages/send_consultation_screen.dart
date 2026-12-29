@@ -2,7 +2,6 @@ import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dar
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/send_consultation/data/models/get_members_for_consultation_model_response.dart';
 import 'package:egy_akin/features/send_consultation/presentation/cubit/send_consultation_state.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/consultation_doctor_card.dart';
@@ -17,6 +16,7 @@ import 'package:egy_akin/features/send_consultation/presentation/widgets/send_co
 import 'package:egy_akin/features/send_consultation/presentation/widgets/send_consultation_search_field.dart';
 
 import '../../../../exports.dart';
+import '../widgets/consult_look.dart' show consultColors;
 
 class SendConsultationScreen extends StatefulWidget {
   final HomeModelResponse homeDataModel;
@@ -417,7 +417,14 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
             _openCreated(cubit);
           },
           builder: (context, state) => state.maybeWhen(
-            orElse: () => const Center(child: CircularProgressIndicator()),
+            orElse: () => const Align(
+              alignment: Alignment.topCenter,
+              child: NLSkeleton(
+                kind: NLSkeletonKind.people,
+                count: 6,
+                padding: EdgeInsets.zero,
+              ),
+            ),
             error: (message) => Align(
               alignment: Alignment.topCenter,
               child: AppEmptyState(
@@ -571,9 +578,12 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
+        final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
 
-        return Scaffold(
-          backgroundColor: HomeDashboardColors.scaffold(isDark),
+        return NewLookTheme(
+          isDark: isDark,
+          child: Scaffold(
+          backgroundColor: consultColors(isDark).background,
           resizeToAvoidBottomInset: true,
           body: BlocConsumer<SendConsultationCubit, SendConsultationState>(
                 listener: (context, state) {
@@ -614,8 +624,9 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
                   SendConsultationHeader(
                     isDark: isDark,
                     title: _title(context),
-                    subtitle: _subtitle(context),
-                    selectedCount: selectedCount,
+                    subtitle: _hint(context),
+                    patientLine: widget.patientLine,
+                    compact: typing,
                     onBack: () => Navigator.of(context).maybePop(),
                   ),
                   Expanded(
@@ -654,7 +665,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
                             if (!_isInviteeViewOnly)
                               Padding(
                                 padding:
-                                    EdgeInsets.fromLTRB(16.w, 0, 16.w, 10.h),
+                                    const EdgeInsets.fromLTRB(16, 16, 16, 12),
                                 child: SendConsultationSearchField(
                                   isDark: isDark,
                                   controller: cubit.searchController,
@@ -739,6 +750,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
               );
             },
           ),
+        ),
         );
       },
     );
@@ -841,7 +853,8 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
 
     return SendConsultationEmptyState(
       isDark: isDark,
-      icon: Icons.search_rounded,
+      icon: Icons.person_search_rounded,
+      ways: true,
       title: context.tr(AppStrings.findDoctors),
       subtitle: widget.isSendConsultation
           ? context.tr(AppStrings.searchByNameOrEmailToStartConsultation)
@@ -863,13 +876,29 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
       separatorBuilder: (_, __) => SizedBox(height: 10.h),
       itemBuilder: (context, index) {
         if (index < titleRows) {
-          return Text(
-            title!,
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w700,
-              color: HomeDashboardColors.subtitle(isDark),
-            ),
+          final c = consultColors(isDark);
+          return Row(
+            children: [
+              Container(
+                width: 4,
+                height: 16,
+                decoration: BoxDecoration(
+                  gradient: c.primaryGradient,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title!,
+                  style: context.nlType.label.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
+                ),
+              ),
+            ],
           );
         }
         final doctor = doctors[index - titleRows];

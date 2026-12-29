@@ -1,7 +1,11 @@
 import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/widgets/patient_panel_parts.dart'
+    show PatientPanel, panelGlass;
 
 import '../../../../exports.dart';
 import '../widgets/desktop/desktop_group_members.dart';
@@ -259,6 +263,32 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
     );
   }
 
+  Widget _memberRow(
+    GroupMembersCubit cubit,
+    DoctorModel doctor,
+    bool isRemoveLoading,
+  ) {
+    final isOwner = doctor.id.toString() == widget.ownerId;
+    final isSelf =
+        doctor.id.toString() == widget.currentDoctorModel.id.toString();
+    final canRemove = _canModerate && !isSelf && !isOwner;
+    final role = isOwner
+        ? context.tr(AppStrings.ownerOfGroup)
+        : context.tr(AppStrings.memberOfGroup);
+    final roleLabel = isSelf
+        ? '$role ${context.tr(AppStrings.youInParentheses)}'
+        : role;
+    return _MemberTile(
+      doctor: doctor,
+      roleLabel: roleLabel,
+      isAdmin: isOwner,
+      isRemoving:
+          isRemoveLoading && cubit.doctorIdForLoading == doctor.id.toString(),
+      onTap: () => _openDoctor(doctor),
+      onRemove: canRemove ? () => _confirmAndRemove(doctor) : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = GroupMembersCubit.get(context);
@@ -266,11 +296,16 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
       return _buildDesktopMembers(cubit);
     }
 
+    return NewLookTheme(child: _sheet(cubit));
+  }
+
+  Widget _sheet(GroupMembersCubit cubit) {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = HomeDashboardColors.primary(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
+        final primary = c.accent;
+        final scaffold = c.background;
 
         // No nested Scaffold — the host bottom sheet already provides one
         // (with its own ScaffoldMessenger) so snackbars stay on top at the
@@ -279,125 +314,8 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
           color: scaffold,
           child: Column(
             children: [
-              // Drag handle on the phone sheet; the desktop side panel has none.
-              if (context.isDesktopLayout)
-                const SizedBox(height: 20)
-              else ...[
-                SizedBox(height: 10.h),
-                Container(
-                  width: 40.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: HomeDashboardColors.border(isDark),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-                SizedBox(height: 14.h),
-              ],
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 18.w),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36.r,
-                      height: 36.r,
-                      decoration: BoxDecoration(
-                        color: primary.withOpacity(isDark ? 0.2 : 0.12),
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Icon(
-                        widget.isPostLikes
-                            ? Icons.favorite_rounded
-                            : Icons.groups_rounded,
-                        size: 18.sp,
-                        color: primary,
-                      ),
-                    ),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.isPostLikes
-                                ? context.tr(AppStrings.postLikes)
-                                : context.tr(AppStrings.groupMembers),
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                              color: HomeDashboardColors.title(isDark),
-                            ),
-                          ),
-                          BlocBuilder<GroupMembersCubit, GroupMembersState>(
-                            builder: (context, state) {
-                              final subtitle = state.maybeWhen(
-                                loaded: (
-                                  _,
-                                  __,
-                                  response,
-                                  ___,
-                                  ____,
-                                  _____,
-                                  ______,
-                                  _______,
-                                  postLikes,
-                                ) {
-                                  if (widget.isPostLikes) {
-                                    final n =
-                                        postLikes.data?.data?.length ?? 0;
-                                    final unit = n == 1
-                                        ? context.tr(AppStrings.likeSingular)
-                                        : context.tr(AppStrings.likesPlural);
-                                    return '$n $unit';
-                                  }
-                                  final members =
-                                      response.data?.members?.data?.length ??
-                                          0;
-                                  final pending = response
-                                          .data?.pendingInvitations?.length ??
-                                      0;
-                                  final total = (response
-                                          .data?.members?.total ??
-                                      members);
-                                  final membersLine =
-                                      membersCountLine(context, total);
-                                  if (pending > 0) {
-                                    return '$membersLine · ${context.tr('{count} asked to join').replaceAll('{count}', '$pending')}';
-                                  }
-                                  return membersLine;
-                                },
-                                orElse: () => widget.isPostLikes
-                                    ? context.tr(AppStrings.loadingLikes)
-                                    : context.tr(AppStrings.loadingMembers),
-                              );
-                              return Text(
-                                subtitle,
-                                style: TextStyle(
-                                  fontSize: 11.5.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: HomeDashboardColors.subtitle(isDark),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      key: const ValueKey('close-doctors-list'),
-                      tooltip: context.tr(AppStrings.close),
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: Icon(
-                        Icons.close_rounded,
-                        size: 22,
-                        color: HomeDashboardColors.subtitle(isDark),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 12.h),
+              _MembersHeader(isPostLikes: widget.isPostLikes),
+              const SizedBox(height: 12),
               Expanded(
                 child: BlocConsumer<GroupMembersCubit, GroupMembersState>(
                   listener: (context, state) {
@@ -485,35 +403,25 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                 hint: context.tr(AppStrings.likesWillAppearHere),
                               );
                             }
-                            return ListView.separated(
+                            return ListView(
                               key: const ValueKey('likes-list'),
                               controller: cubit.scrollController,
-                              padding: EdgeInsets.fromLTRB(
-                                16.w,
-                                4.h,
-                                16.w,
-                                20.h,
-                              ),
-                              itemCount: likes.length,
-                              separatorBuilder: (_, __) =>
-                                  SizedBox(height: 8.h),
-                              itemBuilder: (context, index) {
-                                return FadeInUp(
-                                  duration: const Duration(milliseconds: 320),
-                                  delay: Duration(
-                                    milliseconds: (40 * index).clamp(0, 280),
-                                  ),
-                                  from: 12,
-                                  child: _MemberTile(
-                                    isDark: isDark,
-                                    primary: primary,
-                                    doctor: likes[index],
-                                    roleLabel:
-                                        context.tr(AppStrings.likedThisPost),
-                                    onTap: () => _openDoctor(likes[index]),
-                                  ),
-                                );
-                              },
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                              children: [
+                                _MemberGroup(
+                                  rows: [
+                                    for (final doctor in likes)
+                                      _MemberTile(
+                                        doctor: doctor,
+                                        roleLabel: context
+                                            .tr(AppStrings.likedThisPost),
+                                        liked: true,
+                                        onTap: () => _openDoctor(doctor),
+                                      ),
+                                  ],
+                                ),
+                              ],
                             );
                           }
 
@@ -538,33 +446,22 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                           }
 
                           final items = <Widget>[];
-                          var animIndex = 0;
 
                           if (pending.isNotEmpty) {
                             items.add(
-                              FadeIn(
-                                duration: const Duration(milliseconds: 280),
-                                child: _SectionLabel(
-                                  isDark: isDark,
-                                  label: context.tr('Asked to join'),
-                                  count: pending.length,
-                                  accent: HomeDashboardColors.warning,
-                                ),
+                              _SectionLabel(
+                                icon: Icons.hourglass_top_rounded,
+                                label: context.tr('Asked to join'),
+                                count: pending.length,
+                                accent: c.warning,
                               ),
                             );
                             for (final doctor in pending) {
-                              final i = animIndex++;
-                              items.add(SizedBox(height: 8.h));
+                              items.add(const SizedBox(height: 10));
                               items.add(
-                                FadeInUp(
-                                  duration: const Duration(milliseconds: 340),
-                                  delay: Duration(
-                                    milliseconds: (45 * i).clamp(0, 360),
-                                  ),
-                                  from: 14,
+                                HomeSurface(
+                                  radius: 18,
                                   child: _MemberTile(
-                                    isDark: isDark,
-                                    primary: primary,
                                     doctor: doctor,
                                     roleLabel: context.tr('Asked to join'),
                                     pending: true,
@@ -599,7 +496,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                 ),
                               );
                             }
-                            items.add(SizedBox(height: 16.h));
+                            items.add(const SizedBox(height: 18));
                           }
 
                           if (_isGroupOwner) {
@@ -607,82 +504,36 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                               InvitedDoctors(
                                 groupId: widget.groupId,
                                 onOpen: _openDoctor,
-                                padding: EdgeInsets.only(bottom: 16.h),
+                                padding: const EdgeInsets.only(bottom: 18),
+                                raised: true,
                               ),
                             );
                           }
 
                           if (members.isNotEmpty) {
                             items.add(
-                              FadeIn(
-                                duration: const Duration(milliseconds: 280),
-                                child: _SectionLabel(
-                                  isDark: isDark,
-                                  label: context.tr(AppStrings.members),
-                                  count: response.data?.members?.total ??
-                                      members.length,
-                                  accent: primary,
-                                ),
+                              _SectionLabel(
+                                icon: Icons.people_alt_outlined,
+                                label: context.tr(AppStrings.members),
+                                count: response.data?.members?.total ??
+                                    members.length,
+                                accent: primary,
                               ),
                             );
-                            for (final doctor in members) {
-                              final i = animIndex++;
-                              final isOwner =
-                                  doctor.id.toString() == widget.ownerId;
-                              final isSelf = doctor.id.toString() ==
-                                  widget.currentDoctorModel.id.toString();
-                              final canRemove = _canModerate &&
-                                  !isSelf &&
-                                  !isOwner;
-                              final role = isOwner
-                                  ? context.tr(AppStrings.ownerOfGroup)
-                                  : context.tr(AppStrings.memberOfGroup);
-                              final roleLabel = isSelf
-                                  ? '$role ${context.tr(AppStrings.youInParentheses)}'
-                                  : role;
-
-                              items.add(SizedBox(height: 8.h));
-                              items.add(
-                                FadeInUp(
-                                  duration: const Duration(milliseconds: 340),
-                                  delay: Duration(
-                                    milliseconds: (45 * i).clamp(0, 360),
-                                  ),
-                                  from: 14,
-                                  child: _MemberTile(
-                                    isDark: isDark,
-                                    primary: primary,
-                                    doctor: doctor,
-                                    roleLabel: roleLabel,
-                                    isAdmin: isOwner,
-                                    isRemoving: isRemoveLoading &&
-                                        cubit.doctorIdForLoading ==
-                                            doctor.id.toString(),
-                                    onTap: () => _openDoctor(doctor),
-                                    onRemove: canRemove
-                                        ? () => _confirmAndRemove(doctor)
-                                        : null,
-                                  ),
-                                ),
-                              );
-                            }
+                            items.add(const SizedBox(height: 10));
+                            items.add(
+                              _MemberGroup(
+                                rows: [
+                                  for (final doctor in members)
+                                    _memberRow(cubit, doctor, isRemoveLoading),
+                                ],
+                              ),
+                            );
                           }
 
                           if (isSeeMore) {
                             items.add(
-                              Padding(
-                                padding: EdgeInsets.symmetric(vertical: 18.h),
-                                child: Center(
-                                  child: SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      color: primary,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              const NLMoreLoading(),
                             );
                           } else {
                             items.add(SizedBox(height: 20.h));
@@ -691,7 +542,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                           return ListView(
                             key: const ValueKey('members-list'),
                             controller: cubit.scrollController,
-                            padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                             children: items,
                           );
                         },
@@ -708,14 +559,167 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
   }
 }
 
+/// The wine head of the members sheet.
+class _MembersHeader extends StatelessWidget {
+  const _MembersHeader({required this.isPostLikes});
+
+  final bool isPostLikes;
+
+  Widget _subtitle(BuildContext context) {
+    final c = context.nl;
+    return BlocBuilder<GroupMembersCubit, GroupMembersState>(
+      builder: (context, state) {
+        final subtitle = state.maybeWhen(
+          loaded: (
+            _,
+            __,
+            response,
+            ___,
+            ____,
+            _____,
+            ______,
+            _______,
+            postLikes,
+          ) {
+            if (isPostLikes) {
+              final n =
+                  postLikes.data?.data?.length ?? 0;
+              final unit = n == 1
+                  ? context.tr(AppStrings.likeSingular)
+                  : context.tr(AppStrings.likesPlural);
+              return '$n $unit';
+            }
+            final members =
+                response.data?.members?.data?.length ??
+                    0;
+            final pending = response
+                    .data?.pendingInvitations?.length ??
+                0;
+            final total = (response
+                    .data?.members?.total ??
+                members);
+            final membersLine =
+                membersCountLine(context, total);
+            if (pending > 0) {
+              return '$membersLine · ${context.tr('{count} asked to join').replaceAll('{count}', '$pending')}';
+            }
+            return membersLine;
+          },
+          orElse: () => isPostLikes
+              ? context.tr(AppStrings.loadingLikes)
+              : context.tr(AppStrings.loadingMembers),
+        );
+        return Text(
+          subtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: context.nlType.small.copyWith(
+            fontSize: 13,
+            color: c.panelMuted,
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return PatientPanel(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        16,
+        context.isDesktopLayout ? 18 : 10,
+        14,
+        isPostLikes ? 14 : 18,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Drag handle on the phone sheet; the desktop side panel has none.
+          if (!context.isDesktopLayout) ...[
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .3),
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: panelGlass(radius: 15),
+                child: Icon(
+                  isPostLikes ? Icons.favorite_rounded : Icons.groups_rounded,
+                  size: 23,
+                  color: c.panelText,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        isPostLikes
+                            ? context.tr(AppStrings.postLikes)
+                            : context.tr(AppStrings.groupMembers),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.nlType.heading2.copyWith(
+                          fontSize: 19,
+                          height: 1.25,
+                          color: c.panelText,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    _subtitle(context),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                key: const ValueKey('close-doctors-list'),
+                tooltip: context.tr(AppStrings.close),
+                onPressed: () => Navigator.of(context).maybePop(),
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(38),
+                  minimumSize: const Size.square(38),
+                  padding: EdgeInsets.zero,
+                  backgroundColor: Colors.white.withValues(alpha: .1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: Icon(Icons.close_rounded, size: 20, color: c.panelText),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Color _inset(NewLookColors c) =>
+    c.isDark ? c.text.withValues(alpha: .06) : c.background;
+
 class _SectionLabel extends StatelessWidget {
-  final bool isDark;
+  final IconData icon;
   final String label;
   final int count;
   final Color accent;
 
   const _SectionLabel({
-    required this.isDark,
+    required this.icon,
     required this.label,
     required this.count,
     required this.accent,
@@ -723,38 +727,47 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
     return Row(
       children: [
         Container(
-          width: 6.r,
-          height: 6.r,
+          width: 26,
+          height: 26,
           decoration: BoxDecoration(
-            color: accent,
-            shape: BoxShape.circle,
+            color: accent.withValues(alpha: c.isDark ? .18 : .1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 15, color: accent),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Semantics(
+            header: true,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.label.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
+            ),
           ),
         ),
-        SizedBox(width: 8.w),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.2,
-            color: HomeDashboardColors.title(isDark),
-          ),
-        ),
-        SizedBox(width: 6.w),
+        const SizedBox(width: 6),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: accent.withOpacity(isDark ? 0.18 : 0.12),
+            color: accent.withValues(alpha: c.isDark ? .18 : .1),
             borderRadius: BorderRadius.circular(99),
           ),
           child: Text(
             '$count',
-            style: TextStyle(
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w800,
+            style: type.small.copyWith(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
               color: accent,
             ),
           ),
@@ -764,13 +777,46 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
+/// Doctors together in one card.
+class _MemberGroup extends StatelessWidget {
+  const _MemberGroup({required this.rows});
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return FadeInUp(
+      duration: const Duration(milliseconds: 320),
+      from: 12,
+      child: HomeSurface(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, row) in rows.indexed) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 70,
+                  endIndent: 14,
+                  color: c.hairline.withValues(alpha: .8),
+                ),
+              row,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _MemberTile extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
   final DoctorModel doctor;
   final String roleLabel;
   final bool pending;
   final bool isAdmin;
+  final bool liked;
   final bool isAcceptLoading;
   final bool isDeclineLoading;
   final bool isRemoving;
@@ -780,13 +826,12 @@ class _MemberTile extends StatelessWidget {
   final VoidCallback? onRemove;
 
   const _MemberTile({
-    required this.isDark,
-    required this.primary,
     required this.doctor,
     required this.roleLabel,
     required this.onTap,
     this.pending = false,
     this.isAdmin = false,
+    this.liked = false,
     this.isAcceptLoading = false,
     this.isDeclineLoading = false,
     this.isRemoving = false,
@@ -797,108 +842,177 @@ class _MemberTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
     final name = doctorDisplayName(doctor);
     final verified = doctorIsVerified(doctor);
+    final tone = pending
+        ? c.warning
+        : isAdmin || liked
+        ? c.accent
+        : c.muted;
+    final avatar = DoctorCircleAvatar(
+      doctor: doctor,
+      primary: pending ? c.warning : (c.isDark ? c.accent : c.primary),
+      size: 46,
+    );
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onRemove,
-        borderRadius: BorderRadius.circular(16.r),
-        child: Ink(
-          padding: EdgeInsetsDirectional.fromSTEB(12.w, 10.h, 10.w, 10.h),
-          decoration: BoxDecoration(
-            color: HomeDashboardColors.cardBg(isDark),
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: HomeDashboardColors.border(isDark).withOpacity(0.85),
-            ),
-          ),
-          child: Row(
-            children: [
-              DoctorCircleAvatar(
-                doctor: doctor,
-                primary: isAdmin
-                    ? primary
-                    : HomeDashboardColors.border(isDark),
-                size: 44.r,
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return InkWell(
+      onTap: onTap,
+      onLongPress: onRemove,
+      child: Ink(
+        color: isAdmin
+            ? c.accent.withValues(alpha: c.isDark ? .1 : .05)
+            : Colors.transparent,
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 11, 12, 11),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w700,
-                              color: HomeDashboardColors.title(isDark),
-                            ),
+                    avatar,
+                    if (isAdmin)
+                      PositionedDirectional(
+                        end: -2,
+                        bottom: -2,
+                        child: Container(
+                          width: 19,
+                          height: 19,
+                          decoration: BoxDecoration(
+                            gradient: c.primaryGradient,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: c.surface, width: 1.5),
+                          ),
+                          child: Icon(
+                            Icons.workspace_premium_rounded,
+                            size: 11,
+                            color: c.onPrimary,
                           ),
                         ),
-                        if (verified) ...[
-                          SizedBox(width: 4.w),
-                          const VerificationIcon(),
-                        ],
-                      ],
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      roleLabel,
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w600,
-                        color: pending
-                            ? HomeDashboardColors.warning
-                            : isAdmin
-                                ? primary
-                                : HomeDashboardColors.subtitle(isDark),
                       ),
-                    ),
                   ],
                 ),
-              ),
-              if (pending) ...[
-                _WordAction(
-                  label: context.tr(AppStrings.decline),
-                  icon: Icons.close_rounded,
-                  color: HomeDashboardColors.danger,
-                  loading: isDeclineLoading,
-                  onTap: onDecline,
-                ),
-                SizedBox(width: 6.w),
-                _WordAction(
-                  label: context.tr(AppStrings.acceptLabel),
-                  icon: Icons.check_rounded,
-                  color: HomeDashboardColors.success,
-                  loading: isAcceptLoading,
-                  onTap: onAccept,
-                ),
-              ] else ...[
-                if (onRemove != null) ...[
-                  _RemoveMemberChip(
-                    isDark: isDark,
-                    loading: isRemoving,
-                    onTap: onRemove!,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: NLOwnText(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.label.copyWith(
+                                fontSize: 14.5,
+                                height: 1.3,
+                                fontWeight: FontWeight.w700,
+                                color: c.text,
+                              ),
+                            ),
+                          ),
+                          if (verified) ...[
+                            const SizedBox(width: 4),
+                            const VerificationIcon(),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tone == c.muted
+                              ? _inset(c)
+                              : tone.withValues(alpha: c.isDark ? .16 : .09),
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              pending
+                                  ? Icons.schedule_rounded
+                                  : isAdmin
+                                  ? Icons.shield_outlined
+                                  : liked
+                                  ? Icons.favorite_rounded
+                                  : Icons.person_outline_rounded,
+                              size: 12,
+                              color: tone,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                roleLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: type.small.copyWith(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: tone,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 4.w),
-                ],
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20.sp,
-                  color:
-                      HomeDashboardColors.subtitle(isDark).withOpacity(0.7),
                 ),
+                const SizedBox(width: 8),
+                if (onRemove != null)
+                  _RemoveMemberChip(loading: isRemoving, onTap: onRemove!)
+                else
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: isAdmin ? c.surface : _inset(c),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 17,
+                      color: c.muted,
+                    ),
+                  ),
               ],
+            ),
+            if (pending) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _WordAction(
+                      label: context.tr(AppStrings.decline),
+                      icon: Icons.close_rounded,
+                      color: c.danger,
+                      loading: isDeclineLoading,
+                      onTap: onDecline,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _WordAction(
+                      label: context.tr(AppStrings.acceptLabel),
+                      icon: Icons.check_rounded,
+                      color: c.success,
+                      filled: true,
+                      loading: isAcceptLoading,
+                      onTap: onAccept,
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -906,62 +1020,66 @@ class _MemberTile extends StatelessWidget {
 }
 
 class _RemoveMemberChip extends StatelessWidget {
-  final bool isDark;
   final bool loading;
   final VoidCallback onTap;
 
-  const _RemoveMemberChip({
-    required this.isDark,
-    required this.loading,
-    required this.onTap,
-  });
+  const _RemoveMemberChip({required this.loading, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final color = HomeDashboardColors.danger;
+    final c = context.nl;
+    final color = c.danger;
     return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: loading ? null : onTap,
-        borderRadius: BorderRadius.circular(20.r),
-        child: Ink(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
-          decoration: BoxDecoration(
-            color: color.withOpacity(isDark ? 0.18 : 0.12),
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(color: color.withOpacity(0.35)),
-          ),
-          child: loading
-              ? SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 1.8,
-                    color: color,
-                  ),
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.person_remove_rounded, size: 14.sp, color: color),
-                    SizedBox(width: 4.w),
-                    Text(
-                      context.tr(AppStrings.remove),
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w700,
-                        color: color,
+      color: color.withValues(alpha: c.isDark ? .16 : .08),
+      borderRadius: BorderRadius.circular(11),
+      clipBehavior: Clip.antiAlias,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: loading ? null : onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 34, minWidth: 40),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              child: Center(
+                widthFactor: 1,
+                child: loading
+                    ? SizedBox.square(
+                        dimension: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 1.8,
+                          color: color,
+                        ),
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.person_remove_outlined,
+                            size: 15,
+                            color: color,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            context.tr(AppStrings.remove),
+                            style: context.nlType.small.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: color,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// A small button with its word, beside a doctor who asked to join.
+/// A button with its word, under a doctor who asked to join.
 class _WordAction extends StatelessWidget {
   const _WordAction({
     required this.label,
@@ -969,6 +1087,7 @@ class _WordAction extends StatelessWidget {
     required this.color,
     required this.loading,
     required this.onTap,
+    this.filled = false,
   });
 
   final String label;
@@ -976,23 +1095,35 @@ class _WordAction extends StatelessWidget {
   final Color color;
   final bool loading;
   final VoidCallback? onTap;
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nl;
+    final fg = filled ? Colors.white : color;
     return TextButton.icon(
       onPressed: loading ? null : onTap,
       style: TextButton.styleFrom(
-        foregroundColor: color,
-        minimumSize: const Size(44, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        foregroundColor: fg,
+        disabledForegroundColor: fg,
+        backgroundColor: filled
+            ? (c.isDark ? Color.lerp(color, Colors.black, .35) : color)
+            : color.withValues(alpha: c.isDark ? .16 : .08),
+        minimumSize: const Size(44, 42),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: context.nlType.label.copyWith(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       icon: loading
           ? SizedBox.square(
               dimension: 14,
-              child: CircularProgressIndicator(strokeWidth: 2, color: color),
+              child: CircularProgressIndicator(strokeWidth: 2, color: fg),
             )
-          : Icon(icon, size: 16),
-      label: Text(label, maxLines: 1),
+          : Icon(icon, size: 17),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }
@@ -1004,65 +1135,55 @@ class _MembersLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
-    final highlight =
-        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
-    final bone = isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE);
-
-    return ListView.separated(
-      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
-      itemCount: 6,
-      separatorBuilder: (_, __) => SizedBox(height: 8.h),
-      itemBuilder: (_, __) {
-        return Shimmer.fromColors(
-          baseColor: base,
-          highlightColor: highlight,
-          child: Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(
-              color: HomeDashboardColors.cardBg(isDark),
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            child: Row(
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final base = isDark ? const Color(0xFF3A3337) : c.segmentTrack;
+    final highlight = isDark ? const Color(0xFF463E42) : c.surface;
+    Widget bone(double width, double height, {double radius = 6}) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: base,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        HomeSurface(
+          child: Shimmer.fromColors(
+            baseColor: base,
+            highlightColor: highlight,
+            child: Column(
               children: [
-                Container(
-                  width: 44.r,
-                  height: 44.r,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: bone,
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 120.w,
-                        height: 12.h,
-                        decoration: BoxDecoration(
-                          color: bone,
-                          borderRadius: BorderRadius.circular(6.r),
+                for (var i = 0; i < 6; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 11,
+                    ),
+                    child: Row(
+                      children: [
+                        bone(46, 46, radius: 23),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              bone(i.isEven ? 140 : 110, 12),
+                              const SizedBox(height: 8),
+                              bone(64, 10),
+                            ],
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 8.h),
-                      Container(
-                        width: 80.w,
-                        height: 10.h,
-                        decoration: BoxDecoration(
-                          color: bone,
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 }

@@ -1,8 +1,8 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/features/community/data/models/trending_topic_ui.dart';
 import 'package:egy_akin/features/community/presentation/cubit/trending_cubit/trending_state.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
+import 'package:egy_akin/features/community/presentation/widgets/community_tabs/widgets/trending_list.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_trending_panel.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -108,10 +108,12 @@ class _TrendingTabState extends State<TrendingTab>
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(20, chromeInset + 20, 20, 20) +
                         EdgeInsets.symmetric(horizontal: gutter),
-                    child: const LoadingForGroupRow(
-                      count: 12,
-                      isTrends: true,
-                    ),
+                    child: context.isDesktopLayout
+                        ? const LoadingForGroupRow(count: 12, isTrends: true)
+                        : NewLookTheme(
+                            isDark: isDark,
+                            child: const TrendingLoading(),
+                          ),
                   ),
                   error: (_) => RefreshIndicator(
                     onRefresh: _onRefresh,
@@ -182,86 +184,25 @@ class _TrendingTabState extends State<TrendingTab>
                       );
                     }
 
-                    final cardBg =
-                        isDark ? const Color(0xFF2A2527) : Colors.white;
-                    final border = isDark
-                        ? Colors.white.withOpacity(0.06)
-                        : const Color(0xFFE4DCCD);
-                    final muted =
-                        isDark ? Colors.white54 : const Color(0xFF6A6470);
-                    final title =
-                        isDark ? Colors.white : const Color(0xFF16131A);
-
                     return RefreshIndicator(
                       onRefresh: _onRefresh,
                       color: primary,
                       edgeOffset: chromeInset,
-                      child: ListView(
-                        controller: _scrollController,
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
+                      child: NewLookTheme(
+                        isDark: isDark,
+                        child: TrendingList(
+                          topics: topics,
+                          onOpen: _openSearch,
+                          controller: _scrollController,
+                          loadingMore: isSeeMore,
+                          padding: EdgeInsets.fromLTRB(
+                                16,
+                                chromeInset + 12,
+                                16,
+                                100.h,
+                              ) +
+                              EdgeInsets.symmetric(horizontal: gutter),
                         ),
-                        padding: EdgeInsets.fromLTRB(
-                              14.w,
-                              chromeInset + 6.h,
-                              14.w,
-                              100.h,
-                            ) +
-                            EdgeInsets.symmetric(horizontal: gutter),
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(4.w, 4.h, 4.w, 10.h),
-                            child: Text(
-                              context.tr('What doctors talk about this week'),
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w500,
-                                color: muted,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            clipBehavior: Clip.antiAlias,
-                            decoration: BoxDecoration(
-                              color: cardBg,
-                              borderRadius: BorderRadius.circular(18.r),
-                              border: Border.all(color: border),
-                            ),
-                            child: Column(
-                              children: [
-                                for (final topic in topics) ...[
-                                  if (topic.rank > 1)
-                                    Divider(
-                                      height: 1,
-                                      thickness: 1,
-                                      indent: 56.w,
-                                      color: border,
-                                    ),
-                                  _RankedListRow(
-                                    topic: topic,
-                                    rankColor: primary,
-                                    titleColor: title,
-                                    mutedColor: muted,
-                                    onTap: () => _openSearch(topic.tag),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          if (isSeeMore) ...[
-                            SizedBox(height: 16.h),
-                            Center(
-                              child: SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: primary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
                       ),
                     );
                   },
@@ -505,84 +446,6 @@ class _GhostTrendChip extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RankedListRow extends StatelessWidget {
-  final TrendingTopicUi topic;
-  final Color rankColor;
-  final Color titleColor;
-  final Color mutedColor;
-  final VoidCallback onTap;
-
-  const _RankedListRow({
-    required this.topic,
-    required this.rankColor,
-    required this.titleColor,
-    required this.mutedColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 36.w,
-                child: Text(
-                  '${topic.rank}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w900,
-                    color: rankColor,
-                    height: 1,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    NLOwnText(
-                      topic.tag,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w700,
-                        color: titleColor,
-                        height: 1.2,
-                      ),
-                    ),
-                    SizedBox(height: 3.h),
-                    Text(
-                      postsCountLine(context, topic.postsCount),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w500,
-                        color: mutedColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, size: 20.sp, color: mutedColor),
-            ],
-          ),
         ),
       ),
     );

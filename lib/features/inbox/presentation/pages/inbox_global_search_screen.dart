@@ -463,12 +463,12 @@ class _InboxGlobalSearchScreenState extends State<InboxGlobalSearchScreen>
                         return GestureDetector(
                           onTap: _dismissKeyboard,
                           behavior: HitTestBehavior.opaque,
-                          child: const Center(
-                            child: SizedBox(
-                              width: 28,
-                              height: 28,
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2.4),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: NLSkeleton(
+                              kind: NLSkeletonKind.people,
+                              count: 6,
+                              isDark: isDark,
                             ),
                           ),
                         );
@@ -518,7 +518,12 @@ class _InboxGlobalSearchScreenState extends State<InboxGlobalSearchScreen>
                         controller: _scrollController,
                         // Don't auto-dismiss keyboard on drag — that was
                         // letting iOS rewrite the search text (e.g. to "yes").
-                        padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 28.h),
+                        padding: EdgeInsets.fromLTRB(
+                          14.w,
+                          context.isDesktopLayout ? 8.h : 14.h,
+                          14.w,
+                          28.h,
+                        ),
                         children: [
                           if (chats.isNotEmpty) ...[
                             _SectionLabel(
@@ -554,7 +559,13 @@ class _InboxGlobalSearchScreenState extends State<InboxGlobalSearchScreen>
                             ),
                             SizedBox(height: 6.h),
                           ],
-                          if (_loading && _hits.isEmpty)
+                          if (_loading && _hits.isEmpty) ...[
+                            NLSkeleton(
+                              kind: NLSkeletonKind.rows,
+                              count: 3,
+                              padding: EdgeInsets.zero,
+                              isDark: isDark,
+                            ),
                             Padding(
                               padding: EdgeInsets.symmetric(vertical: 18.h),
                               child: Center(
@@ -568,6 +579,7 @@ class _InboxGlobalSearchScreenState extends State<InboxGlobalSearchScreen>
                                 ),
                               ),
                             ),
+                          ],
                           for (var i = 0; i < _hits.length; i++)
                             KeyedSubtree(
                               key: ValueKey(
@@ -591,18 +603,7 @@ class _InboxGlobalSearchScreenState extends State<InboxGlobalSearchScreen>
                               ),
                             ),
                           if (_loadingMore)
-                            Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16.h),
-                              child: const Center(
-                                child: SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.2,
-                                  ),
-                                ),
-                              ),
-                            )
+                            const NLMoreLoading()
                           else if (_hasMore && _hits.isNotEmpty)
                             Padding(
                               padding: EdgeInsets.symmetric(vertical: 10.h),
@@ -666,6 +667,116 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final phone = !context.isDesktopLayout;
+    final c = context.nl;
+    final field = AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      height: phone ? 44 : 40.h,
+      decoration: BoxDecoration(
+        color: phone
+            ? Colors.white.withValues(alpha: .1)
+            : isDark ? const Color(0xFF342E31) : Colors.white,
+        borderRadius: BorderRadius.circular(phone ? 14 : 12.r),
+        border: Border.all(
+          color: phone
+              ? (focused ? c.panelMuted : Colors.white.withValues(alpha: .16))
+              : focused
+              ? primary.withOpacity(0.55)
+              : (isDark
+                  ? Colors.white.withOpacity(0.08)
+                  : const Color(0xFFE4DCCD)),
+          width: focused ? 1.2 : 1,
+        ),
+        boxShadow: focused && !isDark && !phone
+            ? [
+                BoxShadow(
+                  color: primary.withOpacity(0.12),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : null,
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 10.w),
+      child: Row(
+        children: [
+          Icon(
+            Icons.search_rounded,
+            size: 16.sp,
+            color: phone ? c.panelMuted : focused ? primary : subColor,
+          ),
+          SizedBox(width: 7.w),
+          Expanded(
+            child: TextField(
+              key: const ValueKey('inbox_global_search_field'),
+              controller: controller,
+              focusNode: focusNode,
+              onChanged: onChanged,
+              textInputAction: TextInputAction.search,
+              keyboardType: TextInputType.text,
+              textCapitalization: TextCapitalization.none,
+              autocorrect: false,
+              enableSuggestions: false,
+              smartDashesType: SmartDashesType.disabled,
+              smartQuotesType: SmartQuotesType.disabled,
+              spellCheckConfiguration:
+                  const SpellCheckConfiguration.disabled(),
+              style: TextStyle(
+                fontSize: 12.5.sp,
+                fontWeight: FontWeight.w500,
+                color: phone ? c.panelText : titleColor,
+              ),
+              cursorColor: phone ? c.panelText : primary,
+              decoration: InputDecoration(
+                isDense: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+                hintText:
+                    context.tr(AppStrings.searchChatsAndMessages),
+                hintStyle: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w400,
+                  color: phone ? c.panelMuted : subColor,
+                ),
+              ),
+            ),
+          ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 160),
+            child: hasText
+                ? Semantics(
+                  button: true,
+                  label: context.tr('Clear'),
+                  child: GestureDetector(
+                    key: const ValueKey('clear'),
+                    onTap: onClear,
+                    child: Icon(
+                      Icons.cancel_rounded,
+                      size: 16.sp,
+                      color: phone ? c.panelMuted : subColor,
+                    ),
+                  ),
+                )
+                : const SizedBox.shrink(key: ValueKey('empty')),
+          ),
+        ],
+      ),
+    );
+    if (phone) {
+      return SizedBox(
+        width: double.infinity,
+        child: NLWineHeader(
+          title: context.tr(AppStrings.searchChatsAndMessages),
+          titleWidget: field,
+          backIcon: Icons.arrow_back_ios_new_rounded,
+          onBack: onBack,
+        ),
+      );
+    }
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -699,101 +810,7 @@ class _Header extends StatelessWidget {
                   color: titleColor,
                 ),
               ),
-              Expanded(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
-                  height: 40.h,
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF342E31) : Colors.white,
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(
-                      color: focused
-                          ? primary.withOpacity(0.55)
-                          : (isDark
-                              ? Colors.white.withOpacity(0.08)
-                              : const Color(0xFFE4DCCD)),
-                      width: focused ? 1.2 : 1,
-                    ),
-                    boxShadow: focused && !isDark
-                        ? [
-                            BoxShadow(
-                              color: primary.withOpacity(0.12),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  padding: EdgeInsets.symmetric(horizontal: 10.w),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.search_rounded,
-                        size: 16.sp,
-                        color: focused ? primary : subColor,
-                      ),
-                      SizedBox(width: 7.w),
-                      Expanded(
-                        child: TextField(
-                          key: const ValueKey('inbox_global_search_field'),
-                          controller: controller,
-                          focusNode: focusNode,
-                          onChanged: onChanged,
-                          textInputAction: TextInputAction.search,
-                          keyboardType: TextInputType.text,
-                          textCapitalization: TextCapitalization.none,
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          smartDashesType: SmartDashesType.disabled,
-                          smartQuotesType: SmartQuotesType.disabled,
-                          spellCheckConfiguration:
-                              const SpellCheckConfiguration.disabled(),
-                          style: TextStyle(
-                            fontSize: 12.5.sp,
-                            fontWeight: FontWeight.w500,
-                            color: titleColor,
-                          ),
-                          cursorColor: primary,
-                          decoration: InputDecoration(
-                            isDense: true,
-                            filled: false,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            contentPadding: EdgeInsets.zero,
-                            hintText:
-                                context.tr(AppStrings.searchChatsAndMessages),
-                            hintStyle: TextStyle(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w400,
-                              color: subColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 160),
-                        child: hasText
-                            ? Semantics(
-                              button: true,
-                              label: context.tr('Clear'),
-                              child: GestureDetector(
-                                key: const ValueKey('clear'),
-                                onTap: onClear,
-                                child: Icon(
-                                  Icons.cancel_rounded,
-                                  size: 16.sp,
-                                  color: subColor,
-                                ),
-                              ),
-                            )
-                            : const SizedBox.shrink(key: ValueKey('empty')),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Expanded(child: field),
             ],
           ),
         ),

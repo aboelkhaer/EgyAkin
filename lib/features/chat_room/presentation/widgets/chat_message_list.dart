@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'dart:ui';
 
@@ -501,19 +502,7 @@ class ChatMessageListState extends State<ChatMessageList> {
                   itemBuilder: (context, index) {
                     if (widget.isLoadingMore &&
                         index == widget.messages.length) {
-                      return Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12.h),
-                        child: Center(
-                          child: SizedBox(
-                            width: 20.r,
-                            height: 20.r,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.brand(context),
-                            ),
-                          ),
-                        ),
-                      );
+                      return const NLMoreLoading(padding: 10);
                     }
 
                     final messageIndex = widget.messages.length - 1 - index;

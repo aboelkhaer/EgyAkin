@@ -1,8 +1,8 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/routes/page_steps.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/name_initials.dart';
-import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import 'dart:ui';
@@ -268,9 +268,9 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
                           message: message,
                           onRetry: () => cubit.getDoctorInfo(widget.doctorId),
                         ),
-                        orElse: () => const Padding(
-                          padding: EdgeInsets.all(48),
-                          child: Center(child: CircularProgressIndicator()),
+                        orElse: () => const NLSkeleton(
+                          kind: NLSkeletonKind.cards,
+                          padding: EdgeInsets.zero,
                         ),
                       )
                     else ...[
@@ -508,78 +508,67 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    final c = context.nl;
 
     return ColoredBox(
       color: scaffold,
       child: Column(
         children: [
-          Container(
-            width: double.infinity,
-            padding: EdgeInsetsDirectional.fromSTEB(8.w, top + 4.h, 12.w, 34.h),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [
-                        Color(0xFF2A2527),
-                        Color(0xFF211B1E),
-                        Color(0xFF16131A),
-                      ]
-                    : const [
-                        Color(0xFFEFE9DE),
-                        Color(0xFFFFB3BD),
-                        Color(0xFFD2566A),
-                      ],
-              ),
+          AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.light.copyWith(
+              statusBarColor: Colors.transparent,
             ),
+            child: NLWinePanel(
+            padding: EdgeInsetsDirectional.fromSTEB(12, top + 6, 14, 38.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     if (!PageTrail.isShown(context))
-                      _GlassIconButton(
-                        isDark: isDark,
-                        icon: Icons.arrow_back_ios_new_rounded,
-                        onTap: onBack,
+                      NLWineButton(
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).backButtonTooltip,
+                        onPressed: onBack,
                       ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: PageFromLine(
-                        color: HomeDashboardColors.subtitle(isDark),
+                        color: c.panelMuted,
                         child: const SizedBox.shrink(),
                       ),
                     ),
                     if (isOwnProfile)
-                      _GlassIconButton(
-                        isDark: isDark,
+                      NLWineButton(
                         icon: Icons.edit_rounded,
-                        onTap: onEdit,
+                        tooltip: context.tr(AppStrings.edit),
+                        onPressed: onEdit,
                       )
                     else ...[
                       Semantics(
                         button: true,
                         label: context.tr(AppStrings.reportDoctor),
-                        child: _GlassIconButton(
-                          key: const ValueKey('doctor-report'),
-                          isDark: isDark,
+                        child: NLWineButton(
+                          iconKey: const ValueKey('doctor-report'),
                           icon: Icons.flag_outlined,
-                          onTap: onReport,
+                          tooltip: context.tr('Report this doctor'),
+                          onPressed: onReport,
                         ),
                       ),
-                      SizedBox(width: 8.w),
-                      _GlassIconButton(
-                        isDark: isDark,
+                      const SizedBox(width: 6),
+                      NLWineButton(
                         icon: Icons.chat_bubble_outline_rounded,
-                        onTap: onChat,
+                        tooltip: context.tr(AppStrings.comment),
+                        onPressed: onChat,
                       ),
                     ],
                   ],
                 ),
                 SizedBox(height: 14.h),
                 state.maybeWhen(
-                  orElse: () => _HeroLoading(isDark: isDark),
+                  orElse: () => const _HeroLoading(),
                   loaded: (doctorInfo, _, __, ___, ____, _____) {
                     final data = doctorInfo?.data;
                     final image = data?.image?.toString() ?? '';
@@ -601,19 +590,16 @@ class _ProfileHeader extends StatelessWidget {
                     final verified =
                         data?.isSyndicateCardRequired == 'Verified';
                     final workplace = data?.workingplace?.trim() ?? '';
-                    final titleColor =
-                        isDark ? Colors.white : const Color(0xFF16131A);
-                    final mutedColor =
-                        isDark ? Colors.white70 : const Color(0xFF4A444F);
-                    final specialtyColor = isDark
-                        ? const Color(0xFFFFB3BD)
-                        : const Color(0xFF41131F);
+                    final titleColor = c.panelText;
+                    final mutedColor = c.panelMuted;
+                    final specialtyColor = c.panelAccent;
 
-                    return Row(
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         _ProfileAvatar(
-                          isDark: isDark,
                           image: image,
                           initial: initial,
                           onOpenImage: onOpenImage,
@@ -630,28 +616,14 @@ class _ProfileHeader extends StatelessWidget {
                                     horizontal: 10.w,
                                     vertical: 4.h,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? const Color(0xFFD2566A)
-                                            .withValues(alpha: 0.18)
-                                        : const Color(0xFFCCFBF1),
-                                    borderRadius: BorderRadius.circular(8.r),
-                                    border: Border.all(
-                                      color: isDark
-                                          ? const Color(0xFFD2566A)
-                                              .withValues(alpha: 0.45)
-                                          : const Color(0xFFFFB3BD),
-                                    ),
-                                  ),
+                                  decoration: nlWineGlass(radius: 8),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
                                         Icons.verified_rounded,
                                         size: 13.sp,
-                                        color: isDark
-                                            ? const Color(0xFFFFB3BD)
-                                            : const Color(0xFF0F766E),
+                                        color: const Color(0xFF99F6E4),
                                       ),
                                       SizedBox(width: 4.w),
                                       Text(
@@ -660,9 +632,7 @@ class _ProfileHeader extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: 10.sp,
                                           fontWeight: FontWeight.w700,
-                                          color: isDark
-                                              ? const Color(0xFF99F6E4)
-                                              : const Color(0xFF0F766E),
+                                          color: const Color(0xFF99F6E4),
                                           letterSpacing: 0.2,
                                         ),
                                       ),
@@ -724,11 +694,13 @@ class _ProfileHeader extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
                     );
                   },
                 ),
               ],
             ),
+          ),
           ),
 
           // Frosted credentials card — same pattern as group details
@@ -750,13 +722,11 @@ class _ProfileHeader extends StatelessWidget {
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  final bool isDark;
   final String image;
   final String initial;
   final ValueChanged<String> onOpenImage;
 
   const _ProfileAvatar({
-    required this.isDark,
     required this.image,
     required this.initial,
     required this.onOpenImage,
@@ -765,8 +735,7 @@ class _ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = 76.r;
-    final borderColor =
-        isDark ? Colors.white.withValues(alpha: 0.92) : Colors.white;
+    final c = context.nl;
 
     return GestureDetector(
       onTap: image.isEmpty ? null : () => onOpenImage(image),
@@ -775,10 +744,10 @@ class _ProfileAvatar extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: borderColor, width: 3),
+          border: Border.all(color: c.panelText.withValues(alpha: .9), width: 3),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.12),
+              color: Colors.black.withValues(alpha: 0.25),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -787,14 +756,12 @@ class _ProfileAvatar extends StatelessWidget {
         child: ClipOval(
           child: image.isEmpty
               ? ColoredBox(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.12)
-                      : Colors.white.withValues(alpha: 0.55),
+                  color: Colors.white.withValues(alpha: 0.12),
                   child: Center(
                     child: Text(
                       initial,
                       style: TextStyle(
-                        color: isDark ? Colors.white : const Color(0xFF41131F),
+                        color: c.panelText,
                         fontSize: 28.sp,
                         fontWeight: FontWeight.w800,
                       ),
@@ -812,91 +779,42 @@ class _ProfileAvatar extends StatelessWidget {
   }
 }
 
-class _GlassIconButton extends StatelessWidget {
-  final bool isDark;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _GlassIconButton({
-    super.key,
-    required this.isDark,
-    required this.icon,
-    required this.onTap,
-  });
+class _HeroLoading extends StatelessWidget {
+  const _HeroLoading();
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: isDark
-          ? Colors.white.withValues(alpha: 0.1)
-          : Colors.white.withValues(alpha: 0.55),
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
-        button: true,
-        label: icon == Icons.flag_outlined ? context.tr('Report this doctor') : iconSemanticLabel(context, icon),
-        child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          width: 36.r,
-          height: 36.r,
-          child: Icon(
-            icon,
-            size: 17.sp,
-            color: isDark ? Colors.white : const Color(0xFF16131A),
-          ),
-        ),
-      ),
+    Widget bone(double width, double height, double radius) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(radius),
       ),
     );
-  }
-}
 
-class _HeroLoading extends StatelessWidget {
-  final bool isDark;
-
-  const _HeroLoading({required this.isDark});
-
-  @override
-  Widget build(BuildContext context) {
-    final shimmer = isDark ? Colors.white12 : Colors.white.withValues(alpha: 0.45);
-
-    return Row(
-      children: [
-        Container(
-          width: 76.r,
-          height: 76.r,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: shimmer,
-          ),
-        ),
-        SizedBox(width: 14.w),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 160.w,
-                height: 18.h,
-                decoration: BoxDecoration(
-                  color: shimmer,
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Shimmer.fromColors(
+        baseColor: Colors.white.withValues(alpha: .12),
+        highlightColor: Colors.white.withValues(alpha: .26),
+        child: Row(
+          children: [
+            bone(76.r, 76.r, 76.r),
+            SizedBox(width: 14.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  bone(160.w, 18.h, 6.r),
+                  SizedBox(height: 10.h),
+                  bone(100.w, 12.h, 6.r),
+                ],
               ),
-              SizedBox(height: 10.h),
-              Container(
-                width: 100.w,
-                height: 12.h,
-                decoration: BoxDecoration(
-                  color: shimmer,
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -1065,26 +983,30 @@ class _CredentialSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10.w),
-      child: Column(
-        children: [
-          Container(
-            height: 14.h,
-            width: 48.w,
-            decoration: BoxDecoration(
-              color: HomeDashboardColors.surfaceBg(isDark),
-              borderRadius: BorderRadius.circular(6.r),
+      child: Shimmer.fromColors(
+        baseColor: HomeDashboardColors.surfaceBg(isDark),
+        highlightColor: isDark ? const Color(0xFF564C51) : Colors.white,
+        child: Column(
+          children: [
+            Container(
+              height: 14.h,
+              width: 48.w,
+              decoration: BoxDecoration(
+                color: HomeDashboardColors.surfaceBg(isDark),
+                borderRadius: BorderRadius.circular(6.r),
+              ),
             ),
-          ),
-          SizedBox(height: 6.h),
-          Container(
-            height: 10.h,
-            width: 36.w,
-            decoration: BoxDecoration(
-              color: HomeDashboardColors.surfaceBg(isDark),
-              borderRadius: BorderRadius.circular(6.r),
+            SizedBox(height: 6.h),
+            Container(
+              height: 10.h,
+              width: 36.w,
+              decoration: BoxDecoration(
+                color: HomeDashboardColors.surfaceBg(isDark),
+                borderRadius: BorderRadius.circular(6.r),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -25,6 +25,7 @@ class VerifySyndicateCardForAdmin extends StatelessWidget {
     final hasCard = doctorInfo.data!.syndicateCard != null;
     final isPending = doctorInfo.data!.isSyndicateCardRequired == 'Pending';
     final primary = HomeDashboardColors.primary(isDarkMode);
+    final look = AdminToolsLook.of(context) ? context.nl : null;
 
     return PermissionGuard(
       permission: AppPermissions.verifySyndicateCard,
@@ -50,7 +51,7 @@ class VerifySyndicateCardForAdmin extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w700,
-                      color: HomeDashboardColors.title(isDarkMode),
+                      color: look?.text ?? HomeDashboardColors.title(isDarkMode),
                     ),
                   ),
                   const Spacer(),
@@ -84,11 +85,12 @@ class VerifySyndicateCardForAdmin extends StatelessWidget {
                   padding:
                       EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
                   decoration: BoxDecoration(
-                    color: HomeDashboardColors.surfaceBg(isDarkMode),
+                    color: look?.surface ?? HomeDashboardColors.surfaceBg(isDarkMode),
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
-                      color: HomeDashboardColors.border(isDarkMode)
-                          .withOpacity(0.8),
+                      color: look?.hairline ??
+                          HomeDashboardColors.border(isDarkMode)
+                              .withOpacity(0.8),
                     ),
                   ),
                   child: Text(
@@ -96,7 +98,7 @@ class VerifySyndicateCardForAdmin extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
-                      color: HomeDashboardColors.subtitle(isDarkMode),
+                      color: look?.muted ?? HomeDashboardColors.subtitle(isDarkMode),
                     ),
                   ),
                 )

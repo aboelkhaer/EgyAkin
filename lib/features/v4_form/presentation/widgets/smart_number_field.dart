@@ -1,3 +1,4 @@
+import 'section_form_look.dart' show SectionFormLook;
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -349,7 +350,10 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
               '${context.tr('Normal')} '
               '${context.ltr('$hint${mainUnit == null ? '' : ' $mainUnit'}')}',
               key: ValueKey('smart-number-hint-${widget.questionId}'),
-              style: type.small.copyWith(color: c.muted),
+              style: type.small.copyWith(
+                fontSize: SectionFormLook.of(context) ? 12.5 : null,
+                color: c.muted,
+              ),
             ),
           ),
         if (message != null)
@@ -423,7 +427,12 @@ class _UnitPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final color = warn ? c.warning : c.muted;
+    final look = SectionFormLook.of(context);
+    final color = warn
+        ? c.warning
+        : look
+        ? c.accent
+        : c.muted;
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 10),
       child: Center(
@@ -434,8 +443,12 @@ class _UnitPill extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: warn ? c.warningFill : c.segmentTrack,
-              borderRadius: BorderRadius.circular(999),
+              color: warn
+                  ? c.warningFill
+                  : look
+                  ? c.accent.withValues(alpha: c.isDark ? .14 : .08)
+                  : c.segmentTrack,
+              borderRadius: BorderRadius.circular(look ? 8 : 999),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

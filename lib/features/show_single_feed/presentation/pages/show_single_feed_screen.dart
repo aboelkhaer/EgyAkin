@@ -1,6 +1,9 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
+    show HomeSurface;
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_keyboard.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'dart:developer';
-import 'dart:ui';
 
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
@@ -290,7 +293,13 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
         return ColoredBox(
           color: context.tokens.page,
           child: state.maybeWhen(
-            orElse: () => const Center(child: CircularProgressIndicator()),
+            orElse: () => const Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: ContentWidth.feed,
+                child: NLSkeleton(kind: NLSkeletonKind.cards, count: 2),
+              ),
+            ),
             error: (_) => Center(
               child: PostNotAvailable(
                 onBack: () => backToCommunity(context),
@@ -311,33 +320,16 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = HomeDashboardColors.primary(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value:
-              isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+          value: SystemUiOverlayStyle.light
+              .copyWith(statusBarColor: Colors.transparent),
           child: Scaffold(
-            backgroundColor: scaffold,
+            backgroundColor: c.background,
             resizeToAvoidBottomInset: false,
             body: Stack(
               children: [
-                Positioned(
-                  top: -50.h,
-                  right: -40.w,
-                  child: IgnorePointer(
-                    child: ImageFiltered(
-                      imageFilter: ImageFilter.blur(sigmaX: 36, sigmaY: 36),
-                      child: Container(
-                        width: 160.r,
-                        height: 160.r,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: primary.withValues(alpha: isDark ? 0.16 : 0.1),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
                 if (widget.isComeFromNotification)
                   BlocBuilder<ShowSingleFeedCubit, ShowSingleFeedState>(
                     bloc: _cubit,
@@ -362,11 +354,23 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
                       }
 
                       return state.maybeWhen(
-                        orElse: () => const Center(
-                          child: CircularProgressIndicator(),
+                        orElse: () => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            NLWineHeader(
+                              title: context.tr('Community post'),
+                              onBack: () => Navigator.maybePop(context),
+                            ),
+                            Expanded(
+                              child: NLSkeleton(
+                                kind: NLSkeletonKind.cards,
+                                count: 2,
+                                isDark: isDark,
+                              ),
+                            ),
+                          ],
                         ),
                         error: (_) => _UnavailableBody(
-                          isDark: isDark,
                           onBack: () => Navigator.maybePop(context),
                         ),
                       );
@@ -396,28 +400,16 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
 }
 
 class _UnavailableBody extends StatelessWidget {
-  final bool isDark;
   final VoidCallback onBack;
 
-  const _UnavailableBody({required this.isDark, required this.onBack});
+  const _UnavailableBody({required this.onBack});
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: top + 8.h),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
-            onPressed: onBack,
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 18.sp,
-              color: HomeDashboardColors.title(isDark),
-            ),
-          ),
-        ),
+        NLWineHeader(title: context.tr('Community post'), onBack: onBack),
         Expanded(
           child: Center(
             child: PostNotAvailable(onBack: () => backToCommunity(context)),
@@ -526,143 +518,125 @@ class _FeedScaffoldState extends State<_FeedScaffold>
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final bottomInset = keyboard > safeBottom ? keyboard : safeBottom;
     final cubit = context.watch<ShowSingleFeedCubit>();
     final replyBannerExtra = cubit.commentToReply != null ? 48.h : 0.0;
     final composerReserve = 120.h + replyBannerExtra;
 
-    return ListenableBuilder(
-      listenable: cubit.commentFocusNode,
-      builder: (context, _) {
-        final commentFocused = cubit.commentFocusNode.hasFocus;
-        // Keep composer height in the scroll reserve while the keyboard is
-        // closing after the comment field loses focus (avoids a layout jump).
-        final otherFieldOwnsKeyboard = keyboard > safeBottom &&
-            !commentFocused &&
-            (FocusManager.instance.primaryFocus?.hasFocus ?? false);
-        final scrollBottom = otherFieldOwnsKeyboard
-            ? bottomInset + 12
-            : composerReserve + bottomInset;
-
-        return Stack(
-          fit: StackFit.expand,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Column(
           children: [
-            Column(
-              children: [
-                FadeTransition(
-                  opacity: _headerFade,
-                  child: SlideTransition(
-                    position: _headerSlide,
-                    child: _FeedHeader(
-                      isDark: widget.isDark,
-                      primary: widget.primary,
-                      topInset: top,
-                      feed: widget.feed,
-                      menuItems: widget.menuItems,
-                      onBack: widget.onBack,
-                      onOpenDoctor: widget.onOpenDoctor,
-                      onMenuSelected: widget.onMenuSelected,
-                    ),
-                  ),
+            FadeTransition(
+              opacity: _headerFade,
+              child: SlideTransition(
+                position: _headerSlide,
+                child: Builder(
+                builder: (context) => _FeedHeader(
+                  isDark: widget.isDark,
+                  primary: widget.primary,
+                  feed: widget.feed,
+                  menuItems: widget.menuItems,
+                  onBack: widget.onBack,
+                  onOpenDoctor: widget.onOpenDoctor,
+                  onMenuSelected: widget.onMenuSelected,
                 ),
-                Expanded(
-                  // onTap (not pointer-down) so Reply/Like still win the gesture.
-                  child: GestureDetector(
-                    onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-                    behavior: HitTestBehavior.opaque,
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
-                      controller: widget.scrollController,
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: EdgeInsets.only(
-                        top: cubit.replyAnchorTopPadding,
-                        // One inset only — do not add padding.bottom + keyboard
-                        // (padding.bottom collapses to 0 mid keyboard dismiss).
-                        bottom: scrollBottom,
-                      ),
-                      child: Column(
-                        children: [
-                          SizedBox(height: 8.h),
-                          FadeTransition(
-                            opacity: _cardFade,
-                            child: SlideTransition(
-                              position: _cardSlide,
-                              child: ScaleTransition(
-                                scale: _cardScale,
-                                alignment: Alignment.topCenter,
-                                child: Padding(
-                                  padding:
-                                      EdgeInsets.symmetric(horizontal: 12.w),
-                                  child: Container(
-                                    width: double.infinity,
-                                    decoration: HomeDashboardDecor.card(
-                                      widget.isDark,
-                                    ).copyWith(
-                                      borderRadius: BorderRadius.circular(18.r),
-                                    ),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: FeedContentInCommunity(
-                                      homeDataModel: widget.homeDataModel,
-                                      currentDoctorModel:
-                                          widget.currentDoctorModel,
-                                      feed: widget.feed,
-                                    ),
+                ),
+              ),
+            ),
+            Expanded(
+              // onTap (not pointer-down) so Reply/Like still win the gesture.
+              child: GestureDetector(
+                onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                behavior: HitTestBehavior.opaque,
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  controller: widget.scrollController,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.only(top: cubit.replyAnchorTopPadding),
+                  child: CommentKeyboard(
+                  focusNode: cubit.commentFocusNode,
+                  builder: (context, inset, elsewhere, child) => Padding(
+                    padding: EdgeInsets.only(
+                      bottom: inset + (elsewhere ? 12 : composerReserve),
+                    ),
+                    child: child,
+                  ),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 16),
+                      FadeTransition(
+                        opacity: _cardFade,
+                        child: SlideTransition(
+                          position: _cardSlide,
+                          child: ScaleTransition(
+                            scale: _cardScale,
+                            alignment: Alignment.topCenter,
+                            child: Padding(
+                              padding:
+                                  EdgeInsets.symmetric(horizontal: 12.w),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: HomeSurface(
+                                  child: FeedContentInCommunity(
+                                    homeDataModel: widget.homeDataModel,
+                                    currentDoctorModel:
+                                        widget.currentDoctorModel,
+                                    feed: widget.feed,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                          SizedBox(height: 12.h),
-                          FadeTransition(
-                            opacity: _commentsFade,
-                            child: SlideTransition(
-                              position: _commentsSlide,
-                              child: CommentsInCommunity(
-                                homeDataModel: widget.homeDataModel,
-                                currentDoctorModel: widget.currentDoctorModel,
-                                feed: widget.feed,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      SizedBox(height: 12.h),
+                      FadeTransition(
+                        opacity: _commentsFade,
+                        child: SlideTransition(
+                          position: _commentsSlide,
+                          child: CommentsInCommunity(
+                            homeDataModel: widget.homeDataModel,
+                            currentDoctorModel: widget.currentDoctorModel,
+                            feed: widget.feed,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: FadeTransition(
-                opacity: _composerFade,
-                child: SlideTransition(
-                  position: _composerSlide,
-                  child: KeyedSubtree(
-                    key: cubit.composerKey,
-                    child: WriteCommentInCommunity(
-                      accountVerification:
-                          widget.homeDataModel.verified ?? false,
-                      isSyndicateCardRequired:
-                          widget.homeDataModel.isSyndicateCardRequired ??
-                              'Required',
-                      feed: widget.feed,
-                      currentDoctorModel: widget.currentDoctorModel,
-                    ),
                   ),
                 ),
               ),
             ),
           ],
-        );
-      },
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: FadeTransition(
+            opacity: _composerFade,
+            child: SlideTransition(
+              position: _composerSlide,
+              child: KeyedSubtree(
+                key: cubit.composerKey,
+                child: WriteCommentInCommunity(
+                  accountVerification:
+                      widget.homeDataModel.verified ?? false,
+                  isSyndicateCardRequired:
+                      widget.homeDataModel.isSyndicateCardRequired ??
+                          'Required',
+                  feed: widget.feed,
+                  currentDoctorModel: widget.currentDoctorModel,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -670,7 +644,6 @@ class _FeedScaffoldState extends State<_FeedScaffold>
 class _FeedHeader extends StatelessWidget {
   final bool isDark;
   final Color primary;
-  final double topInset;
   final PostCommunityModel feed;
   final List<PopupMenuEntry<String>> menuItems;
   final VoidCallback onBack;
@@ -680,7 +653,6 @@ class _FeedHeader extends StatelessWidget {
   const _FeedHeader({
     required this.isDark,
     required this.primary,
-    required this.topInset,
     required this.feed,
     required this.menuItems,
     required this.onBack,
@@ -700,52 +672,20 @@ class _FeedHeader extends StatelessWidget {
           );
     final verified = doctorIsVerified(doctor);
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsetsDirectional.fromSTEB(4.w, topInset + 4.h, 8.w, 12.h),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [
-                  HomeDashboardColors.headerDark,
-                  HomeDashboardColors.scaffold(isDark)
-                ]
-              : [
-                  HomeDashboardColors.headerLight,
-                  HomeDashboardColors.scaffold(isDark)
-                ],
-        ),
-      ),
-      child: Row(
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final type = context.nlType;
+
+    return NLWineHeader(
+      title: context.tr('Community post'),
+      onBack: onBack,
+      titleWidget: Row(
         children: [
-          IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
-            onPressed: onBack,
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 18.sp,
-              color: HomeDashboardColors.title(isDark),
-            ),
-          ),
           GestureDetector(
             onTap: onOpenDoctor,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: primary.withValues(alpha: isDark ? 0.2 : 0.12),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: DoctorCircleAvatar(
-                doctor: doctor,
-                primary: primary,
-                size: 42.r,
-              ),
+            child: DoctorCircleAvatar(
+              doctor: doctor,
+              primary: primary,
+              size: 42.r,
             ),
           ),
           SizedBox(width: 10.w),
@@ -755,10 +695,11 @@ class _FeedHeader extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   PageFromLine(
                     name: context.tr('Community post'),
-                    color: HomeDashboardColors.subtitle(isDark),
+                    color: c.panelMuted,
                     child: Row(
                       children: [
                         Flexible(
@@ -766,10 +707,11 @@ class _FeedHeader extends StatelessWidget {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.5.sp,
-                              fontWeight: FontWeight.w800,
-                              color: HomeDashboardColors.title(isDark),
+                            style: type.label.copyWith(
+                              fontSize: 15,
+                              height: 1.3,
+                              fontWeight: FontWeight.w700,
+                              color: c.panelText,
                             ),
                           ),
                         ),
@@ -785,31 +727,42 @@ class _FeedHeader extends StatelessWidget {
                       time,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 10.5.sp,
+                      style: type.small.copyWith(
+                        fontSize: 12,
+                        height: 1.35,
                         fontWeight: FontWeight.w500,
-                        color: HomeDashboardColors.subtitle(isDark),
+                        color: c.panelMuted,
                       ),
                     ),
                 ],
               ),
             ),
           ),
-          if (menuItems.isNotEmpty)
-            PopupMenuButton<String>(
-              icon: Icon(
-                Icons.more_horiz_rounded,
-                color: HomeDashboardColors.title(isDark),
-              ),
-              color: HomeDashboardColors.cardBg(isDark),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              onSelected: onMenuSelected,
-              itemBuilder: (_) => menuItems,
-            ),
         ],
       ),
+      actions: [
+        if (menuItems.isNotEmpty)
+          PopupMenuButton<String>(
+            style: IconButton.styleFrom(
+              fixedSize: const Size.square(40),
+              minimumSize: const Size.square(40),
+              padding: EdgeInsets.zero,
+              backgroundColor: Colors.white.withValues(alpha: .1),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(13),
+              ),
+            ),
+            icon: Icon(Icons.more_horiz_rounded, size: 20, color: c.panelText),
+            color: c.surface,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: c.hairline),
+            ),
+            onSelected: onMenuSelected,
+            itemBuilder: (_) => menuItems,
+          ),
+      ],
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
@@ -146,9 +147,10 @@ class DesktopDoctorPicker extends StatelessWidget {
     final t = context.tokens;
     final Widget body;
     if (isSearching) {
-      body = const Padding(
-        padding: EdgeInsets.all(AppSpace.xxl),
-        child: Center(child: CircularProgressIndicator()),
+      body = const NLSkeleton(
+        kind: NLSkeletonKind.people,
+        count: 4,
+        framed: false,
       );
     } else if (picks.isEmpty) {
       body = SingleChildScrollView(

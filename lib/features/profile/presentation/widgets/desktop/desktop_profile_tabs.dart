@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/get_started_card.dart';
 import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -280,9 +281,10 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.all(40),
-      child: Center(child: CircularProgressIndicator(strokeWidth: 2.4)),
+    return const NLSkeleton(
+      kind: NLSkeletonKind.rows,
+      count: 4,
+      framed: false,
     );
   }
 }

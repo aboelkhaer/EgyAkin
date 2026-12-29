@@ -1,7 +1,6 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
-import 'package:egy_akin/app/theme/new_look/widgets/nl_date_picker.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
-import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/responsive/question_pairs.dart';
@@ -270,111 +269,70 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                         onVoice: () => _openVoice(cubit),
                       )
                     else
-                    // Compact purple header — solid when subtitle is hidden
-                    AnimatedContainer(
-                      duration: Duration.zero,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: isDark
-                              ? [
-                                  const Color(0xFF8E0E23),
-                                  const Color(0xFF342E31),
-                                  scaffold,
-                                ]
-                              : [
-                                  primary.withValues(alpha: 0.28),
-                                  primary.withValues(alpha: 0.14),
-                                  scaffold,
-                                ],
-                          stops: const [0.0, 0.55, 1.0],
-                        ),
-                      ),
-                      child: SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 4.h),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  _RoundIconButton(
-                                    isDark: isDark,
-                                    icon: Icons.arrow_back_ios_new_rounded,
-                                    onTap: () =>
-                                        Navigator.of(context).maybePop(),
-                                  ),
-                                  SizedBox(width: 10.w),
-                                  Expanded(
-                                    child: PageFromLine(
-                                      color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                                      child: Text(
-                                        context.tr(AppStrings.newPatientTitle),
-                                        style: TextStyle(
-                                          fontSize: 16.sp,
-                                          fontWeight: FontWeight.w800,
-                                          color:
-                                              isDark ? Colors.white : titleColor,
-                                          letterSpacing: -0.2,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  _MicButton(
-                                    primary: primary,
-                                    onTap: () => _openVoice(cubit),
-                                  ),
-                                ],
+                    NLWineHeader(
+                      title: context.tr(AppStrings.newPatientTitle),
+                      onBack: () => Navigator.of(context).maybePop(),
+                      titleWidget: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PageFromLine(
+                            name: context.tr(AppStrings.newPatientTitle),
+                            color: context.nl.panelMuted,
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                context.tr(AppStrings.newPatientTitle),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.nlType.label.copyWith(
+                                  fontSize: 18,
+                                  height: 1.3,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.nl.panelText,
+                                ),
                               ),
-                              ValueListenableBuilder<double>(
-                                valueListenable: _subtitleT,
-                                builder: (context, subtitleT, _) {
-                                  final subtitleEase =
-                                      Curves.easeOutCubic.transform(subtitleT);
-                                  return ClipRect(
-                                    child: Align(
-                                      alignment: Alignment.topCenter,
-                                      heightFactor: subtitleEase,
-                                      child: Opacity(
-                                        opacity: Curves.easeOut
-                                            .transform(subtitleT)
-                                            .clamp(0.0, 1.0),
-                                        child: Padding(
-                                          padding: EdgeInsets.fromLTRB(
-                                            8.w,
-                                            10.h,
-                                            8.w,
-                                            2.h,
-                                          ),
-                                          child: Text(
-                                            context.tr(
-                                              AppStrings
-                                                  .enterBasicDataToCreatePatient,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 11.sp,
-                                              fontWeight: FontWeight.w500,
-                                              color: isDark
-                                                  ? Colors.white
-                                                      .withValues(alpha: 0.62)
-                                                  : muted,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
+                          ValueListenableBuilder<double>(
+                            valueListenable: _subtitleT,
+                            builder: (context, subtitleT, _) {
+                              final subtitleEase = Curves.easeOutCubic
+                                  .transform(subtitleT);
+                              return ClipRect(
+                                child: Align(
+                                  alignment: AlignmentDirectional.topStart,
+                                  heightFactor: subtitleEase,
+                                  child: Opacity(
+                                    opacity: Curves.easeOut
+                                        .transform(subtitleT)
+                                        .clamp(0.0, 1.0),
+                                    child: Text(
+                                      context.tr(
+                                        AppStrings
+                                            .enterBasicDataToCreatePatient,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.nlType.small.copyWith(
+                                        fontSize: 12.5,
+                                        height: 1.35,
+                                        color: context.nl.panelMuted,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
+                      actions: [
+                        _MicButton(
+                          icon: Icons.mic_rounded,
+                          onTap: () => _openVoice(cubit),
+                        ),
+                      ],
                     ),
                     Expanded(
                       child: _desktopFrame(
@@ -408,7 +366,6 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                               ),
                               orElse: () => _AddPatientLoadingView(
                                 isDark: isDark,
-                                primary: primary,
                                 message: context.tr(
                                   AppStrings.preparingPatientForm,
                                 ),
@@ -424,7 +381,6 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                 if (isAddPatientLoading) {
                                   return _AddPatientLoadingView(
                                     isDark: isDark,
-                                    primary: primary,
                                     message: context.tr('Creating patient…'),
                                   );
                                 }
@@ -1320,86 +1276,36 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
 
 class _AddPatientLoadingView extends StatelessWidget {
   final bool isDark;
-  final Color primary;
   final String message;
 
-  const _AddPatientLoadingView({
-    required this.isDark,
-    required this.primary,
-    required this.message,
-  });
+  const _AddPatientLoadingView({required this.isDark, required this.message});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 32.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72.r,
-              height: 72.r,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    primary.withValues(alpha: isDark ? 0.28 : 0.16),
-                    primary.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Container(
-                width: 48.r,
-                height: 48.r,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isDark ? const Color(0xFF342E31) : Colors.white,
-                  border: Border.all(
-                    color: primary.withValues(alpha: 0.35),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primary.withValues(alpha: 0.18),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: SizedBox(
-                  width: 22.r,
-                  height: 22.r,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.4,
-                    valueColor: AlwaysStoppedAnimation<Color>(primary),
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 16.h),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF16131A),
-              ),
-            ),
-            SizedBox(height: 6.h),
-            Text(
-              context.tr(AppStrings.pleaseWaitAMoment),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white54 : const Color(0xFF6A6470),
-              ),
-            ),
-          ],
-        ),
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final type = context.nlType;
+    return SingleChildScrollView(
+      primary: false,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            message,
+            style: type.label.copyWith(color: c.text),
+          ),
+          Text(
+            context.tr(AppStrings.pleaseWaitAMoment),
+            style: type.small.copyWith(fontSize: 13, color: c.muted),
+          ),
+          const SizedBox(height: 14),
+          NLSkeleton(
+            kind: NLSkeletonKind.form,
+            padding: EdgeInsets.zero,
+            isDark: isDark,
+          ),
+        ],
       ),
     );
   }
@@ -1519,122 +1425,40 @@ class _AddPatientFooterLoading extends StatelessWidget {
   }
 }
 
-class _RoundIconButton extends StatelessWidget {
-  final bool isDark;
+class _MicButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const _RoundIconButton({
-    required this.isDark,
-    required this.icon,
-    required this.onTap,
-  });
+  const _MicButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: iconSemanticLabel(context, icon),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 38.r,
-        height: 38.r,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isDark ? const Color(0xFF3A3337) : Colors.white,
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : const Color(0xFFE4DCCD),
-          ),
-          boxShadow: isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+    final c = context.nl;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        NLWineButton(
+          icon: icon,
+          tooltip: context.tr('Fill with AI'),
+          onPressed: onTap,
         ),
-        child: Icon(
-          icon,
-          size: 15.sp,
-          color: HomeDashboardColors.title(isDark),
-        ),
-      ),
-    ),
-    );
-  }
-}
-
-class _MicButton extends StatelessWidget {
-  final Color primary;
-  final VoidCallback onTap;
-
-  const _MicButton({
-    required this.primary,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: context.tr('Fill with AI'),
-      child: GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: 34.r,
-            height: 34.r,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: AppColors.brandGradientColors(context),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: primary.withValues(alpha: 0.35),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Icon(
-              Icons.mic_rounded,
-              color: Colors.white,
-              size: 16.sp,
-            ),
-          ),
-          Positioned(
-            top: -2.h,
-            right: -2.w,
+        PositionedDirectional(
+          top: 1,
+          end: 1,
+          child: IgnorePointer(
             child: Container(
-              width: 13.r,
-              height: 13.r,
+              width: 15,
+              height: 15,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: c.panelText,
                 shape: BoxShape.circle,
-                border: Border.all(color: primary, width: 1),
+                border: Border.all(color: c.primary, width: 1),
               ),
-              child: Icon(
-                Icons.auto_awesome,
-                size: 7.sp,
-                color: primary,
-              ),
+              child: Icon(Icons.auto_awesome, size: 8, color: c.primary),
             ),
           ),
-        ],
-      ),
-    ),
+        ),
+      ],
     );
   }
 }

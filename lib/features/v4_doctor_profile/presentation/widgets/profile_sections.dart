@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart' show HomeSurface;
 import 'package:egy_akin/app/shared/widgets/custom_cached_network_image.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
@@ -345,7 +346,7 @@ class ProfileCompletenessCard extends StatelessWidget {
     final type = context.nlType;
     final lang = profileLanguage(context);
     final missing = completeness.missing.take(shown).toList();
-    return NLCard(
+    return HomeSurface(
       key: const ValueKey('profile-completeness'),
       padding: const EdgeInsets.all(14),
       child: Column(

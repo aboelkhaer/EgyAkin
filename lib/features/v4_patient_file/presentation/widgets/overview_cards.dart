@@ -1,10 +1,91 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 import '../../../../exports.dart';
 import '../../domain/patient_overview.dart';
 import '../registry_names.dart';
 import '../reopen_request.dart';
 import 'journey_timeline.dart';
+
+/// Marks the file's Overview, whose cards are drawn richer than the same
+/// cards elsewhere.
+class OverviewLook extends InheritedWidget {
+  const OverviewLook({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OverviewLook>() != null;
+
+  /// The soft fill of a row inside a card.
+  static Color inset(NewLookColors c) =>
+      c.isDark ? c.text.withValues(alpha: .06) : c.background;
+
+  @override
+  bool updateShouldNotify(OverviewLook oldWidget) => false;
+}
+
+/// The title of a card on the Overview.
+class OverviewTitle extends StatelessWidget {
+  const OverviewTitle(this.title, {super.key, this.icon});
+
+  final String title;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      if (icon != null) ...[
+        NLIconTile(icon!, size: 34),
+        const SizedBox(width: 10),
+      ],
+      Expanded(
+        child: NLOwnText(
+          title,
+          style: context.nlType.label.copyWith(
+            fontSize: 15.5,
+            height: 1.3,
+            fontWeight: FontWeight.w700,
+            color: context.nl.text,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// A row on a soft strip, on the Overview only.
+class OverviewInset extends StatelessWidget {
+  const OverviewInset({super.key, required this.child, this.padding});
+
+  final Widget child;
+
+  /// Around [child] everywhere; on the Overview the strip adds its own.
+  final EdgeInsets? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = this.padding;
+    if (!OverviewLook.of(context)) {
+      return padding == null
+          ? child
+          : Padding(padding: padding, child: child);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: OverviewLook.inset(context.nl),
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: 2 + (padding?.top ?? 0),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
 
 /// Card frame for the overview: title, optional action, body.
 class OverviewCard extends StatelessWidget {
@@ -31,6 +112,45 @@ class OverviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final hasAction = actionLabel != null && onAction != null;
+    if (OverviewLook.of(context)) {
+      return HomeSurface(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: OverviewTitle(title, icon: icon)),
+                if (hasAction) ...[
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    onPressed: onAction,
+                    style: TextButton.styleFrom(
+                      foregroundColor: c.accent,
+                      backgroundColor: c.accent.withValues(
+                        alpha: c.isDark ? .14 : .07,
+                      ),
+                      minimumSize: const Size(44, 34),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: const StadiumBorder(),
+                      textStyle: context.nlType.label.copyWith(fontSize: 12.5),
+                    ),
+                    icon: Icon(
+                      actionIcon ?? Icons.arrow_forward_rounded,
+                      size: 15,
+                    ),
+                    label: Text(actionLabel!),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      );
+    }
     return NLCard(
       // The link is taller than the title: titles of cards beside each other
       // stay on one line with and without it.
@@ -70,8 +190,10 @@ class _Row extends StatelessWidget {
     this.detail,
     this.leading,
     this.onTap,
+    this.percent,
   });
 
+  final int? percent;
   final String label;
   final String? detail;
   final Widget? leading;
@@ -90,14 +212,31 @@ class _Row extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
-              if (leading != null) ...[leading!, const SizedBox(width: 10)],
+              if (leading case final leading?) ...[
+                if (leading is Icon)
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: (leading.color ?? c.accent).withValues(alpha: .1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(leading.icon, size: 18, color: leading.color),
+                  )
+                else
+                  leading,
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     NLOwnText(
                       label,
-                      style: type.small.copyWith(color: c.text),
+                      style: type.small.copyWith(
+                        color: c.text,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     if (detail != null)
                       NLOwnText(
@@ -107,13 +246,29 @@ class _Row extends StatelessWidget {
                           color: c.muted,
                         ),
                       ),
+                    if (percent case final percent?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6, bottom: 2),
+                        child: ExcludeSemantics(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(99),
+                            child: LinearProgressIndicator(
+                              value: (percent / 100).clamp(0, 1).toDouble(),
+                              minHeight: 4,
+                              color: c.accent,
+                              backgroundColor: c.accent.withValues(alpha: .12),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
               if (onTap != null)
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: c.muted,
+                  size: 20,
+                  color: c.muted.withValues(alpha: .8),
                 ),
             ],
           ),
@@ -132,14 +287,47 @@ class SuggestionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final s in suggestions)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: NLNotice(
-              text: s.message,
-              kind: NLNoticeKind.info,
-              icon: Icons.lightbulb_outline_rounded,
+          Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: context.nl.infoFill,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: context.nl.info.withValues(alpha: .18),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: context.nl.info.withValues(alpha: .12),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    Icons.lightbulb_outline_rounded,
+                    size: 19,
+                    color: context.nl.info,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: NLOwnText(
+                    s.message,
+                    style: context.nlType.small.copyWith(
+                      fontSize: 13.5,
+                      height: 1.4,
+                      fontWeight: FontWeight.w500,
+                      color: context.nl.text,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
       ],
@@ -194,29 +382,33 @@ class RegistriesCard extends StatelessWidget {
                           ? 24
                           : 0,
                     ),
-                    child: _withActions(
-                      context,
-                      e,
-                      _Row(
-                        key: ValueKey('registry-${e.id}'),
-                        leading: Icon(
-                          e.status == EpisodeStatus.open
-                              ? Icons.folder_open_rounded
-                              : Icons.lock_outline_rounded,
-                          color: e.isPopulation ? c.muted : c.accent,
+                    child: OverviewInset(
+                      child: _withActions(
+                        context,
+                        e,
+                        _Row(
+                          key: ValueKey('registry-${e.id}'),
+                          percent: e.isOpen ? e.completeness?.percent : null,
+                          leading: Icon(
+                            e.status == EpisodeStatus.open
+                                ? Icons.folder_open_rounded
+                                : Icons.lock_outline_rounded,
+                            size: 21,
+                            color: e.isPopulation ? c.muted : c.accent,
+                          ),
+                          label: registryName(context, episodes, e),
+                          detail: [
+                            switch (e.status) {
+                              EpisodeStatus.open => context.tr('registry_open'),
+                              EpisodeStatus.submitted => context.tr('Submitted'),
+                              EpisodeStatus.ended => context.tr('Ended'),
+                            },
+                            if (e.registryNo != null) e.registryNo!,
+                            if (e.completeness?.percent != null)
+                              '${e.completeness!.percent}%',
+                          ].join(' · '),
+                          onTap: () => onOpenEpisode(e),
                         ),
-                        label: registryName(context, episodes, e),
-                        detail: [
-                          switch (e.status) {
-                            EpisodeStatus.open => context.tr('registry_open'),
-                            EpisodeStatus.submitted => context.tr('Submitted'),
-                            EpisodeStatus.ended => context.tr('Ended'),
-                          },
-                          if (e.registryNo != null) e.registryNo!,
-                          if (e.completeness?.percent != null)
-                            '${e.completeness!.percent}%',
-                        ].join(' · '),
-                        onTap: () => onOpenEpisode(e),
                       ),
                     ),
                   ),
@@ -248,6 +440,8 @@ class RegistriesCard extends StatelessWidget {
             key: ValueKey('registry-review-${e.id}'),
             icon: Icons.fact_check_outlined,
             label: context.tr('Review'),
+            fontSize: 13,
+            weight: FontWeight.w600,
             onTap: () => review(e),
           ),
         ],
@@ -258,7 +452,7 @@ class RegistriesCard extends StatelessWidget {
       children: [
         row,
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 34),
+          padding: const EdgeInsetsDirectional.only(start: 42),
           child: ReopenRequestLine(
             episodeId: e.id,
             canRequest: e.canRequestReopen,
@@ -381,23 +575,30 @@ class CareTeamCard extends StatelessWidget {
           else
             for (final m in o.careTeam)
               _Row(
-              leading: CircleAvatar(
-                radius: 14,
-                backgroundColor: c.segmentTrack,
-                child: Text(
-                  m.name.isEmpty ? '?' : m.name.characters.first.toUpperCase(),
-                  style: type.small.copyWith(color: c.text),
+                leading: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: c.primary,
+                  child: Text(
+                    m.name.isEmpty
+                        ? '?'
+                        : m.name.characters.first.toUpperCase(),
+                    style: type.label.copyWith(
+                      fontSize: 13,
+                      color: c.onPrimary,
+                    ),
+                  ),
+                ),
+                label: m.name,
+                detail: context.tr(
+                  m.isOwner
+                      ? 'Owner'
+                      : m.isAssistant
+                      ? 'Data assistant'
+                      : 'Contributor',
                 ),
               ),
-              label: m.name,
-              detail: context.tr(
-                m.isOwner
-                    ? 'Owner'
-                    : m.isAssistant
-                    ? 'Data assistant'
-                    : 'Contributor',
-              ),
-            ),
+          if (o.consentGiven != null)
+            Divider(height: 14, color: c.hairline),
           if (o.consentGiven != null)
             _Row(
               leading: Icon(
@@ -416,6 +617,8 @@ class CareTeamCard extends StatelessWidget {
               child: NLLink(
                 key: const ValueKey('overview-open-consent'),
                 icon: Icons.description_outlined,
+                fontSize: 13.5,
+                weight: FontWeight.w600,
                 label: [
                   context.tr('Consent photo'),
                   if (consentDate != null)
@@ -430,6 +633,8 @@ class CareTeamCard extends StatelessWidget {
               child: NLLink(
                 key: const ValueKey('overview-add-consent'),
                 icon: Icons.add_a_photo_outlined,
+                fontSize: 13.5,
+                weight: FontWeight.w600,
                 label: context.tr(
                   consentFile == null
                       ? 'Add signed consent photo'
@@ -450,6 +655,8 @@ class CareTeamCard extends StatelessWidget {
               child: NLLink(
                 key: const ValueKey('overview-add-study'),
                 icon: Icons.add_rounded,
+                fontSize: 13.5,
+                weight: FontWeight.w600,
                 label: context.tr('Add to a study'),
                 onTap: onAddStudy!,
               ),

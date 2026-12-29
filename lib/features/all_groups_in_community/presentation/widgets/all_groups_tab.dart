@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/all_groups_in_community_state.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/desktop_groups_grid.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/groups_list_card.dart';
@@ -126,19 +127,7 @@ class _AllGroupsTabState extends State<AllGroupsTab> {
                     separatorBuilder: (_, __) => SizedBox(height: 10.h),
                     itemBuilder: (context, index) {
                       if (index >= groups.length) {
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: 12.h, top: 4.h),
-                          child: Center(
-                            child: SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.4,
-                                color: primary,
-                              ),
-                            ),
-                          ),
-                        );
+                        return const NLMoreLoading(padding: 8);
                       }
                       final group = groups[index];
                       return FadeInUp(

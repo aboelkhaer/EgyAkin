@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/account_notices.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/exports.dart';
@@ -255,19 +256,7 @@ class _PostsTabState extends State<PostsTab> {
                                       final feedIndex = index - headerCount;
 
                                       if (feedIndex == feeds.length) {
-                                        return Container(
-                                          padding: EdgeInsets.symmetric(
-                                              vertical: 20.h),
-                                          child: const Center(
-                                            child: SizedBox(
-                                              height: 20,
-                                              width: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            ),
-                                          ),
-                                        );
+                                        return const NLMoreLoading();
                                       }
 
                                       final feed = feeds[feedIndex];

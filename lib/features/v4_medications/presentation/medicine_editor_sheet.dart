@@ -2,9 +2,12 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../../app/shared/widgets/leave_guard.dart';
+import '../../../app/shared/widgets/sheet_scroll_controller.dart';
 import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
 import '../../v4_insights/presentation/insights_widgets.dart' show InsightTile;
 import '../../v4_lookup/dictionary_lookup.dart';
+import '../../v4_form/presentation/widgets/section_form_look.dart'
+    show SectionFormLook;
 import '../../v4_form/presentation/widgets/v4_question_field.dart'
     show LongOptionPicker;
 import '../../v4_centers/presentation/widgets/choice_row.dart';
@@ -15,6 +18,7 @@ import '../domain/medication_models.dart';
 import 'drug_card_sheet.dart';
 import 'drug_picker_sheet.dart';
 import 'medications_labels.dart';
+import 'medicine_editor_look.dart';
 
 /// Opens the medicine editor (spec 4.6). [save] sends the draft and
 /// throws on failure (the sheet shows the error and stays open). [remove]
@@ -88,6 +92,14 @@ class MedicineEditor extends StatefulWidget {
 enum _Ask { noDose, warned, alreadyListed }
 
 class _MedicineEditorState extends State<MedicineEditor> {
+  final _scroll = SheetScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   late MedicationSetting _setting = widget.initial?.setting ?? widget.setting;
   late String? _name = widget.initial?.name;
   late String? _drugId = widget.initial?.drugId;
@@ -457,7 +469,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
   Widget build(BuildContext context) => LeaveGuard(
     unsaved: !_saving && _choices != _opened,
     message: context.tr('This medicine is not saved yet.'),
-    child: _editor(context),
+    child: SectionFormLook(child: NLSoftFields(child: _editor(context))),
   );
 
   Widget _editor(BuildContext context) {
@@ -468,11 +480,15 @@ class _MedicineEditorState extends State<MedicineEditor> {
     final dates = context.nlDates();
 
     Widget title(String t, {bool required = false}) => Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 6),
+      padding: const EdgeInsets.only(top: 12, bottom: 6),
       child: NLFieldLabel(
         t,
         required: required,
-        style: type.small.copyWith(color: c.muted),
+        style: type.small.copyWith(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: c.text.withValues(alpha: .75),
+        ),
       ),
     );
 
@@ -548,6 +564,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
             for (final opt in list)
               OptionPill(
                 key: ValueKey('med-$key-${opt.value}'),
+                soft: true,
                 label: opt.labelFor(lang),
                 selected: match == opt,
                 onTap: () => onChanged(match == opt ? null : opt.value),
@@ -557,348 +574,435 @@ class _MedicineEditorState extends State<MedicineEditor> {
       );
     }
 
+    Widget toggle({
+      required String key,
+      required IconData icon,
+      required String label,
+      required bool value,
+      required ValueChanged<bool> onChanged,
+    }) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Material(
+        color: SectionFormLook.inset(c),
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: SwitchListTile.adaptive(
+          key: ValueKey(key),
+          contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 8),
+          dense: true,
+          activeTrackColor: c.primary,
+          activeThumbColor: c.onPrimary,
+          secondary: Icon(icon, size: 20, color: value ? c.accent : c.muted),
+          value: value,
+          onChanged: onChanged,
+          title: Text(
+            label,
+            style: type.small.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: c.text,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    const settings = MedicationSetting.values;
+    Widget settingTile(MedicationSetting s) => Expanded(
+      child: MedicineSettingTile(
+        key: ValueKey('med-setting-${s.value}'),
+        icon: medicineSettingIcon(s),
+        label: settingLabel(context, s),
+        selected: _setting == s,
+        onTap: () => _pickSetting(s),
+      ),
+    );
+    final showsEnd = !_ongoing && !_endUnknown;
+
     return SingleChildScrollView(
       key: const ValueKey('medicine-editor'),
+      controller: _scroll,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            widget.initial == null
+          MedicineEditorHead(
+            title: widget.initial == null
                 ? context.tr('Add medicine')
                 : context.tr('Edit medicine'),
-            style: type.label.copyWith(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
           ),
-          if (!widget.forTemplate) ...[
-            title(context.tr('Setting')),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+          if (!widget.forTemplate)
+            MedicineGroup(
+              icon: Icons.place_outlined,
+              title: context.tr('Setting'),
               children: [
-                for (final s in MedicationSetting.values)
-                  OptionPill(
-                    key: ValueKey('med-setting-${s.value}'),
-                    label: settingLabel(context, s),
-                    selected: _setting == s,
-                    onTap: () => _pickSetting(s),
+                for (var i = 0; i < settings.length; i += 2) ...[
+                  SizedBox(height: i == 0 ? 12 : 8),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        settingTile(settings[i]),
+                        const SizedBox(width: 8),
+                        if (i + 1 < settings.length)
+                          settingTile(settings[i + 1])
+                        else
+                          const Spacer(),
+                      ],
+                    ),
                   ),
+                ],
               ],
             ),
-          ],
-          title(context.tr('Drug'), required: true),
-          InkWell(
-            key: const ValueKey('med-drug'),
-            onTap: _pickDrug,
-            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                border: Border.all(color: c.border),
-                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          MedicineGroup(
+            icon: Icons.medical_services_outlined,
+            title: context.tr('Medicine'),
+            children: [
+              title(context.tr('Drug'), required: true),
+              InkWell(
+                key: const ValueKey('med-drug'),
+                onTap: _pickDrug,
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: c.accent.withValues(alpha: c.isDark ? .1 : .04),
+                    border: Border.all(
+                      color: c.accent.withValues(
+                        alpha: _name == null ? .25 : .45,
+                      ),
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: c.surface,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Icon(
+                          Icons.medication_outlined,
+                          size: 20,
+                          color: c.accent,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _name ?? context.tr('Search a drug'),
+                          style: type.label.copyWith(
+                            fontWeight: _name == null
+                                ? FontWeight.w500
+                                : FontWeight.w700,
+                            color: _name == null ? c.muted : c.text,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        _name == null
+                            ? Icons.search_rounded
+                            : Icons.swap_horiz_rounded,
+                        size: 21,
+                        color: c.accent,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                  ),
+                ),
               ),
-              child: Row(
+              if (_genericId != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    children: [
+                      if (widget.egfr != null)
+                        Expanded(
+                          child: Text(
+                            context
+                                .tr('eGFR {value}')
+                                .replaceAll('{value}', '${widget.egfr}'),
+                            style: type.small.copyWith(color: c.muted),
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      NLLink(
+                        key: const ValueKey('med-drug-card'),
+                        icon: Icons.medication_outlined,
+                        label: context.tr('Drug card'),
+                        fontSize: 13.5,
+                        weight: FontWeight.w600,
+                        onTap: () => showDrugCard(
+                          context,
+                          api: widget.api,
+                          genericId: _genericId!,
+                          patientId: widget.patientId,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              for (final alert in _shownAlerts) ...[
+                const SizedBox(height: 8),
+                InsightTile(
+                  key: ValueKey('med-alert-${alert.rule}'),
+                  insight: alert,
+                  open: !alert.isInfo,
+                ),
+              ],
+              title(context.tr('Strength')),
+              if (_strengths.length > LongOptionPicker.threshold)
+                LongOptionPicker(
+                  key: const ValueKey('med-strength-picker'),
+                  pickerId: 'med-strength',
+                  labels: _strengths,
+                  selected: {?_strength},
+                  onPick: _pickStrength,
+                )
+              else if (_strengths.length > 1)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final s in _strengths)
+                      OptionPill(
+                        key: ValueKey('med-strength-$s'),
+                        soft: true,
+                        label: s,
+                        selected: _strength == s,
+                        onTap: () => _pickStrength(s),
+                      ),
+                  ],
+                )
+              else
+                NLTextField(
+                  key: ValueKey('med-strength-${_name ?? ''}'),
+                  label: '',
+                  initialValue: _strength,
+                  ltr: true,
+                  onChanged: (v) => setState(
+                    () => _strength = v.trim().isEmpty ? null : v.trim(),
+                  ),
+                ),
+            ],
+          ),
+          MedicineGroup(
+            icon: Icons.vaccines_outlined,
+            title: context.tr('Dosage'),
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.medication_outlined, color: c.accent),
+                  SizedBox(
+                    width: 110,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        title(context.tr('Dose')),
+                        NLTextField(
+                          key: const ValueKey('med-dose'),
+                          label: '',
+                          hint: '1/2',
+                          initialValue: _dose,
+                          ltr: true,
+                          // A part or a range needs "/" and "-".
+                          keyboardType: TextInputType.datetime,
+                          onChanged: (v) => setState(() => _dose = v),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      _name ?? context.tr('Search a drug'),
-                      style: type.label.copyWith(
-                        color: _name == null ? c.muted : c.text,
-                      ),
-                    ),
-                  ),
-                  Icon(Icons.search_rounded, color: c.muted),
-                ],
-              ),
-            ),
-          ),
-          if (_genericId != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(
-                children: [
-                  if (widget.egfr != null)
-                    Expanded(
-                      child: Text(
-                        context
-                            .tr('eGFR {value}')
-                            .replaceAll('{value}', '${widget.egfr}'),
-                        style: type.small.copyWith(color: c.muted),
-                      ),
-                    )
-                  else
-                    const Spacer(),
-                  NLLink(
-                    key: const ValueKey('med-drug-card'),
-                    icon: Icons.medication_outlined,
-                    label: context.tr('Drug card'),
-                    onTap: () => showDrugCard(
-                      context,
-                      api: widget.api,
-                      genericId: _genericId!,
-                      patientId: widget.patientId,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          for (final alert in _shownAlerts) ...[
-            const SizedBox(height: 8),
-            InsightTile(
-              key: ValueKey('med-alert-${alert.rule}'),
-              insight: alert,
-              open: !alert.isInfo,
-            ),
-          ],
-          title(context.tr('Strength')),
-          if (_strengths.length > LongOptionPicker.threshold)
-            LongOptionPicker(
-              key: const ValueKey('med-strength-picker'),
-              pickerId: 'med-strength',
-              labels: _strengths,
-              selected: {?_strength},
-              onPick: _pickStrength,
-            )
-          else if (_strengths.length > 1)
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final s in _strengths)
-                  OptionPill(
-                    key: ValueKey('med-strength-$s'),
-                    label: s,
-                    selected: _strength == s,
-                    onTap: () => _pickStrength(s),
-                  ),
-              ],
-            )
-          else
-            NLTextField(
-              key: ValueKey('med-strength-${_name ?? ''}'),
-              label: '',
-              initialValue: _strength,
-              ltr: true,
-              onChanged: (v) => setState(
-                () => _strength = v.trim().isEmpty ? null : v.trim(),
-              ),
-            ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 110,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    title(context.tr('Dose')),
-                    NLTextField(
-                      key: const ValueKey('med-dose'),
-                      label: '',
-                      hint: '1/2',
-                      initialValue: _dose,
-                      ltr: true,
-                      // A part or a range needs "/" and "-".
-                      keyboardType: TextInputType.datetime,
-                      onChanged: (v) => setState(() => _dose = v),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    title(context.tr('Unit')),
-                    options(
-                      'unit',
-                      o.doseUnits,
-                      _doseUnit,
-                      (v) => setState(() => _doseUnit = v),
-                      freeLabel: '',
-                      stored: widget.initial?.doseUnit,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (_fieldErrors['dose'] case final text?)
-            NLFieldMessage(key: const ValueKey('med-dose-error'), text: text),
-          title(context.tr('Form')),
-          options(
-            'form',
-            o.forms,
-            _form,
-            (v) {
-              setState(() => _form = v);
-              _check();
-            },
-            stored: widget.initial?.form,
-            own: _drugForm,
-          ),
-          if (_fieldErrors['form'] case final text?)
-            NLFieldMessage(key: const ValueKey('med-form-error'), text: text),
-          title(context.tr('Route')),
-          options(
-            'route',
-            o.routes,
-            _route,
-            (v) {
-              setState(() => _route = v);
-              _check();
-            },
-            stored: widget.initial?.route,
-            own: _drugRoute,
-          ),
-          if (_fieldErrors['route'] case final text?)
-            NLFieldMessage(key: const ValueKey('med-route-error'), text: text),
-          title(context.tr('Frequency')),
-          options(
-            'frequency',
-            o.frequenciesFor(widget.registries, chosen: _frequency),
-            _frequency,
-            _pickFrequency,
-            stored: widget.initial?.frequency,
-          ),
-          if (!widget.forTemplate) ...[
-            title(context.tr('Dates')),
-            Row(
-              children: [
-                Expanded(
-                  child: NLSecondaryButton(
-                    key: const ValueKey('med-start'),
-                    icon: Icons.event_rounded,
-                    label: _start == null
-                        ? context.tr('Start date')
-                        : dates.format(_start!),
-                    height: NewLookMetrics.denseButtonHeight,
-                    fontSize: 14,
-                    onPressed: () => _pickDate(start: true),
-                  ),
-                ),
-                if (_start != null)
-                  IconButton(
-                    key: const ValueKey('med-start-clear'),
-                    tooltip: context.tr('Clear the start date'),
-                    onPressed: () => setState(() {
-                      _start = null;
-                      _startPicked = true;
-                    }),
-                    icon: Icon(Icons.close_rounded, size: 20, color: c.muted),
-                  )
-                else
-                  const SizedBox(width: 10),
-                Expanded(
-                  child: _ongoing || _endUnknown
-                      ? const SizedBox.shrink()
-                      : NLSecondaryButton(
-                          key: const ValueKey('med-end'),
-                          icon: Icons.event_rounded,
-                          label: _end == null
-                              ? context.tr('End date')
-                              : dates.format(_end!),
-                          height: NewLookMetrics.denseButtonHeight,
-                          fontSize: 14,
-                          onPressed: () => _pickDate(start: false),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        title(context.tr('Unit')),
+                        options(
+                          'unit',
+                          o.doseUnits,
+                          _doseUnit,
+                          (v) => setState(() => _doseUnit = v),
+                          freeLabel: '',
+                          stored: widget.initial?.doseUnit,
                         ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (_fieldErrors['dose'] case final text?)
+                NLFieldMessage(key: const ValueKey('med-dose-error'), text: text),
+              title(context.tr('Form')),
+              options(
+                'form',
+                o.forms,
+                _form,
+                (v) {
+                  setState(() => _form = v);
+                  _check();
+                },
+                stored: widget.initial?.form,
+                own: _drugForm,
+              ),
+              if (_fieldErrors['form'] case final text?)
+                NLFieldMessage(key: const ValueKey('med-form-error'), text: text),
+              title(context.tr('Route')),
+              options(
+                'route',
+                o.routes,
+                _route,
+                (v) {
+                  setState(() => _route = v);
+                  _check();
+                },
+                stored: widget.initial?.route,
+                own: _drugRoute,
+              ),
+              if (_fieldErrors['route'] case final text?)
+                NLFieldMessage(key: const ValueKey('med-route-error'), text: text),
+              title(context.tr('Frequency')),
+              options(
+                'frequency',
+                o.frequenciesFor(widget.registries, chosen: _frequency),
+                _frequency,
+                _pickFrequency,
+                stored: widget.initial?.frequency,
+              ),
+            ],
+          ),
+          MedicineGroup(
+            icon: Icons.date_range_outlined,
+            title: context.tr('Treatment period'),
+            children: [
+              if (!widget.forTemplate) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: MedicineDateBox(
+                        key: const ValueKey('med-start'),
+                        label: context.tr('Start date'),
+                        value: _start == null ? null : dates.format(_start!),
+                        onTap: () => _pickDate(start: true),
+                      ),
+                    ),
+                    if (_start != null)
+                      IconButton(
+                        key: const ValueKey('med-start-clear'),
+                        tooltip: context.tr('Clear the start date'),
+                        onPressed: () => setState(() {
+                          _start = null;
+                          _startPicked = true;
+                        }),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: c.muted,
+                        ),
+                      )
+                    else if (showsEnd)
+                      const SizedBox(width: 8),
+                    if (showsEnd)
+                      Expanded(
+                        child: MedicineDateBox(
+                          key: const ValueKey('med-end'),
+                          label: context.tr('End date'),
+                          value: _end == null ? null : dates.format(_end!),
+                          onTap: () => _pickDate(start: false),
+                        ),
+                      ),
+                  ],
                 ),
               ],
-            ),
-          ],
-          SwitchListTile.adaptive(
-            key: const ValueKey('med-ongoing'),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            secondary: Icon(Icons.all_inclusive_rounded, color: c.muted),
-            value: _ongoing,
-            onChanged: (v) => setState(() {
-              _ongoing = v;
-              if (v) _endUnknown = false;
-            }),
-            title: Text(
-              context.tr('Ongoing'),
-              style: type.body.copyWith(color: c.text),
-            ),
-          ),
-          if (!_ongoing && !widget.forTemplate)
-            SwitchListTile.adaptive(
-              key: const ValueKey('med-end-unknown'),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              secondary: Icon(Icons.event_busy_outlined, color: c.muted),
-              value: _endUnknown,
-              onChanged: (v) => setState(() {
-                _endUnknown = v;
-                if (v) _end = null;
-              }),
-              title: Text(
-                context.tr('Stopped, date unknown'),
-                style: type.body.copyWith(color: c.text),
+              toggle(
+                key: 'med-ongoing',
+                icon: Icons.all_inclusive_rounded,
+                label: context.tr('Ongoing'),
+                value: _ongoing,
+                onChanged: (v) => setState(() {
+                  _ongoing = v;
+                  if (v) _endUnknown = false;
+                }),
               ),
-            ),
-          title(context.tr('Indication')),
-          DictionaryLookupField(
-            key: const ValueKey('med-indication-icd10'),
-            dictionaryKey: 'icd10',
-            label: '',
-            hint: context.tr('Search, or write it in your words'),
-            freeText: true,
-            values: [
-              if (_indicationCode case final code?)
-                DictionaryItem(
-                  code: code,
-                  label: code == widget.initial?.indicationCode
-                      ? widget.initial?.indicationLabel ?? code
-                      : code,
-                )
-              else if (_indication.isNotEmpty)
-                DictionaryItem(code: '', label: _indication),
+              if (!_ongoing && !widget.forTemplate)
+                toggle(
+                  key: 'med-end-unknown',
+                  icon: Icons.event_busy_outlined,
+                  label: context.tr('Stopped, date unknown'),
+                  value: _endUnknown,
+                  onChanged: (v) => setState(() {
+                    _endUnknown = v;
+                    if (v) _end = null;
+                  }),
+                ),
             ],
-            onChanged: (items) => setState(() {
-              final item = items.firstOrNull;
-              final coded = item != null && item.code.isNotEmpty;
-              _indicationCode = coded ? item.code : null;
-              _indication = item == null || coded ? '' : item.label;
-            }),
           ),
-          // An old row may hold a code and the doctor's own words.
-          if (_indicationCode != null && _indication.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: NLOwnText(
-                _indication,
-                key: const ValueKey('med-indication-words'),
-                style: type.small.copyWith(color: c.muted),
+          MedicineGroup(
+            icon: Icons.assignment_outlined,
+            title: context.tr('Clinical details'),
+            children: [
+              title(context.tr('Indication')),
+              DictionaryLookupField(
+                key: const ValueKey('med-indication-icd10'),
+                dictionaryKey: 'icd10',
+                label: '',
+                hint: context.tr('Search, or write it in your words'),
+                freeText: true,
+                values: [
+                  if (_indicationCode case final code?)
+                    DictionaryItem(
+                      code: code,
+                      label: code == widget.initial?.indicationCode
+                          ? widget.initial?.indicationLabel ?? code
+                          : code,
+                    )
+                  else if (_indication.isNotEmpty)
+                    DictionaryItem(code: '', label: _indication),
+                ],
+                onChanged: (items) => setState(() {
+                  final item = items.firstOrNull;
+                  final coded = item != null && item.code.isNotEmpty;
+                  _indicationCode = coded ? item.code : null;
+                  _indication = item == null || coded ? '' : item.label;
+                }),
               ),
-            ),
-          // Whether they take it at home; staff give it anywhere else.
-          if (_setting == MedicationSetting.current || _adherence != null) ...[
-            title(context.tr('Adherence')),
-            options(
-              'adherence',
-              o.adherence,
-              _adherence,
-              (v) => setState(() => _adherence = v),
-              stored: widget.initial?.adherence,
-              freeLabel: '',
-            ),
-          ],
+              // An old row may hold a code and the doctor's own words.
+              if (_indicationCode != null && _indication.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: NLOwnText(
+                    _indication,
+                    key: const ValueKey('med-indication-words'),
+                    style: type.small.copyWith(color: c.muted),
+                  ),
+                ),
+              // Whether they take it at home; staff give it anywhere else.
+              if (_setting == MedicationSetting.current || _adherence != null) ...[
+                title(context.tr('Adherence')),
+                options(
+                  'adherence',
+                  o.adherence,
+                  _adherence,
+                  (v) => setState(() => _adherence = v),
+                  stored: widget.initial?.adherence,
+                  freeLabel: '',
+                ),
+              ],
+            ],
+          ),
           if (_error != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
             NLNotice(
               text: _error!,
               kind: NLNoticeKind.danger,
               icon: Icons.error_outline_rounded,
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           KeyedSubtree(key: _askKey, child: switch (_ask) {
             _Ask.noDose => MedicineQuestion(
               key: const ValueKey('med-ask-dose'),
@@ -1033,8 +1137,11 @@ class OptionPill extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.soft = false,
   });
 
+  /// A rounded box filled in wine when chosen, as in the medicine editor.
+  final bool soft;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -1042,6 +1149,48 @@ class OptionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    if (soft) {
+      final radius = BorderRadius.circular(12);
+      return Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: AnimatedContainer(
+            duration: NewLookMetrics.reduceMotion(context)
+                ? Duration.zero
+                : NewLookMetrics.tap,
+            constraints: const BoxConstraints(minHeight: 38),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+            decoration: BoxDecoration(
+              color: selected ? c.primary : SectionFormLook.inset(c),
+              borderRadius: radius,
+              border: Border.all(color: selected ? c.primary : c.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (selected) ...[
+                  Icon(Icons.check_rounded, size: 15, color: c.onPrimary),
+                  const SizedBox(width: 5),
+                ],
+                Flexible(
+                  child: NLOwnText(
+                    label,
+                    style: context.nlType.small.copyWith(
+                      fontSize: 13.5,
+                      color: selected ? c.onPrimary : c.text,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: true,
       selected: selected,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
@@ -106,7 +107,7 @@ class DesktopGroupMembers extends StatelessWidget {
   }
 
   Widget _body(BuildContext context) {
-    if (isLoading) return const Center(child: CircularProgressIndicator());
+    if (isLoading) return const NLSkeleton(kind: NLSkeletonKind.people);
     if (hasError || (pending.isEmpty && members.isEmpty)) {
       return Align(
         alignment: Alignment.topCenter,

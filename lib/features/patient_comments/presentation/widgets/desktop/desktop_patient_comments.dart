@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
@@ -112,9 +113,11 @@ class DesktopPatientComments extends StatelessWidget {
 
   Widget _list(BuildContext context, PatientCommentsState state) {
     return state.maybeWhen(
-      orElse: () => const Padding(
-        padding: EdgeInsets.all(AppSpace.xxl),
-        child: Center(heightFactor: 1, child: CircularProgressIndicator()),
+      orElse: () => const NLSkeleton(
+        kind: NLSkeletonKind.people,
+        count: 4,
+        padding: EdgeInsets.all(AppSpace.lg),
+        framed: false,
       ),
       error: (message) => AppEmptyState(
         message: message,

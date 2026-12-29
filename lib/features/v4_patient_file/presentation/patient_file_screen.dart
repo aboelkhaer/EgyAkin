@@ -14,7 +14,9 @@ import 'review_picker_sheet.dart';
 import 'widgets/attention_card.dart';
 import 'widgets/header_layout.dart';
 import 'widgets/overview_cards.dart';
+import 'widgets/patient_file_dock.dart';
 import 'widgets/patient_file_header.dart';
+import 'widgets/patient_panel_parts.dart' show patientPanelTop;
 import 'widgets/summary_cards.dart';
 
 /// Another tab of the file (Data, Labs & trends, Discussion), added by the
@@ -293,7 +295,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                 children: [
                   if (top > 0)
                     ColoredBox(
-                      color: wide ? c.background : c.panel,
+                      color: wide ? c.background : patientPanelTop,
                       child: SizedBox(height: top),
                     ),
                   Expanded(child: _file(wide)),
@@ -375,7 +377,8 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
             selected: _tab,
             onSelect: _selectTab,
             dense: phone,
-            height: phone ? 60 : 52,
+            pills: true,
+            height: phone ? 54 : 46,
           )
         : null;
     final content = _tab == 0
@@ -423,12 +426,12 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
               // Phone: pulling the page down shows more of the dark header
               // above it, not a light gap.
               if (!wide && !_scrolled)
-                Positioned(
+                const Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
                   height: 160,
-                  child: ColoredBox(color: context.nl.panel),
+                  child: ColoredBox(color: patientPanelTop),
                 ),
               RefreshIndicator(
                 onRefresh: () => context.read<PatientFileCubit>().load(),
@@ -478,7 +481,11 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                             ),
                           ),
                         SliverToBoxAdapter(
-                          child: page([content], top: 16, bottom: 24),
+                          child: page(
+                            [content],
+                            top: tabs == null ? 16 : 10,
+                            bottom: 24,
+                          ),
                         ),
                       ],
                     ),
@@ -489,41 +496,14 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
           ),
         ),
         if (!wide && reviewLabel != null && _hasReviewBar)
-          Container(
-            padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottom),
-            decoration: BoxDecoration(
-              color: context.nl.surface,
-              border: Border(top: BorderSide(color: context.nl.hairline)),
-            ),
-            child: Row(
-              children: [
-                if (_addDataFor(o) case final add?) ...[
-                  Expanded(
-                    flex: 4,
-                    child: NLSecondaryButton(
-                      key: const ValueKey('patient-file-add-data'),
-                      shrink: true,
-                      icon: Icons.auto_awesome_rounded,
-                      fontSize: 15,
-                      height: NewLookMetrics.buttonHeight,
-                      label: context.tr('Add with AI'),
-                      onPressed: () => add(null),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  flex: 3,
-                  child: NLPrimaryButton(
-                    key: const ValueKey('patient-file-review'),
-                    icon: Icons.fact_check_outlined,
-                    fontSize: 15,
-                    label: reviewLabel,
-                    onPressed: () => unawaited(_review(o)),
-                  ),
-                ),
-              ],
-            ),
+          PatientFileDock(
+            reviewLabel: reviewLabel,
+            onReview: () => unawaited(_review(o)),
+            bottom: bottom,
+            onAddData: switch (_addDataFor(o)) {
+              final add? => () => add(null),
+              null => null,
+            },
           ),
       ],
     );
@@ -651,43 +631,45 @@ class _Overview extends StatelessWidget {
     Widget column(List<Widget> cards) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final card in cards) ...[card, const SizedBox(height: 12)],
+        for (final card in cards) ...[card, const SizedBox(height: 14)],
       ],
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (AttentionCard.hasItems(o, attention, todo)) ...[
-          AttentionCard(
-            overview: o,
-            state: attention,
-            wide: wide,
-            actions:
-                screen.attentionActions?.call(o) ?? const AttentionActions(),
-            onFollowUp: screen.onFollowUp == null ? fillMissing : followUp,
-            onFillMissing: fillMissing,
-            toDo: todo,
-            onOpenToDo: screen.onOpenToDo == null ? null : openToDo,
-          ),
-          const SizedBox(height: 12),
+    return OverviewLook(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (AttentionCard.hasItems(o, attention, todo)) ...[
+            AttentionCard(
+              overview: o,
+              state: attention,
+              wide: wide,
+              actions:
+                  screen.attentionActions?.call(o) ?? const AttentionActions(),
+              onFollowUp: screen.onFollowUp == null ? fillMissing : followUp,
+              onFillMissing: fillMissing,
+              toDo: todo,
+              onOpenToDo: screen.onOpenToDo == null ? null : openToDo,
+            ),
+            const SizedBox(height: 14),
+          ],
+          if (screen.suggestions != null)
+            screen.suggestions!
+          else if (o.suggestions.isNotEmpty)
+            SuggestionsCard(suggestions: o.suggestions),
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: column(left)),
+                const SizedBox(width: 16),
+                Expanded(flex: 2, child: column(right)),
+              ],
+            )
+          else
+            column([...left, ...right]),
         ],
-        if (screen.suggestions != null)
-          screen.suggestions!
-        else if (o.suggestions.isNotEmpty)
-          SuggestionsCard(suggestions: o.suggestions),
-        if (wide)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 3, child: column(left)),
-              const SizedBox(width: 16),
-              Expanded(flex: 2, child: column(right)),
-            ],
-          )
-        else
-          column([...left, ...right]),
-      ],
+      ),
     );
   }
 }
@@ -697,20 +679,9 @@ class _Skeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
-    Widget block(double h) => Container(
-      height: h,
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: c.segmentTrack,
-        borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-      ),
-    );
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [block(28), block(32), block(110), block(140), block(120)],
-      ),
+    return const SingleChildScrollView(
+      padding: EdgeInsets.all(16),
+      child: NLSkeletonBlocks([28, 32, 110, 140, 120]),
     );
   }
 }

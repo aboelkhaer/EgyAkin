@@ -1,4 +1,3 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -73,7 +72,6 @@ class AiFullPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final type = context.nlType;
     if (context.isDesktopLayout) {
       // Desktop: back and title start the page, and the body runs from the
       // start edge (no phone bar, no centred column).
@@ -113,46 +111,15 @@ class AiFullPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: c.background,
       body: SafeArea(
+        top: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              height: 56,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.hairline)),
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    key: const ValueKey('ai-page-back'),
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: Icon(Icons.arrow_back_rounded, color: c.text),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: PageFromLine(
-                      name: title,
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: type.label.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: c.text,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            NLWineHeader(
+              title: title,
+              backKey: const ValueKey('ai-page-back'),
+              onBack: () => Navigator.of(context).maybePop(),
+              maxWidth: 1200,
             ),
             Expanded(
               child: Center(
@@ -167,6 +134,28 @@ class AiFullPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The bar at the foot of an [AiFullPage]: rounded on top on phones.
+BoxDecoration aiFootDecoration(BuildContext context) {
+  final c = context.nl;
+  if (context.isDesktopLayout) {
+    return BoxDecoration(
+      color: c.surface,
+      border: Border(top: BorderSide(color: c.hairline)),
+    );
+  }
+  return BoxDecoration(
+    color: c.surface,
+    borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+    boxShadow: [
+      BoxShadow(
+        color: c.isDark ? Colors.black38 : c.primary.withValues(alpha: .08),
+        blurRadius: 18,
+        offset: const Offset(0, -4),
+      ),
+    ],
+  );
 }
 
 class AiDraftReviewView extends StatefulWidget {
@@ -242,12 +231,10 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
           case AiReviewPhase.loading:
           case AiReviewPhase.applied:
           case AiReviewPhase.discarded:
-            return const Center(
+            return const Align(
               key: ValueKey('ai-review-loading'),
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: CircularProgressIndicator(),
-              ),
+              alignment: Alignment.topCenter,
+              child: NLSkeleton(kind: NLSkeletonKind.rows),
             );
           case AiReviewPhase.working:
             return _Centered(
@@ -339,6 +326,8 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
       (_Show.fresh, 'New values', Icons.add_circle_outline_rounded),
     ].where((k) => of(k.$1) > 0).toList();
     final clean = s.clean.length + s.cleanMedications.length;
+    final phone = !context.isDesktopLayout;
+    final inset = EdgeInsets.all(phone ? 16 : 24);
 
     final list = <Widget>[
       if (kinds.isNotEmpty || d.medications.isNotEmpty) ...[
@@ -451,15 +440,23 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
         if (section.items.any(_show.takes)) ...[
           NLCard(
             key: ValueKey('ai-section-${section.id}'),
+            padding: inset,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
+                    if (phone) ...[
+                      const NLIconTile(Icons.fact_check_outlined, size: 32),
+                      const SizedBox(width: 10),
+                    ],
                     Expanded(
                       child: Text(
                         section.nameFor(lang),
-                        style: type.label.copyWith(color: c.text),
+                        style: type.label.copyWith(
+                          color: c.text,
+                          fontWeight: phone ? FontWeight.w700 : null,
+                        ),
                       ),
                     ),
                     if (section.items.any((i) => s.clean.contains(i.id)))
@@ -495,13 +492,32 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
           (_show == _Show.all || _show == _Show.medicines)) ...[
         NLCard(
           key: const ValueKey('ai-medications'),
+          padding: inset,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                context.tr('Medicines'),
-                style: type.label.copyWith(color: c.text),
-              ),
+              if (phone)
+                Row(
+                  children: [
+                    const NLIconTile(Icons.medication_outlined, size: 32),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        context.tr('Medicines'),
+                        style: type.label.copyWith(
+                          color: c.text,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Text(
+                  context.tr('Medicines'),
+                  style: type.label.copyWith(color: c.text),
+                ),
+              if (phone) const SizedBox(height: 8),
               for (final m in d.medications)
                 NLCheckbox(
                   key: ValueKey('ai-med-${m.id}'),
@@ -608,10 +624,7 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
 
     final footer = Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.hairline)),
-      ),
+      decoration: aiFootDecoration(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

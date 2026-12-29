@@ -6,8 +6,8 @@ import 'package:egy_akin/features/v4_challenge/presentation/challenge_links.dart
 import 'package:egy_akin/features/v4_challenge/presentation/widgets/challenge_home_card.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/exports.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
+import 'package:egy_akin/features/community/presentation/widgets/community_header.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_community.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/v4_cases/presentation/widgets/week_case_banner.dart';
@@ -587,97 +587,21 @@ class _CommunityScreenState extends State<CommunityScreen>
         final scaffold =
             isDark ? AppColors.darkScaffoldBG : const Color(0xFFFBF8F2);
 
-        final horizontalInset = 14.w;
         final topInset = MediaQuery.paddingOf(context).top;
-
-        // Opaque purple-tinted fills so feed never shows through gaps.
-        final headerTop = Color.alphaBlend(
-          (isDark ? const Color(0xFF41131F) : const Color(0xFFD2566A))
-              .withOpacity(isDark ? 0.42 : 0.32),
-          scaffold,
-        );
-        final headerBottom = Color.alphaBlend(
-          (isDark ? const Color(0xFF41131F) : const Color(0xFFD2566A))
-              .withOpacity(isDark ? 0.18 : 0.14),
-          scaffold,
-        );
 
         // Fallback until first measure — status bar + search + tabs + paddings.
         final contentInset =
-            _headerBodyHeight > 0 ? _headerBodyHeight : topInset + 110.h;
+            _headerBodyHeight > 0 ? _headerBodyHeight : topInset + 128;
 
-        final headerBlock = KeyedSubtree(
+        final headerBlock = CommunityHeader(
           key: _headerBodyKey,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [headerTop, headerBottom],
-              ),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(28.r),
-                bottomRight: Radius.circular(28.r),
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(height: topInset),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    horizontalInset,
-                    4.h,
-                    horizontalInset,
-                    8.h,
-                  ),
-                  // Lines up with the centered feed column on wide windows.
-                  child: MaxWidthBox(
-                    maxWidth: ContentWidth.feed - 2 * horizontalInset,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (!widget.isEmbeddedInHomeTab)
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                              onPressed: () =>
-                                  navigatorKey.currentState?.pop(),
-                              icon: Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                size: 18.sp,
-                                color: HomeDashboardColors.title(isDark),
-                              ),
-                            ),
-                          ),
-                        if (!widget.isEmbeddedInHomeTab)
-                          SizedBox(height: 8.h),
-                        SizedBox(
-                          width: double.infinity,
-                          child: _CommunitySearchBar(
-                            isDark: isDark,
-                            onTap: _openSearch,
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
-                        SizedBox(
-                          width: double.infinity,
-                          child: _CommunityTabs(
-                            controller: _tabController,
-                            isDark: isDark,
-                            primary: primary,
-                            onTabTap: _onFeedsTabTapped,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          isDark: isDark,
+          controller: _tabController,
+          onSearch: _openSearch,
+          onTabTap: _onFeedsTabTapped,
+          onBack: widget.isEmbeddedInHomeTab
+              ? null
+              : () => navigatorKey.currentState?.pop(),
         );
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -705,7 +629,7 @@ class _CommunityScreenState extends State<CommunityScreen>
                       onNotification: _onScrollNotification,
                       child: _communityTabs(
                         feedHeader: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -755,131 +679,6 @@ class _CommunityScreenState extends State<CommunityScreen>
           ),
         );
       },
-    );
-  }
-}
-
-class _CommunitySearchBar extends StatelessWidget {
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _CommunitySearchBar({
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 42.h,
-        padding: EdgeInsets.symmetric(horizontal: 14.w),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF342E31) : Colors.white,
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: isDark ? AppColors.darkBorder : const Color(0xFFE4DCCD),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.search_rounded,
-              size: 20.sp,
-              color: HomeDashboardColors.subtitle(isDark),
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: Text(
-                context.tr(AppStrings.searchPostsPeopleHashtags),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: HomeDashboardColors.subtitle(isDark),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CommunityTabs extends StatelessWidget {
-  final TabController controller;
-  final bool isDark;
-  final Color primary;
-  final ValueChanged<int>? onTabTap;
-
-  const _CommunityTabs({
-    required this.controller,
-    required this.isDark,
-    required this.primary,
-    this.onTabTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF342E31) : const Color(0xFFEFE9DE),
-        borderRadius: BorderRadius.circular(14.r),
-      ),
-      child: TabBar(
-        controller: controller,
-        onTap: onTabTap,
-        indicatorSize: TabBarIndicatorSize.tab,
-        dividerColor: Colors.transparent,
-        labelPadding: EdgeInsets.zero,
-        indicator: BoxDecoration(
-          color: isDark ? primary.withOpacity(0.28) : primary.withOpacity(0.14),
-          borderRadius: BorderRadius.circular(11.r),
-        ),
-        labelColor: isDark ? Colors.white : primary,
-        unselectedLabelColor: HomeDashboardColors.subtitle(isDark),
-        labelStyle: TextStyle(
-          fontSize: 11.sp,
-          fontWeight: FontWeight.w700,
-        ),
-        unselectedLabelStyle: TextStyle(
-          fontSize: 11.sp,
-          fontWeight: FontWeight.w600,
-        ),
-        tabs: [
-          _tab(Icons.article_outlined, context.tr(AppStrings.feeds)),
-          _tab(Icons.trending_up_rounded, context.tr(AppStrings.trending)),
-          _tab(Icons.groups_rounded, context.tr(AppStrings.groups)),
-        ],
-      ),
-    );
-  }
-
-  Tab _tab(IconData icon, String label) {
-    return Tab(
-      height: 38.h,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 14.sp,
-            // The trending arrow points up in Arabic too.
-            textDirection: TextDirection.ltr,
-          ),
-          SizedBox(width: 3.w),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

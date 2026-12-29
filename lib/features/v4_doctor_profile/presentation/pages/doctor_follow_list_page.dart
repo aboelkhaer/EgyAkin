@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:flutter/material.dart';
 
 import '../../../v4_patient_api/patient_api_models.dart' show PageMeta;
@@ -10,6 +11,7 @@ import '../../data/doctor_profile_api.dart';
 import '../../data/doctor_profile_models.dart';
 import '../../data/follow_changes.dart';
 import '../widgets/doctor_card_row.dart';
+import '../widgets/profile_list_look.dart';
 import '../widgets/profile_parts.dart';
 import '../widgets/suggested_doctors_card.dart';
 
@@ -110,20 +112,46 @@ class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
       context.tr('Followers'),
       context.tr(widget.isMine ? 'Doctors I follow' : 'Following'),
     ];
+    const icons = [Icons.group_outlined, Icons.how_to_reg_outlined];
+    final desktop = context.isDesktopLayout;
+    final total = _doctors.isEmpty ? null : _meta.total;
     return NLPageScaffold(
       title: titles[_list.index],
       maxWidth: 680,
       desktopMaxWidth: ContentWidth.dashboard,
+      phoneHeader: ProfileListHeader(
+        title: titles[_list.index],
+        trailing: total == null
+            ? null
+            : ProfileListCount(icon: icons[_list.index], count: total),
+        below: ProfileListTabs(
+          key: const ValueKey('follow-list-tabs'),
+          options: titles,
+          icons: icons,
+          selected: _list.index,
+          onSelect: _show,
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NLSegmented(
-            key: const ValueKey('follow-list-tabs'),
-            options: titles,
-            selected: _list.index,
-            onSelect: _show,
-          ),
-          const SizedBox(height: 16),
+          if (desktop) ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: NLSegmented(
+                  key: const ValueKey('follow-list-tabs'),
+                  options: titles,
+                  icons: icons,
+                  filled: true,
+                  selected: _list.index,
+                  onSelect: _show,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           ..._body(context),
         ],
       ),
@@ -139,77 +167,65 @@ class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
   );
 
   List<Widget> _body(BuildContext context) {
-    final c = context.nl;
     if (_doctors.isEmpty) {
       if (_loading) {
-        return const [
-          ProfileSkeleton(
-            key: ValueKey('follow-list-loading'),
-            heights: [64, 64, 64],
+        return [
+          Column(
+            key: const ValueKey('follow-list-loading'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < 4; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                const _LoadingRow(),
+              ],
+            ],
           ),
         ];
       }
       if (_failed) return [ProfileLoadProblem(onRetry: _load)];
+      final followers = _list == FollowList.followers;
       return [
-        Padding(
+        ProfileListEmpty(
           key: const ValueKey('follow-list-empty'),
-          padding: const EdgeInsets.symmetric(vertical: 32),
-          child: Column(
-            children: [
-              Icon(Icons.group_outlined, size: 40, color: c.muted),
-              const SizedBox(height: 12),
-              Text(
-                context.tr(
-                  _list == FollowList.followers
-                      ? 'No followers yet'
-                      : 'Not following anyone yet',
-                ),
-                textAlign: TextAlign.center,
-                style: context.nlType.label.copyWith(color: c.text),
-              ),
-            ],
+          icon: followers
+              ? Icons.group_outlined
+              : Icons.person_add_alt_outlined,
+          title: context.tr(
+            followers ? 'No followers yet' : 'Not following anyone yet',
+          ),
+          text: context.tr(
+            followers
+                ? 'Doctors who follow this profile will appear here.'
+                : 'Followed doctors will appear here.',
           ),
         ),
         if (widget.isMine && _list == FollowList.following)
           SuggestedDoctorsCard(
             api: widget.api,
             onOpenDoctor: widget.onOpenDoctor,
+            raised: true,
           ),
       ];
     }
+    Widget card(DoctorCard doctor) => HomeSurface(
+      radius: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      child: _row(doctor),
+    );
     return [
       if (context.isDesktopLayout)
         NLCardGrid(
           minItemWidth: 380,
-          children: [
-            for (final doctor in _doctors)
-              NLCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
-                child: _row(doctor),
-              ),
-          ],
+          spacing: 12,
+          children: [for (final doctor in _doctors) card(doctor)],
         )
       else
-        NLCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, doctor) in _doctors.indexed) ...[
-                if (i > 0) Divider(height: 1, color: c.hairline),
-                _row(doctor),
-              ],
-            ],
-          ),
-        ),
+        for (final (i, doctor) in _doctors.indexed) ...[
+          if (i > 0) const SizedBox(height: 10),
+          card(doctor),
+        ],
       if (_loading)
-        const Padding(
-          padding: EdgeInsets.all(20),
-          child: Center(child: CircularProgressIndicator()),
-        )
+        const NLMoreLoading()
       else if (_failed)
         Padding(
           padding: const EdgeInsets.only(top: 16),
@@ -222,6 +238,7 @@ class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
           padding: const EdgeInsets.only(top: 16),
           child: NLSecondaryButton(
             key: const ValueKey('follow-list-more'),
+            radius: 14,
             label: context.tr('Show more'),
             icon: Icons.expand_more_rounded,
             onPressed: () => _load(page: _meta.currentPage + 1),
@@ -229,4 +246,11 @@ class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
         ),
     ];
   }
+}
+
+class _LoadingRow extends StatelessWidget {
+  const _LoadingRow();
+
+  @override
+  Widget build(BuildContext context) => const NLSkeletonBlock(74);
 }

@@ -13,8 +13,9 @@ class NotificationLoadingShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
-    final highlight =
-        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
+    final highlight = isDark
+        ? const Color(0xFF463E42)
+        : const Color(0xFFF6F2EA);
     final card = isDark ? AppColors.darkCardBG : AppColors.white;
 
     return FadeIn(
@@ -22,7 +23,11 @@ class NotificationLoadingShimmer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _ShimmerSectionLabel(isDark: isDark, base: base, highlight: highlight),
+          _ShimmerSectionLabel(
+            isDark: isDark,
+            base: base,
+            highlight: highlight,
+          ),
           SizedBox(height: 10.h),
           ...List.generate(itemCount, (index) {
             return Padding(
@@ -74,12 +79,7 @@ class _ShimmerSectionLabel extends StatelessWidget {
             ),
           ),
           SizedBox(width: 8.w),
-          Expanded(
-            child: Container(
-              height: 1,
-              color: base.withOpacity(0.7),
-            ),
-          ),
+          Expanded(child: Container(height: 1, color: base.withOpacity(0.7))),
         ],
       ),
     );
@@ -103,30 +103,27 @@ class _ShimmerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      child: Container(
-        padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 10.w, 12.h),
-        decoration: BoxDecoration(
-          color: card,
-          borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(
-            color: isDark
-                ? AppColors.darkBorder.withOpacity(0.5)
-                : AppColors.primary.withOpacity(0.06),
-          ),
+    return Container(
+      padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 10.w, 12.h),
+      decoration: BoxDecoration(
+        color: card,
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(
+          color: isDark
+              ? AppColors.darkBorder.withOpacity(0.5)
+              : AppColors.primary.withOpacity(0.06),
         ),
+      ),
+      child: Shimmer.fromColors(
+        baseColor: base,
+        highlightColor: highlight,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               width: 42.w,
               height: 42.w,
-              decoration: BoxDecoration(
-                color: base,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: base, shape: BoxShape.circle),
             ),
             SizedBox(width: 12.w),
             Expanded(

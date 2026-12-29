@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -257,22 +258,11 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
   Widget build(BuildContext context) {
     MarkedPatientsCubit cubit = MarkedPatientsCubit.get(context);
     if (context.isDesktopLayout) return _buildDesktop(cubit);
-    Size size = MediaQuery.of(context).size;
+    final title = context.tr(AppStrings.markedPatients);
+    final c = context.nl;
 
     return Scaffold(
-      appBar: AppBar(
-        title: GestureDetector(
-          onTap: () {
-            if (cubit.scrollController != null) {
-              animateToTopOfScreen(cubit.scrollController!);
-            }
-          },
-          child: Text(
-            context.tr(AppStrings.markedPatients),
-            style: TextStyle(fontSize: 16.sp),
-          ),
-        ),
-      ),
+      backgroundColor: c.background,
       body: BlocConsumer<MarkedPatientsCubit, MarkedPatientsState>(
         listener: (context, state) {
           state.maybeWhen(
@@ -285,11 +275,40 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
         builder: (context, state) {
           return Column(
             children: [
+              NLWineHeader(
+                title: title,
+                showBack: ModalRoute.of(context)?.impliesAppBarDismissal ?? true,
+                titleWidget: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (cubit.scrollController != null) {
+                      animateToTopOfScreen(cubit.scrollController!);
+                    }
+                  },
+                  child: PageFromLine(
+                    name: title,
+                    color: c.panelMuted,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.nlType.label.copyWith(
+                          fontSize: 18,
+                          height: 1.3,
+                          fontWeight: FontWeight.w700,
+                          color: c.panelText,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               Expanded(
                 child: state.maybeWhen(
                   orElse: () {
-                    return const ShimmerLoadingPatientsCards(
-                        ishorizontal: false);
+                    return const NLSkeleton(kind: NLSkeletonKind.cards);
                   },
                   loading: () {
                     // return ShimmerLoadingPatientsCards(
@@ -297,9 +316,7 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                     //   numberOfShimmer: int.parse(
                     //       widget.homeDataModel.markedPatientsCount ?? '0'),
                     // );
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
+                    return const NLSkeleton(kind: NLSkeletonKind.cards);
                   },
                   loaded: (response, isSeeMore) {
                     if (response.data?.data == null ||
@@ -325,12 +342,7 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                       shrinkWrap: true,
                       controller: cubit.scrollController,
                       scrollDirection: Axis.vertical,
-                      padding: EdgeInsets.only(
-                        left: 20,
-                        top: 20,
-                        right: size.width * 0.09,
-                        bottom: 50,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
                       itemCount: response.data!.data!.length,
                       itemBuilder: (BuildContext context, int index) {
                         var patient = response.data!.data![index];
@@ -341,7 +353,7 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                           isAllDataOpen: false,
                           doctorId: patient.doctor?.id.toString() ?? '',
                           homeDataModel: widget.homeDataModel,
-                           width: 300.w,
+                          width: double.infinity,
                           updatedAt: patient.updatedAt ?? AppStrings.empty,
                           drLastName:
                               patient.doctor?.lastName ?? AppStrings.empty,
@@ -429,10 +441,29 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            message,
-                            style: TextStyle(fontSize: 14.sp),
-                            textAlign: TextAlign.center,
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: c.dangerFill,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Icon(
+                              Icons.error_outline_rounded,
+                              color: c.danger,
+                              size: 28,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Text(
+                              message,
+                              style: context.nlType.small.copyWith(
+                                color: c.muted,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                           SizedBox(height: 20.h),
                           ElevatedButton(
@@ -457,18 +488,7 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           isSeeMore
-                              ? Column(
-                                  children: [
-                                    const SizedBox(
-                                      height: 15,
-                                      width: 15,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 3,
-                                      ),
-                                    ),
-                                    SizedBox(height: 20.h),
-                                  ],
-                                )
+                              ? const NLMoreLoading(padding: 8)
                               : const SizedBox.shrink(),
                         ],
                       );

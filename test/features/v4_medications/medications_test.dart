@@ -932,6 +932,98 @@ void main() {
       await cubit.close();
     });
 
+    testWidgets('pulling down at the top of the editor closes its sheet', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            key: const ValueKey('open'),
+            onPressed: () => showMedicineEditor(
+              context,
+              api: _Api(),
+              options: MedicationOptions.empty,
+              setting: MedicationSetting.inHospital,
+              save: (_) async {},
+            ),
+            child: const Text('open'),
+          ),
+        ),
+        look: const _Look(390),
+      );
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      final editor = find.byKey(const ValueKey('medicine-editor'));
+      Future<void> open() async {
+        await tester.tap(find.byKey(const ValueKey('open')));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      // Scrolling the list and coming back leaves the sheet open.
+      await tester.drag(editor, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      await tester.timedDrag(
+        editor,
+        const Offset(0, 200),
+        const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+      expect(editor, findsOneWidget);
+      tester
+          .state<ScrollableState>(
+            find
+                .descendant(of: editor, matching: find.byType(Scrollable))
+                .first,
+          )
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+
+      // A short pull lets the sheet back up.
+      final top = tester.getTopLeft(editor).dy;
+      await tester.timedDrag(
+        editor,
+        const Offset(0, 60),
+        const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(editor).dy, top);
+
+      await tester.timedDrag(
+        editor,
+        const Offset(0, 220),
+        const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+      expect(editor, findsNothing);
+
+      // With something typed, the same pull asks first.
+      await open();
+      final dose = find.descendant(
+        of: find.byKey(const ValueKey('med-dose')),
+        matching: find.byType(EditableText),
+      );
+      await tester.ensureVisible(dose);
+      await tester.enterText(dose, '2');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      tester
+          .state<ScrollableState>(
+            find
+                .descendant(of: editor, matching: find.byType(Scrollable))
+                .first,
+          )
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.fling(editor, const Offset(0, 150), 1200);
+      await tester.pumpAndSettle();
+      expect(find.text('This medicine is not saved yet.'), findsOneWidget);
+      expect(editor, findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
     testWidgets('editor picks a drug and saves', (tester) async {
       final api = _Api();
       MedicationDraft? saved;

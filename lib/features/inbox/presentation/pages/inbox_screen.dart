@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'dart:math' as math;
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
@@ -12,6 +13,7 @@ import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_chat_more_sheet.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_compose_overlay.dart';
+import 'package:egy_akin/features/inbox/presentation/widgets/inbox_header.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_loading_shimmer.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_thread_tiles.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -887,14 +889,7 @@ class _InboxScreenState extends State<InboxScreen> {
                       );
 
                 return AnnotatedRegion<SystemUiOverlayStyle>(
-                  value: SystemUiOverlayStyle(
-                    statusBarColor: Colors.transparent,
-                    statusBarIconBrightness:
-                        isDark ? Brightness.light : Brightness.dark,
-                    statusBarBrightness:
-                        isDark ? Brightness.dark : Brightness.light,
-                    systemStatusBarContrastEnforced: false,
-                  ),
+                  value: inboxHeaderStatusBar,
                   child: Scaffold(
                     backgroundColor: scaffold,
                     body: Stack(
@@ -902,181 +897,61 @@ class _InboxScreenState extends State<InboxScreen> {
                       children: [
                         Column(
                           children: [
-                            // Soft purple glow header (title + search + filters)
-                            Container(
-                              width: double.infinity,
-                              clipBehavior: Clip.antiAlias,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topRight,
-                                  end: Alignment.bottomLeft,
-                                  colors: isDark
-                                      ? [
-                                          const Color(0xFF41131F)
-                                              .withOpacity(0.40),
-                                          AppColors.brand(context)
-                                              .withOpacity(0.18),
-                                          AppColors.brand(context)
-                                              .withOpacity(0.0),
-                                        ]
-                                      : [
-                                          const Color(0xFFD2566A)
-                                              .withOpacity(0.36),
-                                          const Color(0xFFFFB3BD)
-                                              .withOpacity(0.16),
-                                          const Color(0xFFFFB3BD)
-                                              .withOpacity(0.0),
-                                        ],
-                                  stops: const [0.0, 0.45, 1.0],
-                                ),
-                                borderRadius: BorderRadius.only(
-                                  bottomLeft: Radius.circular(28.r),
-                                  bottomRight: Radius.circular(28.r),
-                                ),
-                              ),
-                              child: SafeArea(
-                                bottom: false,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: EdgeInsets.fromLTRB(
-                                          16.w, 8.h, 16.w, 0),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              context.tr(AppStrings.inbox),
-                                              style: TextStyle(
-                                                fontSize: 22.sp,
-                                                fontWeight: FontWeight.w800,
-                                                color:
-                                                    HomeDashboardColors.title(
-                                                        isDark),
-                                              ),
-                                            ),
-                                          ),
-                                          Material(
-                                            key: _composeButtonKey,
-                                            color: primary,
-                                            shape: const CircleBorder(),
-                                            elevation: 2,
-                                            shadowColor:
-                                                primary.withOpacity(0.45),
-                                            child: Semantics(
-                                              button: true,
-                                              label: context.tr('New message'),
-                                              child: InkWell(
-                                              customBorder:
-                                                  const CircleBorder(),
-                                              onTap: _openComposeOverlay,
-                                              child: SizedBox(
-                                                width: 40.r,
-                                                height: 40.r,
-                                                child: Icon(
-                                                  Icons.edit_rounded,
-                                                  color: Colors.white,
-                                                  size: 18.sp,
-                                                ),
-                                              ),
-                                            ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                            InboxHeader(
+                              isDark: isDark,
+                              composeKey: _composeButtonKey,
+                              onCompose: _openComposeOverlay,
+                              onSearch: _openGlobalSearch,
+                              refreshing: isRefreshing,
+                              pull: _pullProgress,
+                              filters: [
+                                for (final (f, label, icon) in [
+                                  (
+                                    InboxFilter.all,
+                                    AppStrings.all,
+                                    Icons.forum_outlined,
+                                  ),
+                                  (
+                                    null,
+                                    'Unread',
+                                    Icons.mark_chat_unread_outlined,
+                                  ),
+                                  (
+                                    InboxFilter.doctors,
+                                    AppStrings.doctors,
+                                    Icons.person_outline_rounded,
+                                  ),
+                                  if (!signedInIsCommunityOnly())
+                                    (
+                                      InboxFilter.patients,
+                                      'Cases',
+                                      Icons.medical_services_outlined,
                                     ),
-                                    SizedBox(height: 12.h),
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 16.w),
-                                      child: _SearchField(
-                                        isDark: isDark,
-                                        onTap: _openGlobalSearch,
-                                      ),
-                                    ),
-                                    SizedBox(height: 12.h),
-                                    SizedBox(
-                                      height: 34.h,
-                                      child: _ScrollHintChipRow(
-                                        isDark: isDark,
-                                        children: [
-                                          for (final (f, label) in [
-                                            (InboxFilter.all, AppStrings.all),
-                                            (null, 'Unread'),
-                                            (
-                                              InboxFilter.doctors,
-                                              AppStrings.doctors,
-                                            ),
-                                            if (!signedInIsCommunityOnly())
-                                              (InboxFilter.patients, 'Cases'),
-                                            (InboxFilter.groups, 'My groups'),
-                                            (
-                                              InboxFilter.socialGroups,
-                                              'Community groups',
-                                            ),
-                                          ])
-                                            Padding(
-                                              padding:
-                                                  EdgeInsetsDirectional.only(
-                                                end: 8.w,
-                                              ),
-                                              child: _FilterChip(
-                                                label: context.tr(label),
-                                                selected: f == null
-                                                    ? _unreadOnly
-                                                    : !_unreadOnly &&
-                                                        filter == f,
-                                                isDark: isDark,
-                                                primary: primary,
-                                                onTap: () {
-                                                  setState(() =>
-                                                      _unreadOnly = f == null);
-                                                  inboxCubit.changeFilter(
-                                                    f ?? InboxFilter.all,
-                                                  );
-                                                },
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(height: 8.h),
-                                    // Always reserve the bar height so soft
-                                    // refresh never shoves the chat list.
-                                    SizedBox(
-                                      height: 2.h,
-                                      child: AnimatedOpacity(
-                                        opacity: (isRefreshing ||
-                                                _pullProgress > 0.02)
-                                            ? 1
-                                            : 0,
-                                        // Instant hide when refresh ends so the
-                                        // bar never freezes as a left stub.
-                                        duration: Duration.zero,
-                                        child: IgnorePointer(
-                                          child: isRefreshing
-                                              ? LinearProgressIndicator(
-                                                  minHeight: 2.h,
-                                                  color: primary,
-                                                  backgroundColor:
-                                                      primary.withOpacity(0.12),
-                                                )
-                                              : _pullProgress > 0.02
-                                                  ? LinearProgressIndicator(
-                                                      minHeight: 2.h,
-                                                      value: _pullProgress
-                                                          .clamp(0.0, 1.0),
-                                                      color: primary,
-                                                      backgroundColor: primary
-                                                          .withOpacity(0.12),
-                                                    )
-                                                  : const SizedBox.expand(),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                                  (
+                                    InboxFilter.groups,
+                                    'My groups',
+                                    Icons.group_outlined,
+                                  ),
+                                  (
+                                    InboxFilter.socialGroups,
+                                    'Community groups',
+                                    Icons.public_rounded,
+                                  ),
+                                ])
+                                  InboxHeaderFilter(
+                                    icon: icon,
+                                    label: context.tr(label),
+                                    selected: f == null
+                                        ? _unreadOnly
+                                        : !_unreadOnly && filter == f,
+                                    onTap: () {
+                                      setState(() => _unreadOnly = f == null);
+                                      inboxCubit.changeFilter(
+                                        f ?? InboxFilter.all,
+                                      );
+                                    },
+                                  ),
+                              ],
                             ),
                             Expanded(
                               child: threads.isEmpty
@@ -1303,22 +1178,8 @@ class _InboxScreenState extends State<InboxScreen> {
                                               ),
                                             ),
                                             if (isLoadingMore)
-                                              SliverToBoxAdapter(
-                                                child: Padding(
-                                                  padding: EdgeInsets.only(
-                                                      top: 16.h),
-                                                  child: Center(
-                                                    child: SizedBox(
-                                                      width: 22.r,
-                                                      height: 22.r,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                        strokeWidth: 2,
-                                                        color: primary,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                              const SliverToBoxAdapter(
+                                                child: NLMoreLoading(),
                                               ),
                                             SliverToBoxAdapter(
                                               child: SizedBox(height: 100.h),
@@ -1539,326 +1400,6 @@ class _InboxSoftPullRefreshState extends State<_InboxSoftPullRefresh> {
         child: NotificationListener<ScrollNotification>(
           onNotification: _onNotification,
           child: widget.child,
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _SearchField({
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14.r),
-        child: Ink(
-          height: 42.h,
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF342E31) : Colors.white,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(
-              color: isDark
-                  ? HomeDashboardColors.border(true).withOpacity(0.7)
-                  : const Color(0xFFE4DCCD),
-            ),
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12.w),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.search_rounded,
-                  size: 16.sp,
-                  color: HomeDashboardColors.subtitle(isDark),
-                ),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: Text(
-                    context.tr(AppStrings.searchChatsAndMessages),
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w400,
-                      color: HomeDashboardColors.subtitle(isDark),
-                    ),
-                  ),
-                ),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 11.sp,
-                  color: HomeDashboardColors.subtitle(isDark).withOpacity(0.7),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Horizontal chip row with edge fades + trailing chevron so overflow
-/// clearly reads as scrollable.
-class _ScrollHintChipRow extends StatefulWidget {
-  final List<Widget> children;
-  final bool isDark;
-
-  const _ScrollHintChipRow({
-    required this.children,
-    required this.isDark,
-  });
-
-  @override
-  State<_ScrollHintChipRow> createState() => _ScrollHintChipRowState();
-}
-
-class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
-  final ScrollController _controller = ScrollController();
-  bool _canScrollLeft = false;
-  bool _canScrollRight = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.addListener(_updateHints);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _updateHints());
-  }
-
-  @override
-  void didUpdateWidget(covariant _ScrollHintChipRow oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _updateHints());
-  }
-
-  @override
-  void dispose() {
-    _controller.removeListener(_updateHints);
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _updateHints() {
-    if (!mounted || !_controller.hasClients) return;
-    final pos = _controller.position;
-    final max = pos.maxScrollExtent;
-    final left = pos.pixels > 2;
-    final right = max > 2 && pos.pixels < max - 2;
-    if (left != _canScrollLeft || right != _canScrollRight) {
-      setState(() {
-        _canScrollLeft = left;
-        _canScrollRight = right;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scaffold = HomeDashboardColors.scaffold(widget.isDark);
-    final fadeWidth = 28.w;
-    final isRtl = context.isRTL;
-    // In RTL the list starts on the right; "more content" is toward the left.
-    final moreOnLeft = isRtl ? _canScrollRight : _canScrollLeft;
-    final moreOnRight = isRtl ? _canScrollLeft : _canScrollRight;
-
-    return Stack(
-      children: [
-        ListView(
-          controller: _controller,
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics(),
-          ),
-          padding: EdgeInsets.only(
-            left: moreOnLeft ? 28.w : 16.w,
-            right: moreOnRight ? 28.w : 16.w,
-          ),
-          children: widget.children,
-        ),
-        // Left fade (+ chevron in Arabic when more chips are that way)
-        IgnorePointer(
-          child: AnimatedOpacity(
-            opacity: moreOnLeft ? 1 : 0,
-            duration: const Duration(milliseconds: 180),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                width: isRtl ? 36.w : fadeWidth,
-                child: Stack(
-                  alignment: Alignment.centerLeft,
-                  children: [
-                    Container(
-                      width: fadeWidth + (isRtl ? 8.w : 0),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [
-                            scaffold,
-                            scaffold.withOpacity(0),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (isRtl)
-                      Padding(
-                        padding: EdgeInsets.only(left: 4.w),
-                        child: Container(
-                          width: 18.r,
-                          height: 18.r,
-                          decoration: BoxDecoration(
-                            color: widget.isDark
-                                ? const Color(0xFF3A3337)
-                                : const Color(0xFFE4DCCD),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.12),
-                                blurRadius: 4,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          // Keep physical left chevron; Material mirrors
-                          // directional icons under RTL Directionality.
-                          child: Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Icon(
-                              Icons.chevron_left_rounded,
-                              size: 14.sp,
-                              color:
-                                  HomeDashboardColors.subtitle(widget.isDark),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        // Right fade (+ chevron cue in LTR)
-        IgnorePointer(
-          child: AnimatedOpacity(
-            opacity: moreOnRight ? 1 : 0,
-            duration: const Duration(milliseconds: 180),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: SizedBox(
-                width: isRtl ? fadeWidth : 36.w,
-                child: Stack(
-                  alignment: Alignment.centerRight,
-                  children: [
-                    Container(
-                      width: fadeWidth + (isRtl ? 0 : 8.w),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerRight,
-                          end: Alignment.centerLeft,
-                          colors: [
-                            scaffold,
-                            scaffold.withOpacity(0),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (!isRtl)
-                      Padding(
-                        padding: EdgeInsets.only(right: 4.w),
-                        child: Container(
-                          width: 18.r,
-                          height: 18.r,
-                          decoration: BoxDecoration(
-                            color: widget.isDark
-                                ? const Color(0xFF3A3337)
-                                : const Color(0xFFE4DCCD),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.12),
-                                blurRadius: 4,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            Icons.chevron_right_rounded,
-                            size: 14.sp,
-                            color: HomeDashboardColors.subtitle(widget.isDark),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final bool isDark;
-  final Color primary;
-  final VoidCallback onTap;
-
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.isDark,
-    required this.primary,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected
-          ? primary
-          : (isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE)),
-      borderRadius: BorderRadius.circular(20.r),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20.r),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w700,
-                  color: selected
-                      ? Colors.white
-                      : HomeDashboardColors.title(isDark),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

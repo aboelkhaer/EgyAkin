@@ -45,6 +45,7 @@ class WebToolFrame extends StatelessWidget {
     required this.onCodeExpired,
     required this.onFailed,
     required this.onAppLink,
+    this.calculatorLook = false,
   });
 
   final String url;
@@ -63,6 +64,9 @@ class WebToolFrame extends StatelessWidget {
   /// An `egyakin://` link the page asked to open.
   final ValueChanged<Uri> onAppLink;
 
+  /// The page is a calculator, drawn in the app's look.
+  final bool calculatorLook;
+
   @override
   Widget build(BuildContext context) => impl.buildWebToolFrame(
         url: url,
@@ -73,5 +77,6 @@ class WebToolFrame extends StatelessWidget {
         onCodeExpired: onCodeExpired,
         onFailed: onFailed,
         onAppLink: onAppLink,
+        calculatorLook: calculatorLook,
       );
 }

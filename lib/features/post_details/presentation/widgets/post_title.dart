@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 
 class PostTitle extends StatelessWidget {
@@ -11,13 +12,11 @@ class PostTitle extends StatelessWidget {
         Flexible(
           child: Text(
             title,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AppColors.title,
-              height: 1.5,
-              wordSpacing: 0.5,
-              letterSpacing: 1,
-              fontSize: 14.sp,
+            style: context.nlType.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: context.nl.text,
+              height: 1.4,
+              fontSize: 17,
             ),
           ),
         ),

@@ -51,20 +51,14 @@ class V4PatientsListScreen extends StatelessWidget {
             if (header != null) ...[header!, const SizedBox(height: 12)],
           ];
           if (s.loading) {
-            children.addAll([
-              for (var i = 0; i < 4; i++)
-                Container(
-                  key: i == 0 ? const ValueKey('patients-skeleton') : null,
-                  height: 76,
-                  margin: const EdgeInsets.only(bottom: 10),
-                  decoration: BoxDecoration(
-                    color: c.segmentTrack,
-                    borderRadius: BorderRadius.circular(
-                      NewLookMetrics.cardRadius,
-                    ),
-                  ),
-                ),
-            ]);
+            children.add(
+              const NLSkeleton(
+                key: ValueKey('patients-skeleton'),
+                kind: NLSkeletonKind.people,
+                count: 5,
+                padding: EdgeInsets.zero,
+              ),
+            );
           } else if (s.failed ? NoAccessView.ofAccount(context) : null
               case final closed?) {
             children = [closed];

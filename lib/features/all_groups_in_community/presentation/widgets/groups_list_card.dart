@@ -1,5 +1,7 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
+    show homeShadow;
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/count_line.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
 
@@ -31,19 +33,30 @@ class GroupsListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = HomeDashboardColors.subtitle(isDark);
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final type = context.nlType;
+    final muted = c.muted;
     final imageUrl = group.groupImage;
     final hasImage = imageUrl != null && imageUrl.trim().isNotEmpty;
     final private = group.privacy == GroupStatus.private.name;
 
-    return Material(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: homeShadow(c),
+      ),
+      child: Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(20),
         child: Ink(
           padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 10.w, 12.h),
-          decoration: HomeDashboardDecor.card(isDark),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: c.hairline.withValues(alpha: .8)),
+          ),
           child: Row(
             children: [
               Container(
@@ -76,11 +89,11 @@ class GroupsListCard extends StatelessWidget {
                       group.name ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.sp,
+                      style: type.label.copyWith(
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        color: HomeDashboardColors.title(isDark),
-                        height: 1.15,
+                        color: c.text,
+                        height: 1.25,
                       ),
                     ),
                     SizedBox(height: 4.h),
@@ -99,9 +112,10 @@ class GroupsListCard extends StatelessWidget {
                             membersCountLine(context, group.memberCount),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.5.sp,
+                            style: type.small.copyWith(
+                              fontSize: 12,
                               fontWeight: FontWeight.w500,
+                              height: 1.3,
                               color: muted,
                             ),
                           ),
@@ -114,7 +128,7 @@ class GroupsListCard extends StatelessWidget {
                         note,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.sp, color: muted),
+                        style: type.small.copyWith(fontSize: 12.5, color: muted),
                       ),
                     ],
                     ?actions,
@@ -128,6 +142,7 @@ class GroupsListCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -151,6 +166,7 @@ class GroupsJoinChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -159,11 +175,7 @@ class GroupsJoinChip extends StatelessWidget {
         child: Ink(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
           decoration: BoxDecoration(
-            color: enabled
-                ? primary
-                : (isDark
-                    ? Colors.white.withOpacity(0.08)
-                    : const Color(0xFFEFE9DE)),
+            color: enabled ? primary : c.segmentTrack,
             borderRadius: BorderRadius.circular(20.r),
           ),
           child: Row(
@@ -176,17 +188,18 @@ class GroupsJoinChip extends StatelessWidget {
                 size: 12.sp,
                 color: enabled
                     ? Colors.white
-                    : HomeDashboardColors.subtitle(isDark),
+                    : c.muted,
               ),
               SizedBox(width: 3.w),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 11.sp,
+                style: context.nlType.label.copyWith(
+                  fontSize: 12,
+                  height: 1.3,
                   fontWeight: FontWeight.w600,
                   color: enabled
                       ? Colors.white
-                      : HomeDashboardColors.subtitle(isDark),
+                      : c.muted,
                 ),
               ),
             ],
@@ -208,64 +221,11 @@ class GroupsListLoading extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
-    final highlight =
-        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
-    final bone = isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE);
-
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
-      itemCount: count,
-      separatorBuilder: (_, __) => SizedBox(height: 10.h),
-      itemBuilder: (_, __) {
-        return Shimmer.fromColors(
-          baseColor: base,
-          highlightColor: highlight,
-          child: Container(
-            padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 10.w, 12.h),
-            decoration: HomeDashboardDecor.card(isDark),
-            child: Row(
-              children: [
-                Container(
-                  width: 46.r,
-                  height: 46.r,
-                  decoration: BoxDecoration(
-                    color: bone,
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 140.w,
-                        height: 12.h,
-                        decoration: BoxDecoration(
-                          color: bone,
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
-                      ),
-                      SizedBox(height: 8.h),
-                      Container(
-                        width: 88.w,
-                        height: 10.h,
-                        decoration: BoxDecoration(
-                          color: bone,
-                          borderRadius: BorderRadius.circular(5.r),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    padding: EdgeInsets.zero,
+    children: [
+      NLSkeleton(kind: NLSkeletonKind.rows, count: count, isDark: isDark),
+    ],
+  );
 }

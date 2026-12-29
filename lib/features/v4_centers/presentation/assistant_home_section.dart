@@ -133,15 +133,10 @@ class _AssistantHomeSectionState extends State<AssistantHomeSection> {
             },
           )
         else if (cases == null)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 20),
-            child: Center(
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
+          const NLSkeleton(
+            kind: NLSkeletonKind.people,
+            count: 3,
+            padding: EdgeInsets.zero,
           )
         else if (cases.isEmpty)
           Text(

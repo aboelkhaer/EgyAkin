@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/exports.dart';
 
@@ -219,45 +220,7 @@ class HomePatientsLoadMoreFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 18.h),
-      child: Center(
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
-          decoration: BoxDecoration(
-            color: HomeDashboardColors.surfaceBg(isDark),
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(
-              color: HomeDashboardColors.border(isDark).withOpacity(0.8),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: 14.sp,
-                height: 14.sp,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: primary,
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Text(
-                context.tr(AppStrings.loadingMore),
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w600,
-                  color: HomeDashboardColors.subtitle(isDark),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    return const NLMoreLoading();
   }
 }
 

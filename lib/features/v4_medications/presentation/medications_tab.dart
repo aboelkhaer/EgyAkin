@@ -180,22 +180,11 @@ class MedicationsTab extends StatelessWidget {
       builder: (context, s) {
         final cubit = context.read<MedicationsCubit>();
         if (s.loading) {
-          return Column(
-            key: const ValueKey('meds-skeleton'),
-            children: [
-              for (final h in [36.0, 120.0, 120.0])
-                Container(
-                  height: h,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: c.segmentTrack,
-                    borderRadius: BorderRadius.circular(
-                      NewLookMetrics.cardRadius,
-                    ),
-                  ),
-                ),
-            ],
-          );
+          return const NLSkeletonBlocks([
+            36,
+            120,
+            120,
+          ], key: ValueKey('meds-skeleton'));
         }
         if (s.failed) {
           return Column(

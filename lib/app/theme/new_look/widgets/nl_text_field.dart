@@ -5,6 +5,17 @@ import 'package:flutter/services.dart';
 import '../new_look_theme.dart';
 import 'nl_required.dart';
 
+/// Gives every field below it the soft look of [NLTextField.soft].
+class NLSoftFields extends InheritedWidget {
+  const NLSoftFields({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NLSoftFields>() != null;
+
+  @override
+  bool updateShouldNotify(NLSoftFields oldWidget) => false;
+}
+
 /// Labelled text field of the new look: 50 tall, 10 corners, accent ring
 /// on focus, danger border and an error line with an icon.
 ///
@@ -109,8 +120,9 @@ class _NLTextFieldState extends State<NLTextField> {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    final soft = widget.soft || NLSoftFields.of(context);
     final type = context.nlType;
-    final radius = BorderRadius.circular(widget.soft ? 12 : NewLookMetrics.radius);
+    final radius = BorderRadius.circular(soft ? 12 : NewLookMetrics.radius);
     OutlineInputBorder border(Color color) => OutlineInputBorder(
           borderRadius: radius,
           borderSide: BorderSide(color: color),
@@ -166,14 +178,14 @@ class _NLTextFieldState extends State<NLTextField> {
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: widget.soft ? c.background : c.field,
+        fillColor: soft ? c.background : c.field,
         hintText: widget.hint,
         hintStyle: inputStyle.copyWith(
           color: c.muted,
-          fontSize: widget.soft ? 14 : null,
+          fontSize: soft ? 14 : null,
         ),
         contentPadding: EdgeInsets.symmetric(
-          horizontal: widget.soft ? 12 : 14,
+          horizontal: soft ? 12 : 14,
           vertical: 14.5,
         ),
         constraints: const BoxConstraints(minHeight: NewLookMetrics.fieldHeight),
@@ -188,8 +200,8 @@ class _NLTextFieldState extends State<NLTextField> {
             const BoxConstraints(minWidth: 44, minHeight: 44),
         helper: widget.below ??
             (widget.reserveError ? const NLFieldMessageSpace() : null),
-        border: border(widget.soft ? c.border : c.fieldBorder),
-        enabledBorder: border(widget.soft ? c.border : c.fieldBorder),
+        border: border(soft ? c.border : c.fieldBorder),
+        enabledBorder: border(soft ? c.border : c.fieldBorder),
         disabledBorder: border(c.border),
         focusedBorder: _RingBorder(
           borderRadius: radius,

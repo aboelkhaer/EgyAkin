@@ -242,9 +242,11 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
               onPressed: _load,
             ),
           ] else if (list == null)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            const NLSkeleton(
+              kind: NLSkeletonKind.rows,
+              count: 3,
+              padding: EdgeInsets.zero,
+              framed: false,
             )
           else if (list.isEmpty)
             Text(

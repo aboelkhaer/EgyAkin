@@ -152,79 +152,24 @@ class _CreatePollScreenState extends State<CreatePollScreen>
         final palette = _PollPalette(isDark);
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
+          value: SystemUiOverlayStyle.light
+              .copyWith(statusBarColor: Colors.transparent),
           child: Scaffold(
             backgroundColor: palette.canvas,
             body: KeyboardVisibilityBuilder(
               builder: (context, isKeyboardVisible) {
-                final fullHeight = MediaQuery.sizeOf(context).height;
                 return Stack(
                   children: [
-                    // Keep glow blobs anchored to the full screen
-                    // so keyboard insets don't push them upward.
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: OverflowBox(
-                          maxHeight: fullHeight,
-                          alignment: Alignment.topCenter,
-                          child: SizedBox(
-                            height: fullHeight,
-                            width: double.infinity,
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  top: -80.h,
-                                  right: -60.w,
-                                  child: Container(
-                                    width: 240.w,
-                                    height: 240.w,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: RadialGradient(
-                                        colors: [
-                                          palette.glow.withOpacity(
-                                            isDark ? 0.32 : 0.18,
-                                          ),
-                                          palette.glow.withOpacity(0),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: fullHeight * 0.48,
-                                  left: -80.w,
-                                  child: Container(
-                                    width: 200.w,
-                                    height: 200.w,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: RadialGradient(
-                                        colors: [
-                                          palette.glowAlt.withOpacity(
-                                            isDark ? 0.2 : 0.1,
-                                          ),
-                                          palette.glowAlt.withOpacity(0),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                     Column(
                       children: [
-                        _PollTopBar(
-                          palette: palette,
-                          isEditing: _isEditing,
+                        NLWineHeader(
+                          title: context.tr(AppStrings.createPoll),
+                          subtitle: _isEditing
+                              ? context.tr(AppStrings.editPollUpper)
+                              : context.tr(AppStrings.newPollUpper),
+                          trail: false,
+                          backIcon: Icons.close_rounded,
+                          backTooltip: context.tr('Close'),
                           onBack: () => Navigator.of(context).maybePop(),
                         ),
                         Expanded(
@@ -238,7 +183,7 @@ class _CreatePollScreenState extends State<CreatePollScreen>
                                   physics: const BouncingScrollPhysics(),
                                   padding: EdgeInsets.fromLTRB(
                                     18.w,
-                                    4.h,
+                                    16,
                                     18.w,
                                     20.h,
                                   ),
@@ -427,96 +372,15 @@ class _PollPalette {
 
   const _PollPalette(this.isDark);
 
-  Color get canvas => isDark ? AppColors.darkScaffoldBG : AppColors.scaffoldBG;
-  Color get sheet => isDark ? AppColors.darkCardBG : AppColors.white;
-  Color get ink => isDark ? AppColors.darkTitle : AppColors.title;
-  Color get muted => isDark ? AppColors.darkDescription : AppColors.description;
-  Color get line =>
-      isDark ? AppColors.darkBorder : AppColors.primary.withOpacity(0.14);
-  Color get glow => isDark ? AppColors.darkPrimary : AppColors.primary;
-  Color get glowAlt => isDark ? AppColors.primary : AppColors.darkPrimary;
-  Color get accent => isDark ? AppColors.darkPrimary : AppColors.primary;
-  Color get cta => isDark ? AppColors.darkPrimary : AppColors.primary;
-  Color get toolBg => isDark ? AppColors.darkSurface : AppColors.subBG;
-}
-
-class _PollTopBar extends StatelessWidget {
-  final _PollPalette palette;
-  final bool isEditing;
-  final VoidCallback onBack;
-
-  const _PollTopBar({
-    required this.palette,
-    required this.isEditing,
-    required this.onBack,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(14.w, 6.h, 18.w, 8.h),
-        child: Row(
-          children: [
-            Material(
-              color: palette.sheet.withOpacity(0.9),
-              shape: const CircleBorder(),
-              elevation: palette.isDark ? 0 : 1.5,
-              shadowColor: Colors.black26,
-              child: Semantics(
-                button: true,
-                label: context.tr('Close'),
-                child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onBack,
-                child: SizedBox(
-                  width: 40.w,
-                  height: 40.w,
-                  child: Icon(
-                    Icons.close_rounded,
-                    size: 20.sp,
-                    color: palette.ink,
-                  ),
-                ),
-              ),
-              ),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isEditing
-                        ? context.tr(AppStrings.editPollUpper)
-                        : context.tr(AppStrings.newPollUpper),
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.4,
-                      color: palette.accent,
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    context.tr(AppStrings.createPoll),
-                    style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6,
-                      color: palette.ink,
-                      height: 1.1,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  NewLookColors get _c => isDark ? NewLookColors.dark : NewLookColors.light;
+  Color get canvas => _c.background;
+  Color get sheet => _c.surface;
+  Color get ink => _c.text;
+  Color get muted => _c.muted;
+  Color get line => _c.hairline;
+  Color get accent => _c.accent;
+  Color get cta => isDark ? AppColors.darkPrimary : _c.primary;
+  Color get toolBg => _c.segmentTrack;
 }
 
 class _PollIntroChip extends StatelessWidget {

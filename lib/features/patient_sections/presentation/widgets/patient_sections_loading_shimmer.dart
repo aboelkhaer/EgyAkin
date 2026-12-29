@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 
 /// Skeleton that mirrors the Patient Sections layout (header + progress + cards).
@@ -17,24 +18,18 @@ class PatientSectionsLoadingShimmer extends StatelessWidget {
         isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
     final card = isDark ? AppColors.darkCardBG : Colors.white;
     final border = isDark ? AppColors.darkBorder : const Color(0xFFEFE9DE);
-    final glow = isDark ? const Color(0xFF41131F) : const Color(0xFFFFB3BD);
 
     return ColoredBox(
       color: scaffold,
       child: Column(
         children: [
-          _HeaderSkeleton(
-            isDark: isDark,
-            base: base,
-            highlight: highlight,
-            glow: glow,
-          ),
+          const _HeaderSkeleton(),
           Expanded(
             child: FadeIn(
               duration: const Duration(milliseconds: 360),
               child: ListView(
                 physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
+                padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 24.h),
                 children: [
                   _LabelSkeleton(base: base, highlight: highlight),
                   SizedBox(height: 10.h),
@@ -118,83 +113,41 @@ class PatientSectionsLoadingShimmer extends StatelessWidget {
 }
 
 class _HeaderSkeleton extends StatelessWidget {
-  final bool isDark;
-  final Color base;
-  final Color highlight;
-  final Color glow;
-
-  const _HeaderSkeleton({
-    required this.isDark,
-    required this.base,
-    required this.highlight,
-    required this.glow,
-  });
+  const _HeaderSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    final headerBase =
-        isDark ? const Color(0xFF211B1E) : const Color(0xFFF6F2EA);
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            headerBase,
-            Color.lerp(headerBase, glow, isDark ? 0.22 : 0.18)!,
-          ],
-        ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 16.h),
-          child: Shimmer.fromColors(
-            baseColor: base,
-            highlightColor: highlight,
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    _bone(width: 34.w, height: 34.w, radius: 17.r),
-                    const Spacer(),
-                    _bone(width: 34.w, height: 34.w, radius: 17.r),
-                  ],
-                ),
-                SizedBox(height: 14.h),
-                Row(
-                  children: [
-                    Container(
-                      width: 64.r,
-                      height: 64.r,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: base,
-                        border: Border.all(
-                          color: highlight.withOpacity(0.5),
-                          width: 3,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 14.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _bone(width: 150.w, height: 16.h, radius: 8.r),
-                          SizedBox(height: 8.h),
-                          _bone(width: 96.w, height: 11.h, radius: 6.r),
-                          SizedBox(height: 8.h),
-                          _bone(width: 120.w, height: 10.h, radius: 6.r),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+      child: NLWinePanel(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          16,
+          MediaQuery.paddingOf(context).top + 10,
+          18,
+          18,
+        ),
+        child: Shimmer.fromColors(
+          baseColor: Colors.white.withValues(alpha: .12),
+          highlightColor: Colors.white.withValues(alpha: .24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  _bone(width: 40, height: 40, radius: 13),
+                  const Spacer(),
+                  _bone(width: 40, height: 40, radius: 13),
+                  const SizedBox(width: 10),
+                  _bone(width: 40, height: 40, radius: 13),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _bone(width: 180, height: 18, radius: 8),
+              const SizedBox(height: 10),
+              _bone(width: 120, height: 11, radius: 6),
+            ],
           ),
         ),
       ),

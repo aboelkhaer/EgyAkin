@@ -1,4 +1,12 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
+
+BoxDecoration _inset(NewLookColors c) => BoxDecoration(
+  color: c.isDark ? c.text.withValues(alpha: .05) : c.background,
+  borderRadius: BorderRadius.circular(14),
+  border: Border.all(color: c.hairline.withValues(alpha: .7)),
+);
 
 class AboutSectionCard extends StatelessWidget {
   final Widget child;
@@ -12,32 +20,9 @@ class AboutSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Container(
-          width: double.infinity,
-          padding: padding ?? EdgeInsets.all(16.w),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkCardBG : Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : Colors.grey.shade200,
-            ),
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-          ),
-          child: child,
-        );
-      },
+    return HomeSurface(
+      padding: padding ?? const EdgeInsets.all(16),
+      child: child,
     );
   }
 }
@@ -56,53 +41,38 @@ class AboutSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: EdgeInsets.all(10.w),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(isDark ? 0.2 : 0.1),
-                borderRadius: BorderRadius.circular(12.r),
+    final c = context.nl;
+    final type = context.nlType;
+    return Row(
+      crossAxisAlignment: subtitle == null
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        NLIconTile(icon),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: type.label.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: c.text,
+                ),
               ),
-              child: Icon(icon, color: AppColors.brand(context), size: 20.sp),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? AppColors.darkTitle : Colors.grey.shade900,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    SizedBox(height: 4.h),
-                    Text(
-                      subtitle!,
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        height: 1.4,
-                        color: isDark
-                            ? AppColors.darkDescription
-                            : Colors.grey.shade600,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+              if (subtitle != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  subtitle!,
+                  style: type.small.copyWith(fontSize: 12.5, color: c.muted),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -112,78 +82,40 @@ class AboutHeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Container(
-          width: double.infinity,
-          padding: EdgeInsets.fromLTRB(20.w, 22.h, 20.w, 20.h),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [
-                      AppColors.primary.withOpacity(0.38),
-                      AppColors.darkCardBG,
-                    ]
-                  : [
-                      AppColors.brand(context).withOpacity(0.14),
-                      AppColors.subBG,
-                    ],
+    final c = context.nl;
+    final type = context.nlType;
+    return HomeSurface(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: c.accent.withValues(alpha: c.isDark ? .14 : .07),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: c.accent.withValues(alpha: .14)),
             ),
-            borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(color: AppColors.brand(context).withOpacity(0.28)),
+            child: Image.asset(
+              AppImages.appIcon,
+              height: 52,
+              width: 52,
+              color: c.isDark ? c.text : null,
+            ),
           ),
-          child: Column(
-            children: [
-              Container(
-                padding: EdgeInsets.all(14.w),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(isDark ? 0.08 : 0.92),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.brand(context).withOpacity(0.18),
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Image.asset(
-                  AppImages.appIcon,
-                  height: 52.h,
-                  width: 52.h,
-                  color: isDark ? AppColors.darkTitle : null,
-                ),
-              ),
-              SizedBox(height: 14.h),
-              Text(
-                context.tr(AppStrings.welcomeToEgyAkin),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w800,
-                  color: isDark ? AppColors.darkTitle : Colors.grey.shade900,
-                ),
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                context.tr(AppStrings.egyAkinDescription),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  height: 1.45,
-                  color: isDark
-                      ? AppColors.darkDescription
-                      : Colors.grey.shade700,
-                ),
-              ),
-            ],
+          const SizedBox(height: 14),
+          Text(
+            context.tr(AppStrings.welcomeToEgyAkin),
+            textAlign: TextAlign.center,
+            style: type.heading2.copyWith(color: c.text),
           ),
-        );
-      },
+          const SizedBox(height: 8),
+          Text(
+            context.tr(AppStrings.egyAkinDescription),
+            textAlign: TextAlign.center,
+            style: type.small.copyWith(fontSize: 13.5, color: c.muted),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -202,65 +134,38 @@ class AboutFeatureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Container(
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(
-            color: isDark
-                ? AppColors.darkScaffoldBG.withOpacity(0.55)
-                : AppColors.subBG.withOpacity(0.7),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : Colors.grey.shade200,
+    final c = context.nl;
+    final type = context.nlType;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: _inset(c),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          NLIconTile(icon, size: 36),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: type.label.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  description,
+                  style: type.small.copyWith(fontSize: 12.5, color: c.muted),
+                ),
+              ],
             ),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 36.w,
-                height: 36.w,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(isDark ? 0.22 : 0.12),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Icon(icon, size: 18.sp, color: AppColors.brand(context)),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 12.5.sp,
-                        fontWeight: FontWeight.w700,
-                        color:
-                            isDark ? AppColors.darkTitle : Colors.grey.shade900,
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      description,
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        height: 1.4,
-                        color: isDark
-                            ? AppColors.darkDescription
-                            : Colors.grey.shade600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
@@ -279,66 +184,46 @@ class AboutPersonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Container(
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(
-            color: isDark
-                ? AppColors.darkScaffoldBG.withOpacity(0.55)
-                : AppColors.subBG.withOpacity(0.7),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : Colors.grey.shade200,
+    final c = context.nl;
+    final type = context.nlType;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: _inset(c),
+      child: Row(
+        crossAxisAlignment: role == null
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: c.accent.withValues(alpha: c.isDark ? .16 : .08),
+            child: Icon(icon, color: c.accent, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: type.label.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
+                ),
+                if (role != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    role!,
+                    style: type.small.copyWith(fontSize: 12.5, color: c.muted),
+                  ),
+                ],
+              ],
             ),
           ),
-          child: Row(
-            crossAxisAlignment: role == null
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 20.r,
-                backgroundColor:
-                    AppColors.primary.withOpacity(isDark ? 0.25 : 0.12),
-                child: Icon(icon, color: AppColors.brand(context), size: 20.sp),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color:
-                            isDark ? AppColors.darkTitle : Colors.grey.shade900,
-                      ),
-                    ),
-                    if (role != null) ...[
-                      SizedBox(height: 3.h),
-                      Text(
-                        role!,
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          height: 1.35,
-                          color: isDark
-                              ? AppColors.darkDescription
-                              : Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
@@ -359,77 +244,49 @@ class AboutLinkTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(12.r),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkScaffoldBG.withOpacity(0.55)
-                    : AppColors.subBG.withOpacity(0.7),
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : Colors.grey.shade200,
+    final c = context.nl;
+    final type = context.nlType;
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: _inset(c),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                NLIconTile(icon, size: 36),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: type.small.copyWith(
+                          fontSize: 12,
+                          color: c.muted,
+                        ),
+                      ),
+                      Text(
+                        value,
+                        style: type.label.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: c.text,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(8.w),
-                    decoration: BoxDecoration(
-                      color:
-                          AppColors.primary.withOpacity(isDark ? 0.22 : 0.12),
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    child: Icon(icon, size: 18.sp, color: AppColors.brand(context)),
-                  ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          style: TextStyle(
-                            fontSize: 11.sp,
-                            color: isDark
-                                ? AppColors.darkDescription
-                                : Colors.grey.shade600,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          value,
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w700,
-                            color: isDark
-                                ? AppColors.darkTitle
-                                : Colors.grey.shade900,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: isDark
-                        ? AppColors.darkDescription
-                        : Colors.grey.shade400,
-                  ),
-                ],
-              ),
+                Icon(Icons.chevron_right_rounded, color: c.muted),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

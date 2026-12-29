@@ -395,8 +395,11 @@ void main() {
       expect(mine.openAt, ProfileSection.achievements);
     });
 
-    test('the older screen for API v3 and for the account details', () {
-      expect(page({...args('71'), 'accountDetails': true}), isNull);
+    test('the older screen for API v3; account details share the page', () {
+      expect(
+        page({...args('71'), 'accountDetails': true}),
+        isA<DoctorProfilePage>(),
+      );
       expect(page(args('x')), isNull);
       PatientApiSwitch.apply(3);
       expect(page(args('71')), isNull);
@@ -433,7 +436,7 @@ void main() {
       expect(page(opened!.arguments! as Map<String, dynamic>), isNotNull);
       unawaited(links.openDoctor(71, accountDetails: true));
       await tester.pumpAndSettle();
-      expect(page(opened!.arguments! as Map<String, dynamic>), isNull);
+      expect(page(opened!.arguments! as Map<String, dynamic>), isNotNull);
     });
   });
 }

@@ -1,4 +1,4 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -73,8 +73,9 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
 
   Widget _buildPosts(SavedPostsCubit cubit, bool isDark) {
     final desktop = context.isDesktopLayout;
-    final primary = HomeDashboardColors.primary(isDark);
-    final titleColor = HomeDashboardColors.title(isDark);
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final primary = desktop ? HomeDashboardColors.primary(isDark) : c.accent;
+    final titleColor = desktop ? HomeDashboardColors.title(isDark) : c.muted;
     return BlocBuilder<SavedPostsCubit, SavedPostsState>(
             builder: (context, state) {
               return state.maybeWhen(
@@ -94,7 +95,7 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                 },
                 loading: () {
                   if (desktop) {
-                    return const Center(child: CircularProgressIndicator());
+                    return NLSkeleton(kind: NLSkeletonKind.cards, isDark: isDark);
                   }
                   return const ShimmerLoadingFeeds(
                     numberOfShimmer: 5,
@@ -154,9 +155,9 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                   ? DesktopPostsPage.listPadding
                                   : EdgeInsets.fromLTRB(
                                       0,
-                                      12.h,
+                                      16,
                                       0,
-                                      60.h,
+                                      32 + MediaQuery.paddingOf(context).bottom,
                                     ),
                               itemBuilder: (context, index) {
                                 var feed = posts[index];
@@ -323,10 +324,55 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                             );
                                           }
 
+                                          Widget item(IconData icon, String label,
+                                                  Color color) =>
+                                              Row(
+                                                children: [
+                                                  Container(
+                                                    width: 30,
+                                                    height: 30,
+                                                    decoration: BoxDecoration(
+                                                      color: color.withValues(
+                                                          alpha: .1),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              9),
+                                                    ),
+                                                    child: Icon(icon,
+                                                        size: 17, color: color),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  Flexible(
+                                                    child: Text(
+                                                      context.tr(label),
+                                                      style: context
+                                                          .nlType.label
+                                                          .copyWith(
+                                                        fontSize: 14,
+                                                        color: c.text,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
                                           return PopupMenuButton<String>(
                                                   icon: Icon(
                                                     Icons.more_vert,
                                                     color: titleColor,
+                                                  ),
+                                                  color: c.surface,
+                                                  surfaceTintColor:
+                                                      Colors.transparent,
+                                                  elevation: 8,
+                                                  shadowColor: Colors.black26,
+                                                  position:
+                                                      PopupMenuPosition.under,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            16),
+                                                    side: BorderSide(
+                                                        color: c.hairline),
                                                   ),
                                                   onSelected: onSelected,
                                                   itemBuilder:
@@ -334,36 +380,19 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                                     return [
                                                       PopupMenuItem(
                                                         value: 'Edit',
-                                                        child: Row(
-                                                          children: [
-                                                            const Icon(
-                                                                Icons.edit,
-                                                                color: AppColors
-                                                                    .description),
-                                                            SizedBox(
-                                                                width: 8.w),
-                                                            Text(context.tr(
-                                                                AppStrings
-                                                                    .edit)),
-                                                          ],
+                                                        child: item(
+                                                          Icons.edit_outlined,
+                                                          AppStrings.edit,
+                                                          c.accent,
                                                         ),
                                                       ),
                                                       PopupMenuItem(
                                                         value: 'Delete',
-                                                        child: Row(
-                                                          children: [
-                                                            const Icon(
-                                                                Icons.delete,
-                                                                color: AppColors
-                                                                    .description),
-                                                            SizedBox(
-                                                                width: 8.w),
-                                                            Text(
-                                                              context.tr(
-                                                                  AppStrings
-                                                                      .delete),
-                                                            ),
-                                                          ],
+                                                        child: item(
+                                                          Icons
+                                                              .delete_outline_rounded,
+                                                          AppStrings.delete,
+                                                          c.danger,
                                                         ),
                                                       ),
                                                       ...moderationMenuItems(
@@ -386,18 +415,7 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             isSeeMore
-                                ? Column(
-                                    children: [
-                                      const SizedBox(
-                                        height: 15,
-                                        width: 15,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 3,
-                                        ),
-                                      ),
-                                      SizedBox(height: 20.h),
-                                    ],
-                                  )
+                                ? const NLMoreLoading()
                                 : GestureDetector(
                                     onTap: () {
                                       // Add logic here if needed
@@ -434,146 +452,25 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         if (context.isDesktopLayout) return _buildDesktop(cubit, isDark);
-        final primary = HomeDashboardColors.primary(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
-          child: Scaffold(
-            backgroundColor: scaffold,
-            body: Column(
-              children: [
-                _PostsListHeader(
-                  isDark: isDark,
-                  scaffold: scaffold,
-                  primary: primary,
-                  titleColor: titleColor,
-                  title: context.tr(AppStrings.savedPosts),
-                  onBack: () => Navigator.of(context).maybePop(),
-                ),
-                Expanded(
-                  child: _buildPosts(cubit, isDark),
-                ),
-              ],
-            ),
+        return Scaffold(
+          backgroundColor: c.background,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NLWineHeader(
+                title: context.tr(AppStrings.savedPosts),
+                backTooltip: context.tr('Back'),
+                onBack: () => Navigator.of(context).maybePop(),
+              ),
+              Expanded(
+                child: _buildPosts(cubit, isDark),
+              ),
+            ],
           ),
         );
       },
-    );
-  }
-}
-
-class _PostsListHeader extends StatelessWidget {
-  final bool isDark;
-  final Color scaffold;
-  final Color primary;
-  final Color titleColor;
-  final String title;
-  final VoidCallback onBack;
-
-  const _PostsListHeader({
-    required this.isDark,
-    required this.scaffold,
-    required this.primary,
-    required this.titleColor,
-    required this.title,
-    required this.onBack,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [
-                  const Color(0xFF8E0E23),
-                  const Color(0xFF342E31),
-                  scaffold,
-                ]
-              : [
-                  primary.withOpacity(0.28),
-                  primary.withOpacity(0.14),
-                  scaffold,
-                ],
-          stops: const [0.0, 0.55, 1.0],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 12.h),
-          child: SizedBox(
-            height: 42.w,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 44.w),
-                  child: PageFromLine(
-                    name: title,
-                    color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                    centered: true,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : titleColor,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Material(
-                    color: isDark ? const Color(0xFF3A3337) : Colors.white,
-                    shape: const CircleBorder(),
-                    child: Semantics(
-                      button: true,
-                      label: context.tr('Back'),
-                      child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onBack,
-                      child: Container(
-                        width: 36.w,
-                        height: 36.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF463E42)
-                                : const Color(0xFFEFE9DE),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 16.sp,
-                          color:
-                              isDark ? Colors.white : const Color(0xFF16131A),
-                        ),
-                      ),
-                    ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -589,10 +486,10 @@ class _SavedPostsEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
-    final border = isDark
-        ? Colors.white.withOpacity(0.06)
-        : const Color(0xFFE4DCCD);
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final type = context.nlType;
+    final cardBg = c.surface;
+    final border = c.hairline;
 
     return Center(
       child: Padding(
@@ -625,22 +522,20 @@ class _SavedPostsEmptyState extends StatelessWidget {
             Text(
               context.tr(AppStrings.noSavedPostsYet),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-                color: HomeDashboardColors.title(isDark),
+              style: type.label.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: c.text,
               ),
             ),
             SizedBox(height: 8.h),
             Text(
               context.tr(AppStrings.bookmarkPostsToRevisit),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12.5.sp,
-                fontWeight: FontWeight.w500,
+              style: type.small.copyWith(
+                fontSize: 13.5,
                 height: 1.45,
-                color: HomeDashboardColors.subtitle(isDark),
+                color: c.muted,
               ),
             ),
             SizedBox(height: 18.h),
@@ -669,12 +564,14 @@ class _SavedPostsEmptyState extends StatelessWidget {
                     color: primary,
                   ),
                   SizedBox(width: 6.w),
-                  Text(
-                    context.tr(AppStrings.tapBookmarkOnAnyPostToSave),
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w600,
-                      color: HomeDashboardColors.subtitle(isDark),
+                  Flexible(
+                    child: Text(
+                      context.tr(AppStrings.tapBookmarkOnAnyPostToSave),
+                      style: type.small.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: c.muted,
+                      ),
                     ),
                   ),
                 ],

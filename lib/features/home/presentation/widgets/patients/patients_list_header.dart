@@ -381,7 +381,7 @@ class PatientsFilterChips extends StatelessWidget {
           Expanded(child: line),
           if (onClear != null && clearLabel != null) ...[
             const SizedBox(width: 8),
-            TextButton(
+            TextButton.icon(
               onPressed: onClear,
               style: TextButton.styleFrom(
                 foregroundColor: ink,
@@ -389,7 +389,8 @@ class PatientsFilterChips extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text(
+              icon: Icon(Icons.close_rounded, size: 14, color: ink),
+              label: Text(
                 clearLabel!,
                 style: context.nlType.label.copyWith(
                   fontSize: 12.5,

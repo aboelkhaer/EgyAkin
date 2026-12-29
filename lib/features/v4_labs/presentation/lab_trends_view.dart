@@ -430,10 +430,13 @@ class _ChartCard extends StatelessWidget {
         compact: true,
       );
     } else if (s == null) {
-      body = SizedBox(
+      body = const SizedBox(
         height: 220,
-        child: Center(
-          child: CircularProgressIndicator(strokeWidth: 2, color: c.muted),
+        child: NLSkeleton(
+          kind: NLSkeletonKind.cards,
+          count: 1,
+          padding: EdgeInsets.zero,
+          framed: false,
         ),
       );
     } else if (s.points.isEmpty) {
@@ -735,21 +738,11 @@ class _Skeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
-    return Column(
-      key: const ValueKey('lab-trends-skeleton'),
-      children: [
-        for (final h in [36.0, 48.0, 240.0])
-          Container(
-            height: h,
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: c.segmentTrack,
-              borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-            ),
-          ),
-      ],
-    );
+    return const NLSkeletonBlocks([
+      36,
+      48,
+      240,
+    ], key: ValueKey('lab-trends-skeleton'));
   }
 }
 

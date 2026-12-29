@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/check_notification_type.dart';
@@ -83,11 +84,10 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
                         onRetry: cubit.getAllNotifications,
                       )
                     else if (data == null)
-                      const Padding(
-                        padding: EdgeInsets.all(48),
-                        child: Center(
-                          child: CircularProgressIndicator(strokeWidth: 2.4),
-                        ),
+                      const NLSkeleton(
+                        kind: NLSkeletonKind.rows,
+                        count: 6,
+                        framed: false,
                       )
                     else
                       ..._buildGroups(context, data),

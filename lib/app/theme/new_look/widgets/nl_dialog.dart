@@ -36,7 +36,11 @@ class NLDialog extends StatelessWidget {
     this.thirdKey,
     this.thirdLeading,
     this.maxWidth = 420,
+    this.featured = false,
   });
+
+  /// Centred under a tinted head, with softer buttons.
+  final bool featured;
 
   final String title;
   final String? message;
@@ -85,6 +89,7 @@ class NLDialog extends StatelessWidget {
       NLDialogTone.success => (c.success, c.successFill),
       NLDialogTone.neutral => (c.accent, c.segmentTrack),
     };
+    if (featured) return _featured(context, fg, bg);
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(
@@ -198,6 +203,211 @@ class NLDialog extends StatelessWidget {
       ),
     );
   }
+
+  Widget _featured(BuildContext context, Color fg, Color bg) {
+    final c = context.nl;
+    final type = context.nlType;
+    final radius = BorderRadius.circular(26);
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  borderRadius: radius,
+                  border: Border.all(color: c.hairline.withValues(alpha: .8)),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x40000000),
+                      blurRadius: 48,
+                      offset: Offset(0, 20),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(22, 26, 22, 8),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [bg, bg.withValues(alpha: 0)],
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          if (icon != null) ...[
+                            Container(
+                              padding: const EdgeInsets.all(9),
+                              decoration: BoxDecoration(
+                                color: fg.withValues(alpha: .1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: c.surface,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: fg.withValues(alpha: .25),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: fg.withValues(alpha: .18),
+                                      blurRadius: 18,
+                                      offset: const Offset(0, 6),
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(icon, size: 28, color: fg),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              textAlign: TextAlign.center,
+                              style: type.heading2.copyWith(
+                                fontSize: 21,
+                                color: c.text,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (message != null && message!.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: c.isDark
+                                    ? c.text.withValues(alpha: .06)
+                                    : c.background,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Text(
+                                message!,
+                                textAlign: TextAlign.center,
+                                style: type.small.copyWith(
+                                  fontSize: 14,
+                                  height: 1.5,
+                                  color: c.text.withValues(alpha: .8),
+                                ),
+                              ),
+                            ),
+                          if (child != null) ...[
+                            const SizedBox(height: 14),
+                            child!,
+                          ],
+                          if (primaryLabel != null) ...[
+                            const SizedBox(height: 18),
+                            if (primaryLeading != null && !primaryLoading)
+                              NLMissingLine(
+                                missing,
+                                padding: const EdgeInsets.only(bottom: 8),
+                              ),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                boxShadow: c.isDark
+                                    ? null
+                                    : [
+                                        BoxShadow(
+                                          color: c.primary.withValues(
+                                            alpha: .22,
+                                          ),
+                                          blurRadius: 16,
+                                          offset: const Offset(0, 6),
+                                        ),
+                                      ],
+                              ),
+                              child: _LeadingPrimary(
+                                key: primaryKey,
+                                label: primaryLabel!,
+                                icon: primaryLeading ?? Icons.check_rounded,
+                                loading: primaryLoading,
+                                destructive: primaryDestructive,
+                                radius: 15,
+                                onPressed: missing.isEmpty ? onPrimary : null,
+                              ),
+                            ),
+                          ],
+                          if (secondaryLabel != null) ...[
+                            const SizedBox(height: 10),
+                            TextButton.icon(
+                              key: secondaryKey,
+                              onPressed: onSecondary,
+                              style: TextButton.styleFrom(
+                                foregroundColor: c.text,
+                                backgroundColor: c.isDark
+                                    ? c.text.withValues(alpha: .08)
+                                    : c.segmentTrack,
+                                minimumSize: const Size.fromHeight(50),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                textStyle: type.button,
+                              ),
+                              icon: Icon(
+                                secondaryLeading ?? Icons.close_rounded,
+                                size: 18,
+                                color: c.accent,
+                              ),
+                              label: Text(secondaryLabel!),
+                            ),
+                          ],
+                          if (thirdLabel != null) ...[
+                            const SizedBox(height: 6),
+                            TextButton.icon(
+                              key: thirdKey,
+                              onPressed: onThird,
+                              style: TextButton.styleFrom(
+                                foregroundColor: c.danger,
+                                minimumSize: const Size.fromHeight(44),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(13),
+                                ),
+                                textStyle: type.label.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              icon: Icon(thirdLeading, size: 18),
+                              label: Text(thirdLabel!),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Main button with an icon before the label (store icon on update).
@@ -209,8 +419,10 @@ class _LeadingPrimary extends StatelessWidget {
     required this.loading,
     required this.destructive,
     required this.onPressed,
+    this.radius = NewLookMetrics.radius,
   });
 
+  final double radius;
   final String label;
   final IconData icon;
   final bool loading;
@@ -236,7 +448,7 @@ class _LeadingPrimary extends StatelessWidget {
           width: double.infinity,
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            borderRadius: BorderRadius.circular(radius),
             clipBehavior: Clip.antiAlias,
             child: Ink(
               decoration: BoxDecoration(

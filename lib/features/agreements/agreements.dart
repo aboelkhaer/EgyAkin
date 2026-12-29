@@ -158,23 +158,39 @@ class AgreementSheet extends StatelessWidget {
             style: type.small.copyWith(color: c.muted),
           ),
           const SizedBox(height: 16),
-          for (final (icon, text) in points)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, size: 20, color: c.muted),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      context.tr(text),
-                      style: type.small.copyWith(color: c.text),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: c.isDark ? c.text.withValues(alpha: .05) : c.background,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: c.hairline.withValues(alpha: .8)),
+            ),
+            child: Column(
+              children: [
+                for (final (i, (icon, text)) in points.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        NLIconTile(icon, size: 32),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Text(
+                              context.tr(text),
+                              style: type.small.copyWith(color: c.text),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
+          ),
+          const SizedBox(height: 12),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: NLLink(

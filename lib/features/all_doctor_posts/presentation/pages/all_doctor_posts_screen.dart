@@ -1,9 +1,13 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/profile_list_look.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/profile_parts.dart'
+    show ProfileAvatar, VerifiedMark;
+import 'package:egy_akin/features/v4_patient_file/presentation/widgets/patient_panel_parts.dart'
+    show panelGlass;
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_posts_page.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_post_dialog.dart';
 
@@ -74,8 +78,9 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
 
   Widget _buildPosts(AllDoctorPostsCubit cubit, bool isDark) {
     final desktop = context.isDesktopLayout;
-    final primary = HomeDashboardColors.primary(isDark);
-    final titleColor = HomeDashboardColors.title(isDark);
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final primary = c.accent;
+    final titleColor = c.muted;
     final isOwnProfile =
         widget.currentDoctorModel.id.toString() == widget.doctorId;
     return BlocBuilder<AllDoctorPostsCubit, AllDoctorPostsState>(
@@ -97,7 +102,7 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                 },
                 loading: () {
                   if (desktop) {
-                    return const Center(child: CircularProgressIndicator());
+                    return NLSkeleton(kind: NLSkeletonKind.cards, isDark: isDark);
                   }
                   return const ShimmerLoadingFeeds(
                     numberOfShimmer: 5,
@@ -132,16 +137,18 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                       },
                       color: primary,
                       child: ListView(
+                        padding: EdgeInsets.zero,
                         physics: const AlwaysScrollableScrollPhysics(
                           parent: BouncingScrollPhysics(),
                         ),
                         children: [
-                          SizedBox(
-                            height: MediaQuery.sizeOf(context).height * 0.62,
-                            child: _AllPostsEmptyState(
-                              isDark: isDark,
-                              primary: primary,
-                              isOwnProfile: isOwnProfile,
+                          NewLookTheme(
+                            isDark: isDark,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                              child: _AllPostsEmptyState(
+                                isOwnProfile: isOwnProfile,
+                              ),
                             ),
                           ),
                         ],
@@ -164,9 +171,9 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                                   ? DesktopPostsPage.listPadding
                                   : EdgeInsets.fromLTRB(
                                       0,
-                                      12.h,
+                                      16,
                                       0,
-                                      60.h,
+                                      32 + MediaQuery.paddingOf(context).bottom,
                                     ),
                               itemBuilder: (context, index) {
                                 var feed = response.data!.data![index];
@@ -333,10 +340,55 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                                             );
                                           }
 
+                                          Widget item(IconData icon, String label,
+                                                  Color color) =>
+                                              Row(
+                                                children: [
+                                                  Container(
+                                                    width: 30,
+                                                    height: 30,
+                                                    decoration: BoxDecoration(
+                                                      color: color.withValues(
+                                                          alpha: .1),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              9),
+                                                    ),
+                                                    child: Icon(icon,
+                                                        size: 17, color: color),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  Flexible(
+                                                    child: Text(
+                                                      context.tr(label),
+                                                      style: context
+                                                          .nlType.label
+                                                          .copyWith(
+                                                        fontSize: 14,
+                                                        color: c.text,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
                                           return PopupMenuButton<String>(
                                                   icon: Icon(
                                                     Icons.more_vert,
                                                     color: titleColor,
+                                                  ),
+                                                  color: c.surface,
+                                                  surfaceTintColor:
+                                                      Colors.transparent,
+                                                  elevation: 8,
+                                                  shadowColor: Colors.black26,
+                                                  position:
+                                                      PopupMenuPosition.under,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            16),
+                                                    side: BorderSide(
+                                                        color: c.hairline),
                                                   ),
                                                   onSelected: onSelected,
                                                   itemBuilder:
@@ -344,36 +396,19 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                                                     return [
                                                       PopupMenuItem(
                                                         value: 'Edit',
-                                                        child: Row(
-                                                          children: [
-                                                            const Icon(
-                                                                Icons.edit,
-                                                                color: AppColors
-                                                                    .description),
-                                                            SizedBox(
-                                                                width: 8.w),
-                                                            Text(context.tr(
-                                                                AppStrings
-                                                                    .edit)),
-                                                          ],
+                                                        child: item(
+                                                          Icons.edit_outlined,
+                                                          AppStrings.edit,
+                                                          c.accent,
                                                         ),
                                                       ),
                                                       PopupMenuItem(
                                                         value: 'Delete',
-                                                        child: Row(
-                                                          children: [
-                                                            const Icon(
-                                                                Icons.delete,
-                                                                color: AppColors
-                                                                    .description),
-                                                            SizedBox(
-                                                                width: 8.w),
-                                                            Text(
-                                                              context.tr(
-                                                                  AppStrings
-                                                                      .delete),
-                                                            ),
-                                                          ],
+                                                        child: item(
+                                                          Icons
+                                                              .delete_outline_rounded,
+                                                          AppStrings.delete,
+                                                          c.danger,
                                                         ),
                                                       ),
                                                       ...moderationMenuItems(
@@ -396,18 +431,7 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             isSeeMore
-                                ? Column(
-                                    children: [
-                                      const SizedBox(
-                                        height: 15,
-                                        width: 15,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 3,
-                                        ),
-                                      ),
-                                      SizedBox(height: 20.h),
-                                    ],
-                                  )
+                                ? const NLMoreLoading()
                                 : GestureDetector(
                                     onTap: () {
                                       // Add logic here if needed
@@ -448,32 +472,56 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         if (context.isDesktopLayout) return _buildDesktop(cubit, isDark);
-        final primary = HomeDashboardColors.primary(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
+        final title = _title(context);
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
+          value: SystemUiOverlayStyle.light
+              .copyWith(statusBarColor: Colors.transparent),
           child: Scaffold(
-            backgroundColor: scaffold,
-            body: Column(
-              children: [
-                _DoctorPostsHeader(
-                  isDark: isDark,
-                  scaffold: scaffold,
-                  primary: primary,
-                  titleColor: titleColor,
-                  title: _title(context),
-                  onBack: () => Navigator.of(context).maybePop(),
-                ),
-                Expanded(
-                  child: _buildPosts(cubit, isDark),
-                ),
-              ],
+            backgroundColor: c.background,
+            body: SafeArea(
+              top: false,
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NewLookTheme(
+                    isDark: isDark,
+                    child: BlocBuilder<AllDoctorPostsCubit,
+                        AllDoctorPostsState>(
+                      builder: (context, state) {
+                        final data = state.maybeWhen(
+                          loaded: (response, _, __, ___, ____, _____, ______) =>
+                              response.data,
+                          orElse: () => null,
+                        );
+                        final posts = data?.data ?? const [];
+                        return ProfileListHeader(
+                          title: context.tr('Posts'),
+                          name: title,
+                          maxWidth: ContentWidth.feed,
+                          below: widget.doctorName.trim().isEmpty
+                              ? null
+                              : _DoctorStrip(
+                                  name: widget.doctorName,
+                                  doctor: posts.isEmpty
+                                      ? null
+                                      : posts.first.doctor,
+                                  total: data?.total,
+                                ),
+                        );
+                      },
+                    ),
+                  ),
+                  Expanded(
+                    child: MaxWidthBox(
+                      maxWidth: ContentWidth.feed,
+                      child: _buildPosts(cubit, isDark),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -482,228 +530,45 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
   }
 }
 
-class _DoctorPostsHeader extends StatelessWidget {
-  final bool isDark;
-  final Color scaffold;
-  final Color primary;
-  final Color titleColor;
-  final String title;
-  final VoidCallback onBack;
-
-  const _DoctorPostsHeader({
-    required this.isDark,
-    required this.scaffold,
-    required this.primary,
-    required this.titleColor,
-    required this.title,
-    required this.onBack,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [
-                  const Color(0xFF8E0E23),
-                  const Color(0xFF342E31),
-                  scaffold,
-                ]
-              : [
-                  primary.withOpacity(0.28),
-                  primary.withOpacity(0.14),
-                  scaffold,
-                ],
-          stops: const [0.0, 0.55, 1.0],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 12.h),
-          child: SizedBox(
-            height: 42.w,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 44.w),
-                  child: PageFromLine(
-                    name: title,
-                    color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                    centered: true,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : titleColor,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Material(
-                    color: isDark ? const Color(0xFF3A3337) : Colors.white,
-                    shape: const CircleBorder(),
-                    child: Semantics(
-                      button: true,
-                      label: context.tr('Back'),
-                      child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onBack,
-                      child: Container(
-                        width: 36.w,
-                        height: 36.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF463E42)
-                                : const Color(0xFFEFE9DE),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 16.sp,
-                          color:
-                              isDark ? Colors.white : const Color(0xFF16131A),
-                        ),
-                      ),
-                    ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _AllPostsEmptyState extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
   final bool isOwnProfile;
 
-  const _AllPostsEmptyState({
-    required this.isDark,
-    required this.primary,
-    required this.isOwnProfile,
-  });
+  const _AllPostsEmptyState({required this.isOwnProfile});
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
-    final border = isDark
-        ? Colors.white.withOpacity(0.06)
-        : const Color(0xFFE4DCCD);
-
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 32.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+    final c = context.nl;
+    return ProfileListEmpty(
+      icon: Icons.article_outlined,
+      title: context.tr(AppStrings.noPostsYet),
+      text: context.tr(isOwnProfile
+          ? AppStrings.postsYouPublishWillShowHere
+          : AppStrings.thisDoctorHasntPostedYet),
+      footer: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: profileInset(c),
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 88.r,
-              height: 88.r,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    primary.withOpacity(isDark ? 0.28 : 0.16),
-                    primary.withOpacity(isDark ? 0.1 : 0.05),
-                  ],
+            Icon(
+              isOwnProfile ? Icons.edit_outlined : Icons.refresh_rounded,
+              size: 16,
+              color: c.accent,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                context.tr(isOwnProfile
+                    ? AppStrings.createPostFromCommunityToGetStarted
+                    : AppStrings.pullDownToRefreshThisList),
+                style: context.nlType.small.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: c.muted,
                 ),
-                border: Border.all(color: primary.withOpacity(0.22)),
-              ),
-              child: Icon(
-                Icons.article_outlined,
-                size: 36.sp,
-                color: primary,
-              ),
-            ),
-            SizedBox(height: 18.h),
-            Text(
-              context.tr(AppStrings.noPostsYet),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-                color: HomeDashboardColors.title(isDark),
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              isOwnProfile
-                  ? context.tr(AppStrings.postsYouPublishWillShowHere)
-                  : context.tr(AppStrings.thisDoctorHasntPostedYet),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12.5.sp,
-                fontWeight: FontWeight.w500,
-                height: 1.45,
-                color: HomeDashboardColors.subtitle(isDark),
-              ),
-            ),
-            SizedBox(height: 18.h),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-              decoration: BoxDecoration(
-                color: cardBg,
-                borderRadius: BorderRadius.circular(14.r),
-                border: Border.all(color: border),
-                boxShadow: isDark
-                    ? null
-                    : [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isOwnProfile
-                        ? Icons.edit_outlined
-                        : Icons.refresh_rounded,
-                    size: 14.sp,
-                    color: primary,
-                  ),
-                  SizedBox(width: 6.w),
-                  Flexible(
-                    child: Text(
-                      isOwnProfile
-                          ? context.tr(
-                              AppStrings.createPostFromCommunityToGetStarted,
-                            )
-                          : context.tr(AppStrings.pullDownToRefreshThisList),
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w600,
-                        color: HomeDashboardColors.subtitle(isDark),
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ),
           ],
@@ -713,3 +578,76 @@ class _AllPostsEmptyState extends StatelessWidget {
   }
 }
 
+/// Whose posts these are, on the wine head.
+class _DoctorStrip extends StatelessWidget {
+  final String name;
+  final DoctorModel? doctor;
+  final int? total;
+
+  const _DoctorStrip({required this.name, this.doctor, this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final d = doctor;
+    final own = [d?.firstName, d?.lastName].nonNulls.join(' ').trim();
+    final place = d?.workingplace?.trim() ?? '';
+    final count = total ?? 0;
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: panelGlass(radius: 16),
+      child: Row(
+        children: [
+          ProfileAvatar(
+            name: own.isEmpty ? name : own,
+            image: (d?.image?.isEmpty ?? true) ? null : d!.image,
+            size: 42,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: NLOwnText(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.label.copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: c.panelText,
+                        ),
+                      ),
+                    ),
+                    if (isVerifiedUser(d?.isSyndicateCardRequired)) ...[
+                      const SizedBox(width: 5),
+                      const VerifiedMark(size: 16),
+                    ],
+                  ],
+                ),
+                if (place.isNotEmpty)
+                  NLOwnText(
+                    place,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.small.copyWith(
+                      fontSize: 12.5,
+                      color: c.panelMuted,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (count > 0) ...[
+            const SizedBox(width: 8),
+            ProfileListCount(icon: Icons.article_outlined, count: count),
+          ],
+        ],
+      ),
+    );
+  }
+}

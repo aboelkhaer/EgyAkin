@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -170,16 +171,35 @@ class GfrSectionCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: padding ?? EdgeInsets.all(16.w),
+      padding: padding ?? const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.cardBg,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: theme.border),
         boxShadow: theme.cardShadow,
       ),
       child: child,
     );
   }
+}
+
+class _GfrIconTile extends StatelessWidget {
+  const _GfrIconTile(this.icon, this.colors, {this.size = 40});
+
+  final IconData icon;
+  final NewLookColors colors;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: colors.accent.withValues(alpha: colors.isDark ? .16 : .08),
+      borderRadius: BorderRadius.circular(size * .3),
+    ),
+    child: Icon(icon, size: size / 2, color: colors.accent),
+  );
 }
 
 class GfrSectionHeader extends StatelessWidget {
@@ -197,38 +217,33 @@ class GfrSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GfrCalculatorTheme.of(context);
+    final type = context.nlType;
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: subtitle == null
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: EdgeInsets.all(10.w),
-          decoration: BoxDecoration(
-            color: AppColors.brand(context).withOpacity(0.12),
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-          child: Icon(icon, color: AppColors.brand(context), size: 20.sp),
-        ),
-        SizedBox(width: 12.w),
+        _GfrIconTile(icon, theme.colors),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 title,
-                style: TextStyle(
-                  fontSize: 15.sp,
+                style: type.label.copyWith(
+                  fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: theme.title,
                 ),
               ),
               if (subtitle != null) ...[
-                SizedBox(height: 4.h),
+                const SizedBox(height: 2),
                 Text(
                   subtitle!,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    height: 1.35,
+                  style: type.small.copyWith(
+                    fontSize: 12.5,
                     color: theme.subtitle,
                   ),
                 ),
@@ -261,33 +276,34 @@ class GfrSelectOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GfrCalculatorTheme.of(context);
+    final c = theme.colors;
+    final type = context.nlType;
+    final line = c.isDark ? c.accent : c.primary;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(14),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? theme.selectedFill : theme.surfaceBg,
-            borderRadius: BorderRadius.circular(12.r),
+            color: selected
+                ? theme.selectedFill
+                : (c.isDark ? c.text.withValues(alpha: .05) : c.background),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: selected ? AppColors.brand(context) : theme.borderStrong,
+              color: selected ? line : c.hairline,
               width: selected ? 1.5 : 1,
             ),
           ),
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 18.sp,
-                  color: selected ? AppColors.brand(context) : theme.subtitle,
-                ),
-                SizedBox(width: 10.w),
+                _GfrIconTile(icon!, c, size: 34),
+                const SizedBox(width: 12),
               ],
               Expanded(
                 child: Column(
@@ -295,19 +311,19 @@ class GfrSelectOption extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: TextStyle(
-                        fontSize: 12.sp,
+                      style: type.label.copyWith(
+                        fontSize: 13.5,
                         fontWeight:
                             selected ? FontWeight.w700 : FontWeight.w600,
-                        color: selected ? AppColors.brand(context) : theme.title,
+                        color: selected ? line : theme.title,
                       ),
                     ),
                     if (subtitle != null) ...[
-                      SizedBox(height: 2.h),
+                      const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: TextStyle(
-                          fontSize: 10.sp,
+                        style: type.small.copyWith(
+                          fontSize: 12,
                           color: theme.subtitle,
                         ),
                       ),
@@ -315,20 +331,21 @@ class GfrSelectOption extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                width: 20.w,
-                height: 20.w,
+                width: 22,
+                height: 22,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? AppColors.brand(context) : Colors.transparent,
+                  color: selected ? c.primary : Colors.transparent,
                   border: Border.all(
-                    color: selected ? AppColors.brand(context) : theme.borderStrong,
+                    color: selected ? c.primary : theme.borderStrong,
                     width: 1.5,
                   ),
                 ),
                 child: selected
-                    ? Icon(Icons.check, size: 12.sp, color: Colors.white)
+                    ? Icon(Icons.check, size: 13, color: c.onPrimary)
                     : null,
               ),
             ],
@@ -355,30 +372,22 @@ class GfrChoiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GfrCalculatorTheme.of(context);
+    final c = theme.colors;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(12),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? AppColors.brand(context) : theme.cardBg,
-            borderRadius: BorderRadius.circular(20.r),
+            color: selected ? c.primary : c.field,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppColors.primary : theme.borderStrong,
+              color: selected ? c.primary : theme.borderStrong,
             ),
-            boxShadow: !selected && !theme.isDarkMode
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                : null,
           ),
           // One line that shrinks to fit, so a term like "Creatinine" is
           // never broken mid-word at large text sizes.
@@ -388,10 +397,10 @@ class GfrChoiceChip extends StatelessWidget {
               label,
               maxLines: 1,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11.sp,
+              style: context.nlType.small.copyWith(
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : theme.title,
+                color: selected ? c.onPrimary : theme.title,
               ),
             ),
           ),
@@ -408,71 +417,51 @@ class GfrCalculatorHeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GfrCalculatorTheme.of(context);
+    final c = theme.colors;
+    final type = context.nlType;
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(16.w),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: theme.heroGradient,
-        ),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: theme.isDarkMode
-              ? AppColors.primary.withOpacity(0.25)
-              : theme.border,
-        ),
+        color: theme.cardBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: theme.border),
         boxShadow: theme.cardShadow,
       ),
       child: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(12.w),
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: theme.isDarkMode
-                  ? AppColors.primary.withOpacity(0.15)
-                  : Colors.white,
-              shape: BoxShape.circle,
-              border: theme.isDarkMode
-                  ? null
-                  : Border.all(color: theme.border),
-              boxShadow: theme.isDarkMode
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: AppColors.brand(context).withOpacity(0.12),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+              gradient: c.primaryGradient,
+              borderRadius: BorderRadius.circular(17),
+              boxShadow: homeShadow(c, tint: c.primary),
             ),
             child: Icon(
               Icons.water_drop_outlined,
-              color: AppColors.brand(context),
-              size: 28.sp,
+              color: c.onPrimary,
+              size: 26,
             ),
           ),
-          SizedBox(width: 14.w),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   context.tr(AppStrings.gfrCalculator),
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w800,
+                  style: type.heading2.copyWith(
+                    fontSize: 17,
                     color: theme.title,
                   ),
                 ),
-                SizedBox(height: 4.h),
+                const SizedBox(height: 2),
                 Text(
                   context.tr(AppStrings.gfrCalculationDesc),
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    height: 1.35,
+                  style: type.small.copyWith(
+                    fontSize: 12.5,
                     color: theme.subtitle,
                   ),
                 ),

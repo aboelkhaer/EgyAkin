@@ -1,7 +1,11 @@
+import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 
+import '../../../v4_patient_file/presentation/widgets/patient_panel_parts.dart'
+    show PatientPanel, panelGlass;
 import '../../data/doctor_profile_models.dart';
 import 'profile_parts.dart';
 
@@ -35,8 +39,11 @@ class ProfileHeaderCard extends StatelessWidget {
     this.onFollowing,
     this.onPosts,
     this.onPoints,
+    this.hero = false,
   });
 
+  /// Across the whole width of a phone, under the page's own bar.
+  final bool hero;
   final DoctorProfile profile;
 
   /// Follow and Message, or the buttons of my own profile.
@@ -57,6 +64,7 @@ class ProfileHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    if (hero) return _hero(context);
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 640;
@@ -138,6 +146,269 @@ class ProfileHeaderCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _hero(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final h = profile.header;
+    final lang = profileLanguage(context);
+    final place = [
+      ?h.workplaceFor(lang),
+      ?(h.center?.governorate ?? h.governorate),
+      ?h.country,
+    ].join(' · ');
+    final credentials = [
+      if (h.job case final v?) (Icons.work_outline_rounded, AppStrings.job, v),
+      if (h.highestDegree case final v?)
+        (Icons.school_outlined, AppStrings.highestDegree, v),
+      if (h.specialty case final v?)
+        (Icons.medical_services_outlined, AppStrings.specialty, v),
+    ];
+    final hasCard = credentials.isNotEmpty || buttons.isNotEmpty;
+    return Column(
+      key: const ValueKey('profile-header'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Stack(
+          children: [
+            Positioned.fill(
+              bottom: hasCard ? 34 : 0,
+              child: const PatientPanel(
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(28),
+                ),
+                child: SizedBox.expand(),
+              ),
+            ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 752),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        8,
+                        16,
+                        hasCard ? 16 : 20,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              _photo(context, 84),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Semantics(
+                                            header: true,
+                                            child: NLOwnText(
+                                              profileDoctorName(
+                                                context,
+                                                h.fullName,
+                                                verified: h.verified,
+                                              ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: type.heading2.copyWith(
+                                                fontSize: 21,
+                                                height: 1.25,
+                                                color: c.panelText,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        if (h.verified) ...[
+                                          const SizedBox(width: 6),
+                                          const VerifiedMark(size: 19),
+                                        ],
+                                      ],
+                                    ),
+                                    if (h.headline != null ||
+                                        onEditHeadline != null)
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: h.headline == null
+                                                ? Text(
+                                                    context.tr(
+                                                      'Add a headline, like "Dialysis unit lead"',
+                                                    ),
+                                                    style: type.small.copyWith(
+                                                      fontSize: 13,
+                                                      color: c.panelMuted,
+                                                    ),
+                                                  )
+                                                : NLOwnText(
+                                                    h.headline!,
+                                                    style: type.small.copyWith(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: c.panelText,
+                                                    ),
+                                                  ),
+                                          ),
+                                          if (onEditHeadline != null)
+                                            IconButton(
+                                              key: const ValueKey(
+                                                'edit-headline',
+                                              ),
+                                              tooltip: context.tr(
+                                                'Edit headline',
+                                              ),
+                                              onPressed: onEditHeadline,
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                              icon: Icon(
+                                                Icons.edit_outlined,
+                                                size: 17,
+                                                color: c.panelText,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    if (place.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 2,
+                                            ),
+                                            child: Icon(
+                                              Icons.place_outlined,
+                                              size: 15,
+                                              color: c.panelMuted,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Expanded(
+                                            child: NLOwnText(
+                                              place,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: type.small.copyWith(
+                                                fontSize: 13,
+                                                color: c.panelMuted,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                    if (profile.follow?.followsMe ?? false) ...[
+                                      const SizedBox(height: 6),
+                                      _FollowsYou(),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _numbers(context, false, onPanel: true),
+                        ],
+                      ),
+                    ),
+                    if (hasCard)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: HomeSurface(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (credentials.isNotEmpty)
+                                IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      for (final (i, (icon, label, value))
+                                          in credentials.indexed) ...[
+                                        if (i > 0)
+                                          Container(
+                                            width: 1,
+                                            margin: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 4,
+                                            ),
+                                            color: c.hairline,
+                                          ),
+                                        Expanded(
+                                          child: Column(
+                                            children: [
+                                              Icon(
+                                                icon,
+                                                size: 18,
+                                                color: c.accent,
+                                              ),
+                                              const SizedBox(height: 5),
+                                              NLOwnText(
+                                                value,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                textAlign: TextAlign.center,
+                                                style: type.label.copyWith(
+                                                  fontSize: 13.5,
+                                                  height: 1.25,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: c.text,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                context.tr(label),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                textAlign: TextAlign.center,
+                                                style: type.small.copyWith(
+                                                  fontSize: 11.5,
+                                                  color: c.muted,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              if (credentials.isNotEmpty && buttons.isNotEmpty)
+                                const SizedBox(height: 12),
+                              if (buttons.isNotEmpty)
+                                Row(
+                                  children: [
+                                    for (final (i, button)
+                                        in buttons.indexed) ...[
+                                      if (i > 0) const SizedBox(width: 8),
+                                      Expanded(child: button),
+                                    ],
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -271,19 +542,21 @@ class ProfileHeaderCard extends StatelessWidget {
         ),
       );
 
-  Widget _numbers(BuildContext context, bool wide) {
+  Widget _numbers(BuildContext context, bool wide, {bool onPanel = false}) {
     final c = context.nl;
     final counts = profile.counts;
     final posts = counts.posts;
     final numbers = [
       _Number(
         key: const ValueKey('profile-followers'),
+        onPanel: onPanel,
         value: counts.followers,
         label: context.tr('Followers'),
         onTap: onFollowers,
       ),
       _Number(
         key: const ValueKey('profile-following'),
+        onPanel: onPanel,
         value: counts.following,
         label: context.tr(profile.isMe ? 'Doctors I follow' : 'Following'),
         onTap: onFollowing,
@@ -291,6 +564,7 @@ class ProfileHeaderCard extends StatelessWidget {
       if (posts != null)
         _Number(
           key: const ValueKey('profile-posts'),
+          onPanel: onPanel,
           value: posts,
           label: context.tr('Posts'),
           onTap: onPosts,
@@ -298,11 +572,35 @@ class ProfileHeaderCard extends StatelessWidget {
       if (profile.isMe || profile.header.verified)
         _Number(
           key: const ValueKey('profile-points'),
+          onPanel: onPanel,
           value: counts.points,
           label: context.tr('Points'),
           onTap: onPoints,
         ),
     ];
+    if (onPanel) {
+      return Container(
+        decoration: panelGlass(radius: 16),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: Row(
+            children: [
+              for (final (i, number) in numbers.indexed) ...[
+                if (i > 0)
+                  Container(
+                    width: 1,
+                    height: 26,
+                    color: Colors.white.withValues(alpha: .14),
+                  ),
+                Expanded(child: number),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Material(
@@ -352,8 +650,7 @@ class _Cover extends StatelessWidget {
         ),
       ),
     );
-    return DecoratedBox(
-      decoration: BoxDecoration(gradient: c.primaryGradient),
+    return PatientPanel(
       child: ClipRect(
         child: Stack(
           children: [
@@ -391,8 +688,10 @@ class _Number extends StatelessWidget {
     required this.value,
     required this.label,
     this.onTap,
+    this.onPanel = false,
   });
 
+  final bool onPanel;
   final int value;
   final String label;
   final VoidCallback? onTap;
@@ -415,7 +714,7 @@ class _Number extends StatelessWidget {
                 style: type.label.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: c.text,
+                  color: onPanel ? c.panelText : c.text,
                 ),
               ),
               FittedBox(
@@ -423,7 +722,10 @@ class _Number extends StatelessWidget {
                 child: Text(
                   label,
                   maxLines: 1,
-                  style: type.small.copyWith(fontSize: 12, color: c.muted),
+                  style: type.small.copyWith(
+                    fontSize: 12,
+                    color: onPanel ? c.panelMuted : c.muted,
+                  ),
                 ),
               ),
             ],
@@ -436,9 +738,14 @@ class _Number extends StatelessWidget {
 
 /// The ⋯ button of a profile.
 class ProfileMoreMenu extends StatelessWidget {
-  const ProfileMoreMenu({super.key, required this.actions});
+  const ProfileMoreMenu({
+    super.key,
+    required this.actions,
+    this.onPanel = false,
+  });
 
   final List<ProfileMenuAction> actions;
+  final bool onPanel;
 
   @override
   Widget build(BuildContext context) {
@@ -449,7 +756,18 @@ class ProfileMoreMenu extends StatelessWidget {
         key: const ValueKey('profile-more'),
         tooltip: context.tr('More'),
         icon: Icons.more_horiz_rounded,
-        color: context.nl.text,
+        color: onPanel ? context.nl.panelText : context.nl.text,
+        style: onPanel
+            ? IconButton.styleFrom(
+                fixedSize: const Size.square(40),
+                minimumSize: const Size.square(40),
+                padding: EdgeInsets.zero,
+                backgroundColor: Colors.white.withValues(alpha: .1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
+              )
+            : null,
         items: [
           for (final action in actions)
             NLMenuItem(

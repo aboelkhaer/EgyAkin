@@ -301,75 +301,14 @@ class _CreatePostInCommunityScreenState
         final palette = _StudioPalette(isDark);
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
+          value: SystemUiOverlayStyle.light
+              .copyWith(statusBarColor: Colors.transparent),
           child: Scaffold(
             backgroundColor: palette.canvas,
             body: KeyboardVisibilityBuilder(
               builder: (context, isKeyboardVisible) {
-                final fullHeight = MediaQuery.sizeOf(context).height;
                 return Stack(
                   children: [
-                    // Atmosphere (phone only) — pinned so keyboard
-                    // insets don't shift the glow blobs.
-                    if (!desktop)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: OverflowBox(
-                            maxHeight: fullHeight,
-                            alignment: Alignment.topCenter,
-                            child: SizedBox(
-                              height: fullHeight,
-                              width: double.infinity,
-                              child: Stack(
-                                children: [
-                                  Positioned(
-                                    top: -80.h,
-                                    right: -60.w,
-                                    child: Container(
-                                      width: 260.w,
-                                      height: 260.w,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: RadialGradient(
-                                          colors: [
-                                            palette.glow.withOpacity(
-                                              isDark ? 0.35 : 0.22,
-                                            ),
-                                            palette.glow.withOpacity(0),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: fullHeight * 0.48,
-                                    left: -90.w,
-                                    child: Container(
-                                      width: 220.w,
-                                      height: 220.w,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: RadialGradient(
-                                          colors: [
-                                            palette.glowAlt.withOpacity(
-                                              isDark ? 0.22 : 0.12,
-                                            ),
-                                            palette.glowAlt.withOpacity(0),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                     Column(
                       children: [
                         _StudioTopBar(
@@ -396,7 +335,7 @@ class _CreatePostInCommunityScreenState
                                     physics: const BouncingScrollPhysics(),
                                     padding: EdgeInsets.fromLTRB(
                                       desktop ? 28 : 18.w,
-                                      desktop ? 12 : 4.h,
+                                      desktop ? 12 : 16,
                                       desktop ? 28 : 18.w,
                                       desktop ? 28 : 16.h,
                                     ),
@@ -960,17 +899,15 @@ class _StudioPalette {
 
   const _StudioPalette(this.isDark);
 
-  Color get canvas => isDark ? AppColors.darkScaffoldBG : AppColors.scaffoldBG;
-  Color get sheet => isDark ? AppColors.darkCardBG : AppColors.white;
-  Color get ink => isDark ? AppColors.darkTitle : AppColors.title;
-  Color get muted => isDark ? AppColors.darkDescription : AppColors.description;
-  Color get line =>
-      isDark ? AppColors.darkBorder : AppColors.primary.withOpacity(0.14);
-  Color get glow => isDark ? AppColors.darkPrimary : AppColors.primary;
-  Color get glowAlt => isDark ? AppColors.primary : AppColors.darkPrimary;
-  Color get accent => isDark ? AppColors.darkPrimary : AppColors.primary;
-  Color get cta => isDark ? AppColors.darkPrimary : AppColors.primary;
-  Color get toolBg => isDark ? AppColors.darkSurface : AppColors.subBG;
+  NewLookColors get _c => isDark ? NewLookColors.dark : NewLookColors.light;
+  Color get canvas => _c.background;
+  Color get sheet => _c.surface;
+  Color get ink => _c.text;
+  Color get muted => _c.muted;
+  Color get line => _c.hairline;
+  Color get accent => _c.accent;
+  Color get cta => isDark ? AppColors.darkPrimary : _c.primary;
+  Color get toolBg => _c.segmentTrack;
 }
 
 class _StudioTopBar extends StatelessWidget {
@@ -1089,70 +1026,17 @@ class _StudioTopBar extends StatelessWidget {
       );
     }
 
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(14.w, 6.h, 18.w, 8.h),
-        child: Row(
-          children: [
-            Material(
-              color: palette.sheet.withOpacity(0.9),
-              shape: const CircleBorder(),
-              elevation: palette.isDark ? 0 : 1.5,
-              shadowColor: Colors.black26,
-              child: Semantics(
-                button: true,
-                label: context.tr('Close'),
-                child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onBack,
-                child: SizedBox(
-                  width: 40.w,
-                  height: 40.w,
-                  child: Icon(
-                    Icons.close_rounded,
-                    size: 20.sp,
-                    color: palette.ink,
-                  ),
-                ),
-              ),
-              ),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isEdit
-                        ? context.tr(AppStrings.editDraftUpper)
-                        : context.tr(AppStrings.newPostUpper),
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.4,
-                      color: palette.accent,
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    isEdit
-                        ? context.tr(AppStrings.editPost)
-                        : context.tr(AppStrings.compose),
-                    style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6,
-                      color: palette.ink,
-                      height: 1.1,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return NLWineHeader(
+      title: isEdit
+          ? context.tr(AppStrings.editPost)
+          : context.tr(AppStrings.compose),
+      subtitle: isEdit
+          ? context.tr(AppStrings.editDraftUpper)
+          : context.tr(AppStrings.newPostUpper),
+      trail: false,
+      backIcon: Icons.close_rounded,
+      backTooltip: context.tr('Close'),
+      onBack: onBack,
     );
   }
 }
@@ -1183,9 +1067,9 @@ class _IdentityPill extends StatelessWidget {
     return Container(
       padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 14.w, 8.h),
       decoration: BoxDecoration(
-        color: palette.sheet.withOpacity(palette.isDark ? 0.85 : 0.95),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: palette.line.withOpacity(0.7)),
+        color: palette.sheet,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: palette.line.withOpacity(0.8)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -2005,22 +1889,6 @@ class _StudioDock extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (!isCase &&
-                                    !isPublishedPoll &&
-                                    (hasImages || hasPoll))
-                                  Padding(
-                                    padding: EdgeInsets.only(top: 8.h),
-                                    child: Text(
-                                      context.tr(
-                                        'A post has photos or a poll, not both.',
-                                      ),
-                                      key: const ValueKey('photos-or-poll'),
-                                      style: TextStyle(
-                                        fontSize: 11.sp,
-                                        color: palette.muted,
-                                      ),
-                                    ),
-                                  ),
                                 if (!isPublishedPoll) SizedBox(height: 12.h),
                                 if (!cubit.hasSomethingToPost(poll) &&
                                     !isUploadPostLoading)

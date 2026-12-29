@@ -1,9 +1,8 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_tabs.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/consultation_filter.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/desktop/desktop_consultations_view.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/new_consultation.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
 
@@ -61,25 +60,15 @@ class _ConsultationScreenState extends State<ConsultationScreen>
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final scaffold = HomeDashboardColors.scaffold(isDark);
-        final primary = HomeDashboardColors.primary(isDark);
-        final muted = HomeDashboardColors.subtitle(isDark);
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
+        return NewLookTheme(
+          isDark: isDark,
           child: Scaffold(
-            backgroundColor: scaffold,
+            backgroundColor: c.background,
             body: Column(
               children: [
                 _ConsultationHeader(
-                  isDark: isDark,
-                  scaffold: scaffold,
-                  primary: primary,
-                  muted: muted,
                   selectedIndex: _tabController.index,
                   myLabel: context.tr(AppStrings.myConsultations),
                   receivedLabel: context.tr(AppStrings.received),
@@ -94,7 +83,6 @@ class _ConsultationScreenState extends State<ConsultationScreen>
                       : null,
                 ),
                 _SearchAndFilter(
-                  isDark: isDark,
                   controller: _search,
                   onChanged: (v) => setState(() => _query = v),
                   status: _status,
@@ -129,10 +117,6 @@ class _ConsultationScreenState extends State<ConsultationScreen>
 }
 
 class _ConsultationHeader extends StatelessWidget {
-  final bool isDark;
-  final Color scaffold;
-  final Color primary;
-  final Color muted;
   final int selectedIndex;
   final String myLabel;
   final String receivedLabel;
@@ -143,10 +127,6 @@ class _ConsultationHeader extends StatelessWidget {
   final VoidCallback? onNew;
 
   const _ConsultationHeader({
-    required this.isDark,
-    required this.scaffold,
-    required this.primary,
-    required this.muted,
     required this.selectedIndex,
     required this.myLabel,
     required this.receivedLabel,
@@ -157,148 +137,61 @@ class _ConsultationHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            HomeDashboardColors.header(isDark),
-            scaffold,
-          ],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 12.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Material(
-                    color: isDark ? const Color(0xFF3A3337) : Colors.white,
-                    shape: const CircleBorder(),
-                    child: Semantics(
-                      button: true,
-                      label: context.tr('Back'),
-                      child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onBack,
-                      child: Container(
-                        width: 36.w,
-                        height: 36.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF463E42)
-                                : HomeDashboardColors.border(isDark),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 16.sp,
-                          color: HomeDashboardColors.title(isDark),
-                        ),
-                      ),
-                    ),
-                    ),
-                  ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: PageFromLine(
-                      color: HomeDashboardColors.subtitle(isDark),
-                      child: Text(
-                        context.tr(AppStrings.consultations),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w800,
-                          color: HomeDashboardColors.title(isDark),
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (onNew != null)
-                    TextButton.icon(
-                      key: const ValueKey('new-consultation'),
-                      onPressed: onNew,
-                      style: TextButton.styleFrom(
-                        foregroundColor: primary,
-                        minimumSize: const Size(48, 44),
-                      ),
-                      icon: Icon(Icons.add_comment_outlined, size: 18.sp),
-                      label: Text(
-                        context.tr('New consultation'),
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                ],
+    final c = context.nl;
+    return NLWineHeader(
+      title: context.tr(AppStrings.consultations),
+      subtitle: context.tr(AppStrings.reviewConsultationsSubtitle),
+      onBack: onBack,
+      backTooltip: context.tr('Back'),
+      actions: [
+        if (onNew != null)
+          TextButton.icon(
+            key: const ValueKey('new-consultation'),
+            onPressed: onNew,
+            style: TextButton.styleFrom(
+              foregroundColor: c.panelText,
+              backgroundColor: Colors.white.withValues(alpha: .1),
+              minimumSize: const Size(48, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(13),
+                side: BorderSide(color: Colors.white.withValues(alpha: .13)),
               ),
-              SizedBox(height: 8.h),
-              Text(
-                context.tr(AppStrings.reviewConsultationsSubtitle),
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w500,
-                  color: muted,
-                ),
+            ),
+            icon: const Icon(Icons.add_comment_outlined, size: 17),
+            label: Text(
+              context.tr('New consultation'),
+              style: context.nlType.small.copyWith(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: c.panelText,
               ),
-              SizedBox(height: 12.h),
-              Container(
-                padding: EdgeInsets.all(4.w),
-                decoration: BoxDecoration(
-                  color: HomeDashboardColors.cardBg(isDark),
-                  borderRadius: BorderRadius.circular(14.r),
-                  border: Border.all(
-                    color: HomeDashboardColors.border(isDark),
-                  ),
-                  boxShadow: isDark
-                      ? null
-                      : [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _TabChip(
-                        isDark: isDark,
-                        primary: primary,
-                        label: myLabel,
-                        icon: Icons.outbox_outlined,
-                        selected: selectedIndex == 0,
-                        onTap: () => onTabChanged(0),
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                    Expanded(
-                      child: _TabChip(
-                        isDark: isDark,
-                        primary: primary,
-                        label: receivedLabel,
-                        icon: Icons.inbox_outlined,
-                        selected: selectedIndex == 1,
-                        onTap: () => onTabChanged(1),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
+      ],
+      below: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: nlWineGlass(radius: 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: _TabChip(
+                label: myLabel,
+                icon: Icons.outbox_outlined,
+                selected: selectedIndex == 0,
+                onTap: () => onTabChanged(0),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: _TabChip(
+                label: receivedLabel,
+                icon: Icons.inbox_outlined,
+                selected: selectedIndex == 1,
+                onTap: () => onTabChanged(1),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -308,14 +201,12 @@ class _ConsultationHeader extends StatelessWidget {
 /// The search and Open / Closed, as on desktop.
 class _SearchAndFilter extends StatelessWidget {
   const _SearchAndFilter({
-    required this.isDark,
     required this.controller,
     required this.onChanged,
     required this.status,
     required this.onStatus,
   });
 
-  final bool isDark;
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final ConsultationStatusFilter status;
@@ -323,13 +214,14 @@ class _SearchAndFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = HomeDashboardColors.subtitle(isDark);
+    final c = context.nl;
+    final type = context.nlType;
     OutlineInputBorder outline(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14.r),
+      borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(color: color),
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 4.h),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -339,23 +231,20 @@ class _SearchAndFilter extends StatelessWidget {
             onChanged: onChanged,
             textInputAction: TextInputAction.search,
             onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-            style: TextStyle(
-              fontSize: 13.sp,
-              color: HomeDashboardColors.title(isDark),
-            ),
+            style: type.small.copyWith(color: c.text),
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: HomeDashboardColors.cardBg(isDark),
+              fillColor: c.surface,
               hintText: context.tr(AppStrings.searchByPatientOrDoctor),
-              hintStyle: TextStyle(fontSize: 12.sp, color: muted),
-              prefixIcon: Icon(Icons.search_rounded, size: 20.sp, color: muted),
-              contentPadding: EdgeInsets.symmetric(vertical: 11.h),
-              enabledBorder: outline(HomeDashboardColors.border(isDark)),
-              focusedBorder: outline(HomeDashboardColors.primary(isDark)),
+              hintStyle: type.small.copyWith(fontSize: 13.5, color: c.muted),
+              prefixIcon: Icon(Icons.search_rounded, size: 20, color: c.muted),
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              enabledBorder: outline(c.hairline),
+              focusedBorder: outline(context.nlFocus),
             ),
           ),
-          SizedBox(height: 8.h),
+          const SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -380,16 +269,12 @@ class _SearchAndFilter extends StatelessWidget {
 }
 
 class _TabChip extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
   final String label;
   final IconData icon;
   final bool selected;
   final VoidCallback onTap;
 
   const _TabChip({
-    required this.isDark,
-    required this.primary,
     required this.label,
     required this.icon,
     required this.selected,
@@ -398,42 +283,34 @@ class _TabChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nl;
+    final ink = selected ? c.paperText : c.panelMuted;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(11.r),
+        borderRadius: BorderRadius.circular(12),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           decoration: BoxDecoration(
-            color: selected
-                ? primary.withOpacity(isDark ? 0.22 : 0.12)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(11.r),
+            color: selected ? c.paper : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: 15.sp,
-                color: selected
-                    ? primary
-                    : HomeDashboardColors.subtitle(isDark),
-              ),
-              SizedBox(width: 5.w),
+              Icon(icon, size: 17, color: ink),
+              const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.5.sp,
+                  style: context.nlType.small.copyWith(
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: selected
-                        ? (isDark ? Colors.white : primary)
-                        : HomeDashboardColors.subtitle(isDark),
+                    color: ink,
                   ),
                 ),
               ),

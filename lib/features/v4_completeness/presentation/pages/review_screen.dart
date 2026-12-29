@@ -577,16 +577,7 @@ class _ReviewSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
-    Widget block(double h) => Container(
-      height: h,
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: c.segmentTrack,
-        borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-      ),
-    );
-    return Column(children: [block(54), block(72), block(120), block(120)]);
+    return const NLSkeletonBlocks([54, 72, 120, 120]);
   }
 }
 

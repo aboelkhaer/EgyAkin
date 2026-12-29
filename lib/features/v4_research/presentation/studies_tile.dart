@@ -1,3 +1,7 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
+    show HomeSurface;
+import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart'
+    show OverviewTitle;
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -212,30 +216,35 @@ class _StudiesTileState extends State<StudiesTile> {
     if (items.isEmpty && !canEnrol) return const SizedBox.shrink();
     final c = context.nl;
     final type = context.nlType;
-    return NLCard(
+    return HomeSurface(
       key: const ValueKey('studies-tile'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(Icons.science_outlined, color: c.accent, size: 20),
-              const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: OverviewTitle(
                   context.tr('Studies'),
-                  style: type.label.copyWith(
-                    color: c.text,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  icon: Icons.science_outlined,
                 ),
               ),
               if (canEnrol)
                 TextButton.icon(
                   key: const ValueKey('study-enrol'),
                   onPressed: widget.onAdd ?? _enrol,
-                  style: TextButton.styleFrom(foregroundColor: c.accent),
+                  style: TextButton.styleFrom(
+                    foregroundColor: c.accent,
+                    backgroundColor: c.accent.withValues(
+                      alpha: c.isDark ? .14 : .07,
+                    ),
+                    minimumSize: const Size(44, 34),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: const StadiumBorder(),
+                    textStyle: type.label.copyWith(fontSize: 12.5),
+                  ),
                   icon: Icon(
                     widget.onAdd == null
                         ? Icons.person_add_alt_1_outlined
@@ -251,9 +260,12 @@ class _StudiesTileState extends State<StudiesTile> {
             ],
           ),
           if (items.isEmpty)
-            Text(
-              context.tr('This patient is not in a study.'),
-              style: type.small.copyWith(color: c.muted),
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                context.tr('This patient is not in a study.'),
+                style: type.small.copyWith(color: c.muted),
+              ),
             ),
           for (final e in items) _enrolment(context, e),
         ],
@@ -604,7 +616,11 @@ class _EnrolSheetState extends State<EnrolSheet> {
           ),
           if (_checking) ...[
             const SizedBox(height: 14),
-            const LinearProgressIndicator(),
+            const NLSkeleton(
+              kind: NLSkeletonKind.lines,
+              count: 3,
+              padding: EdgeInsets.zero,
+            ),
           ],
           if (e != null) ...[
             if (e.alreadyEnrolled)

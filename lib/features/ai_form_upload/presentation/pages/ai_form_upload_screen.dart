@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
 import '../../../../exports.dart';
 import '../cubit/ai_form_upload_cubit.dart';
 import '../cubit/ai_form_upload_state.dart';
@@ -67,52 +69,48 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
           final cubit = context.read<AiFormUploadCubit>();
           final isDarkMode = context.watch<ThemeBloc>().state is ThemeLoaded &&
               (context.watch<ThemeBloc>().state as ThemeLoaded).isDarkMode;
-          return Scaffold(
-            backgroundColor:
-                isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFF6F2EA),
-            appBar: AppBar(
-              title: Text(context.tr('AI Image Analysis')),
-              centerTitle: true,
-            ),
-            body: Padding(
+          final c = isDarkMode ? NewLookColors.dark : NewLookColors.light;
+          final type = context.nlType;
+          final inDialog = ModalRoute.of(context) is PopupRoute;
+          final title = context.tr('AI Image Analysis');
+          final body = Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: isDarkMode ? AppColors.darkCardBG : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: isDarkMode
-                            ? AppColors.darkBorder
-                            : AppColors.primary.withOpacity(0.16),
-                      ),
-                    ),
+                    padding: const EdgeInsets.all(16),
+                    decoration: _card(c),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          context.tr('Upload content for AI analysis'),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: isDarkMode
-                                ? AppColors.darkTitle
-                                : Colors.black87,
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _IconTile(icon: Icons.auto_awesome_rounded, c: c),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.tr('Upload content for AI analysis'),
+                                    style: type.label.copyWith(color: c.text),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    context.tr('Add images and supporting files, then analyze to fill this section automatically.'),
+                                    style: type.small.copyWith(
+                                      fontSize: 12.5,
+                                      color: c.muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          context.tr('Add images and supporting files, then analyze to fill this section automatically.'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDarkMode
-                                ? AppColors.darkDescription
-                                : Colors.black54,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                         Row(
                           children: [
                             Expanded(
@@ -148,6 +146,7 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                   const SizedBox(height: 16),
                   Expanded(
                     child: ListView(
+                      padding: EdgeInsets.zero,
                       children: [
                         if (state.selectedImages.isNotEmpty) ...[
                           Text(
@@ -221,23 +220,18 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                               padding: const EdgeInsets.only(top: 40),
                               child: Column(
                                 children: [
-                                  Icon(
-                                    Icons.cloud_upload_outlined,
-                                    size: 34,
-                                    color: isDarkMode
-                                        ? AppColors.darkDescription
-                                        : Colors.black38,
+                                  _IconTile(
+                                    icon: Icons.cloud_upload_outlined,
+                                    c: c,
+                                    size: 64,
                                   ),
-                                  const SizedBox(height: 10),
+                                  const SizedBox(height: 12),
                                   Text(
                                     context.tr(
                                       AppStrings.noImagesOrFilesSelectedYet,
                                     ),
-                                    style: TextStyle(
-                                      color: isDarkMode
-                                          ? AppColors.darkDescription
-                                          : Colors.black45,
-                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: type.small.copyWith(color: c.muted),
                                   ),
                                 ],
                               ),
@@ -268,10 +262,70 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                   ),
                 ],
               ),
-            ),
+            );
+          return Scaffold(
+            backgroundColor: c.background,
+            appBar: inDialog
+                ? AppBar(title: Text(title), centerTitle: true)
+                : null,
+            body: inDialog
+                ? body
+                : Column(
+                    children: [
+                      NLWineHeader(
+                        title: title,
+                        showBack:
+                            ModalRoute.of(context)?.impliesAppBarDismissal ??
+                            true,
+                      ),
+                      Expanded(
+                        child: MediaQuery.removePadding(
+                          context: context,
+                          removeTop: true,
+                          child: body,
+                        ),
+                      ),
+                    ],
+                  ),
           );
         },
       ),
+    );
+  }
+}
+
+BoxDecoration _card(NewLookColors c, {double radius = 20}) => BoxDecoration(
+  color: c.surface,
+  borderRadius: BorderRadius.circular(radius),
+  border: Border.all(color: c.hairline.withValues(alpha: .8)),
+  boxShadow: c.isDark
+      ? null
+      : [
+          BoxShadow(
+            color: c.primary.withValues(alpha: .05),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+);
+
+class _IconTile extends StatelessWidget {
+  const _IconTile({required this.icon, required this.c, this.size = 42});
+
+  final IconData icon;
+  final NewLookColors c;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: c.accent.withValues(alpha: c.isDark ? .16 : .1),
+        borderRadius: BorderRadius.circular(size / 3),
+      ),
+      child: Icon(icon, size: size / 2, color: c.accent),
     );
   }
 }
@@ -319,14 +373,9 @@ class _SelectedFileTile extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: isDarkMode ? AppColors.darkCardBG : Colors.white,
-          border: Border.all(
-            color: isDarkMode
-                ? AppColors.darkBorder
-                : AppColors.primary.withOpacity(0.18),
-          ),
+        decoration: _card(
+          isDarkMode ? NewLookColors.dark : NewLookColors.light,
+          radius: 16,
         ),
         child: Row(
           children: [
@@ -492,7 +541,9 @@ class _PickerButton extends StatelessWidget {
           else
             Icon(icon, size: 18),
           const SizedBox(width: 8),
-          Text(label),
+          Flexible(
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
         ],
       ),
     );
@@ -527,10 +578,7 @@ class _AnalyzeActionButton extends StatelessWidget {
                     Colors.grey.shade500,
                     Colors.grey.shade400,
                   ]
-                : [
-                    AppColors.brand(context),
-                    const Color(0xFFD2566A),
-                  ],
+                : context.nl.primaryGradient.colors,
           ),
           boxShadow: (!isEnabled || isSubmitting)
               ? []
@@ -613,14 +661,9 @@ class _AnalysisProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDarkMode ? AppColors.darkCardBG : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDarkMode
-              ? AppColors.darkBorder
-              : AppColors.primary.withOpacity(0.16),
-        ),
+      decoration: _card(
+        isDarkMode ? NewLookColors.dark : NewLookColors.light,
+        radius: 16,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/widgets/custom_cached_network_image.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_list_row.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 
@@ -135,7 +136,7 @@ class ProfileSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    return NLCard(
+    return HomeSurface(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,8 +146,8 @@ class ProfileSectionCard extends StatelessWidget {
             child: Row(
               children: [
                 if (icon != null) ...[
-                  NLIconTile(icon!, size: 30),
-                  const SizedBox(width: 8),
+                  NLIconTile(icon!, size: 32),
+                  const SizedBox(width: 10),
                 ],
                 Expanded(
                   child: Wrap(
@@ -285,17 +286,5 @@ class ProfileSkeleton extends StatelessWidget {
   final List<double> heights;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (final height in heights)
-        Container(
-          height: height,
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: context.nl.segmentTrack,
-            borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-          ),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) => NLSkeletonBlocks(heights);
 }

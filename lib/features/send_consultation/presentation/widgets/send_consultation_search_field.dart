@@ -1,6 +1,8 @@
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 import '../../../../exports.dart';
+import 'consult_look.dart';
 
 class SendConsultationSearchField extends StatelessWidget {
   final bool isDark;
@@ -23,11 +25,9 @@ class SendConsultationSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
-    final border = HomeDashboardColors.border(isDark);
-    final fill = HomeDashboardColors.cardBg(isDark);
-    final subtitle = HomeDashboardColors.subtitle(isDark);
-    final radius = BorderRadius.circular(14.r);
+    final c = consultColors(isDark);
+    final type = context.nlType;
+    final radius = BorderRadius.circular(16);
 
     OutlineInputBorder outline(Color color, {double width = 1}) {
       return OutlineInputBorder(
@@ -36,14 +36,14 @@ class SendConsultationSearchField extends StatelessWidget {
       );
     }
 
-    return SizedBox(
-      height: 46.h,
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: homeShadow(c)),
       child: TextField(
         controller: controller,
-        cursorColor: primary,
-        style: TextStyle(
-          fontSize: 13.sp,
-          color: HomeDashboardColors.title(isDark),
+        cursorColor: c.accent,
+        style: type.body.copyWith(
+          fontSize: 15,
+          color: c.text,
           fontWeight: FontWeight.w500,
         ),
         keyboardType: TextInputType.text,
@@ -53,21 +53,26 @@ class SendConsultationSearchField extends StatelessWidget {
         decoration: InputDecoration(
           isDense: true,
           filled: true,
-          fillColor: fill,
+          fillColor: c.surface,
           hintText: context.tr(AppStrings.searchByDoctorNameOrEmail),
-          hintStyle: TextStyle(
-            fontSize: 12.sp,
-            color: subtitle,
+          hintStyle: type.body.copyWith(fontSize: 14, color: c.muted),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 15,
           ),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 12.w,
-            vertical: 12.h,
+          prefixIcon: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 10, 8),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                gradient: c.primaryGradient,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(Icons.search_rounded, size: 19, color: c.onPrimary),
+            ),
           ),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            size: 20.sp,
-            color: subtitle,
-          ),
+          prefixIconConstraints: const BoxConstraints(),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (context, value, _) {
@@ -78,20 +83,16 @@ class SendConsultationSearchField extends StatelessWidget {
                 tooltip: context.tr(AppStrings.clear),
                 onPressed: onClear,
                 visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  Icons.close_rounded,
-                  size: 18.sp,
-                  color: subtitle,
-                ),
+                icon: Icon(Icons.close_rounded, size: 19, color: c.muted),
               );
             },
           ),
-          border: outline(border),
-          enabledBorder: outline(border),
-          focusedBorder: outline(primary, width: 1.4),
-          disabledBorder: outline(border),
-          errorBorder: outline(border),
-          focusedErrorBorder: outline(primary, width: 1.4),
+          border: outline(c.hairline),
+          enabledBorder: outline(c.hairline),
+          focusedBorder: outline(c.info, width: 1.5),
+          disabledBorder: outline(c.hairline),
+          errorBorder: outline(c.hairline),
+          focusedErrorBorder: outline(c.info, width: 1.5),
         ),
       ),
     );

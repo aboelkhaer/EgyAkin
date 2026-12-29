@@ -1,4 +1,4 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -120,86 +120,66 @@ class _NotificationScreenState extends State<NotificationScreen>
         final accent = HomeDashboardColors.primary(isDark);
         final line = HomeDashboardColors.border(isDark).withOpacity(0.85);
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
+
+        return NewLookTheme(
+          isDark: isDark,
           child: Scaffold(
             backgroundColor: canvas,
             body: Stack(
               children: [
                 Column(
                   children: [
-                    FadeInDown(
-                      duration: const Duration(milliseconds: 420),
-                      from: 16,
-                      child: MaxWidthBox(
-                        maxWidth: ContentWidth.feed,
-                        child: _NotificationHeader(
-                          isDark: isDark,
-                          canvas: canvas,
-                          accent: accent,
-                          ink: ink,
-                          muted: muted,
-                          showBack: !widget.isEmbeddedInHomeTab,
-                          onBack: () => Navigator.of(context).maybePop(),
-                          unreadBadge:
-                              BlocBuilder<NotificationCubit, NotificationState>(
-                            builder: (context, state) {
-                              final unread = cubit.unreadCount;
-                              return AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 280),
-                                transitionBuilder: (child, animation) {
-                                  return ScaleTransition(
-                                    scale: animation,
-                                    child: FadeTransition(
-                                      opacity: animation,
-                                      child: child,
-                                    ),
-                                  );
-                                },
-                                child: unread <= 0
-                                    ? const SizedBox.shrink(
-                                        key: ValueKey('none'))
-                                    : Container(
-                                        key: ValueKey('unread-$unread'),
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 9.w,
-                                          vertical: 5.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: accent,
-                                          borderRadius:
-                                              BorderRadius.circular(999),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: accent.withOpacity(0.35),
-                                              blurRadius: 8,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Text(
-                                          unread > 99
-                                              ? context.tr(
-                                                  AppStrings.unreadOverflow,
-                                                )
-                                              : '$unread ${context.tr(AppStrings.unread)}',
-                                          style: TextStyle(
-                                            fontSize: 10.sp,
-                                            fontWeight: FontWeight.w800,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
+                    _NotificationHeader(
+                      showBack: !widget.isEmbeddedInHomeTab,
+                      onBack: () => Navigator.of(context).maybePop(),
+                      unreadBadge:
+                          BlocBuilder<NotificationCubit, NotificationState>(
+                        builder: (context, state) {
+                          final unread = cubit.unreadCount;
+                          return AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 280),
+                            transitionBuilder: (child, animation) {
+                              return ScaleTransition(
+                                scale: animation,
+                                child: FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                ),
                               );
                             },
-                          ),
-                        ),
+                            child: unread <= 0
+                                ? const SizedBox.shrink(
+                                    key: ValueKey('none'))
+                                : Container(
+                                    key: ValueKey('unread-$unread'),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 9.w,
+                                      vertical: 5.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: c.paper,
+                                      borderRadius:
+                                          BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      unread > 99
+                                          ? context.tr(
+                                              AppStrings.unreadOverflow,
+                                            )
+                                          : '$unread ${context.tr(AppStrings.unread)}',
+                                      style: TextStyle(
+                                        fontSize: 10.sp,
+                                        fontWeight: FontWeight.w800,
+                                        color: c.paperText,
+                                      ),
+                                    ),
+                                  ),
+                          );
+                        },
                       ),
                     ),
+                    const SizedBox(height: 10),
                     MaxWidthBox(
                       maxWidth: ContentWidth.feed,
                       child: _FiltersBar(padding: 16.w),
@@ -395,14 +375,7 @@ class _NotificationScreenState extends State<NotificationScreen>
               padding: EdgeInsets.only(bottom: 38.h),
               child: Center(
                 child: isSeeMore
-                    ? SizedBox(
-                        width: 18.w,
-                        height: 18.w,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          color: accent,
-                        ),
-                      )
+                    ? const NLMoreLoading(padding: 4)
                     : _cubit.moreFailed
                         ? TextButton.icon(
                             key: const ValueKey('notifications-more-failed'),
@@ -423,21 +396,11 @@ class _NotificationScreenState extends State<NotificationScreen>
 }
 
 class _NotificationHeader extends StatelessWidget {
-  final bool isDark;
-  final Color canvas;
-  final Color accent;
-  final Color ink;
-  final Color muted;
   final bool showBack;
   final VoidCallback onBack;
   final Widget unreadBadge;
 
   const _NotificationHeader({
-    required this.isDark,
-    required this.canvas,
-    required this.accent,
-    required this.ink,
-    required this.muted,
     this.showBack = true,
     required this.onBack,
     required this.unreadBadge,
@@ -445,92 +408,18 @@ class _NotificationHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: canvas,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 10.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  if (showBack)
-                    Material(
-                      color: isDark ? const Color(0xFF3A3337) : Colors.white,
-                      shape: const CircleBorder(),
-                      child: Semantics(
-                        button: true,
-                        label: context.tr('Back'),
-                        child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: onBack,
-                        child: Container(
-                          width: 36.w,
-                          height: 36.w,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isDark
-                                  ? const Color(0xFF463E42)
-                                  : const Color(0xFFEFE9DE),
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 16.sp,
-                            color:
-                                isDark ? Colors.white : const Color(0xFF16131A),
-                          ),
-                        ),
-                      ),
-                      ),
-                    ),
-                  if (showBack) SizedBox(width: 10.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        PageFromLine(
-                          color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                          child: Text(
-                            context.tr(AppStrings.notification),
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                              color: isDark ? Colors.white : ink,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  unreadBadge,
-                  NoticeSettingsButton(
-                    color: isDark ? Colors.white : const Color(0xFF16131A),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                context.tr(
-                  signedInIsCommunityOnly()
-                      ? AppStrings.stayOnTopOfCommunity
-                      : AppStrings.stayOnTopOfActivity,
-                ),
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w500,
-                  color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return NLWineHeader(
+      title: context.tr(AppStrings.notification),
+      subtitle: context.tr(
+        signedInIsCommunityOnly()
+            ? AppStrings.stayOnTopOfCommunity
+            : AppStrings.stayOnTopOfActivity,
       ),
+      showBack: showBack,
+      onBack: onBack,
+      backTooltip: context.tr('Back'),
+      maxWidth: ContentWidth.feed,
+      actions: [unreadBadge, const NoticeSettingsButton(onPanel: true)],
     );
   }
 }

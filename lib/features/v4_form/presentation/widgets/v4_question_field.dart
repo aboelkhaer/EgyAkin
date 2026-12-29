@@ -14,6 +14,7 @@ import '../../../v4_patient_api/patient_api_models.dart' show DictionaryItem, Id
 import 'computed_field.dart';
 import 'id_number_field.dart';
 import 'reading_fields.dart';
+import 'section_form_look.dart' show SectionFormLook;
 import 'smart_number_field.dart';
 import 'weeks_days_field.dart';
 
@@ -235,8 +236,11 @@ class V4QuestionField extends StatelessWidget {
         readOnly == null &&
         _labelsItself &&
         icons.isEmpty;
+    final look = SectionFormLook.of(context);
     final header = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: look && icons.isNotEmpty
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         Expanded(
           child: ownLabel ? const SizedBox.shrink() : Text.rich(
@@ -250,7 +254,10 @@ class V4QuestionField extends StatelessWidget {
                   ),
               ],
             ),
-            style: type.label.copyWith(color: c.text),
+            style: type.label.copyWith(
+              color: c.text,
+              fontWeight: look ? FontWeight.w600 : null,
+            ),
             textDirection: NLOwnText.directionOf(q.question),
             textAlign: Directionality.of(context) == TextDirection.rtl
                 ? TextAlign.right
@@ -279,7 +286,7 @@ class V4QuestionField extends StatelessWidget {
     return Container(
       key: ValueKey('v4-question-${q.id}'),
       padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: highlighted
+      decoration: highlighted && !look
           ? BoxDecoration(
               color: c.infoFill,
               borderRadius: BorderRadius.circular(NewLookMetrics.radius),
@@ -882,22 +889,32 @@ class QuestionIconButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: InkResponse(
-      onTap: onTap,
-      radius: 16,
-      child: Padding(
-        padding: const EdgeInsets.all(3),
-        child: Icon(
-          icon,
-          size: 18,
-          color: context.nl.muted,
-          semanticLabel: tooltip,
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final look = SectionFormLook.of(context);
+    return Tooltip(
+      message: tooltip,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 16,
+        child: Container(
+          padding: EdgeInsets.all(look ? 4 : 3),
+          decoration: look
+              ? BoxDecoration(
+                  color: SectionFormLook.inset(c),
+                  borderRadius: BorderRadius.circular(8),
+                )
+              : null,
+          child: Icon(
+            icon,
+            size: 18,
+            color: c.muted,
+            semanticLabel: tooltip,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The words an option is shown with: the question's label for it, else the
@@ -1180,6 +1197,8 @@ class _OptionPills extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    final look = SectionFormLook.of(context);
+    final radius = BorderRadius.circular(look ? 12 : 999);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1206,34 +1225,65 @@ class _OptionPills extends StatelessWidget {
                 selected: selected.contains(o),
                 child: InkWell(
                   key: ValueKey('option-$questionId-$o'),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: radius,
                   onTap: enabled ? () => onTap(o) : null,
                   child: AnimatedContainer(
                     duration: NewLookMetrics.reduceMotion(context)
                         ? Duration.zero
                         : NewLookMetrics.tap,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: look ? 13 : 14,
+                      vertical: look ? 9 : 8,
                     ),
                     decoration: BoxDecoration(
-                      color: selected.contains(o) ? c.primary : c.field,
-                      borderRadius: BorderRadius.circular(999),
+                      color: selected.contains(o)
+                          ? c.primary
+                          : look
+                          ? SectionFormLook.inset(c)
+                          : c.field,
+                      borderRadius: radius,
                       border: Border.all(
                         color: selected.contains(o)
                             ? c.primary
+                            : look
+                            ? c.border
                             : c.fieldBorder,
                       ),
                     ),
-                    child: NLOwnText(
-                      _optionText(context, labels, o),
-                      style: type.small.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: selected.contains(o)
-                            ? c.onPrimary
-                            : (enabled ? c.text : c.muted),
-                      ),
-                    ),
+                    child: look && selected.contains(o)
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.check_rounded,
+                                size: 15,
+                                color: c.onPrimary,
+                              ),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: NLOwnText(
+                                  _optionText(context, labels, o),
+                                  style: type.small.copyWith(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: c.onPrimary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        : NLOwnText(
+                            _optionText(context, labels, o),
+                            style: type.small.copyWith(
+                              fontSize: look ? 13.5 : null,
+                              fontWeight: look
+                                  ? FontWeight.w500
+                                  : FontWeight.w600,
+                              color: selected.contains(o)
+                                  ? c.onPrimary
+                                  : (enabled ? c.text : c.muted),
+                            ),
+                          ),
                   ),
                 ),
               ),
@@ -1357,9 +1407,9 @@ class _OptionPicker extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: c.field,
+              color: NLSoftFields.of(context) ? c.background : c.field,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: c.fieldBorder),
+              border: Border.all(color: NLSoftFields.of(context) ? c.border : c.fieldBorder),
             ),
             child: Row(
               children: [
@@ -1783,23 +1833,49 @@ class _Readings extends StatelessWidget {
             ? b.row['timestamp']!.compareTo(a.row['timestamp']!)
             : (x ? -1 : 1);
       });
+    final look = SectionFormLook.of(context);
+    final action = look ? c.accent : c.primary;
+    final actionStyle = !look
+        ? null
+        : TextButton.styleFrom(
+            backgroundColor: c.accent.withValues(alpha: c.isDark ? .14 : .07),
+            minimumSize: const Size(0, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final r in rows)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+          Container(
+            margin: look ? const EdgeInsets.only(bottom: 6) : null,
+            padding: look
+                ? const EdgeInsets.symmetric(horizontal: 12, vertical: 9)
+                : const EdgeInsets.only(bottom: 6),
+            decoration: look
+                ? BoxDecoration(
+                    color: SectionFormLook.inset(c),
+                    borderRadius: BorderRadius.circular(11),
+                  )
+                : null,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  !hasDay(r)
-                      ? context.tr('Date unknown')
-                      : ReadingMoment.stored(
+                Flexible(
+                  flex: look ? 1 : 0,
+                  fit: look ? FlexFit.tight : FlexFit.loose,
+                  child: Text(
+                    !hasDay(r)
+                        ? context.tr('Date unknown')
+                        : ReadingMoment.stored(
+                                r.row['timestamp']!,
+                              )?.label(context) ??
                               r.row['timestamp']!,
-                            )?.label(context) ??
-                            r.row['timestamp']!,
-                  style: type.small.copyWith(color: c.muted),
+                    style: type.small.copyWith(color: c.muted),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1817,24 +1893,48 @@ class _Readings extends StatelessWidget {
               ],
             ),
           ),
-        if (rows.isEmpty)
+        if (rows.isEmpty && look)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            decoration: BoxDecoration(
+              color: SectionFormLook.inset(c),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: c.hairline),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.show_chart_rounded, size: 18, color: c.muted),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    context.tr('No readings yet'),
+                    style: type.small.copyWith(color: c.muted),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else if (rows.isEmpty)
           Text(
             context.tr('No readings yet'),
             style: type.small.copyWith(color: c.muted),
           ),
+        if (enabled && look) const SizedBox(height: 8),
         if (enabled)
           Wrap(
-            spacing: 4,
+            spacing: look ? 8 : 4,
+            runSpacing: look ? 8 : 0,
             children: [
               TextButton.icon(
                 key: ValueKey('add-reading-${question.id}'),
                 onPressed: () => _add(context),
-                icon: Icon(Icons.add_rounded, size: 18, color: c.primary),
+                style: actionStyle,
+                icon: Icon(Icons.add_rounded, size: 18, color: action),
                 label: Text(
                   context.tr('Add reading'),
                   style: type.small.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: c.primary,
+                    color: action,
                   ),
                 ),
               ),
@@ -1842,12 +1942,13 @@ class _Readings extends StatelessWidget {
                 TextButton.icon(
                   key: ValueKey('manage-readings-${question.id}'),
                   onPressed: onManage,
-                  icon: Icon(Icons.edit_outlined, size: 18, color: c.primary),
+                  style: actionStyle,
+                  icon: Icon(Icons.edit_outlined, size: 18, color: action),
                   label: Text(
                     context.tr('Correct or delete'),
                     style: type.small.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: c.primary,
+                      color: action,
                     ),
                   ),
                 ),

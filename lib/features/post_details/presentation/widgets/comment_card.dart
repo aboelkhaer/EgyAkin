@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/patient_comments/presentation/widgets/delete_comment_dialog.dart';
 import '../../../../exports.dart';
 import '../../../../app/shared/functions/permissions_helper.dart';
@@ -33,15 +34,19 @@ class CommentCard extends StatelessWidget {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
+        final c = isDarkMode ? NewLookColors.dark : NewLookColors.light;
+        final type = context.nlType;
         return Card(
-          color: isDarkMode ? AppColors.darkCardBG : Colors.white,
+          color: c.surface,
+          surfaceTintColor: Colors.transparent,
           margin: const EdgeInsets.only(bottom: 10),
-          elevation: 0.8,
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: c.hairline),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(18),
             splashColor: AppColors.subBG, // Splash color
             onLongPress: () async {
               if (commentModel.doctor!.id.toString() ==
@@ -128,11 +133,9 @@ class CommentCard extends StatelessWidget {
                                           doctorDisplayName(
                                             commentModel.doctor,
                                           ),
-                                          style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: isDarkMode
-                                                  ? AppColors.title
-                                                  : Colors.black,
+                                          style: type.label.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              color: c.text,
                                               fontSize: 14),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -150,7 +153,7 @@ class CommentCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(
-                    height: 20,
+                    height: 12,
                   ),
                   Row(
                     mainAxisAlignment: _isArabic(commentModel.content ?? '')
@@ -160,12 +163,10 @@ class CommentCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           commentModel.content!,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
+                          style: type.body.copyWith(
                             fontSize: 14,
-                            height: 1.6,
-                            wordSpacing: 2,
-                            letterSpacing: 1,
+                            height: 1.55,
+                            color: c.text,
                           ),
                           textDirection:
                               _getTextDirection(commentModel.content ?? ''),
@@ -183,8 +184,8 @@ class CommentCard extends StatelessWidget {
                       Text(
                         TimeAgoService.instance.formatTimeAgoFromString(
                             commentModel.updatedAt.toString(), context),
-                        style: const TextStyle(
-                          color: AppColors.description,
+                        style: type.small.copyWith(
+                          color: c.muted,
                           fontSize: 12,
                         ),
                         maxLines: 1,

@@ -175,9 +175,10 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     if (preview != null) return _form(context, preview);
     final error = _loadError;
     if (error == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: CircularProgressIndicator()),
+      return const NLSkeleton(
+        kind: NLSkeletonKind.cards,
+        count: 2,
+        padding: EdgeInsets.zero,
       );
     }
     return Column(
@@ -349,7 +350,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
         children: [
           Row(
             children: [
-              Icon(Icons.swap_horiz_rounded, size: 20, color: c.muted),
+              const NLIconTile(Icons.swap_horiz_rounded, size: 34),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -424,7 +425,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 20, color: c.muted),
+              NLIconTile(icon, size: 34),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

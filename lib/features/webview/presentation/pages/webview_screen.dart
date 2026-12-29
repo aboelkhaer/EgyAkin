@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -100,50 +101,65 @@ class _WebViewScreenState extends State<WebViewScreen> {
         // Update WebView background color based on theme
         _updateWebViewBackground(isDarkMode);
 
+        void refresh() {
+          if (_failed) {
+            _reload();
+            return;
+          }
+          setState(() {
+            isLoading = true;
+          });
+          controller.reload();
+        }
+
+        final c = isDarkMode ? NewLookColors.dark : NewLookColors.light;
         return Scaffold(
           backgroundColor: isDarkMode ? AppColors.darkScaffoldBG : Colors.white,
-          appBar: AppBar(
-            title: PageFromLine(
-              name: widget.title,
-              child: Text(
-                widget.title,
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  color: isDarkMode ? AppColors.darkTitle : AppColors.title,
+          appBar: context.isDesktopLayout
+              ? AppBar(
+                    title: PageFromLine(
+                      name: widget.title,
+                      child: Text(
+                        widget.title,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          color: isDarkMode ? AppColors.darkTitle : AppColors.title,
+                        ),
+                      ),
+                    ),
+                    systemOverlayStyle: isDarkMode
+                        ? SystemUiOverlayStyle.light
+                        : SystemUiOverlayStyle.dark,
+                    elevation: 0,
+                    leading: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                      icon: Icon(
+                        Icons.arrow_back,
+                        color: isDarkMode ? AppColors.darkTitle : AppColors.title,
+                      ),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    actions: [
+                      IconButton(
+                        tooltip: context.tr('Reload'),
+                        icon: Icon(
+                          Icons.refresh,
+                          color: isDarkMode ? AppColors.darkTitle : AppColors.title,
+                        ),
+                        onPressed: refresh,
+                      ),
+                    ],
+                  )
+              : NLWineAppBar(
+                  title: widget.title,
+                  onBack: () => Navigator.of(context).maybePop(),
+                  actions: [
+                    NLWineButton(
+                      icon: Icons.refresh,
+                      tooltip: context.tr('Reload'),
+                      onPressed: refresh,
+                    ),
+                  ],
                 ),
-              ),
-            ),
-            systemOverlayStyle: isDarkMode
-                ? SystemUiOverlayStyle.light
-                : SystemUiOverlayStyle.dark,
-            elevation: 0,
-            leading: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
-              icon: Icon(
-                Icons.arrow_back,
-                color: isDarkMode ? AppColors.darkTitle : AppColors.title,
-              ),
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-            actions: [
-              IconButton(
-                tooltip: context.tr('Reload'),
-                icon: Icon(
-                  Icons.refresh,
-                  color: isDarkMode ? AppColors.darkTitle : AppColors.title,
-                ),
-                onPressed: () {
-                  if (_failed) {
-                    _reload();
-                    return;
-                  }
-                  setState(() {
-                    isLoading = true;
-                  });
-                  controller.reload();
-                },
-              ),
-            ],
-          ),
           body: Container(
             color: isDarkMode ? AppColors.darkScaffoldBG : Colors.white,
             child: Stack(
@@ -160,32 +176,13 @@ class _WebViewScreenState extends State<WebViewScreen> {
                   ),
                 // Loading indicator
                 if (isLoading)
-                  Container(
-                    color: isDarkMode ? AppColors.darkScaffoldBG : Colors.white,
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              isDarkMode
-                                  ? AppColors.darkPrimary
-                                  : AppColors.primary,
-                            ),
-                            strokeWidth: 3.0,
-                          ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            '${context.tr(AppStrings.loading)}...',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: isDarkMode
-                                  ? AppColors.darkDescription
-                                  : Colors.grey[600],
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                  ColoredBox(
+                    color: c.background,
+                    child: SizedBox.expand(
+                      child: NLSkeleton(
+                        kind: NLSkeletonKind.cards,
+                        count: 4,
+                        isDark: isDarkMode,
                       ),
                     ),
                   ),

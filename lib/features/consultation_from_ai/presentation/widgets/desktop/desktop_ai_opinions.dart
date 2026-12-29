@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/consultation_from_ai/data/models/get_ai_consultation_history_model_response.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -118,7 +119,14 @@ class DesktopAiOpinions extends StatelessWidget {
 
   Widget _list(BuildContext context) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Align(
+        alignment: Alignment.topCenter,
+        child: NLSkeleton(
+          kind: NLSkeletonKind.cards,
+          count: 3,
+          padding: EdgeInsets.zero,
+        ),
+      );
     }
     if (errorMessage != null) {
       return AppEmptyState(
@@ -148,10 +156,7 @@ class DesktopAiOpinions extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: AppSpace.md),
       itemBuilder: (context, index) {
         if (index == opinions.length) {
-          return const Padding(
-            padding: EdgeInsets.all(AppSpace.lg),
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-          );
+          return const NLMoreLoading();
         }
         return _OpinionCard(
           opinion: opinions[index],

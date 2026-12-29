@@ -64,19 +64,7 @@ class DesktopTrendingPanel extends StatelessWidget {
                 ],
               ),
             ),
-            if (isSeeMore) ...[
-              const SizedBox(height: AppSpace.lg),
-              Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.4,
-                    color: t.primary,
-                  ),
-                ),
-              ),
-            ],
+            if (isSeeMore) const NLMoreLoading(),
           ],
         ),
       ),

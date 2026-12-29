@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/exports.dart';
@@ -885,20 +886,34 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                 ),
               ),
               SafeArea(
+                top: context.isDesktopLayout,
                 child: FadeTransition(
                   opacity: _fade,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _GalleryHeader(
-                        title: context.tr(AppStrings.mediaGallery),
-                        subtitle: _headerTotalsSubtitle(name),
-                        titleColor: titleColor,
-                        subColor: subColor,
-                        onBack: () => Navigator.of(context).pop(),
-                      ),
+                      if (context.isDesktopLayout)
+                        _GalleryHeader(
+                          title: context.tr(AppStrings.mediaGallery),
+                          subtitle: _headerTotalsSubtitle(name),
+                          titleColor: titleColor,
+                          subColor: subColor,
+                          onBack: () => Navigator.of(context).pop(),
+                        )
+                      else
+                        NLWineHeader(
+                          title: context.tr(AppStrings.mediaGallery),
+                          subtitle: _headerTotalsSubtitle(name),
+                          backIcon: Icons.arrow_back_ios_new_rounded,
+                          onBack: () => Navigator.of(context).pop(),
+                        ),
                       Padding(
-                        padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+                        padding: EdgeInsets.fromLTRB(
+                          16.w,
+                          context.isDesktopLayout ? 4.h : 14.h,
+                          16.w,
+                          12.h,
+                        ),
                         child: _SegmentedTabs(
                           controller: _tabs,
                           isDark: isDark,
@@ -918,15 +933,17 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                                 _images.isEmpty &&
                                 _voices.isEmpty &&
                                 _docs.isEmpty
-                            ? Center(
-                                child: CircularProgressIndicator(
-                                  color: AppColors.brand(context),
-                                ),
+                            ? NLSkeleton(
+                                kind: NLSkeletonKind.cards,
+                                count: 3,
+                                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                isDark: isDark,
                               )
                             : TabBarView(
                                 controller: _tabs,
                                 children: [
                                   _buildMediaBody(
+                                    isDark: isDark,
                                     subColor: subColor,
                                     card: card,
                                     border: border,
@@ -939,6 +956,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                                     isDark: isDark,
                                   ),
                                   _buildDocsBody(
+                                    isDark: isDark,
                                     titleColor: titleColor,
                                     subColor: subColor,
                                     card: card,
@@ -959,6 +977,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
   }
 
   Widget _buildMediaBody({
+    required bool isDark,
     required Color subColor,
     required Color card,
     required Color border,
@@ -973,8 +992,11 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
       );
     }
     if (_images.isEmpty && _loadingImages) {
-      return Center(
-        child: CircularProgressIndicator(color: AppColors.brand(context)),
+      return NLSkeleton(
+        kind: NLSkeletonKind.cards,
+        count: 3,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        isDark: isDark,
       );
     }
     if (_images.isEmpty) {
@@ -1041,21 +1063,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
           ),
         ],
         if (_loadingMoreImages)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 18.h),
-              child: Center(
-                child: SizedBox(
-                  width: 22.r,
-                  height: 22.r,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.brand(context),
-                  ),
-                ),
-              ),
-            ),
-          )
+          const SliverToBoxAdapter(child: NLMoreLoading())
         else
           SliverToBoxAdapter(child: SizedBox(height: 24.h)),
       ],
@@ -1079,8 +1087,11 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
       );
     }
     if (_voices.isEmpty && _loadingVoices) {
-      return Center(
-        child: CircularProgressIndicator(color: AppColors.brand(context)),
+      return NLSkeleton(
+        kind: NLSkeletonKind.rows,
+        count: 6,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        isDark: isDark,
       );
     }
     if (_voices.isEmpty) {
@@ -1103,19 +1114,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
       itemCount: sections.length + (_loadingMoreVoices ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= sections.length) {
-          return Padding(
-            padding: EdgeInsets.symmetric(vertical: 16.h),
-            child: Center(
-              child: SizedBox(
-                width: 22.r,
-                height: 22.r,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.brand(context),
-                ),
-              ),
-            ),
-          );
+          return const NLMoreLoading();
         }
         final section = sections[index];
         return Column(
@@ -1157,14 +1156,18 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
   }
 
   Widget _buildDocsBody({
+    required bool isDark,
     required Color titleColor,
     required Color subColor,
     required Color card,
     required Color border,
   }) {
     if (_docs.isEmpty && _loadingDocs) {
-      return Center(
-        child: CircularProgressIndicator(color: AppColors.brand(context)),
+      return NLSkeleton(
+        kind: NLSkeletonKind.rows,
+        count: 6,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        isDark: isDark,
       );
     }
     if (_docs.isEmpty) {
@@ -1187,19 +1190,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
       itemCount: sections.length + (_loadingMoreDocs ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= sections.length) {
-          return Padding(
-            padding: EdgeInsets.symmetric(vertical: 16.h),
-            child: Center(
-              child: SizedBox(
-                width: 22.r,
-                height: 22.r,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.brand(context),
-                ),
-              ),
-            ),
-          );
+          return const NLMoreLoading();
         }
         final section = sections[index];
         return Column(

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -277,18 +278,12 @@ class _PatientSectionsCommentsPreviewState
                   Padding(
                     padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 14.h),
                     child: _loading
-                        ? Padding(
-                            padding: EdgeInsets.symmetric(vertical: 18.h),
-                            child: Center(
-                              child: SizedBox(
-                                width: 24.w,
-                                height: 24.w,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  color: primary,
-                                ),
-                              ),
-                            ),
+                        ? NLSkeleton(
+                            kind: NLSkeletonKind.people,
+                            count: 2,
+                            padding: EdgeInsets.zero,
+                            framed: false,
+                            isDark: isDark,
                           )
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,

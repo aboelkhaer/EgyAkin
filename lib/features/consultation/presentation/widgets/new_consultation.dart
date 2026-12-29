@@ -158,14 +158,12 @@ class _PatientForConsultationState extends State<PatientForConsultation> {
               onPressed: _load,
             ),
           ] else if (items == null)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                ),
+            const Flexible(
+              child: NLSkeleton(
+                kind: NLSkeletonKind.people,
+                count: 4,
+                padding: EdgeInsets.zero,
+                framed: false,
               ),
             )
           else if (items.isEmpty)
@@ -219,6 +217,8 @@ class _PatientRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
+            const NLIconTile(Icons.person_outline_rounded, size: 38),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

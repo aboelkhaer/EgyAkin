@@ -63,22 +63,44 @@ class _CaseCardViewState extends State<CaseCardView> {
     final card = widget.card;
     final sections = _sections(context);
     final shown = _whole ? sections : sections.take(1).toList();
+    final editing = widget.onLeaveOut != null;
     return Material(
       key: const ValueKey('case-card'),
-      color: c.surface,
+      color: editing
+          ? (c.isDark ? c.text.withValues(alpha: .05) : c.background)
+          : c.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-        side: BorderSide(color: c.border),
+        borderRadius: BorderRadius.circular(
+          editing ? 16 : NewLookMetrics.radius,
+        ),
+        side: BorderSide(color: editing ? c.hairline : c.border),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        padding: editing
+            ? const EdgeInsets.all(12)
+            : const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
               children: [
-                Icon(Icons.shield_outlined, size: 18, color: c.success),
+                if (editing)
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: c.successFill,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.verified_user_outlined,
+                      size: 15,
+                      color: c.success,
+                    ),
+                  )
+                else
+                  Icon(Icons.shield_outlined, size: 18, color: c.success),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -157,10 +179,16 @@ class _CaseCardViewState extends State<CaseCardView> {
     final c = context.nl;
     final leaveOut = widget.onLeaveOut;
     return Container(
-      decoration: BoxDecoration(
-        color: c.segmentTrack,
-        borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
-      ),
+      decoration: leaveOut == null
+          ? BoxDecoration(
+              color: c.segmentTrack,
+              borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+            )
+          : BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: c.border),
+            ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -377,29 +405,32 @@ class _LabPoint extends StatelessWidget {
           color: range == null ? c.segmentTrack : c.dangerFill,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (when != null) ...[
-              Text(when, style: style.copyWith(color: c.muted)),
-              const SizedBox(width: 6),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (when != null) ...[
+                Text(when, style: style.copyWith(color: c.muted)),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                value,
+                style: style.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: range == null ? c.text : c.danger,
+                ),
+              ),
+              if (range != null)
+                Icon(
+                  point.range == LabRange.high
+                      ? Icons.arrow_upward_rounded
+                      : Icons.arrow_downward_rounded,
+                  size: 14,
+                  color: c.danger,
+                ),
             ],
-            Text(
-              value,
-              style: style.copyWith(
-                fontWeight: FontWeight.w700,
-                color: range == null ? c.text : c.danger,
-              ),
-            ),
-            if (range != null)
-              Icon(
-                point.range == LabRange.high
-                    ? Icons.arrow_upward_rounded
-                    : Icons.arrow_downward_rounded,
-                size: 14,
-                color: c.danger,
-              ),
-          ],
+          ),
         ),
       ),
     );

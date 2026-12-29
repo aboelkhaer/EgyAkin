@@ -238,9 +238,10 @@ class _ReportSheetState extends State<ReportSheet> {
           ),
         ),
       ] else if (_error == null)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 32),
-          child: Center(child: CircularProgressIndicator()),
+        const NLSkeleton(
+          kind: NLSkeletonKind.rows,
+          count: 4,
+          padding: EdgeInsets.zero,
         ),
       if (_error != null) ...[
         const SizedBox(height: 8),

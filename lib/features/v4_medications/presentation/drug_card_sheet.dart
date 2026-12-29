@@ -58,7 +58,6 @@ class _DrugCardViewState extends State<DrugCardView> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
     return FutureBuilder<DrugCardData>(
       future: _card,
       builder: (context, snap) {
@@ -89,25 +88,10 @@ class _DrugCardViewState extends State<DrugCardView> {
         }
         final card = snap.data;
         if (card == null) {
-          return Padding(
-            key: const ValueKey('drug-card-loading'),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final h in [28.0, 60.0, 90.0])
-                  Container(
-                    height: h,
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: c.segmentTrack,
-                      borderRadius: BorderRadius.circular(
-                        NewLookMetrics.radius,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          return const Padding(
+            key: ValueKey('drug-card-loading'),
+            padding: EdgeInsets.all(16),
+            child: NLSkeletonBlocks([28, 60, 90], gap: 10),
           );
         }
         return _Body(card: card, onOpenLink: _open);

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/features/about_us/presentation/widgets/about_us_ui.dart';
 import 'package:egy_akin/features/about_us/presentation/widgets/desktop/desktop_about_us.dart';
@@ -19,9 +20,8 @@ class AboutUsScreen extends StatelessWidget {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final scaffoldBg =
-            isDark ? AppColors.darkScaffoldBG : AppColors.scaffoldBG;
-        final appBarForeground = isDark ? AppColors.darkTitle : AppColors.title;
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
+        final type = context.nlType;
 
         final features = <({IconData icon, String title, String desc})>[
           (
@@ -78,204 +78,186 @@ class AboutUsScreen extends StatelessWidget {
           );
         }
 
-        return Scaffold(
-          backgroundColor: scaffoldBg,
-          appBar: AppBar(
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            backgroundColor: scaffoldBg,
-            foregroundColor: appBarForeground,
-            iconTheme: IconThemeData(color: appBarForeground),
-            title: Text(
-              context.tr(AppStrings.aboutUs),
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 17.sp,
-                color: appBarForeground,
-              ),
-            ),
-          ),
-          body: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const AboutHeroBanner(),
-                  SizedBox(height: 14.h),
-                  AboutSectionCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AboutSectionHeader(
-                          icon: Icons.flag_outlined,
-                          title: context.tr(AppStrings.ourMission),
-                        ),
-                        SizedBox(height: 12.h),
-                        Text(
-                          context.tr(AppStrings.ourMissionDescription),
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            height: 1.5,
-                            color: isDark
-                                ? AppColors.darkDescription
-                                : Colors.grey.shade700,
+        return NewLookTheme(
+          isDark: isDark,
+          child: Scaffold(
+            backgroundColor: c.background,
+            appBar: NLWineAppBar(title: context.tr(AppStrings.aboutUs)),
+            body: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  32 + MediaQuery.paddingOf(context).bottom,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const AboutHeroBanner(),
+                    SizedBox(height: 14.h),
+                    AboutSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AboutSectionHeader(
+                            icon: Icons.flag_outlined,
+                            title: context.tr(AppStrings.ourMission),
                           ),
-                        ),
-                      ],
+                          SizedBox(height: 12.h),
+                          Text(
+                            context.tr(AppStrings.ourMissionDescription),
+                            style: type.small.copyWith(color: c.muted),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 12.h),
-                  AboutSectionCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AboutSectionHeader(
-                          icon: Icons.star_outline_rounded,
-                          title: context.tr(AppStrings.keyFeatures),
-                        ),
-                        SizedBox(height: 12.h),
-                        ...features.asMap().entries.map((entry) {
-                          final feature = entry.value;
-                          return Padding(
-                            padding: EdgeInsets.only(
-                              bottom:
-                                  entry.key == features.length - 1 ? 0 : 8.h,
-                            ),
-                            child: AboutFeatureTile(
-                              icon: feature.icon,
-                              title: feature.title,
-                              description: feature.desc,
-                            ),
-                          );
-                        }),
-                      ],
+                    SizedBox(height: 12.h),
+                    AboutSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AboutSectionHeader(
+                            icon: Icons.star_outline_rounded,
+                            title: context.tr(AppStrings.keyFeatures),
+                          ),
+                          SizedBox(height: 12.h),
+                          ...features.asMap().entries.map((entry) {
+                            final feature = entry.value;
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                bottom:
+                                    entry.key == features.length - 1 ? 0 : 8.h,
+                              ),
+                              child: AboutFeatureTile(
+                                icon: feature.icon,
+                                title: feature.title,
+                                description: feature.desc,
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 12.h),
-                  AboutSectionCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AboutSectionHeader(
-                          icon: Icons.verified_user_outlined,
-                          title:
-                              context.tr('Medical lead'),
-                        ),
-                        SizedBox(height: 12.h),
-                        AboutPersonTile(
-                          icon: Icons.medical_information_outlined,
-                          name: context.tr(AppStrings.mostafaAbdelsalam),
-                          role: context.tr(AppStrings.mostafaAbdelsalamDesc),
-                        ),
-                      ],
+                    SizedBox(height: 12.h),
+                    AboutSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AboutSectionHeader(
+                            icon: Icons.verified_user_outlined,
+                            title:
+                                context.tr('Medical lead'),
+                          ),
+                          SizedBox(height: 12.h),
+                          AboutPersonTile(
+                            icon: Icons.medical_information_outlined,
+                            name: context.tr(AppStrings.mostafaAbdelsalam),
+                            role: context.tr(AppStrings.mostafaAbdelsalamDesc),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 12.h),
-                  AboutSectionCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AboutSectionHeader(
-                          icon: Icons.groups_outlined,
-                          title: context.tr('App team'),
-                        ),
-                        SizedBox(height: 12.h),
-                        AboutPersonTile(
-                          name: context.tr(AppStrings.mohamedIbrahiem),
-                        ),
-                        SizedBox(height: 8.h),
-                        AboutPersonTile(
-                          name: context.tr(AppStrings.moatzAboElyazed),
-                        ),
-                      ],
+                    SizedBox(height: 12.h),
+                    AboutSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AboutSectionHeader(
+                            icon: Icons.groups_outlined,
+                            title: context.tr('App team'),
+                          ),
+                          SizedBox(height: 12.h),
+                          AboutPersonTile(
+                            name: context.tr(AppStrings.mohamedIbrahiem),
+                          ),
+                          SizedBox(height: 8.h),
+                          AboutPersonTile(
+                            name: context.tr(AppStrings.moatzAboElyazed),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 12.h),
-                  AboutSectionCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AboutSectionHeader(
-                          icon: Icons.link_rounded,
-                          title: context.tr(AppStrings.contactUs),
-                          subtitle: context.tr(AppStrings.contactUsText),
-                        ),
-                        SizedBox(height: 12.h),
-                        AboutLinkTile(
-                          icon: Icons.privacy_tip_outlined,
-                          label: context.tr(AppStrings.privacyPolicy),
-                          value: 'egyakin.com/policy',
-                          onTap: () => _openUrl(
-                            context,
-                            WebsiteLinks.url(
-                              WebsiteLinks.policy,
-                              languageCode:
-                                  context.currentLocale?.languageCode,
+                    SizedBox(height: 12.h),
+                    AboutSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AboutSectionHeader(
+                            icon: Icons.link_rounded,
+                            title: context.tr(AppStrings.contactUs),
+                            subtitle: context.tr(AppStrings.contactUsText),
+                          ),
+                          SizedBox(height: 12.h),
+                          AboutLinkTile(
+                            icon: Icons.privacy_tip_outlined,
+                            label: context.tr(AppStrings.privacyPolicy),
+                            value: 'egyakin.com/policy',
+                            onTap: () => _openUrl(
+                              context,
+                              WebsiteLinks.url(
+                                WebsiteLinks.policy,
+                                languageCode:
+                                    context.currentLocale?.languageCode,
+                              ),
                             ),
                           ),
-                        ),
-                        SizedBox(height: 8.h),
-                        AboutLinkTile(
-                          icon: Icons.email_outlined,
-                          label: context.tr(AppStrings.contactUsEmailSupport),
-                          value: SupportContact.email,
-                          onTap: () => _openUrl(
-                            context,
-                            SupportContact.mailLink,
+                          SizedBox(height: 8.h),
+                          AboutLinkTile(
+                            icon: Icons.email_outlined,
+                            label: context.tr(AppStrings.contactUsEmailSupport),
+                            value: SupportContact.email,
+                            onTap: () => _openUrl(
+                              context,
+                              SupportContact.mailLink,
+                            ),
                           ),
-                        ),
-                        SizedBox(height: 8.h),
-                        AboutLinkTile(
-                          icon: Icons.language_outlined,
-                          label: context.tr(AppStrings.visitOurWebsite),
-                          value: 'egyakin.com',
-                          onTap: () => _openUrl(
-                            context,
-                            AppStrings.contactUsWebsiteUrl,
+                          SizedBox(height: 8.h),
+                          AboutLinkTile(
+                            icon: Icons.language_outlined,
+                            label: context.tr(AppStrings.visitOurWebsite),
+                            value: 'egyakin.com',
+                            onTap: () => _openUrl(
+                              context,
+                              AppStrings.contactUsWebsiteUrl,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 12.h),
-                  AboutSectionCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AboutSectionHeader(
-                          icon: Icons.info_outline_rounded,
-                          title: context.tr(AppStrings.disclaimer),
-                        ),
-                        SizedBox(height: 12.h),
-                        Text(
-                          context.tr(AppStrings.disclaimerText),
-                          style: TextStyle(
-                            fontSize: 11.sp,
-                            height: 1.45,
-                            color: isDark
-                                ? AppColors.darkDescription
-                                : Colors.grey.shade600,
+                    SizedBox(height: 12.h),
+                    AboutSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AboutSectionHeader(
+                            icon: Icons.info_outline_rounded,
+                            title: context.tr(AppStrings.disclaimer),
                           ),
-                        ),
-                      ],
+                          SizedBox(height: 12.h),
+                          Text(
+                            context.tr(AppStrings.disclaimerText),
+                            style: type.small.copyWith(
+                              fontSize: 12.5,
+                              color: c.muted,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 20.h),
-                  Text(
-                    context.tr(AppStrings.thankYouForChoosingEgyAkin),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
-                      color: isDark
-                          ? AppColors.darkDescription
-                          : Colors.grey.shade600,
+                    SizedBox(height: 20.h),
+                    Text(
+                      context.tr(AppStrings.thankYouForChoosingEgyAkin),
+                      textAlign: TextAlign.center,
+                      style: type.small.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: c.muted,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

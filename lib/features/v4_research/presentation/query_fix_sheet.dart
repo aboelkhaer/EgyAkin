@@ -316,7 +316,13 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
             Text(widget.query.text, style: type.body.copyWith(color: c.text)),
             const SizedBox(height: 12),
             if (_loading)
-              const LinearProgressIndicator(key: ValueKey('query-fix-loading'))
+              const NLSkeleton(
+                key: ValueKey('query-fix-loading'),
+                kind: NLSkeletonKind.form,
+                count: 2,
+                padding: EdgeInsets.zero,
+                framed: false,
+              )
             else if (_failed) ...[
               NLNotice(
                 text: context.tr("Couldn't load. Try again."),

@@ -1,7 +1,7 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_file_notice.dart';
-import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_patient_facts.dart';
 import 'package:egy_akin/app/services/kept_drafts.dart';
@@ -285,8 +285,9 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
         listener: (context, state) => _onStateChanged(context, state, cubit),
         builder: (context, state) {
           return state.maybeWhen(
-            orElse: () => const Center(
-              child: CircularProgressIndicator(strokeWidth: 2.4),
+            orElse: () => const Align(
+              alignment: Alignment.topCenter,
+              child: NLSkeleton(kind: NLSkeletonKind.cards, count: 3),
             ),
             error: (message) => cubit.refused
                 ? _closedView(context)
@@ -452,12 +453,8 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
         final titleColor = HomeDashboardColors.title(isDark);
         final muted = HomeDashboardColors.subtitle(isDark);
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
+        return NewLookTheme(
+          isDark: isDark,
           child: Scaffold(
             backgroundColor: scaffold,
             body:
@@ -466,16 +463,25 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                   _onStateChanged(context, state, cubit),
               builder: (context, state) {
                 return state.maybeWhen(
-                  orElse: () => _LoadingView(isDark: isDark, primary: primary),
-                  error: (message) => cubit.refused
-                      ? _closedView(context)
-                      : LoadErrorView(
-                        message: message,
-                        onRetry: () => cubit.getConsultationDetails(
-                          widget.consultationId.toString(),
+                  orElse: () => _LoadingView(
+                    isDark: isDark,
+                    patientName: widget.patientName,
+                  ),
+                  error: (message) => AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: (isDark
+                            ? SystemUiOverlayStyle.light
+                            : SystemUiOverlayStyle.dark)
+                        .copyWith(statusBarColor: Colors.transparent),
+                    child: cubit.refused
+                        ? _closedView(context)
+                        : LoadErrorView(
+                          message: message,
+                          onRetry: () => cubit.getConsultationDetails(
+                            widget.consultationId.toString(),
+                          ),
+                          showBack: true,
                         ),
-                        showBack: true,
-                      ),
+                  ),
                   loaded: (
                     consultDetails,
                     newConsultationValue,
@@ -497,11 +503,6 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                     return Column(
                       children: [
                         _Header(
-                          isDark: isDark,
-                          scaffold: scaffold,
-                          primary: primary,
-                          titleColor: titleColor,
-                          muted: muted,
                           // Opened from a link or right after sending, there
                           // is no list row to take the name from.
                           patientName: widget.patientName.trim().isNotEmpty
@@ -545,9 +546,9 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                               ListView(
                                 physics: const BouncingScrollPhysics(),
                                 padding: EdgeInsets.fromLTRB(
-                                  14.w,
-                                  8.h,
-                                  14.w,
+                                  16,
+                                  16,
+                                  16,
                                   isOpen && canReply ? 100.h : 24.h,
                                 ),
                                 children: [
@@ -614,11 +615,17 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                           .tr('Doctors asked')
                                           .toUpperCase(),
                                     ),
-                                    SizedBox(height: 4.h),
-                                    AskedDoctorsList(
-                                      asked: consultDetails.asked!,
-                                      onTap: (doctor) =>
-                                          _openDoctorById(doctor.id),
+                                    SizedBox(height: 8.h),
+                                    HomeSurface(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 8,
+                                      ),
+                                      child: AskedDoctorsList(
+                                        asked: consultDetails.asked!,
+                                        onTap: (doctor) =>
+                                            _openDoctorById(doctor.id),
+                                      ),
                                     ),
                                   ],
                                   SizedBox(height: 18.h),
@@ -700,11 +707,6 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
 }
 
 class _Header extends StatelessWidget {
-  final bool isDark;
-  final Color scaffold;
-  final Color primary;
-  final Color titleColor;
-  final Color muted;
   final String patientName;
   final bool isOpen;
   final bool showDoctorsAction;
@@ -714,11 +716,6 @@ class _Header extends StatelessWidget {
   final VoidCallback onDoctorsTap;
 
   const _Header({
-    required this.isDark,
-    required this.scaffold,
-    required this.primary,
-    required this.titleColor,
-    required this.muted,
     required this.patientName,
     required this.isOpen,
     required this.showDoctorsAction,
@@ -730,178 +727,68 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            HomeDashboardColors.header(isDark),
-            scaffold,
-          ],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 10.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  _RoundIconButton(
-                    isDark: isDark,
-                    icon: Icons.arrow_back_ios_new_rounded,
-                    onTap: onBack,
-                  ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: PageFromLine(
-                      color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                      child: Text(
-                        context.nameInLine(patientName),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w800,
-                          color: titleColor,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (showDoctorsAction) ...[
-                    SizedBox(width: 8.w),
-                    _HeaderActionButton(
-                      isDark: isDark,
-                      primary: primary,
-                      icon: doctorsIcon,
-                      label: doctorsLabel,
-                      onTap: onDoctorsTap,
-                    ),
-                  ],
-                ],
-              ),
-              SizedBox(height: 10.h),
-              Row(
-                children: [
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                    decoration: BoxDecoration(
-                      color: isOpen
-                          ? HomeDashboardColors.success
-                              .withOpacity(isDark ? 0.18 : 0.12)
-                          : HomeDashboardColors.danger
-                              .withOpacity(isDark ? 0.18 : 0.12),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isOpen ? Icons.lock_open_rounded : Icons.lock_rounded,
-                          size: 12.sp,
-                          color: isOpen
-                              ? HomeDashboardColors.success
-                              : HomeDashboardColors.danger,
-                        ),
-                        SizedBox(width: 4.w),
-                        Text(
-                          consultationStateText(context, isOpen: isOpen),
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w700,
-                            color: isOpen
-                                ? HomeDashboardColors.success
-                                : HomeDashboardColors.danger,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Flexible(
-                    child: Text(
-                      context.tr(AppStrings.consultationDetails),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w500,
-                        color: muted,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+    final c = context.nl;
+    final type = context.nlType;
+    final tone = isOpen ? NewLookColors.dark.success : c.panelAccent;
+    return NLWineHeader(
+      title: context.nameInLine(patientName),
+      onBack: onBack,
+      backTooltip: iconSemanticLabel(context, Icons.arrow_back_ios_new_rounded),
+      actions: [
+        if (showDoctorsAction)
+          _HeaderActionButton(
+            icon: doctorsIcon,
+            label: doctorsLabel,
+            onTap: onDoctorsTap,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  final bool isDark;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _RoundIconButton({
-    required this.isDark,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: iconSemanticLabel(context, icon),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-      color: isDark ? const Color(0xFF3A3337) : Colors.white,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Container(
-          width: 36.w,
-          height: 36.w,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE),
+      ],
+      below: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: nlWineGlass(radius: 999),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isOpen ? Icons.lock_open_rounded : Icons.lock_rounded,
+                  size: 13,
+                  color: tone,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  consultationStateText(context, isOpen: isOpen),
+                  style: type.small.copyWith(
+                    fontSize: 12,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
+                    color: tone,
+                  ),
+                ),
+              ],
             ),
           ),
-          child: Icon(
-            icon,
-            size: 16.sp,
-            color: HomeDashboardColors.title(isDark),
-            textDirection: Directionality.of(context),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              context.tr(AppStrings.consultationDetails),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.small.copyWith(fontSize: 12.5, color: c.panelMuted),
+            ),
           ),
-        ),
+        ],
       ),
-    ),
     );
   }
 }
 
 class _HeaderActionButton extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
   const _HeaderActionButton({
-    required this.isDark,
-    required this.primary,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -909,27 +796,32 @@ class _HeaderActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nl;
     return Material(
-      color: isDark ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.75),
-      borderRadius: BorderRadius.circular(12.r),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-          child: Row(
-            children: [
-              Icon(icon, size: 14.sp, color: primary),
-              SizedBox(width: 4.w),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : primary,
+      color: Colors.transparent,
+      child: Ink(
+        decoration: nlWineGlass(radius: 13),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(13),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: c.panelText),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: context.nlType.small.copyWith(
+                    fontSize: 12.5,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
+                    color: c.panelText,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1019,29 +911,15 @@ class _MessageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(14.w),
-      decoration: HomeDashboardDecor.card(isDark),
+    return HomeSurface(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 28.w,
-                height: 28.w,
-                decoration: BoxDecoration(
-                  color: primary.withOpacity(isDark ? 0.2 : 0.12),
-                  borderRadius: BorderRadius.circular(9.r),
-                ),
-                child: Icon(
-                  Icons.chat_bubble_outline_rounded,
-                  size: 14.sp,
-                  color: primary,
-                ),
-              ),
-              SizedBox(width: 8.w),
+              const NLIconTile(Icons.chat_bubble_outline_rounded, size: 34),
+              const SizedBox(width: 10),
               Flexible(
                 child: Text(
                   context.tr(AppStrings.consultationRequest),
@@ -1110,9 +988,8 @@ class _ReplyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(14.w),
-      decoration: HomeDashboardDecor.card(isDark),
+    return HomeSurface(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1231,14 +1108,12 @@ class _EmptyReplies extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 28.h, horizontal: 16.w),
-      decoration: HomeDashboardDecor.card(isDark),
+    return HomeSurface(
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
       child: Column(
         children: [
-          Icon(Icons.forum_outlined, size: 28.sp, color: muted),
-          SizedBox(height: 8.h),
+          const NLIconTile(Icons.forum_outlined, size: 52),
+          const SizedBox(height: 12),
           Text(
             context.tr(AppStrings.noRepliesYet),
             style: TextStyle(
@@ -1385,35 +1260,33 @@ class _ReplyComposer extends StatelessWidget {
 
 class _LoadingView extends StatelessWidget {
   final bool isDark;
-  final Color primary;
+  final String patientName;
 
-  const _LoadingView({required this.isDark, required this.primary});
+  const _LoadingView({required this.isDark, required this.patientName});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 28.w,
-            height: 28.w,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: primary,
-            ),
+    final named = patientName.trim().isNotEmpty;
+    final details = context.tr(AppStrings.consultationDetails);
+    return Column(
+      children: [
+        NLWineHeader(
+          title: named ? context.nameInLine(patientName) : details,
+          subtitle: context.tr(AppStrings.loadingConsultation),
+          onBack: () => Navigator.of(context).maybePop(),
+          backTooltip: iconSemanticLabel(
+            context,
+            Icons.arrow_back_ios_new_rounded,
           ),
-          SizedBox(height: 12.h),
-          Text(
-            context.tr(AppStrings.loadingConsultation),
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w600,
-              color: HomeDashboardColors.subtitle(isDark),
-            ),
+        ),
+        Expanded(
+          child: NLSkeleton(
+            kind: NLSkeletonKind.cards,
+            count: 3,
+            isDark: isDark,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

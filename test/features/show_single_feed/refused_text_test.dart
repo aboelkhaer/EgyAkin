@@ -184,4 +184,67 @@ void main() {
       );
     }
   }
+
+  testWidgets('the comment box rides the keyboard down to its place', (
+    tester,
+  ) async {
+    final cubit = ShowSingleFeedCubit(
+      _Comments(),
+      _Like(),
+      _RefusedComment(),
+      _Delete(),
+      _RefusedReply(),
+      _Post(),
+    );
+    addTearDown(cubit.close);
+    await pumpCases(
+      tester,
+      const ShowSingleFeedScreen(
+        homeDataModel: home,
+        currentDoctorModel: doctor,
+        feed: _post,
+        showPostFrom: 'community',
+      ),
+      size: const Size(390, 844),
+      settle: false,
+      providers: [BlocProvider<ShowSingleFeedCubit>.value(value: cubit)],
+    );
+    tester.view.viewPadding = const FakeViewPadding(bottom: 34);
+    Future<void> keyboard(double height) async {
+      tester.view.viewInsets = FakeViewPadding(bottom: height);
+      tester.view.padding = FakeViewPadding(
+        bottom: (34 - height).clamp(0, 34).toDouble(),
+      );
+      await tester.pump();
+    }
+
+    await keyboard(0);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final box = find.byType(WriteCommentInCommunity);
+    final field = find.descendant(of: box, matching: find.byType(TextField));
+    double bottom() => tester.getRect(field).bottom;
+    double shown() => tester
+        .widget<Opacity>(
+          find.descendant(of: box, matching: find.byType(Opacity)).first,
+        )
+        .opacity;
+    final rest = bottom();
+
+    cubit.commentFocusNode.requestFocus();
+    await tester.pump();
+    await keyboard(300);
+    expect(bottom(), rest - 266);
+
+    cubit.commentFocusNode.unfocus();
+    await tester.pump();
+    var last = bottom();
+    for (final height in [300.0, 150.0, 40.0, 20.0, 0.0]) {
+      await keyboard(height);
+      expect(shown(), 1);
+      expect(bottom(), inInclusiveRange(last, rest));
+      last = bottom();
+    }
+    expect(bottom(), rest);
+  });
 }

@@ -190,15 +190,10 @@ class _Loading extends StatelessWidget {
   const _Loading();
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.symmetric(vertical: 32),
-    child: Center(
-      child: SizedBox(
-        width: 24,
-        height: 24,
-        child: CircularProgressIndicator(strokeWidth: 2.5),
-      ),
-    ),
+  Widget build(BuildContext context) => const NLSkeleton(
+    kind: NLSkeletonKind.form,
+    count: 3,
+    padding: EdgeInsets.only(bottom: 12),
   );
 }
 

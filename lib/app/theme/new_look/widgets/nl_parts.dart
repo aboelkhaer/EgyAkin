@@ -15,7 +15,11 @@ class NLTabs extends StatelessWidget {
     this.icons,
     this.height = 52,
     this.dense = false,
+    this.pills = false,
   });
+
+  /// In a rounded track, the chosen one in wine.
+  final bool pills;
 
   final List<String> labels;
 
@@ -38,15 +42,40 @@ class NLTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    final row = labels.length <= _maxShared
+        ? _shared(context)
+        : LayoutBuilder(
+            builder: (context, box) => _placed(context, box.maxWidth),
+          );
+    if (pills) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 4),
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: c.hairline.withValues(alpha: .8)),
+            boxShadow: c.isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: c.primary.withValues(alpha: .05),
+                      blurRadius: 16,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+          ),
+          child: row,
+        ),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.hairline)),
       ),
-      child: labels.length <= _maxShared
-          ? _shared(context)
-          : LayoutBuilder(
-              builder: (context, box) => _placed(context, box.maxWidth),
-            ),
+      child: row,
     );
   }
 
@@ -89,13 +118,17 @@ class NLTabs extends StatelessWidget {
     final c = context.nl;
     return context.nlType.label.copyWith(
       fontSize: switch ((dense, icons != null)) {
-        (true, true) => 13,
+        (true, true) => pills ? 12 : 13,
         (true, false) => 15,
         (false, true) => 16,
         (false, false) => 17,
       },
       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-      color: selected ? c.text : c.muted,
+      color: !selected
+          ? c.muted
+          : pills
+          ? c.onPrimary
+          : c.text,
     );
   }
 
@@ -128,7 +161,15 @@ class NLTabs extends StatelessWidget {
     final icon = icons?[i];
     if (icon == null) return text;
     final c = context.nl;
-    final mark = Icon(icon, size: _iconSize, color: on ? c.accent : c.muted);
+    final mark = Icon(
+      icon,
+      size: pills && dense ? 18 : _iconSize,
+      color: !on
+          ? c.muted
+          : pills
+          ? c.onPrimary
+          : c.accent,
+    );
     return dense
         ? Column(
             mainAxisSize: MainAxisSize.min,
@@ -149,6 +190,32 @@ class NLTabs extends StatelessWidget {
     final c = context.nl;
     final on = i == selected;
     final content = _content(context, i);
+    if (pills) {
+      final radius = BorderRadius.circular(14);
+      return Semantics(
+        selected: on,
+        button: true,
+        child: InkWell(
+          onTap: on ? null : () => onSelect(i),
+          borderRadius: radius,
+          child: AnimatedContainer(
+            duration: NewLookMetrics.reduceMotion(context)
+                ? Duration.zero
+                : NewLookMetrics.tap,
+            height: height,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: on ? c.primary : c.primary.withValues(alpha: 0),
+              borderRadius: radius,
+            ),
+            padding: EdgeInsets.symmetric(horizontal: padding),
+            child: shrink
+                ? FittedBox(fit: BoxFit.scaleDown, child: content)
+                : content,
+          ),
+        ),
+      );
+    }
     return Semantics(
       selected: on,
       button: true,
@@ -443,9 +510,13 @@ class NLSegmented extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     this.icons,
+    this.filled = false,
   });
 
   final List<String> options;
+
+  /// The chosen one in wine, on a rounder track.
+  final bool filled;
 
   /// One icon before each label, when given.
   final List<IconData>? icons;
@@ -459,8 +530,10 @@ class NLSegmented extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: c.segmentTrack,
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        color: filled && c.isDark
+            ? c.text.withValues(alpha: .06)
+            : c.segmentTrack,
+        borderRadius: BorderRadius.circular(filled ? 14 : NewLookMetrics.radius),
       ),
       // A long label wraps to a second line instead of being cut; every
       // segment takes the tallest one's height.
@@ -488,9 +561,14 @@ class NLSegmented extends StatelessWidget {
                       ),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color:
-                            i == selected ? c.segmentThumb : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
+                        color: filled
+                            ? (i == selected
+                                  ? c.primary
+                                  : c.primary.withValues(alpha: 0))
+                            : i == selected
+                            ? c.segmentThumb
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(filled ? 10 : 8),
                         boxShadow: i == selected
                             ? const [
                                 BoxShadow(
@@ -508,7 +586,11 @@ class NLSegmented extends StatelessWidget {
                             Icon(
                               icons[i],
                               size: 18,
-                              color: i == selected ? c.accent : c.muted,
+                              color: i != selected
+                                  ? c.muted
+                                  : filled
+                                  ? c.onPrimary
+                                  : c.accent,
                             ),
                             const SizedBox(width: 6),
                           ],
@@ -522,7 +604,12 @@ class NLSegmented extends StatelessWidget {
                                 fontWeight: i == selected
                                     ? FontWeight.w600
                                     : FontWeight.w500,
-                                color: i == selected ? c.text : c.muted,
+                                fontSize: filled ? 14 : null,
+                                color: i != selected
+                                    ? c.muted
+                                    : filled
+                                    ? c.onPrimary
+                                    : c.text,
                               ),
                             ),
                           ),

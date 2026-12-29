@@ -1,4 +1,5 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
@@ -243,31 +244,23 @@ class _MoreScreenState extends State<MoreScreen> {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final scaffold = HomeDashboardColors.scaffold(isDark);
         final primary = HomeDashboardColors.primary(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
         final muted = HomeDashboardColors.subtitle(isDark);
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
+        return NewLookTheme(
+          isDark: isDark,
           child: Scaffold(
             backgroundColor: scaffold,
             body: Column(
               children: [
-                _MoreHeader(
-                  isDark: isDark,
-                  scaffold: scaffold,
-                  primary: primary,
-                  titleColor: titleColor,
-                  muted: muted,
+                NLWineHeader(
+                  title: context.tr(AppStrings.settingsAndMore),
+                  subtitle: context.tr(AppStrings.settingsAndMoreHeaderSubtitle),
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
                 Expanded(
                   child: ListView(
                     physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 100.h),
+                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
                     children: [
                       _SectionLabel(
                         isDark: isDark,
@@ -275,7 +268,6 @@ class _MoreScreenState extends State<MoreScreen> {
                       ),
                       SizedBox(height: 6.h),
                       _SettingsGroup(
-                        isDark: isDark,
                         children: [
                           _MoreTile(
                             isDark: isDark,
@@ -350,7 +342,6 @@ class _MoreScreenState extends State<MoreScreen> {
                       ),
                       SizedBox(height: 6.h),
                       _SettingsGroup(
-                        isDark: isDark,
                         children: [
                           _MoreTile(
                             isDark: isDark,
@@ -359,6 +350,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             title: context.tr(AppStrings.articlesAndNews),
                             subtitle:
                                 context.tr(AppStrings.articlesAndNewsSubtitle),
+                            external: true,
                             onTap: () => _openWebsite(WebsiteLinks.articles),
                           ),
                           _MoreDivider(isDark: isDark),
@@ -369,6 +361,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             title: context.tr(AppStrings.kidneyGuides),
                             subtitle:
                                 context.tr(AppStrings.kidneyGuidesSubtitle),
+                            external: true,
                             onTap: () => _openWebsite(WebsiteLinks.guides),
                           ),
                           _MoreDivider(isDark: isDark),
@@ -379,6 +372,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             title: context.tr(AppStrings.videoLibrary),
                             subtitle:
                                 context.tr(AppStrings.videoLibrarySubtitle),
+                            external: true,
                             onTap: () => _openWebsite(WebsiteLinks.learn),
                           ),
                           _MoreDivider(isDark: isDark),
@@ -389,6 +383,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             title: context.tr(AppStrings.websiteEvents),
                             subtitle:
                                 context.tr(AppStrings.websiteEventsSubtitle),
+                            external: true,
                             onTap: () => _openWebsite(WebsiteLinks.events),
                           ),
                         ],
@@ -402,7 +397,6 @@ class _MoreScreenState extends State<MoreScreen> {
                       ),
                       SizedBox(height: 6.h),
                       _SettingsGroup(
-                        isDark: isDark,
                         children: [
                           _MoreTile(
                             isDark: isDark,
@@ -497,7 +491,6 @@ class _MoreScreenState extends State<MoreScreen> {
                       ),
                       SizedBox(height: 6.h),
                       _SettingsGroup(
-                        isDark: isDark,
                         children: [
                           _MoreTile(
                             isDark: isDark,
@@ -531,7 +524,6 @@ class _MoreScreenState extends State<MoreScreen> {
                       ),
                       SizedBox(height: 6.h),
                       _SettingsGroup(
-                        isDark: isDark,
                         children: [
                           LanguageSelector(moreCubit: cubit),
                           _MoreDivider(isDark: isDark),
@@ -640,96 +632,6 @@ class _MoreScreenState extends State<MoreScreen> {
   }
 }
 
-class _MoreHeader extends StatelessWidget {
-  final bool isDark;
-  final Color scaffold;
-  final Color primary;
-  final Color titleColor;
-  final Color muted;
-  final VoidCallback onBack;
-
-  const _MoreHeader({
-    required this.isDark,
-    required this.scaffold,
-    required this.primary,
-    required this.titleColor,
-    required this.muted,
-    required this.onBack,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [
-                  HomeDashboardColors.headerDark,
-                  scaffold,
-                ]
-              : [
-                  HomeDashboardColors.headerLight,
-                  scaffold,
-                ],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(10.w, 2.h, 14.w, 10.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
-                    onPressed: onBack,
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 16.sp,
-                      color: titleColor,
-                    ),
-                  ),
-                  Expanded(
-                    child: PageFromLine(
-                      name: context.tr(AppStrings.settingsAndMore),
-                      color: muted,
-                      child: Text(
-                        context.tr(AppStrings.settingsAndMore),
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w800,
-                          color: titleColor,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 40),
-                child: Text(
-                  context.tr(AppStrings.settingsAndMoreHeaderSubtitle),
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w500,
-                    color: muted,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _SectionLabel extends StatelessWidget {
   final bool isDark;
   final String title;
@@ -738,31 +640,30 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: 9.5.sp,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.6,
-        color: HomeDashboardColors.subtitle(isDark),
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 4, bottom: 2),
+      child: Text(
+        title,
+        style: context.nlType.small.copyWith(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.6,
+          color: HomeDashboardColors.subtitle(isDark),
+        ),
       ),
     );
   }
 }
 
 class _SettingsGroup extends StatelessWidget {
-  final bool isDark;
   final List<Widget> children;
 
-  const _SettingsGroup({
-    required this.isDark,
-    required this.children,
-  });
+  const _SettingsGroup({required this.children});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: HomeDashboardDecor.card(isDark),
+    return HomeSurface(
+      padding: const EdgeInsets.all(4),
       child: Column(children: children),
     );
   }
@@ -793,6 +694,9 @@ class _MoreTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
 
+  /// Opens a page outside the app.
+  final bool external;
+
   const _MoreTile({
     super.key,
     required this.isDark,
@@ -802,6 +706,7 @@ class _MoreTile extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
+    this.external = false,
   });
 
   @override
@@ -859,8 +764,10 @@ class _MoreTile extends StatelessWidget {
               ),
               trailing ??
                   Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16.sp,
+                    external
+                        ? Icons.open_in_new_rounded
+                        : Icons.chevron_right_rounded,
+                    size: external ? 14.sp : 16.sp,
                     color: HomeDashboardColors.subtitle(isDark),
                   ),
             ],

@@ -1,6 +1,5 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
-import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
@@ -271,7 +270,6 @@ class _SearchScreenState extends State<SearchScreen>
         ),
       );
     }
-    final topInset = MediaQuery.paddingOf(context).top;
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -293,28 +291,23 @@ class _SearchScreenState extends State<SearchScreen>
                   opacity: _headerFade,
                   child: SlideTransition(
                     position: _headerSlide,
-                    child: _SearchHeader(
-                      isDark: isDark,
-                      primary: primary,
-                      topInset: topInset,
+                    child: NLWineHeader(
+                      title: context.tr(AppStrings.search),
                       subtitle: _subtitle(context),
                       onBack: () => Navigator.of(context).maybePop(),
-                    ),
-                  ),
-                ),
-                FadeTransition(
-                  opacity: _fieldFade,
-                  child: SlideTransition(
-                    position: _fieldSlide,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 0),
-                      child: _SearchField(
-                        isDark: isDark,
-                        primary: primary,
-                        cubit: cubit,
-                        hintText: _hint(context),
-                        onSearch: _runSearch,
-                        pulse: _pulseController,
+                      below: FadeTransition(
+                        opacity: _fieldFade,
+                        child: SlideTransition(
+                          position: _fieldSlide,
+                          child: _SearchField(
+                            isDark: isDark,
+                            primary: primary,
+                            cubit: cubit,
+                            hintText: _hint(context),
+                            onSearch: _runSearch,
+                            pulse: _pulseController,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -374,15 +367,11 @@ class _SearchScreenState extends State<SearchScreen>
                                           primary: primary,
                                           subtitle: _subtitle(context),
                                         )
-                                      : _SearchLoadingState(
-                                          isDark: isDark,
-                                          primary: primary,
-                                        ),
+                                      : _SearchLoadingState(isDark: isDark),
                             ),
                             loading: () => _SearchLoadingState(
                               key: const ValueKey('loading'),
                               isDark: isDark,
-                              primary: primary,
                             ),
                             loaded: (patients, doses, doctors) {
                               final patientList = patients ?? [];
@@ -450,132 +439,6 @@ class _SearchScreenState extends State<SearchScreen>
           ),
         );
       },
-    );
-  }
-}
-
-class _SearchHeader extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-  final double topInset;
-  final VoidCallback onBack;
-  final String subtitle;
-
-  const _SearchHeader({
-    required this.isDark,
-    required this.primary,
-    required this.topInset,
-    required this.onBack,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsetsDirectional.fromSTEB(12.w, topInset + 8.h, 16.w, 12.h),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            HomeDashboardColors.header(isDark),
-            HomeDashboardColors.scaffold(isDark),
-          ],
-        ),
-      ),
-      child: Row(
-        children: [
-          _RoundIconButton(
-            icon: Icons.arrow_back_ios_new_rounded,
-            isDark: isDark,
-            onTap: onBack,
-          ),
-          SizedBox(width: 12.w),
-          Container(
-            width: 36.r,
-            height: 36.r,
-            decoration: BoxDecoration(
-              color: primary.withOpacity(isDark ? 0.2 : 0.12),
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Icon(Icons.search_rounded, color: primary, size: 18.sp),
-          ),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PageFromLine(
-                  color: HomeDashboardColors.subtitle(isDark),
-                  child: Text(
-                    context.tr(AppStrings.search),
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
-                      color: HomeDashboardColors.title(isDark),
-                    ),
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 11.5.sp,
-                    fontWeight: FontWeight.w500,
-                    color: HomeDashboardColors.subtitle(isDark),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  final IconData icon;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _RoundIconButton({
-    required this.icon,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: iconSemanticLabel(context, icon),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
-        child: Container(
-          width: 40.r,
-          height: 40.r,
-          decoration: BoxDecoration(
-            color: HomeDashboardColors.cardBg(isDark),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: HomeDashboardColors.border(isDark).withOpacity(0.8),
-            ),
-          ),
-          child: Icon(
-            icon,
-            size: 16.sp,
-            color: HomeDashboardColors.title(isDark),
-          ),
-        ),
-      ),
-    ),
     );
   }
 }
@@ -840,38 +703,18 @@ class _SearchEmptyState extends StatelessWidget {
 
 class _SearchLoadingState extends StatelessWidget {
   final bool isDark;
-  final Color primary;
 
-  const _SearchLoadingState({
-    super.key,
-    required this.isDark,
-    required this.primary,
-  });
+  const _SearchLoadingState({super.key, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 28.r,
-            height: 28.r,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.4,
-              color: primary,
-            ),
-          ),
-          SizedBox(height: 14.h),
-          Text(
-            context.tr(AppStrings.searching),
-            style: TextStyle(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w600,
-              color: HomeDashboardColors.subtitle(isDark),
-            ),
-          ),
-        ],
+    return Align(
+      alignment: Alignment.topCenter,
+      child: NLSkeleton(
+        kind: NLSkeletonKind.people,
+        count: 5,
+        padding: EdgeInsets.fromLTRB(16.w, 4, 16.w, 16),
+        isDark: isDark,
       ),
     );
   }

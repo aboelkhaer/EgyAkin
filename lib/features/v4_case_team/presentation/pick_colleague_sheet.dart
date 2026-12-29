@@ -168,15 +168,11 @@ class _PickColleagueState extends State<_PickColleague> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (_searching)
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(
-                        child: SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
+                    const NLSkeleton(
+                      kind: NLSkeletonKind.people,
+                      count: 3,
+                      padding: EdgeInsets.zero,
+                      framed: false,
                     )
                   else if (_failed) ...[
                     NLNotice(

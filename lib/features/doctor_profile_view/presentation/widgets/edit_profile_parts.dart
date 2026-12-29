@@ -2,6 +2,8 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
 
+export 'edit_profile_select.dart';
+
 /// The icon inside a profile field, by its server key.
 IconData editProfileIconOf(String key) => switch (key) {
   'name' ||
@@ -159,69 +161,6 @@ class EditProfilePair extends StatelessWidget {
       );
     },
   );
-}
-
-/// A choice from a list, in the box of the other fields.
-class EditProfileSelect extends StatelessWidget {
-  const EditProfileSelect({
-    super.key,
-    required this.fieldKey,
-    required this.value,
-    required this.options,
-    required this.onChanged,
-    required this.validator,
-    this.labelOf,
-  });
-
-  final String fieldKey;
-  final String? value;
-  final List<String> options;
-  final ValueChanged<String?> onChanged;
-  final FormFieldValidator<String> validator;
-  final String Function(String option)? labelOf;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final style = NewLookFields.textStyle(context);
-    return DropdownButtonFormField<String>(
-      initialValue: (value ?? '').isEmpty ? null : value,
-      isExpanded: true,
-      style: style,
-      dropdownColor: c.surface,
-      borderRadius: BorderRadius.circular(12),
-      menuMaxHeight: 320,
-      icon: Icon(Icons.keyboard_arrow_down_rounded, color: c.muted),
-      hint: Text(
-        context.tr(AppStrings.choose),
-        style: style.copyWith(color: c.muted),
-      ),
-      decoration:
-          NewLookFields.decoration(
-            context,
-            prefix: EditProfileFieldIcon(fieldKey),
-          ).copyWith(
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(
-              14,
-              12,
-              10,
-              12,
-            ),
-          ),
-      items: [
-        for (final option in options)
-          DropdownMenuItem(
-            value: option,
-            child: Text(
-              labelOf?.call(option) ?? option,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-      ],
-      onChanged: onChanged,
-      validator: validator,
-    );
-  }
 }
 
 /// Community only, or a doctor who follows patients.

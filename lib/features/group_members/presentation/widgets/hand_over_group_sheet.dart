@@ -142,9 +142,10 @@ class _HandOverGroupSheetState extends State<HandOverGroupSheet> {
           Flexible(
             child: members == null
                 ? (_problem == null
-                      ? const Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Center(child: CircularProgressIndicator()),
+                      ? const NLSkeleton(
+                          kind: NLSkeletonKind.people,
+                          count: 3,
+                          padding: EdgeInsets.zero,
                         )
                       : const SizedBox.shrink())
                 : members.isEmpty

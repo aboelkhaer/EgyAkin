@@ -1,4 +1,6 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 /// Light/dark palette tuned for the GFR calculator screen.
 class GfrCalculatorTheme {
@@ -12,8 +14,10 @@ class GfrCalculatorTheme {
     return GfrCalculatorTheme(isDark);
   }
 
-  Color get scaffoldBg =>
-      isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFF6F2EA);
+  NewLookColors get colors =>
+      isDarkMode ? NewLookColors.dark : NewLookColors.light;
+
+  Color get scaffoldBg => colors.background;
 
   Color get cardBg => isDarkMode ? AppColors.darkCardBG : Colors.white;
 
@@ -23,43 +27,16 @@ class GfrCalculatorTheme {
   Color get inputFill =>
       isDarkMode ? AppColors.darkSurface : Colors.white;
 
-  Color get border =>
-      isDarkMode ? AppColors.darkBorder : const Color(0xFFF6F2EA);
+  Color get border => colors.hairline.withValues(alpha: .8);
 
-  Color get borderStrong =>
-      isDarkMode ? AppColors.darkBorder : const Color(0xFFF6F2EA);
+  Color get borderStrong => colors.border;
 
-  Color get title =>
-      isDarkMode ? AppColors.darkTitle : AppColors.title;
+  Color get title => colors.text;
 
-  Color get subtitle =>
-      isDarkMode ? AppColors.darkDescription : const Color(0xFF6A6470);
+  Color get subtitle => colors.muted;
 
   Color get selectedFill =>
-      isDarkMode ? AppColors.primary.withOpacity(0.18) : AppColors.primary.withOpacity(0.1);
+      colors.accent.withValues(alpha: isDarkMode ? .16 : .07);
 
-  List<Color> get heroGradient => isDarkMode
-      ? [
-          AppColors.primary.withOpacity(0.35),
-          AppColors.darkCardBG,
-        ]
-      : [
-          Colors.white,
-          AppColors.primary.withOpacity(0.07),
-        ];
-
-  List<BoxShadow>? get cardShadow => isDarkMode
-      ? null
-      : [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ];
+  List<BoxShadow>? get cardShadow => homeShadow(colors);
 }

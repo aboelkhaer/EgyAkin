@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_room_background.dart';
 
@@ -22,6 +23,7 @@ class ChatSelectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!context.isDesktopLayout) return _buildPhone(context);
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
@@ -123,6 +125,93 @@ class ChatSelectionHeader extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPhone(BuildContext context) {
+    final c = context.nl;
+    final canAct = selectedCount > 0;
+    final label = selectedCount <= 0
+        ? context.tr(AppStrings.selectMessages)
+        : '$selectedCount ${context.tr(AppStrings.selectedLower)}';
+    return NLWinePanel(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 10),
+          child: Row(
+            children: [
+              NLWineButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: onClose,
+                icon: Icons.close_rounded,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: AlignmentDirectional.centerStart,
+                    children: [...previous, if (current != null) current],
+                  ),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.25),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: Text(
+                    label,
+                    key: ValueKey('sel_$selectedCount'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.nlType.label.copyWith(
+                      color: c.panelText,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              if (intent == ChatSelectionIntent.forward)
+                NLWineButton(
+                  tooltip: context.tr(AppStrings.forward),
+                  onPressed: canAct ? onForward : null,
+                  icon: Icons.forward_rounded,
+                ),
+              if (intent == ChatSelectionIntent.delete)
+                IconButton(
+                  tooltip: context.tr(AppStrings.delete),
+                  onPressed: canAct ? onDelete : null,
+                  style: IconButton.styleFrom(
+                    fixedSize: const Size.square(40),
+                    minimumSize: const Size.square(40),
+                    padding: EdgeInsets.zero,
+                    backgroundColor: c.panelAccent.withValues(alpha: .16),
+                    disabledBackgroundColor: Colors.white.withValues(alpha: .05),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: canAct
+                        ? c.panelAccent
+                        : c.panelAccent.withValues(alpha: .4),
+                    size: 20,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

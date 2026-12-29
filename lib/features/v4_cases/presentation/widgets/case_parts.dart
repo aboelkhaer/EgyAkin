@@ -47,11 +47,19 @@ class CaseProblem extends StatelessWidget {
 }
 
 class CaseLoading extends StatelessWidget {
-  const CaseLoading({super.key});
+  const CaseLoading({
+    super.key,
+    this.kind = NLSkeletonKind.cards,
+    this.more = false,
+  });
+
+  final NLSkeletonKind kind;
+
+  /// The next page under cases already shown.
+  final bool more;
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.symmetric(vertical: 48),
-    child: Center(child: CircularProgressIndicator()),
-  );
+  Widget build(BuildContext context) => more
+      ? const NLMoreLoading()
+      : NLSkeleton(kind: kind, padding: EdgeInsets.zero);
 }

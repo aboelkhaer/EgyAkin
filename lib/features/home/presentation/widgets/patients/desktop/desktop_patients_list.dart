@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_home/find_by_id_button.dart';
 import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -867,51 +868,12 @@ class _LoadingRows extends StatelessWidget {
   const _LoadingRows();
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    Widget bar(double widthFactor, Color color) => FractionallySizedBox(
-      widthFactor: widthFactor,
-      alignment: AlignmentDirectional.centerStart,
-      child: Container(
-        height: 10,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(6),
-        ),
-      ),
-    );
-    return Semantics(
-      label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
-      child: Column(
-        children: [
-          for (var i = 0; i < 6; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: t.surfaceMuted,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        bar(0.4, t.surfaceMuted),
-                        const SizedBox(height: 8),
-                        bar(0.75, t.surfaceMuted.withValues(alpha: 0.6)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+    child: const NLSkeleton(
+      kind: NLSkeletonKind.people,
+      padding: EdgeInsets.zero,
+      framed: false,
+    ),
+  );
 }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
@@ -83,14 +84,25 @@ class _MarkAllReadButtonState extends State<MarkAllReadButton> {
 
 /// The gear that opens the choice of what EgyAkin sends.
 class NoticeSettingsButton extends StatelessWidget {
-  const NoticeSettingsButton({super.key, this.color});
+  const NoticeSettingsButton({super.key, this.color, this.onPanel = false});
 
   final Color? color;
+
+  /// Drawn as a button of the wine header.
+  final bool onPanel;
 
   @override
   Widget build(BuildContext context) {
     final open = notificationSettingsOpener(context);
     if (open == null) return const SizedBox.shrink();
+    if (onPanel) {
+      return NLWineButton(
+        iconKey: const ValueKey('notices-settings'),
+        tooltip: context.tr('Notification settings'),
+        onPressed: open,
+        icon: Icons.settings_outlined,
+      );
+    }
     return IconButton(
       key: const ValueKey('notices-settings'),
       tooltip: context.tr('Notification settings'),

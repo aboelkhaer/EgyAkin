@@ -27,6 +27,7 @@ class IdNumberField extends StatefulWidget {
     this.suffixIcon,
     this.enabled = true,
     this.autofocus = false,
+    this.icon,
   });
 
   /// The rules of [type], which come from the server.
@@ -41,6 +42,7 @@ class IdNumberField extends StatefulWidget {
     Widget? suffixIcon,
     bool enabled = true,
     bool autofocus = false,
+    IconData? icon,
   }) {
     final letters = type.key == IdentifierType.passportKey;
     return IdNumberField(
@@ -64,6 +66,7 @@ class IdNumberField extends StatefulWidget {
       suffixIcon: suffixIcon,
       enabled: enabled,
       autofocus: autofocus,
+      icon: icon,
       onChanged: onChanged,
     );
   }
@@ -94,6 +97,9 @@ class IdNumberField extends StatefulWidget {
   final Widget? suffixIcon;
   final bool enabled;
   final bool autofocus;
+
+  /// A quiet icon at the start of the box.
+  final IconData? icon;
 
   @override
   State<IdNumberField> createState() => _IdNumberFieldState();
@@ -180,6 +186,7 @@ class _IdNumberFieldState extends State<IdNumberField> {
             ],
             onChanged: widget.onChanged,
             suffixIcon: widget.suffixIcon,
+            icon: widget.icon,
             trailing: _exact && text.isNotEmpty
                 ? _Count(
                     typed: text.length,

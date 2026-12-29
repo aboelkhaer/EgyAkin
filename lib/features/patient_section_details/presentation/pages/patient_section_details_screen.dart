@@ -2,7 +2,6 @@ import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
-import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/features/ai_form_upload/presentation/pages/ai_form_upload_screen.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -498,9 +497,8 @@ class _PatientSectionDetailsScreenState
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
         final scaffold = HomeDashboardColors.scaffold(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
+        final title = widget.sectionModel.sectionName.toString();
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: isDark
@@ -526,112 +524,72 @@ class _PatientSectionDetailsScreenState
                       actions: _embeddedActions(cubit),
                     )
                   else
-                  AnimatedContainer(
-                    duration: Duration.zero,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: isDark
-                            ? [
-                                const Color(0xFF8E0E23),
-                                const Color(0xFF342E31),
-                                scaffold,
-                              ]
-                            : [
-                                primary.withOpacity(0.28),
-                                primary.withOpacity(0.14),
-                                scaffold,
-                              ],
-                        stops: const [0.0, 0.55, 1.0],
-                      ),
-                    ),
-                    child: SafeArea(
-                      bottom: false,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 8.h),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            _SectionRoundIconButton(
-                              isDark: isDark,
-                              icon: Icons.arrow_back_ios_new_rounded,
-                              onTap: () => _popSectionDetails(context),
+                  NLWineHeader(
+                    title: title,
+                    onBack: () => _popSectionDetails(context),
+                    titleWidget: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        animateToTopOfScreen(cubit.patientSectionDetailsScrollController);
+                      },
+                      child: PageFromLine(
+                        name: title,
+                        color: context.nl.panelMuted,
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.nlType.label.copyWith(
+                              fontSize: 18,
+                              height: 1.3,
+                              fontWeight: FontWeight.w700,
+                              color: context.nl.panelText,
                             ),
-                            SizedBox(width: 10.w),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () {
-                                  animateToTopOfScreen(
-                                    cubit.patientSectionDetailsScrollController,
-                                  );
-                                },
-                                child: PageFromLine(
-                                  name: widget.sectionModel.sectionName.toString(),
-                                  color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                                  child: Text(
-                                    widget.sectionModel.sectionName.toString(),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w800,
-                                      color: isDark ? Colors.white : titleColor,
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            BlocBuilder<PatientSectionDetailsCubit,
-                                PatientSectionDetailsState>(
-                              builder: (context, _) {
-                                final currentAiMode =
-                                    PatientSectionDetailsCubit.get(context)
-                                        .sectionAiMode;
-                                final canShowAiActions =
-                                    !(widget.sectionModel.sectionStatus ??
-                                            false) &&
-                                        !_isEditingLocked;
-                                return Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (canShowAiActions &&
-                                        currentAiMode == 'voice') ...[
-                                      SizedBox(width: 8.w),
-                                      _SectionAiActionButton(
-                                        primary: primary,
-                                        icon: Icons.mic_rounded,
-                                        onTap: () => _openVoice(cubit),
-                                      ),
-                                    ],
-                                    if (canShowAiActions &&
-                                        currentAiMode == 'image') ...[
-                                      SizedBox(width: 8.w),
-                                      _SectionAiActionButton(
-                                        primary: primary,
-                                        icon: Icons.image_outlined,
-                                        onTap: () => _openImageAi(cubit),
-                                      ),
-                                    ],
-                                    if (widget.sectionModel.sectionId == 12 &&
-                                        !_isEditingLocked) ...[
-                                      SizedBox(width: 8.w),
-                                      _SectionRoundIconButton(
-                                        isDark: isDark,
-                                        icon: Icons.add_rounded,
-                                        onTap: _onAddRecommendation,
-                                      ),
-                                    ],
-                                  ],
-                                );
-                              },
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
+                    actions: [
+                      BlocBuilder<
+                        PatientSectionDetailsCubit,
+                        PatientSectionDetailsState
+                      >(
+                        builder: (context, _) {
+                          final currentAiMode = PatientSectionDetailsCubit.get(
+                            context,
+                          ).sectionAiMode;
+                          final canShowAiActions =
+                              !(widget.sectionModel.sectionStatus ?? false) &&
+                              !_isEditingLocked;
+                          return Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (canShowAiActions && currentAiMode == 'voice')
+                                _SectionAiActionButton(
+                                  icon: Icons.mic_rounded,
+                                  onTap: () => _openVoice(cubit),
+                                ),
+                              if (canShowAiActions && currentAiMode == 'image')
+                                _SectionAiActionButton(
+                                  icon: Icons.image_outlined,
+                                  onTap: () => _openImageAi(cubit),
+                                ),
+                              if (widget.sectionModel.sectionId == 12 &&
+                                  !_isEditingLocked)
+                                NLWineButton(
+                                  icon: Icons.add_rounded,
+                                  tooltip: context.tr(
+                                    AppStrings.addRecommendation,
+                                  ),
+                                  onPressed: _onAddRecommendation,
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
                   ),
                   Expanded(
                     child: BlocConsumer<PatientSectionDetailsCubit,
@@ -660,14 +618,11 @@ class _PatientSectionDetailsScreenState
                       builder: (context, state) {
                         return state.maybeWhen(
                           orElse: () {
-                            if (widget.embedded) {
-                              return const Center(
-                                child: CircularProgressIndicator(),
-                              );
-                            }
-                            return _SectionDetailsLoadingView(
+                            return NLSkeleton(
+                              kind: NLSkeletonKind.form,
+                              count: 5,
+                              framed: !widget.embedded,
                               isDark: isDark,
-                              primary: primary,
                             );
                           },
                           error: (message) => LoadErrorView(
@@ -804,182 +759,40 @@ class _EmbeddedSectionHeader extends StatelessWidget {
   }
 }
 
-class _SectionRoundIconButton extends StatelessWidget {
-  final bool isDark;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _SectionRoundIconButton({
-    required this.isDark,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: iconSemanticLabel(context, icon),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 38.r,
-        height: 38.r,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isDark ? const Color(0xFF3A3337) : Colors.white,
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withOpacity(0.08)
-                : const Color(0xFFE4DCCD),
-          ),
-          boxShadow: isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Icon(
-          icon,
-          size: 15.sp,
-          color: HomeDashboardColors.title(isDark),
-        ),
-      ),
-    ),
-    );
-  }
-}
-
 class _SectionAiActionButton extends StatelessWidget {
-  final Color primary;
   final IconData icon;
   final VoidCallback onTap;
 
-  const _SectionAiActionButton({
-    required this.primary,
-    required this.icon,
-    required this.onTap,
-  });
+  const _SectionAiActionButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: context.tr('Fill with AI'),
-      child: GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: 34.r,
-            height: 34.r,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: AppColors.brandGradientColors(context),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: primary.withOpacity(0.35),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 16.sp,
-            ),
-          ),
-          Positioned(
-            top: -2.h,
-            right: -2.w,
+    final c = context.nl;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        NLWineButton(
+          icon: icon,
+          tooltip: context.tr('Fill with AI'),
+          onPressed: onTap,
+        ),
+        PositionedDirectional(
+          top: 1,
+          end: 1,
+          child: IgnorePointer(
             child: Container(
-              width: 13.r,
-              height: 13.r,
+              width: 15,
+              height: 15,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: c.panelText,
                 shape: BoxShape.circle,
-                border: Border.all(color: primary, width: 1),
+                border: Border.all(color: c.primary, width: 1),
               ),
-              child: Icon(
-                Icons.auto_awesome,
-                size: 7.sp,
-                color: primary,
-              ),
+              child: Icon(Icons.auto_awesome, size: 8, color: c.primary),
             ),
           ),
-        ],
-      ),
-    ),
-    );
-  }
-}
-
-class _SectionDetailsLoadingView extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-
-  const _SectionDetailsLoadingView({
-    required this.isDark,
-    required this.primary,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
-    final shimmer = isDark ? const Color(0xFF3A3337) : const Color(0xFFE4DCCD);
-
-    return ListView.separated(
-      padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 24.h),
-      itemCount: 6,
-      separatorBuilder: (_, __) => SizedBox(height: 8.h),
-      itemBuilder: (_, __) {
-        return Container(
-          padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 12.h),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withOpacity(0.06)
-                  : const Color(0xFFE4DCCD),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 12.h,
-                width: 140.w,
-                decoration: BoxDecoration(
-                  color: shimmer,
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
-              ),
-              SizedBox(height: 12.h),
-              Container(
-                height: 42.h,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: shimmer.withOpacity(0.7),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+        ),
+      ],
     );
   }
 }

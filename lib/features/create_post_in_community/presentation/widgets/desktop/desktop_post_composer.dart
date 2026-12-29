@@ -245,17 +245,6 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                 size: AppButtonSize.small,
                 onPressed: picking || hasImages ? null : widget.onCreatePoll,
               ),
-            if (!widget.textOnly &&
-                !widget.isPublishedPoll &&
-                (hasImages || hasPoll))
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Text(
-                  context.tr('A post has photos or a poll, not both.'),
-                  key: const ValueKey('photos-or-poll'),
-                  style: AppText.secondary.copyWith(color: t.muted),
-                ),
-              ),
           ],
         ),
         Wrap(

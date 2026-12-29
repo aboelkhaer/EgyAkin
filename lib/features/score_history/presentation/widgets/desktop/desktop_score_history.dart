@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/score_history/presentation/cubit/score_history_state.dart';
@@ -51,12 +52,11 @@ class DesktopScoreHistory extends StatelessWidget {
         ),
         Flexible(
           child: state.maybeWhen(
-            orElse: () => const Padding(
-              padding: EdgeInsets.all(AppSpace.xxl),
-              child: Center(
-                heightFactor: 1,
-                child: CircularProgressIndicator(),
-              ),
+            orElse: () => const NLSkeleton(
+              kind: NLSkeletonKind.rows,
+              count: 4,
+              padding: EdgeInsets.all(AppSpace.xl),
+              framed: false,
             ),
             error: (message) => AppEmptyState(
               message: message,

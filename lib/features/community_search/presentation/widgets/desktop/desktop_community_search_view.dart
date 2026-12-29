@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_removal_animator.dart';
@@ -579,19 +580,7 @@ class _ResultsFeed extends StatelessWidget {
               }
               final index = row - 1;
               if (index >= posts.length) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: Center(
-                    child: SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: t.primary,
-                      ),
-                    ),
-                  ),
-                );
+                return const NLMoreLoading();
               }
 
               final feed = posts[index];

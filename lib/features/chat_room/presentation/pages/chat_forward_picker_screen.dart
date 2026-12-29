@@ -363,9 +363,10 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    final phone = !context.isDesktopLayout;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
+      appBar: phone ? null : AppBar(
         backgroundColor: c.background,
         elevation: 0,
         leading: IconButton(
@@ -378,44 +379,96 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
           style: type.heading2.copyWith(color: c.text),
         ),
       ),
-      body: SafeArea(
-        top: false,
-        child: BlocBuilder<InboxCubit, InboxState>(
-          builder: (context, state) {
-            final chats = _chats(state);
-            final doctors = _doctors(chats);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_fromCase)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                    child: _caseWarning(),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                  child: TextField(
-                    key: const Key('forward-search'),
-                    onChanged: _onQuery,
-                    enabled: !_sending,
-                    style: type.body.copyWith(color: c.text),
-                    decoration: InputDecoration(
-                      hintText: context.tr('Search chats and doctors'),
-                      hintStyle: type.body.copyWith(color: c.muted),
-                      prefixIcon: Icon(Icons.search_rounded, color: c.muted),
-                      border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(NewLookMetrics.radius),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (phone) _phoneHeader(),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: BlocBuilder<InboxCubit, InboxState>(
+                builder: (context, state) {
+                  final chats = _chats(state);
+                  final doctors = _doctors(chats);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (phone) const SizedBox(height: 10),
+                      if (_fromCase)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                          child: _caseWarning(),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: TextField(
+                          key: const Key('forward-search'),
+                          onChanged: _onQuery,
+                          enabled: !_sending,
+                          style: type.body.copyWith(color: c.text),
+                          decoration: InputDecoration(
+                            hintText: context.tr('Search chats and doctors'),
+                            hintStyle: type.body.copyWith(color: c.muted),
+                            prefixIcon: Icon(Icons.search_rounded, color: c.muted),
+                            border: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.circular(NewLookMetrics.radius),
+                            ),
+                            isDense: true,
+                          ),
+                        ),
                       ),
-                      isDense: true,
-                    ),
+                      Expanded(child: _list(chats, doctors)),
+                      _sendBar(),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _phoneHeader() {
+    final c = context.nl;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+      ),
+      child: NLWinePanel(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          12,
+          MediaQuery.paddingOf(context).top + 6,
+          14,
+          14,
+        ),
+        child: Row(
+          children: [
+            NLWineButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              icon: Icons.close_rounded,
+              onPressed: _sending ? null : () => Navigator.of(context).pop(),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  context.tr(AppStrings.forwardTo),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.nlType.label.copyWith(
+                    fontSize: 18,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
+                    color: c.panelText,
                   ),
                 ),
-                Expanded(child: _list(chats, doctors)),
-                _sendBar(),
-              ],
-            );
-          },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -480,10 +533,7 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
         if (doctors.isNotEmpty) _heading('Doctors'),
         for (final doctor in doctors) _row(doctor),
         if (_searching)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-          ),
+          const NLSkeleton(kind: NLSkeletonKind.people, count: 3),
       ],
     );
   }

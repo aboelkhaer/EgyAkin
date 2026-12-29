@@ -6,7 +6,6 @@ import 'package:egy_akin/features/score_history/presentation/widgets/desktop/des
 
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
-import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_email_verification_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
@@ -14,7 +13,8 @@ import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/more/presentation/pages/more_screen.dart';
 import 'package:egy_akin/features/profile/presentation/widgets/desktop/desktop_profile_tabs.dart';
 import 'package:egy_akin/features/profile/presentation/widgets/desktop/desktop_profile_view.dart';
-import 'package:egy_akin/features/profile/presentation/widgets/profile_banner_art.dart';
+import 'package:egy_akin/features/profile/presentation/widgets/phone_profile_parts.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/features/saved_posts/presentation/cubit/saved_posts_state.dart';
 import 'package:egy_akin/app/theme/new_look/new_look_theme.dart';
 import 'package:egy_akin/features/v4_account/presentation/doctor_tools_page.dart';
@@ -75,7 +75,6 @@ class ProfileTabContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaffold = HomeDashboardColors.scaffold(isDark);
-    final primary = HomeDashboardColors.primary(isDark);
 
     return ColoredBox(
       color: scaffold,
@@ -152,119 +151,146 @@ class ProfileTabContent extends StatelessWidget {
           }
 
           final wide = context.isWideWindow;
-          return CenteredScrollPadding(
-            maxWidth: ContentWidth.reading,
-            builder: (context, gutter) => CustomScrollView(
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
-              ),
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.symmetric(horizontal: gutter),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: _ProfileHeader(
-                          isDark: isDark,
-                          primary: primary,
-                          initials: _initials,
-                          imageUrl: imageUrl,
-                          userId: doctorFromCubit.id ?? currentDoctorModel.id,
-                          imageRevision: cubit.imageRevision,
-                          displayName: _displayName,
-                          specialtyLine: _specialtyLine,
-                          isVerified: _isVerified,
-                          isCameraBusy: isCameraBusy,
-                          onAvatarTap: () => _openDoctorInfo(),
-                          onCameraTap: isCameraBusy
-                              ? null
-                              : () => changeMyPhoto(context, cubit),
-                        ),
-                      ),
-                      if (bothVerified)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-                            child: _VerificationCard(isDark: isDark),
-                          ),
-                        )
-                      else
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-                            child: _emailNotice(
-                              context,
-                              effectiveDoctor,
-                              doctorFromCubit,
-                              emailVerified,
-                            ),
-                          ),
-                        ),
-                      if (needsSyndicateCardVerification(
-                        doctor: effectiveDoctor,
-                        homeData: effectiveHome,
-                      ))
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
-                            child: _syndicateNotice(effectiveHome),
-                          ),
-                        ),
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
-                          child: _StatsGrid(
-                            isDark: isDark,
-                            showClinicalStats: isResearchUser,
-                            patients: homeCubit.myPatientsCount,
-                            score: context.read<HomeCubit>().doctorScore ??
-                                currentDoctorPoints.toString(),
-                            savedPosts: effectiveHome.savedPosts ?? '0',
-                            allPosts: effectiveHome.postsCount ?? '0',
-                            onPatients: () => _openPatients(context),
-                            onScore: () => _openScore(context),
-                            onSaved: () => _openSavedPosts(context),
-                            onAllPosts: () => _openAllPosts(context),
-                          ),
-                        ),
-                      ),
-                      SliverToBoxAdapter(
-                        child: _professionalProfile(
-                          EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
-                        ),
-                      ),
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
-                          child: _MenuCard(
-                            isDark: isDark,
-                            items: _menuItems(
-                              context,
-                              showResearchFeatures: isResearchUser,
-                              homeData: effectiveHome,
-                              doctor: effectiveDoctor,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          // Phones clear the floating bottom nav.
-                          padding: EdgeInsets.fromLTRB(
-                              16.w, 12.h, 16.w, wide ? 24.h : 100.h),
-                          child: _SignOutCard(
-                            isDark: isDark,
-                            loading: signingOut,
-                            onTap: signingOut
-                                ? null
-                                : () => _signOut(context, cubit),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+          final outer = context;
+          Widget section(int order, Widget child, {double top = 14}) =>
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16, top, 16, 0),
+                  child: HomeReveal(order: order, child: child),
                 ),
-              ],
+              );
+          final professional = _professionalProfile(
+            const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            featured: true,
+          );
+          return NewLookTheme(
+            isDark: isDark,
+            child: HomeMotion(
+              shown: true,
+              child: CenteredScrollPadding(
+                maxWidth: ContentWidth.reading,
+                builder: (context, gutter) => CustomScrollView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.symmetric(horizontal: gutter),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: HomeReveal(
+                              order: 0,
+                              child: PhoneProfileHeader(
+                                isDark: isDark,
+                                initials: _initials,
+                                imageUrl: imageUrl,
+                                userId:
+                                    doctorFromCubit.id ?? currentDoctorModel.id,
+                                imageRevision: cubit.imageRevision,
+                                displayName: _displayName,
+                                specialtyLine: _specialtyLine,
+                                isVerified: _isVerified,
+                                accountConfirmed: bothVerified,
+                                isCameraBusy: isCameraBusy,
+                                onAvatarTap: () => _openDoctorInfo(),
+                                onCameraTap: isCameraBusy
+                                    ? null
+                                    : () => changeMyPhoto(outer, cubit),
+                                stats: [
+                                  if (isResearchUser) ...[
+                                    PhoneProfileStat(
+                                      icon: Icons.people_alt_rounded,
+                                      value: homeCubit.myPatientsCount,
+                                      label: context.tr(AppStrings.patients),
+                                      onTap: () => _openPatients(outer),
+                                    ),
+                                    PhoneProfileStat(
+                                      icon: Icons.workspace_premium_rounded,
+                                      warm: true,
+                                      value: homeCubit.doctorScore ??
+                                          currentDoctorPoints.toString(),
+                                      label: context.tr(AppStrings.score),
+                                      onTap: () => _openScore(outer),
+                                    ),
+                                  ],
+                                  PhoneProfileStat(
+                                    icon: Icons.bookmark_rounded,
+                                    value: effectiveHome.savedPosts ?? '0',
+                                    label: context.tr(AppStrings.savedPosts),
+                                    onTap: () => _openSavedPosts(outer),
+                                  ),
+                                  PhoneProfileStat(
+                                    icon: Icons.article_rounded,
+                                    value: effectiveHome.postsCount ?? '0',
+                                    label: context.tr(AppStrings.allPosts),
+                                    onTap: () => _openAllPosts(outer),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (!bothVerified)
+                            section(
+                              1,
+                              _emailNotice(
+                                outer,
+                                effectiveDoctor,
+                                doctorFromCubit,
+                                emailVerified,
+                              ),
+                            ),
+                          if (needsSyndicateCardVerification(
+                            doctor: effectiveDoctor,
+                            homeData: effectiveHome,
+                          ))
+                            section(1, _syndicateNotice(effectiveHome),
+                                top: 10),
+                          if (professional != null)
+                            SliverToBoxAdapter(
+                              child: HomeReveal(order: 2, child: professional),
+                            ),
+                          section(
+                            3,
+                            PhoneProfileMenu(
+                              items: [
+                                for (final item in _menuItems(
+                                  outer,
+                                  showResearchFeatures: isResearchUser,
+                                  homeData: effectiveHome,
+                                  doctor: effectiveDoctor,
+                                ))
+                                  PhoneProfileLink(
+                                    icon: item.icon,
+                                    title: item.title,
+                                    subtitle: item.subtitle,
+                                    onTap: item.onTap,
+                                  ),
+                              ],
+                            ),
+                          ),
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              // Phones clear the floating bottom nav.
+                              padding: EdgeInsets.fromLTRB(
+                                  16, 14, 16, wide ? 24.h : 100.h),
+                              child: HomeReveal(
+                                order: 4,
+                                child: PhoneProfileSignOut(
+                                  loading: signingOut,
+                                  onTap: signingOut
+                                      ? null
+                                      : () => _signOut(outer, cubit),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           );
         },
@@ -661,7 +687,8 @@ class ProfileTabContent extends StatelessWidget {
   }
 
   /// The professional profile's card and my invite link; null where the server is on API v3.
-  Widget? _professionalProfile(EdgeInsetsGeometry padding) {
+  Widget? _professionalProfile(EdgeInsetsGeometry padding,
+      {bool featured = false}) {
     if (!PatientApiSwitch.useV4 || !sl.isRegistered<DoctorProfileApi>()) {
       return null;
     }
@@ -674,6 +701,7 @@ class ProfileTabContent extends StatelessWidget {
             api: sl<DoctorProfileApi>(),
             padding: padding,
             photoRevision: cubit.imageRevision,
+            featured: featured,
             onOpen: () async {
               await _openDoctorInfo();
               // The photo can be changed there.
@@ -681,7 +709,11 @@ class ProfileTabContent extends StatelessWidget {
             },
           ),
           if (sl.isRegistered<MyInviteStore>())
-            InviteColleagueCard(store: sl<MyInviteStore>(), padding: padding),
+            InviteColleagueCard(
+              store: sl<MyInviteStore>(),
+              padding: padding,
+              featured: featured,
+            ),
         ],
       ),
     );
@@ -769,584 +801,6 @@ class ProfileTabContent extends StatelessWidget {
   }
 }
 
-class _ProfileHeader extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-  final String initials;
-  final String? imageUrl;
-  final int? userId;
-  final int imageRevision;
-  final String displayName;
-  final String specialtyLine;
-  final bool isVerified;
-  final bool isCameraBusy;
-  final VoidCallback onAvatarTap;
-  final VoidCallback? onCameraTap;
-
-  const _ProfileHeader({
-    required this.isDark,
-    required this.primary,
-    required this.initials,
-    required this.imageUrl,
-    this.userId,
-    required this.imageRevision,
-    required this.displayName,
-    required this.specialtyLine,
-    required this.isVerified,
-    required this.isCameraBusy,
-    required this.onAvatarTap,
-    required this.onCameraTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cardBg = isDark ? HomeDashboardColors.cardBg(true) : Colors.white;
-    final bannerHeight = 110.h;
-    final avatarRadius = 38.r;
-
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(26.r),
-            border: isDark
-                ? Border.all(
-                    color: HomeDashboardColors.border(true).withOpacity(0.55),
-                  )
-                : null,
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.045),
-                      blurRadius: 18,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              SizedBox(
-                height: bannerHeight + avatarRadius,
-                width: double.infinity,
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: bannerHeight,
-                      child: ProfileBannerArt(isDark: isDark),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      child: Stack(
-                        children: [
-                          // Room for the camera, so that all of it answers.
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(6.w, 0, 6.w, 4.h),
-                            child: GestureDetector(
-                              onTap: onAvatarTap,
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 220),
-                                curve: Curves.easeOutCubic,
-                                padding: EdgeInsets.all(4.w),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: cardBg,
-                                  border: Border.all(
-                                    color: isDark
-                                        ? HomeDashboardColors.border(true)
-                                              .withOpacity(0.8)
-                                        : Colors.white,
-                                    width: isDark ? 1.5 : 3.5,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(
-                                        isDark ? 0.35 : 0.08,
-                                      ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: cardBg, width: 2.5),
-                                  ),
-                                  child: CircleAvatar(
-                                    radius: avatarRadius,
-                                    backgroundColor: isDark
-                                        ? const Color(0xFF3A3337)
-                                        : const Color(0xFFF6F2EA),
-                                    child: ClipOval(
-                                      child: SizedBox(
-                                        height: avatarRadius * 2,
-                                        width: avatarRadius * 2,
-                                        child: LocalProfileAvatarImage(
-                                          imageUrl: imageUrl,
-                                          userId: userId,
-                                          revision: imageRevision,
-                                          height: avatarRadius * 2,
-                                          width: avatarRadius * 2,
-                                          fallback: Center(
-                                            child: Text(
-                                              initials,
-                                              style: TextStyle(
-                                                fontSize: 20.sp,
-                                                fontWeight: FontWeight.w700,
-                                                color: isDark
-                                                    ? const Color(0xFFCFC6B6)
-                                                    : primary,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: Material(
-                              color: Colors.transparent,
-                              child: Semantics(
-                                button: true,
-                                label: context.tr('Change photo'),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  onTap: onCameraTap,
-                                  child: AnimatedOpacity(
-                                    duration: const Duration(milliseconds: 160),
-                                    opacity: onCameraTap == null ? 0.85 : 1,
-                                    child: Container(
-                                      width: 36.w,
-                                      height: 36.w,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12.r),
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            const Color(0xFFFFB3BD),
-                                            AppColors.brand(context),
-                                            AppColors.brand(context),
-                                          ],
-                                          stops: const [0.0, 0.55, 1.0],
-                                        ),
-                                        border: Border.all(
-                                          color: Colors.white.withOpacity(
-                                            isDark ? 0.28 : 0.7,
-                                          ),
-                                          width: 1.6,
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: const Color(0xFFFFB3BD)
-                                                .withOpacity(isDark ? 0.35 : 0.28),
-                                            blurRadius: 14,
-                                            offset: const Offset(0, 4),
-                                          ),
-                                          BoxShadow(
-                                            color: Colors.black.withOpacity(
-                                              isDark ? 0.35 : 0.08,
-                                            ),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          if (isCameraBusy)
-                                            SizedBox(
-                                              width: 15.w,
-                                              height: 15.w,
-                                              child:
-                                                  const CircularProgressIndicator(
-                                                    strokeWidth: 1.8,
-                                                    color: Colors.white,
-                                                  ),
-                                            )
-                                          else ...[
-                                            Icon(
-                                              Icons.photo_camera_rounded,
-                                              size: 15.sp,
-                                              color: Colors.white,
-                                            ),
-                                            Positioned(
-                                              right: 5.w,
-                                              bottom: 5.w,
-                                              child: Container(
-                                                width: 11.w,
-                                                height: 11.w,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  shape: BoxShape.circle,
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: Colors.black
-                                                          .withOpacity(0.18),
-                                                      blurRadius: 3,
-                                                    ),
-                                                  ],
-                                                ),
-                                                child: Icon(
-                                                  Icons.add_rounded,
-                                                  size: 9.sp,
-                                                  color: AppColors.brand(context),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 14.h),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            displayName,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? HomeDashboardColors.title(true)
-                                  : const Color(0xFF16131A),
-                            ),
-                          ),
-                        ),
-                        if (isVerified) ...[
-                          SizedBox(width: 5.w),
-                          Icon(
-                            Icons.verified_rounded,
-                            size: 14.sp,
-                            color: HomeDashboardColors.success,
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (specialtyLine.isNotEmpty) ...[
-                      SizedBox(height: 8.h),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10.w,
-                          vertical: 5.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF342E31)
-                              : const Color(0xFFEFE9DE),
-                          borderRadius: BorderRadius.circular(20.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.medical_services_outlined,
-                              size: 12.sp,
-                              color: isDark
-                                  ? const Color(0xFFFFB3BD)
-                                  : const Color(0xFF41131F),
-                            ),
-                            SizedBox(width: 5.w),
-                            Flexible(
-                              child: Text(
-                                specialtyLine,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: isDark
-                                      ? const Color(0xFFFFB3BD)
-                                      : const Color(0xFF41131F),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _VerificationCard extends StatelessWidget {
-  final bool isDark;
-
-  const _VerificationCard({required this.isDark});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 11.h),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF14532D).withOpacity(0.55)
-            : const Color(0xFFECFDF5),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: isDark
-              ? const Color(0xFF2E8F5A).withOpacity(0.35)
-              : const Color(0xFFA7F3D0),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 34.r,
-            height: 34.r,
-            decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF2E8F5A).withOpacity(0.28)
-                  : const Color(0xFFD1FAE5),
-              borderRadius: BorderRadius.circular(10.r),
-            ),
-            child: Icon(
-              Icons.verified_rounded,
-              color: isDark ? const Color(0xFF2E8F5A) : const Color(0xFF2E8F5A),
-              size: 18.sp,
-            ),
-          ),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.tr(AppStrings.verifiedAccount),
-                  style: TextStyle(
-                    fontSize: 11.5.sp,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : const Color(0xFF16131A),
-                  ),
-                ),
-                SizedBox(height: 1.h),
-                Text(
-                  context.tr(AppStrings.emailAndSyndicateCardConfirmed),
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w500,
-                    color: isDark
-                        ? const Color(0xFF948A7B)
-                        : const Color(0xFF6A6470),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatsGrid extends StatelessWidget {
-  final bool isDark;
-  final bool showClinicalStats;
-  final String patients;
-  final String score;
-  final String savedPosts;
-  final String allPosts;
-  final VoidCallback onPatients;
-  final VoidCallback onScore;
-  final VoidCallback onSaved;
-  final VoidCallback onAllPosts;
-
-  const _StatsGrid({
-    required this.isDark,
-    this.showClinicalStats = true,
-    required this.patients,
-    required this.score,
-    required this.savedPosts,
-    required this.allPosts,
-    required this.onPatients,
-    required this.onScore,
-    required this.onSaved,
-    required this.onAllPosts,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        if (showClinicalStats) ...[
-          Row(
-            children: [
-              Expanded(
-                child: _StatTile(
-                  isDark: isDark,
-                  icon: Icons.people_alt_rounded,
-                  iconBg: const Color(0xFFD2566A),
-                  value: patients,
-                  label: context.tr(AppStrings.patients),
-                  onTap: onPatients,
-                ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: _StatTile(
-                  isDark: isDark,
-                  icon: Icons.workspace_premium_rounded,
-                  iconBg: const Color(0xFFC96A12),
-                  value: score,
-                  label: context.tr(AppStrings.score),
-                  onTap: onScore,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 10.h),
-        ],
-        Row(
-          children: [
-            Expanded(
-              child: _StatTile(
-                isDark: isDark,
-                icon: Icons.bookmark_rounded,
-                iconBg: const Color(0xFFD2566A),
-                value: savedPosts,
-                label: context.tr(AppStrings.savedPosts),
-                onTap: onSaved,
-              ),
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: _StatTile(
-                isDark: isDark,
-                icon: Icons.article_rounded,
-                iconBg: const Color(0xFFD2566A),
-                value: allPosts,
-                label: context.tr(AppStrings.allPosts),
-                onTap: onAllPosts,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  final bool isDark;
-  final IconData icon;
-  final Color iconBg;
-  final String value;
-  final String label;
-  final VoidCallback onTap;
-
-  const _StatTile({
-    required this.isDark,
-    required this.icon,
-    required this.iconBg,
-    required this.value,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
-        child: Ink(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-          decoration: HomeDashboardDecor.card(isDark),
-          child: Row(
-            children: [
-              Container(
-                width: 30.r,
-                height: 30.r,
-                decoration: BoxDecoration(
-                  color: iconBg.withOpacity(isDark ? 0.18 : 0.12),
-                  borderRadius: BorderRadius.circular(9.r),
-                ),
-                child: Icon(icon, color: iconBg, size: 15.sp),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      value,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: HomeDashboardColors.title(isDark),
-                      ),
-                    ),
-                    Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 9.5.sp,
-                        fontWeight: FontWeight.w500,
-                        color: HomeDashboardColors.subtitle(isDark),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: HomeDashboardColors.subtitle(isDark),
-                size: 16.sp,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _MenuItemData {
   final IconData icon;
   final Color iconBg;
@@ -1361,178 +815,4 @@ class _MenuItemData {
     required this.subtitle,
     required this.onTap,
   });
-}
-
-class _MenuCard extends StatelessWidget {
-  final bool isDark;
-  final List<_MenuItemData> items;
-
-  const _MenuCard({
-    required this.isDark,
-    required this.items,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: HomeDashboardDecor.card(isDark),
-      child: Column(
-        children: [
-          for (int i = 0; i < items.length; i++) ...[
-            _MenuRow(isDark: isDark, item: items[i]),
-            if (i != items.length - 1)
-              Divider(
-                height: 1,
-                indent: 54.w,
-                color: HomeDashboardColors.border(isDark).withOpacity(0.6),
-              ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _MenuRow extends StatelessWidget {
-  final bool isDark;
-  final _MenuItemData item;
-
-  const _MenuRow({
-    required this.isDark,
-    required this.item,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: item.onTap,
-        borderRadius: BorderRadius.circular(16.r),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-          child: Row(
-            children: [
-              Container(
-                width: 34.r,
-                height: 34.r,
-                decoration: BoxDecoration(
-                  color: item.iconBg.withOpacity(isDark ? 0.18 : 0.12),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Icon(item.icon, color: item.iconBg, size: 16.sp),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      style: TextStyle(
-                        fontSize: 11.5.sp,
-                        fontWeight: FontWeight.w700,
-                        color: HomeDashboardColors.title(isDark),
-                      ),
-                    ),
-                    SizedBox(height: 1.h),
-                    Text(
-                      item.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 9.5.sp,
-                        fontWeight: FontWeight.w500,
-                        color: HomeDashboardColors.subtitle(isDark),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: HomeDashboardColors.subtitle(isDark),
-                size: 16.sp,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SignOutCard extends StatelessWidget {
-  final bool isDark;
-  final bool loading;
-  final VoidCallback? onTap;
-
-  const _SignOutCard({
-    required this.isDark,
-    required this.loading,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
-        child: Ink(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-          decoration: HomeDashboardDecor.card(isDark),
-          child: Row(
-            children: [
-              Container(
-                width: 34.r,
-                height: 34.r,
-                decoration: BoxDecoration(
-                  color: HomeDashboardColors.danger.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Icon(
-                  Icons.logout_rounded,
-                  color: HomeDashboardColors.danger,
-                  size: 16.sp,
-                ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: loading
-                    ? Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: SizedBox(
-                          width: 18.r,
-                          height: 18.r,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: HomeDashboardColors.danger,
-                          ),
-                        ),
-                      )
-                    : Text(
-                        context.tr(AppStrings.signOut),
-                        style: TextStyle(
-                          fontSize: 11.5.sp,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? const Color(0xFFFF8A8A)
-                              : HomeDashboardColors.danger,
-                        ),
-                      ),
-              ),
-              if (!loading)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: HomeDashboardColors.subtitle(isDark),
-                  size: 16.sp,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

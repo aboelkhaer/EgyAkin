@@ -95,6 +95,7 @@ class _FollowButtonState extends State<FollowButton> {
         label: context.tr('Follow'),
         icon: Icons.person_add_alt_1_outlined,
         arrow: false,
+        radius: widget.dense ? NewLookMetrics.radius : 14,
         height: NewLookMetrics.denseButtonHeight,
         fontSize: widget.dense ? 14 : 15,
         onPressed: _toggle,
@@ -107,6 +108,7 @@ class _FollowButtonState extends State<FollowButton> {
       child: NLSecondaryButton(
         key: const ValueKey('following-button'),
         label: context.tr('Following this doctor'),
+        radius: widget.dense ? NewLookMetrics.radius : 14,
         height: NewLookMetrics.denseButtonHeight,
         fontSize: widget.dense ? 14 : 15,
         leading: widget.dense

@@ -5,6 +5,9 @@ import '../../../../exports.dart';
 import '../../../v4_ai/data/ai_api.dart';
 import '../../../v4_ai/presentation/ai_credits_widgets.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
+import '../../../send_consultation/presentation/widgets/consult_look.dart'
+    show consultColors;
 import 'ai_answer_actions.dart';
 
 class AiOpinionCard extends StatelessWidget {
@@ -69,15 +72,18 @@ class AiOpinionCard extends StatelessWidget {
               Expanded(
                 child: Container(
                   padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 12.h),
-                  decoration: HomeDashboardDecor.card(isDark).copyWith(
-                    borderRadius: BorderRadiusDirectional.only(
-                      topEnd: Radius.circular(16.r),
-                      bottomStart: Radius.circular(16.r),
-                      bottomEnd: Radius.circular(16.r),
+                  decoration: BoxDecoration(
+                    color: consultColors(isDark).surface,
+                    borderRadius: const BorderRadiusDirectional.only(
+                      topStart: Radius.circular(6),
+                      topEnd: Radius.circular(20),
+                      bottomStart: Radius.circular(20),
+                      bottomEnd: Radius.circular(20),
                     ),
                     border: Border.all(
-                      color: primary.withOpacity(isDark ? 0.28 : 0.16),
+                      color: consultColors(isDark).hairline,
                     ),
+                    boxShadow: homeShadow(consultColors(isDark)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

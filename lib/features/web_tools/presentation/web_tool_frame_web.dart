@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
 import '../web_tool_navigation.dart';
+import 'calculator_look.dart';
 import 'web_tool_frame.dart' show WebToolHistory;
 
 /// Web app: the page in an iframe inside the content area.
@@ -22,6 +23,7 @@ Widget buildWebToolFrame({
   required VoidCallback onCodeExpired,
   required void Function({bool offline}) onFailed,
   required ValueChanged<Uri> onAppLink,
+  bool calculatorLook = false,
 }) =>
     _WebToolIframe(
       key: ValueKey(url),
@@ -84,6 +86,19 @@ class _WebToolIframeState extends State<_WebToolIframe> {
 
   void _loaded(web.HTMLIFrameElement frame) {
     if (!mounted) return;
+    try {
+      final document = frame.contentWindow?.document;
+      if (document != null &&
+          document.querySelector('.calc-page') != null &&
+          document.getElementById(calculatorLookId) == null) {
+        final style = document.createElement('style')
+          ..id = calculatorLookId
+          ..textContent = calculatorLookCss;
+        document.head?.append(style);
+      }
+    } catch (_) {
+      // Another address keeps its own look.
+    }
     widget.onLoaded();
     try {
       // The page is of this address, so it can be read. A new page is a new

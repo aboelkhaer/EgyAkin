@@ -17,6 +17,9 @@ class MyInviteStore extends ValueNotifier<DoctorInvite?> {
   Future<void>? _loading;
   int _session = 0;
 
+  /// No link yet, and the server may still give one.
+  bool get isWaiting => value == null && PatientApiSwitch.useV4 && !_tooOld;
+
   /// Asks the server unless it answered before. [refresh] brings new counts.
   Future<void> load({bool refresh = false}) {
     if (!PatientApiSwitch.useV4 || _tooOld) return Future.value();

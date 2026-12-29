@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/services/share_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
@@ -12,6 +13,7 @@ import '../domain/report_document.dart';
 import 'report_cubit.dart';
 import 'report_links_card.dart';
 import 'report_links_cubit.dart';
+import 'report_look.dart';
 import 'report_summary_view.dart';
 
 /// The server's own reason (owner only, too many e-mails, mail refused),
@@ -363,8 +365,19 @@ class _CardTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Icon(icon, size: 20, color: color ?? context.nl.accent),
-      const SizedBox(width: 8),
+      if (color case final color?)
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: .12),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 17, color: color),
+        )
+      else
+        NLIconTile(icon, size: 32),
+      const SizedBox(width: 10),
       Expanded(
         child: Semantics(
           header: true,
@@ -404,7 +417,7 @@ class _Preview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final document = report.document;
-    return NLCard(
+    return HomeSurface(
       key: const ValueKey('report-preview'),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -536,124 +549,214 @@ class _CreateCard extends StatelessWidget {
       NoteSave.saved => context.tr('Note saved'),
       NoteSave.idle => null,
     };
-    Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 8),
-      child: Text(
-        text,
-        style: type.small.copyWith(fontWeight: FontWeight.w600, color: c.text),
-      ),
-    );
-    return NLCard(
-      padding: const EdgeInsets.all(16),
+    OutlineInputBorder edge(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return HomeSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _CardTitle(Icons.edit_note_rounded, context.tr('Create the report')),
-          label(context.tr('Who is it for?')),
-          NLSegmented(
-            key: const ValueKey('report-audience'),
-            options: [
-              for (final a in ReportAudience.values) _audienceName(context, a),
-            ],
-            icons: const [
-              Icons.medical_services_outlined,
-              Icons.person_outline_rounded,
-            ],
-            selected: audience.index,
-            onSelect: (i) => onAudience(ReportAudience.values[i]),
-          ),
+          ReportCreateHead(title: context.tr('Create the report')),
           Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              context.tr(switch (audience) {
-                ReportAudience.doctor =>
-                  'The whole file: answers, labs, medicines and calculations.',
-                ReportAudience.patient =>
-                  'A short one: the latest labs, the medicines and the next visit.',
-              }),
-              key: const ValueKey('report-audience-hint'),
-              style: type.small.copyWith(color: c.muted),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ReportStep(1, context.tr('Who is it for?')),
+                ReportAudienceChoice(
+                  key: const ValueKey('report-audience'),
+                  options: [
+                    for (final a in ReportAudience.values)
+                      _audienceName(context, a),
+                  ],
+                  icons: const [
+                    Icons.medical_services_outlined,
+                    Icons.person_outline_rounded,
+                  ],
+                  selected: audience.index,
+                  onSelect: (i) => onAudience(ReportAudience.values[i]),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: reportInset(c),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(
+                          Icons.info_outline_rounded,
+                          size: 16,
+                          color: c.accent,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          context.tr(switch (audience) {
+                            ReportAudience.doctor =>
+                              'The whole file: answers, labs, medicines and calculations.',
+                            ReportAudience.patient =>
+                              'A short one: the latest labs, the medicines and the next visit.',
+                          }),
+                          key: const ValueKey('report-audience-hint'),
+                          style: type.small.copyWith(
+                            fontSize: 13,
+                            color: c.muted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (audience == ReportAudience.doctor)
+                  AnimatedContainer(
+                    duration: NewLookMetrics.reduceMotion(context)
+                        ? Duration.zero
+                        : NewLookMetrics.tap,
+                    margin: const EdgeInsets.only(top: 10),
+                    padding: const EdgeInsetsDirectional.fromSTEB(2, 4, 12, 4),
+                    decoration: BoxDecoration(
+                      color: consultations
+                          ? c.accent.withValues(alpha: c.isDark ? .12 : .06)
+                          : c.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: consultations
+                            ? c.accent.withValues(alpha: .5)
+                            : c.border,
+                      ),
+                    ),
+                    child: NLCheckbox(
+                      key: const ValueKey('report-consultations'),
+                      value: consultations,
+                      onChanged: onConsultations,
+                      label: GestureDetector(
+                        onTap: () => onConsultations(!consultations),
+                        child: Text(
+                          context.tr('Add the consultations and their answers'),
+                          style: type.small.copyWith(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: c.text,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 20),
+                ReportStep(2, context.tr('Report language')),
+                NLSegmented(
+                  key: const ValueKey('report-lang'),
+                  filled: true,
+                  options: [for (final l in ReportLang.values) _langName(l)],
+                  selected: lang.index,
+                  onSelect: (i) => onLang(ReportLang.values[i]),
+                ),
+                if (note != null) ...[
+                  const SizedBox(height: 20),
+                  ReportStep(3, context.tr('Note for report')),
+                  TextField(
+                    key: const ValueKey('report-note'),
+                    controller: note,
+                    focusNode: noteFocus,
+                    onChanged: (_) => onNoteEdited(),
+                    minLines: 3,
+                    maxLines: 8,
+                    maxLength: 2000,
+                    style: type.body.copyWith(fontSize: 15, color: c.text),
+                    decoration: InputDecoration(
+                      hintText: context.tr(
+                        'Shown in the report under your name.',
+                      ),
+                      hintStyle: type.body.copyWith(
+                        fontSize: 14.5,
+                        color: c.muted,
+                      ),
+                      filled: true,
+                      fillColor: reportInset(c),
+                      counterText: '',
+                      contentPadding: const EdgeInsets.all(14),
+                      border: edge(c.border),
+                      enabledBorder: edge(c.border),
+                      focusedBorder: edge(context.nlFocus, 1.5),
+                    ),
+                  ),
+                ],
+                // Saved as it stands: the card under this one has the next
+                // steps.
+                if (!ready) ...[
+                  const SizedBox(height: 20),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: homeShadow(c, tint: c.primary),
+                    ),
+                    child: NLPrimaryButton(
+                      key: const ValueKey('report-save'),
+                      label: context.tr('Save report'),
+                      icon: Icons.save_outlined,
+                      arrow: false,
+                      radius: 15,
+                      fontSize: 16,
+                      loading: saving,
+                      onPressed: onSave,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (line != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        line,
+                        key: ValueKey('report-note-${status.name}'),
+                        textAlign: TextAlign.center,
+                        style: type.small.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: switch (status) {
+                            NoteSave.failed => c.danger,
+                            NoteSave.saved => c.success,
+                            _ => c.muted,
+                          },
+                        ),
+                      ),
+                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.picture_as_pdf_outlined,
+                        size: 15,
+                        color: c.muted,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          context.tr(
+                            'Then download it as a PDF or share a link.',
+                          ),
+                          textAlign: TextAlign.center,
+                          style: type.small.copyWith(
+                            fontSize: 12.5,
+                            color: c.muted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
             ),
           ),
-          if (audience == ReportAudience.doctor) ...[
-            const SizedBox(height: 10),
-            NLCheckbox(
-              key: const ValueKey('report-consultations'),
-              value: consultations,
-              onChanged: onConsultations,
-              label: GestureDetector(
-                onTap: () => onConsultations(!consultations),
-                child: Text(
-                  context.tr('Add the consultations and their answers'),
-                  style: type.small.copyWith(color: c.text),
-                ),
-              ),
-            ),
-          ],
-          label(context.tr('Report language')),
-          NLSegmented(
-            key: const ValueKey('report-lang'),
-            options: [for (final l in ReportLang.values) _langName(l)],
-            selected: lang.index,
-            onSelect: (i) => onLang(ReportLang.values[i]),
-          ),
-          if (note != null) ...[
-            label(context.tr('Note for report')),
-            TextField(
-              key: const ValueKey('report-note'),
-              controller: note,
-              focusNode: noteFocus,
-              onChanged: (_) => onNoteEdited(),
-              minLines: 3,
-              maxLines: 8,
-              maxLength: 2000,
-              style: type.body.copyWith(color: c.text),
-              decoration: InputDecoration(
-                hintText: context.tr('Shown in the report under your name.'),
-                hintStyle: type.body.copyWith(color: c.muted),
-                filled: true,
-                fillColor: c.field,
-                counterText: '',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                  borderSide: BorderSide(color: c.fieldBorder),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                  borderSide: BorderSide(color: c.fieldBorder),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                  borderSide: BorderSide(color: c.text, width: 1.5),
-                ),
-              ),
-            ),
-          ],
-          // Saved as it stands: the card under this one has the next steps.
-          if (!ready) ...[
-            const SizedBox(height: 16),
-            NLPrimaryButton(
-              key: const ValueKey('report-save'),
-              label: context.tr('Save report'),
-              icon: Icons.save_outlined,
-              arrow: false,
-              loading: saving,
-              onPressed: onSave,
-            ),
-            const SizedBox(height: 8),
-            if (line != null)
-              Text(
-                line,
-                key: ValueKey('report-note-${status.name}'),
-                style: type.small.copyWith(
-                  color: status == NoteSave.failed ? c.danger : c.muted,
-                ),
-              ),
-            Text(
-              context.tr('Then download it as a PDF or share a link.'),
-              style: type.small.copyWith(color: c.muted),
-            ),
-          ],
         ],
       ),
     );
@@ -711,7 +814,7 @@ class _ReadyCard extends StatelessWidget {
         onPressed: busy ? null : onPressed,
       ),
     );
-    return NLCard(
+    return HomeSurface(
       key: const ValueKey('report-ready'),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -734,6 +837,7 @@ class _ReadyCard extends StatelessWidget {
               label: context.tr('Download PDF'),
               icon: Icons.download_rounded,
               arrow: false,
+              radius: 15,
               loading: busy,
               onPressed: onPdf,
             ),
@@ -938,20 +1042,8 @@ class _Skeleton extends StatelessWidget {
   const _Skeleton();
 
   @override
-  Widget build(BuildContext context) => Column(
-    key: const ValueKey('report-skeleton'),
-    children: [
-      for (final h in [220.0, 120.0])
-        Container(
-          height: h,
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: context.nl.segmentTrack,
-            borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-          ),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) =>
+      const NLSkeletonBlocks([220, 120], key: ValueKey('report-skeleton'));
 }
 
 class _Problem extends StatelessWidget {

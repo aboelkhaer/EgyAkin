@@ -55,59 +55,61 @@ class CalculatedRow extends StatelessWidget {
     } else {
       below = [?v.detail, if (v.date != null) _day(context, v.date!)].join(' · ');
     }
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 40),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    calculatedLabel(context, v.key),
-                    style: type.small.copyWith(color: c.text),
-                  ),
-                  if (below != null && below.isNotEmpty)
-                    Text(
-                      below,
-                      style: type.small.copyWith(fontSize: 12, color: c.muted),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            if (v.hasValue)
-              Text.rich(
-                TextSpan(
+    return OverviewInset(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 40),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextSpan(
-                      text: v.valueText,
-                      style: type.label.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: c.text,
-                      ),
+                    Text(
+                      calculatedLabel(context, v.key),
+                      style: type.small.copyWith(color: c.text),
                     ),
-                    if (v.unit != null)
-                      TextSpan(
-                        text: ' ${computedUnit(context, v.unit!)}',
-                        style: type.small.copyWith(
-                          fontSize: 12,
-                          color: c.muted,
-                        ),
+                    if (below != null && below.isNotEmpty)
+                      Text(
+                        below,
+                        style: type.small.copyWith(fontSize: 12, color: c.muted),
                       ),
                   ],
                 ),
-                textDirection: computedDirection(context, v.unit),
-              )
-            else
-              Text(
-                context.tr('Not calculable'),
-                style: type.small.copyWith(color: c.muted),
               ),
-          ],
+              const SizedBox(width: 12),
+              if (v.hasValue)
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: v.valueText,
+                        style: type.label.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: c.text,
+                        ),
+                      ),
+                      if (v.unit != null)
+                        TextSpan(
+                          text: ' ${computedUnit(context, v.unit!)}',
+                          style: type.small.copyWith(
+                            fontSize: 12,
+                            color: c.muted,
+                          ),
+                        ),
+                    ],
+                  ),
+                  textDirection: computedDirection(context, v.unit),
+                )
+              else
+                Text(
+                  context.tr('Not calculable'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -196,7 +198,7 @@ class TrendsCard extends StatelessWidget {
         children: [
           for (final t in trends)
             if (t.latest != null)
-              Padding(
+              OverviewInset(
                 key: ValueKey('trend-${t.questionId ?? t.label}'),
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
@@ -277,38 +279,41 @@ class DiscussionCard extends StatelessWidget {
       actionLabel: context.tr(d.count == 0 ? 'Add comment' : 'Open'),
       actionIcon: Icons.add_comment_outlined,
       onAction: onOpen,
-      child: InkWell(
-        onTap: onOpen,
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (d.count == 0)
-              Text(
-                context.tr('No comments yet.'),
-                style: type.small.copyWith(color: c.muted),
-              ),
-            if (d.text != null)
-              NLOwnText(
-                d.text!,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: type.small.copyWith(color: c.text),
-              ),
-            if (d.author != null || d.createdAt != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                [
-                  ?d.author,
-                  if (d.createdAt != null)
-                    context.nlDates(
-                      'd MMM, HH:mm',
-                    ).format(d.createdAt!.toLocal()),
-                ].join(' · '),
-                style: type.small.copyWith(fontSize: 12, color: c.muted),
-              ),
+      child: OverviewInset(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: InkWell(
+          onTap: onOpen,
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (d.count == 0)
+                Text(
+                  context.tr('No comments yet.'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+              if (d.text != null)
+                NLOwnText(
+                  d.text!,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.small.copyWith(color: c.text),
+                ),
+              if (d.author != null || d.createdAt != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  [
+                    ?d.author,
+                    if (d.createdAt != null)
+                      context.nlDates(
+                        'd MMM, HH:mm',
+                      ).format(d.createdAt!.toLocal()),
+                  ].join(' · '),
+                  style: type.small.copyWith(fontSize: 12, color: c.muted),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

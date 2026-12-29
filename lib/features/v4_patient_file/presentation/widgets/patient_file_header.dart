@@ -55,12 +55,11 @@ class PatientFileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NLGridPanel(
+    return PatientPanel(
       key: const ValueKey('patient-file-header'),
-      cell: wide ? 40 : 28,
       borderRadius: wide
-          ? BorderRadius.circular(NewLookMetrics.cardRadius)
-          : null,
+          ? BorderRadius.circular(22)
+          : const BorderRadius.vertical(bottom: Radius.circular(26)),
       child: LayoutBuilder(
         builder: (context, box) {
           final file = actions.file;
@@ -128,18 +127,18 @@ class PatientFileHeader extends StatelessWidget {
     children: [
       _topRow(context, _Name(overview: overview, fontSize: 20, maxLines: 2)),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Details(overview: overview),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             _Facts(overview: overview, wide: false),
             PatientFlags(
               flags: overview.flags,
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: 10),
             ),
-            if (buttons != null) ...[const SizedBox(height: 14), buttons],
+            if (buttons != null) ...[const SizedBox(height: 12), buttons],
           ],
         ),
       ),
@@ -169,8 +168,8 @@ class PatientFileBar extends StatelessWidget {
     return SizedBox(
       key: const ValueKey('patient-file-bar'),
       height: heightOf(wide: wide),
-      child: NLGridPanel(
-        cell: wide ? 40 : 28,
+      child: PatientPanel(
+        flat: true,
         padding: wide
             ? const EdgeInsetsDirectional.only(
                 start: NLDesktopPageHeader.gutter,
@@ -232,11 +231,10 @@ class PatientFilePlainHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final panel = NLGridPanel(
-      cell: wide ? 40 : 28,
+    final panel = PatientPanel(
       borderRadius: wide
-          ? BorderRadius.circular(NewLookMetrics.cardRadius)
-          : null,
+          ? BorderRadius.circular(22)
+          : const BorderRadius.vertical(bottom: Radius.circular(22)),
       padding: wide
           ? const EdgeInsetsDirectional.fromSTEB(24, 20, 14, 20)
           : EdgeInsets.zero,
@@ -300,7 +298,7 @@ class _TopRow extends StatelessWidget {
         // where the lines under it do.
         padding: wide
             ? EdgeInsets.zero
-            : EdgeInsetsDirectional.only(start: ownBack ? 4 : 16, end: 4),
+            : EdgeInsetsDirectional.only(start: ownBack ? 12 : 16, end: 8),
         child: Row(
           children: [
             if (ownBack) ...[
@@ -311,7 +309,7 @@ class _TopRow extends StatelessWidget {
                 outlined: wide,
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
-              SizedBox(width: wide ? 16 : 4),
+              SizedBox(width: wide ? 16 : 8),
             ],
             Expanded(
               child: PageFromLine(color: c.panelMuted, child: title),
@@ -361,6 +359,13 @@ class _TopRow extends StatelessWidget {
     key: _key('patient-action-more'),
     tooltip: context.tr(AppStrings.moreActions),
     color: context.nl.panelText,
+    style: IconButton.styleFrom(
+      fixedSize: const Size.square(40),
+      minimumSize: const Size.square(40),
+      padding: EdgeInsets.zero,
+      backgroundColor: Colors.white.withValues(alpha: .1),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+    ),
     items: [
       NLMenuItem(
         key: const ValueKey('patient-action-delete'),
@@ -458,7 +463,10 @@ class _Details extends StatelessWidget {
       ),
       maxLines: maxLines,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      style: context.nlType.small.copyWith(color: context.nl.panelMuted),
+      style: context.nlType.small.copyWith(
+        fontSize: 13,
+        color: context.nl.panelMuted,
+      ),
     );
   }
 
@@ -485,6 +493,7 @@ class _Facts extends StatelessWidget {
     final numbers = <Widget>[
       PanelFact(
         key: const ValueKey('summary-egfr'),
+        icon: Icons.monitor_heart_outlined,
         label: context.tr('Last eGFR'),
         value: egfrText(o.lastEgfr),
         detail: o.lastEgfr == null
@@ -497,6 +506,8 @@ class _Facts extends StatelessWidget {
       if (percent != null)
         PanelFact(
           key: const ValueKey('summary-completeness'),
+          icon: Icons.donut_large_rounded,
+          progress: percent,
           label: context.tr('Data complete'),
           value: '$percent%',
           detail: missing == null
@@ -519,6 +530,7 @@ class _Facts extends StatelessWidget {
       [] => null,
       [final only] => PanelFact(
         key: const ValueKey('summary-registry'),
+        icon: Icons.folder_outlined,
         label: context.tr('Registry'),
         value: episodeLabel(only),
         detail: _episodeSince(context, only),
@@ -568,15 +580,19 @@ class _Facts extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (o.episodes.length > 1) ...[registry!, const SizedBox(height: 12)],
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, fact) in columns.indexed)
-              Expanded(
-                child: i == 0 ? fact : PanelDivided(gap: 12, child: fact),
-              ),
-          ],
+        if (o.episodes.length > 1) ...[registry!, const SizedBox(height: 10)],
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: panelGlass(),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, fact) in columns.indexed)
+                Expanded(
+                  child: i == 0 ? fact : PanelDivided(gap: 10, child: fact),
+                ),
+            ],
+          ),
         ),
       ],
     );
@@ -603,6 +619,7 @@ class _Facts extends StatelessWidget {
               final percent? => '$percent%',
               null => null,
             },
+            percent: percents[e.id],
           ),
       ],
     );
@@ -621,11 +638,12 @@ class _Facts extends StatelessWidget {
         Text(
           label,
           style: context.nlType.small.copyWith(
-            fontSize: 13,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
             color: context.nl.panelMuted,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         chips,
       ],
     );

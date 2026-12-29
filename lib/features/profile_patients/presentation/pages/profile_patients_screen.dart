@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
@@ -391,7 +392,6 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = HomeDashboardColors.primary(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
         final scaffold = HomeDashboardColors.scaffold(isDark);
         final title = _title(context);
 
@@ -427,10 +427,6 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
             body: Column(
               children: [
                 _ProfilePatientsHeader(
-                  isDark: isDark,
-                  scaffold: scaffold,
-                  primary: primary,
-                  titleColor: titleColor,
                   title: title,
                   onBack: () => Navigator.of(context).maybePop(),
                   onTitleTap: () {
@@ -441,18 +437,15 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
                       animateToTopOfScreen(controller);
                     }
                   },
+                  below: _isOwnProfile
+                      ? _PatientsTabs(
+                          showMyPatients: _showMyPatients,
+                          myPatientsCount: myCount,
+                          markedPatientsCount: markedCount,
+                          onChanged: _onTabChanged,
+                        )
+                      : null,
                 ),
-                if (_isOwnProfile)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
-                    child: _PatientsTabs(
-                      isDark: isDark,
-                      showMyPatients: _showMyPatients,
-                      myPatientsCount: myCount,
-                      markedPatientsCount: markedCount,
-                      onChanged: _onTabChanged,
-                    ),
-                  ),
                 Expanded(
                   child: _showMyPatients || !_isOwnProfile
                       ? _MyPatientsTab(
@@ -481,14 +474,12 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
 }
 
 class _PatientsTabs extends StatelessWidget {
-  final bool isDark;
   final bool showMyPatients;
   final int myPatientsCount;
   final int markedPatientsCount;
   final ValueChanged<bool> onChanged;
 
   const _PatientsTabs({
-    required this.isDark,
     required this.showMyPatients,
     required this.myPatientsCount,
     required this.markedPatientsCount,
@@ -498,11 +489,8 @@ class _PatientsTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: HomeDashboardColors.surfaceBg(isDark),
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+      padding: const EdgeInsets.all(4),
+      decoration: nlWineGlass(radius: 16),
       child: Row(
         children: [
           Expanded(
@@ -510,7 +498,6 @@ class _PatientsTabs extends StatelessWidget {
               label: context.tr(AppStrings.myPatients),
               count: myPatientsCount,
               isSelected: showMyPatients,
-              isDark: isDark,
               onTap: () => onChanged(true),
             ),
           ),
@@ -519,7 +506,6 @@ class _PatientsTabs extends StatelessWidget {
               label: context.tr(AppStrings.markedPatients),
               count: markedPatientsCount,
               isSelected: !showMyPatients,
-              isDark: isDark,
               onTap: () => onChanged(false),
             ),
           ),
@@ -533,31 +519,30 @@ class _TabChip extends StatelessWidget {
   final String label;
   final int count;
   final bool isSelected;
-  final bool isDark;
   final VoidCallback onTap;
 
   const _TabChip({
     required this.label,
     required this.count,
     required this.isSelected,
-    required this.isDark,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final c = context.nl;
+    final fg = isSelected ? c.panelText : c.panelMuted;
 
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: EdgeInsets.symmetric(vertical: 10.h),
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
         decoration: BoxDecoration(
           color: isSelected
-              ? (isDark ? primary : primary.withOpacity(0.15))
+              ? Colors.white.withValues(alpha: .16)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(11.r),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -567,34 +552,26 @@ class _TabChip extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11.sp,
+                style: context.nlType.small.copyWith(
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: isSelected
-                      ? (isDark ? Colors.white : primary)
-                      : HomeDashboardColors.subtitle(isDark),
+                  color: fg,
                 ),
               ),
             ),
-            SizedBox(width: 6.w),
+            const SizedBox(width: 6),
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? (isDark
-                        ? Colors.white.withOpacity(0.2)
-                        : primary.withOpacity(0.2))
-                    : HomeDashboardColors.border(isDark),
-                borderRadius: BorderRadius.circular(20.r),
+                color: Colors.white.withValues(alpha: isSelected ? .2 : .08),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 '$count',
-                style: TextStyle(
-                  fontSize: 10.sp,
+                style: context.nlType.small.copyWith(
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w700,
-                  color: isSelected
-                      ? (isDark ? Colors.white : primary)
-                      : HomeDashboardColors.subtitle(isDark),
+                  color: fg,
                 ),
               ),
             ),
@@ -680,7 +657,7 @@ class _MyPatientsTab extends StatelessWidget {
                         parent: BouncingScrollPhysics(),
                       ),
                       controller: cubit.scrollController,
-                      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 50.h),
+                      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 50.h),
                       itemCount: patients.length,
                       itemBuilder: (context, index) {
                         final patient = patients[index];
@@ -708,17 +685,7 @@ class _MyPatientsTab extends StatelessWidget {
               orElse: () => const SizedBox.shrink(),
               loaded: (data, isSeeMore) {
                 if (!isSeeMore) return const SizedBox.shrink();
-                return Padding(
-                  padding: EdgeInsets.only(bottom: 16.h),
-                  child: SizedBox(
-                    height: 15,
-                    width: 15,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3,
-                      color: primary,
-                    ),
-                  ),
-                );
+                return const NLMoreLoading(padding: 10);
               },
             );
           },
@@ -796,7 +763,7 @@ class _MarkedPatientsTab extends StatelessWidget {
                         parent: BouncingScrollPhysics(),
                       ),
                       controller: cubit.scrollController,
-                      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 50.h),
+                      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 50.h),
                       itemCount: patients.length,
                       itemBuilder: (context, index) {
                         final patient = patients[index];
@@ -820,17 +787,7 @@ class _MarkedPatientsTab extends StatelessWidget {
               orElse: () => const SizedBox.shrink(),
               loaded: (response, isSeeMore) {
                 if (!isSeeMore) return const SizedBox.shrink();
-                return Padding(
-                  padding: EdgeInsets.only(bottom: 16.h),
-                  child: SizedBox(
-                    height: 15,
-                    width: 15,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3,
-                      color: primary,
-                    ),
-                  ),
-                );
+                return const NLMoreLoading(padding: 10);
               },
             ),
           ],
@@ -841,116 +798,47 @@ class _MarkedPatientsTab extends StatelessWidget {
 }
 
 class _ProfilePatientsHeader extends StatelessWidget {
-  final bool isDark;
-  final Color scaffold;
-  final Color primary;
-  final Color titleColor;
   final String title;
   final VoidCallback onBack;
   final VoidCallback onTitleTap;
+  final Widget? below;
 
   const _ProfilePatientsHeader({
-    required this.isDark,
-    required this.scaffold,
-    required this.primary,
-    required this.titleColor,
     required this.title,
     required this.onBack,
     required this.onTitleTap,
+    this.below,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [
-                  const Color(0xFF8E0E23),
-                  const Color(0xFF342E31),
-                  scaffold,
-                ]
-              : [
-                  primary.withOpacity(0.28),
-                  primary.withOpacity(0.14),
-                  scaffold,
-                ],
-          stops: const [0.0, 0.55, 1.0],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 12.h),
-          child: SizedBox(
-            height: 42.w,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 44.w),
-                  child: GestureDetector(
-                    onTap: onTitleTap,
-                    child: PageFromLine(
-                      name: title,
-                      color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                      centered: true,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w800,
-                          color: isDark ? Colors.white : titleColor,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Material(
-                    color: isDark ? const Color(0xFF3A3337) : Colors.white,
-                    shape: const CircleBorder(),
-                    child: Semantics(
-                      button: true,
-                      label: context.tr('Back'),
-                      child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onBack,
-                      child: Container(
-                        width: 36.w,
-                        height: 36.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF463E42)
-                                : const Color(0xFFEFE9DE),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 16.sp,
-                          color:
-                              isDark ? Colors.white : const Color(0xFF16131A),
-                        ),
-                      ),
-                    ),
-                    ),
-                  ),
-                ),
-              ],
+    return NLWineHeader(
+      title: title,
+      onBack: onBack,
+      backTooltip: context.tr('Back'),
+      titleWidget: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTitleTap,
+        child: PageFromLine(
+          name: title,
+          color: context.nl.panelMuted,
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.nlType.label.copyWith(
+                fontSize: 18,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                color: context.nl.panelText,
+              ),
             ),
           ),
         ),
       ),
+      below: below,
     );
   }
 }

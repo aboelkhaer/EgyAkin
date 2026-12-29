@@ -283,9 +283,11 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
         onPressed: _loadTree,
       ),
     ] else if (_tree == null)
-      const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: CircularProgressIndicator()),
+      const NLSkeleton(
+        kind: NLSkeletonKind.rows,
+        count: 3,
+        padding: EdgeInsets.zero,
+        framed: false,
       ),
   ];
 

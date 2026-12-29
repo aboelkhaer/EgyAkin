@@ -165,13 +165,12 @@ class SuggestionsBanner extends StatelessWidget {
             for (final group in s.groups)
               Container(
                 key: ValueKey('suggestion-${group.first.id}'),
-                margin: const EdgeInsets.only(bottom: 8),
+                margin: const EdgeInsets.only(bottom: 14),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: c.infoFill,
-                  borderRadius: BorderRadius.circular(
-                    NewLookMetrics.cardRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: c.info.withValues(alpha: .18)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,12 +178,20 @@ class SuggestionsBanner extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          group.every((r) => r.population)
-                              ? Icons.groups_2_outlined
-                              : Icons.lightbulb_outline_rounded,
-                          size: 20,
-                          color: c.info,
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: c.info.withValues(alpha: .12),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Icon(
+                            group.every((r) => r.population)
+                                ? Icons.groups_2_outlined
+                                : Icons.lightbulb_outline_rounded,
+                            size: 19,
+                            color: c.info,
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -206,7 +213,12 @@ class SuggestionsBanner extends StatelessWidget {
                               for (final row in group)
                                 NLOwnText(
                                   row.message,
-                                  style: type.small.copyWith(color: c.text),
+                                  style: type.small.copyWith(
+                                    fontSize: 13.5,
+                                    height: 1.4,
+                                    fontWeight: FontWeight.w500,
+                                    color: c.text,
+                                  ),
                                 ),
                             ],
                           ),

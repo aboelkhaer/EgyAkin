@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/doctor_profile_api.dart';
@@ -16,7 +17,11 @@ class SuggestedDoctorsCard extends StatefulWidget {
     required this.api,
     required this.onOpenDoctor,
     this.shown = 5,
+    this.raised = false,
   });
+
+  /// On the follow lists: the look of the profile's cards.
+  final bool raised;
 
   final DoctorProfileApi api;
   final ValueChanged<int> onOpenDoctor;
@@ -66,33 +71,60 @@ class _SuggestedDoctorsCardState extends State<SuggestedDoctorsCard> {
   @override
   Widget build(BuildContext context) {
     if (_doctors.isEmpty) return const SizedBox.shrink();
-    return NLCard(
-      key: const ValueKey('suggested-doctors'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              context.tr('Doctors to follow'),
-              style: context.nlType.label.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: context.nl.text,
+    final c = context.nl;
+    final raised = widget.raised;
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            if (raised) ...[
+              const NLIconTile(Icons.person_search_outlined, size: 32),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  context.tr('Doctors to follow'),
+                  style: context.nlType.label.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
+                ),
               ),
             ),
+          ],
+        ),
+        if (raised) const SizedBox(height: 4),
+        for (final (i, doctor) in _doctors.take(widget.shown).indexed) ...[
+          if (raised && i > 0) Divider(height: 1, color: c.hairline),
+          DoctorCardRow(
+            key: ValueKey('suggested-${doctor.id}'),
+            api: widget.api,
+            doctor: doctor,
+            source: 'suggested',
+            onOpen: widget.onOpenDoctor,
           ),
-          for (final doctor in _doctors.take(widget.shown))
-            DoctorCardRow(
-              key: ValueKey('suggested-${doctor.id}'),
-              api: widget.api,
-              doctor: doctor,
-              source: 'suggested',
-              onOpen: widget.onOpenDoctor,
-            ),
         ],
-      ),
+      ],
+    );
+    const padding = EdgeInsets.fromLTRB(16, 14, 16, 6);
+    if (raised) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: HomeSurface(
+          key: const ValueKey('suggested-doctors'),
+          padding: padding,
+          child: body,
+        ),
+      );
+    }
+    return NLCard(
+      key: const ValueKey('suggested-doctors'),
+      padding: padding,
+      child: body,
     );
   }
 }

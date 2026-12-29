@@ -165,9 +165,27 @@ class _TrainingGateState extends State<TrainingGate> {
   @override
   Widget build(BuildContext context) {
     if (_checking) {
-      return const Scaffold(
-        key: ValueKey('training-checking'),
-        body: Center(child: CircularProgressIndicator()),
+      return NewLookTheme(
+        child: Builder(
+          builder: (context) => Scaffold(
+            key: const ValueKey('training-checking'),
+            backgroundColor: context.nl.background,
+            body: SafeArea(
+              child: Align(
+                alignment: context.isDesktopLayout
+                    ? AlignmentDirectional.topStart
+                    : Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: const NLSkeleton(
+                    kind: NLSkeletonKind.form,
+                    padding: EdgeInsets.fromLTRB(20, 32, 20, 20),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       );
     }
     final t = _training;

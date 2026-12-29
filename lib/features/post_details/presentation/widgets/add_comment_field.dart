@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 
 class AddCommentField extends StatelessWidget {
@@ -27,16 +28,15 @@ class AddCommentField extends StatelessWidget {
             return Container(
               height: size.height * 0.13,
               width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: context.nl.surface,
                 border: Border(
                     top: BorderSide(
-                  color: Colors.black12,
+                  color: context.nl.hairline,
                 )),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(16.0) +
-                    const EdgeInsets.only(left: 10, right: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -60,23 +60,27 @@ class AddCommentField extends StatelessWidget {
                         },
                       ),
                     ),
+                    const SizedBox(width: 10),
                     // controller.newComment.value.trim() == ''
                     //     ? const SizedBox.shrink()
                     //     :
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        IconButton(tooltip: context.tr(AppStrings.send), 
+                        IconButton(tooltip: context.tr(AppStrings.send),
+                          style: IconButton.styleFrom(
+                            backgroundColor: context.nl.accent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                          ),
                           onPressed: () {},
                           icon: Icon(
-                            Icons.send_outlined,
-                            size: 30,
-                            color: AppColors.brand(context).withOpacity(0.7),
+                            Icons.send_rounded,
+                            size: 20,
+                            color: context.nl.onAccent,
                           ),
                         ),
-                        SizedBox(
-                          height: size.height * 0.012,
-                        )
                       ],
                     ),
                   ],
@@ -91,16 +95,15 @@ class AddCommentField extends StatelessWidget {
             return Container(
               height: size.height * 0.13,
               width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: context.nl.surface,
                 border: Border(
                     top: BorderSide(
-                  color: Colors.black12,
+                  color: context.nl.hairline,
                 )),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(16.0) +
-                    const EdgeInsets.only(left: 10, right: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -193,13 +196,20 @@ class AddCommentField extends StatelessWidget {
                         },
                       ),
                     ),
+                    const SizedBox(width: 10),
                     // controller.newComment.value.trim() == ''
                     //     ? const SizedBox.shrink()
                     //     :
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        IconButton(tooltip: context.tr(AppStrings.send), 
+                        IconButton(tooltip: context.tr(AppStrings.send),
+                          style: IconButton.styleFrom(
+                            backgroundColor: context.nl.accent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                          ),
                           onPressed: () {
                             if (!accountVerification) {
                               showCustomDialog(
@@ -274,14 +284,11 @@ class AddCommentField extends StatelessWidget {
                             }
                           },
                           icon: Icon(
-                            Icons.send_outlined,
-                            size: 30,
-                            color: AppColors.brand(context).withOpacity(0.7),
+                            Icons.send_rounded,
+                            size: 20,
+                            color: context.nl.onAccent,
                           ),
                         ),
-                        SizedBox(
-                          height: size.height * 0.012,
-                        )
                       ],
                     ),
                   ],

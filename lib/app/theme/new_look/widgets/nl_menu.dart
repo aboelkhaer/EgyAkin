@@ -31,8 +31,10 @@ class NLMenuButton extends StatelessWidget {
     this.tooltip,
     this.icon = Icons.more_vert_rounded,
     this.color,
+    this.style,
   });
 
+  final ButtonStyle? style;
   final List<NLMenuItem> items;
   final String? tooltip;
   final IconData icon;
@@ -58,7 +60,13 @@ class NLMenuButton extends StatelessWidget {
     final c = context.nl;
     return PopupMenuButton<NLMenuItem>(
       tooltip: tooltip,
-      icon: Icon(icon, color: color ?? c.muted),
+      style: style,
+      padding: style == null ? const EdgeInsets.all(8) : EdgeInsets.zero,
+      icon: Icon(
+        icon,
+        size: style == null ? null : 20,
+        color: color ?? c.muted,
+      ),
       constraints: const BoxConstraints(minWidth: 200, maxWidth: 320),
       offset: const Offset(0, 4),
       onSelected: (item) => item.onTap(),

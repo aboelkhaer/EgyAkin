@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'dart:convert';
 
 import 'package:any_link_preview/any_link_preview.dart';
@@ -727,15 +728,12 @@ class _ChatLinkBubblePreviewState extends State<ChatLinkBubblePreview> {
       child: Padding(
         padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 8.h),
         child: _loading
-            ? SizedBox(
-                height: 36.h,
-                child: const Center(
-                  child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
+            ? NLSkeleton(
+                kind: NLSkeletonKind.lines,
+                count: 2,
+                framed: false,
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                isDark: isOut ? false : widget.isDark,
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

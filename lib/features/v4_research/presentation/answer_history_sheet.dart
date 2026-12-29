@@ -165,15 +165,12 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
               onPressed: _load,
             ),
           ] else if (items == null)
-            for (var i = 0; i < 3; i++)
-              Container(
-                height: 48,
-                margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(
-                  color: c.segmentTrack,
-                  borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                ),
-              )
+            const NLSkeleton(
+              kind: NLSkeletonKind.rows,
+              count: 3,
+              padding: EdgeInsets.zero,
+              framed: false,
+            )
           else if (items.isEmpty)
             Text(
               context.tr('No changes yet.'),

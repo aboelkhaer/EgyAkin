@@ -1,3 +1,6 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
+    show HomeSurface;
 import '../../../../exports.dart';
 
 class PostDetailsScreen extends StatefulWidget {
@@ -43,8 +46,13 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
   Widget build(BuildContext context) {
     PostDetailsCubit cubit = PostDetailsCubit.get(context);
     Size size = MediaQuery.of(context).size;
+    final c = context.nl;
+    final desktop = context.isDesktopLayout;
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: desktop ? null : c.background,
+      appBar: desktop
+          ? AppBar()
+          : NLWineAppBar(title: context.tr(AppStrings.post)),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -55,66 +63,73 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
             child: SingleChildScrollView(
               controller: cubit.postDetailsScrollController,
               physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  Semantics(
-                    button: true,
-                    label: context.tr('Open photo'),
-                    child: GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        FullScreenImage.route(
-                          imageUrl: widget.postModel.image.toString(),
-                        ),
-                      );
-                    },
-                    child: Hero(
-                      tag: 'postImage${widget.postModel.id}',
-                      child: CachedNetworkImage(
-                        memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(context),
-                        imageUrl: widget.postModel.image.toString(),
-                        width: double.infinity,
-                        fadeInCurve: Curves.easeIn,
-                        height: 160.h,
-                        fit: BoxFit.cover,
-                        placeholder: (context, url) =>
-                            Lottie.asset(AppImages.imageLoader),
-                        errorWidget: (context, url, error) {
-                          return Container(
-                            color: Colors.transparent,
-                            child: Center(
-                              child: Icon(
-                                Icons.error_outline,
-                                color: AppColors.brand(context),
-                                size: 40.0,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(20),
+                  HomeSurface(
                     child: Column(
                       children: [
-                        PostTitle(title: widget.postModel.title.toString()),
-                        SizedBox(height: 5.h),
-                        PostDate(date: widget.postModel.updatedAt.toString()),
-                        SizedBox(height: 15.h),
-                        PostContent(
-                            content: widget.postModel.content.toString()),
-                        SizedBox(height: 20.h),
-                        PostComments(
-                          cubit: cubit,
-                          currentDoctorModel: widget.currentDoctorModel,
-                          currentDoctorRole: widget.currentDoctorRole,
-                          homeDataModel: widget.homeDataModel,
+                        Semantics(
+                          button: true,
+                          label: context.tr('Open photo'),
+                          child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              FullScreenImage.route(
+                                imageUrl: widget.postModel.image.toString(),
+                              ),
+                            );
+                          },
+                          child: Hero(
+                            tag: 'postImage${widget.postModel.id}',
+                            child: CachedNetworkImage(
+                              memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(context),
+                              imageUrl: widget.postModel.image.toString(),
+                              width: double.infinity,
+                              fadeInCurve: Curves.easeIn,
+                              height: 160.h,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) =>
+                                  Lottie.asset(AppImages.imageLoader),
+                              errorWidget: (context, url, error) {
+                                return Container(
+                                  color: c.segmentTrack,
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.error_outline,
+                                      color: AppColors.brand(context),
+                                      size: 40.0,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            children: [
+                              PostTitle(title: widget.postModel.title.toString()),
+                              const SizedBox(height: 6),
+                              PostDate(date: widget.postModel.updatedAt.toString()),
+                              const SizedBox(height: 14),
+                              PostContent(
+                                  content: widget.postModel.content.toString()),
+                            ],
+                          ),
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 20),
+                  PostComments(
+                    cubit: cubit,
+                    currentDoctorModel: widget.currentDoctorModel,
+                    currentDoctorRole: widget.currentDoctorRole,
+                    homeDataModel: widget.homeDataModel,
                   ),
                   SizedBox(height: 100.h),
                 ],
@@ -125,14 +140,16 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: AddCommentField(
-              size: size,
-              cubit: cubit,
-              currentDoctorModel: widget.currentDoctorModel,
-              accountVerification: widget.homeDataModel.verified ?? false,
-              postModel: widget.postModel,
-              isSyndicateCardRequired:
-                  widget.homeDataModel.isSyndicateCardRequired.toString(),
+            child: NewLookFields(
+              child: AddCommentField(
+                size: size,
+                cubit: cubit,
+                currentDoctorModel: widget.currentDoctorModel,
+                accountVerification: widget.homeDataModel.verified ?? false,
+                postModel: widget.postModel,
+                isSyndicateCardRequired:
+                    widget.homeDataModel.isSyndicateCardRequired.toString(),
+              ),
             ),
           ),
         ],

@@ -1,7 +1,7 @@
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity.dart';
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity_labels.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_attachment_image.dart';
-import 'package:egy_akin/features/chat_room/presentation/widgets/chat_room_background.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -27,6 +27,9 @@ class ChatRoomHeader extends StatelessWidget {
   final VoidCallback? onSearch;
   final VoidCallback? onMedia;
 
+  /// Phone: square bottom when a banner sits right under the header.
+  final bool flatBottom;
+
   const ChatRoomHeader({
     super.key,
     required this.displayName,
@@ -43,192 +46,167 @@ class ChatRoomHeader extends StatelessWidget {
     this.onClose,
     this.onSearch,
     this.onMedia,
+    this.flatBottom = false,
   });
 
   @override
   Widget build(BuildContext context) {
     if (context.isDesktopLayout) return _buildDesktop(context);
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
-        final borderColor =
-            (isDarkMode ? AppColors.darkBorder : Colors.grey.shade300)
-                .withOpacity(0.55);
-        // High-contrast on frosted glass (AppColors.title/description wash out).
-        final titleColor =
-            isDarkMode ? Colors.white : const Color(0xFF211B1E);
-        final isBusy = peerActivity.isActive;
-        final idleSubtitleColor = isDarkMode
-            ? const Color(0xFFCFC6B6)
-            : const Color(0xFF6A6470);
-        final subtitleColor = isBusy
-            ? AppColors.brand(context)
-            : isGroup
-                ? idleSubtitleColor
-                : isOnline
-                    ? const Color(0xFF1FA855)
-                    : idleSubtitleColor;
+    final c = context.nl;
+    final titleColor = c.panelText;
+    final isBusy = peerActivity.isActive;
+    final idleSubtitleColor = c.panelMuted;
+    final subtitleColor = isBusy
+        ? c.panelAccent
+        : isGroup
+            ? idleSubtitleColor
+            : isOnline
+                ? _onlineOnWine
+                : idleSubtitleColor;
 
-        final String rawStatusText;
-        if (isBusy) {
-          // Groups: "Mai is typing…"; 1:1: "is typing…"
-          rawStatusText = isGroup
-              ? ChatComposerActivityLabels.namedLine(
-                  context,
-                  fullName: typingName,
-                  activity: peerActivity,
-                )
-              : ChatComposerActivityLabels.withIs(context, peerActivity);
-        } else if (isGroup) {
-          final members = membersSubtitle?.trim();
-          rawStatusText = (members != null && members.isNotEmpty)
-              ? members
-              : context.tr(AppStrings.members);
-        } else if (isOnline) {
-          rawStatusText = context.tr(AppStrings.onlineNow);
-        } else {
-          rawStatusText = context.tr(AppStrings.offline);
-        }
-        // Typing uses animated dots instead of a static ellipsis.
-        final statusText = peerActivity == ChatComposerActivity.typing
-            ? rawStatusText.replaceAll(RegExp(r'(\.\.\.|…)\s*$'), '').trim()
-            : rawStatusText;
+    final String rawStatusText;
+    if (isBusy) {
+      // Groups: "Mai is typing…"; 1:1: "is typing…"
+      rawStatusText = isGroup
+          ? ChatComposerActivityLabels.namedLine(
+              context,
+              fullName: typingName,
+              activity: peerActivity,
+            )
+          : ChatComposerActivityLabels.withIs(context, peerActivity);
+    } else if (isGroup) {
+      final members = membersSubtitle?.trim();
+      rawStatusText = (members != null && members.isNotEmpty)
+          ? members
+          : context.tr(AppStrings.members);
+    } else if (isOnline) {
+      rawStatusText = context.tr(AppStrings.onlineNow);
+    } else {
+      rawStatusText = context.tr(AppStrings.offline);
+    }
+    // Typing uses animated dots instead of a static ellipsis.
+    final statusText = peerActivity == ChatComposerActivity.typing
+        ? rawStatusText.replaceAll(RegExp(r'(\.\.\.|…)\s*$'), '').trim()
+        : rawStatusText;
 
-        final statusKey = isBusy
-            ? 'activity_${peerActivity.name}_${typingName ?? ''}'
-            : isGroup
-                ? 'members_${membersSubtitle ?? ''}'
-                : isOnline
-                    ? 'online'
-                    : 'offline';
+    final statusKey = isBusy
+        ? 'activity_${peerActivity.name}_${typingName ?? ''}'
+        : isGroup
+            ? 'members_${membersSubtitle ?? ''}'
+            : isOnline
+                ? 'online'
+                : 'offline';
 
-        return ChatRoomGlassSurface(
-          isDark: isDarkMode,
-          border: Border(
-            bottom: BorderSide(color: borderColor, width: 1),
-          ),
-          // Blur extends under the status bar; content stays below the notch.
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: onClose ?? () => Navigator.of(context).pop(),
-                    padding: EdgeInsets.zero,
-                    constraints:
-                        BoxConstraints(minWidth: 32.w, minHeight: 32.h),
-                    visualDensity: VisualDensity.compact,
-                    tooltip: onClose != null
-                        ? MaterialLocalizations.of(context).closeButtonTooltip
-                        : null,
-                    icon: Icon(
-                      onClose != null
-                          ? Icons.close_rounded
-                          : Icons.arrow_back_ios_new_rounded,
-                      color: AppColors.brand(context),
-                      size: 18.sp,
-                    ),
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: onInfo,
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 2.w,
-                          vertical: 2.h,
-                        ),
-                        child: Row(
+    return NLWinePanel(
+      borderRadius: flatBottom
+          ? BorderRadius.zero
+          : const BorderRadius.vertical(bottom: Radius.circular(20)),
+      // The panel reaches under the status bar; content stays below the notch.
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 10),
+          child: Row(
+            children: [
+              NLWineButton(
+                onPressed: onClose ?? () => Navigator.of(context).pop(),
+                tooltip: onClose != null
+                    ? MaterialLocalizations.of(context).closeButtonTooltip
+                    : MaterialLocalizations.of(context).backButtonTooltip,
+                icon: onClose != null
+                    ? Icons.close_rounded
+                    : Icons.arrow_back_ios_new_rounded,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: GestureDetector(
+                  onTap: onInfo,
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    children: [
+                      _ChatAvatar(
+                        imageUrl: imageUrl,
+                        initials: initials,
+                        // Groups: no online/offline presence indicator.
+                        showPresence: !isGroup,
+                        isOnline: isOnline || isBusy,
+                        isBusy: isBusy,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            _ChatAvatar(
-                              imageUrl: imageUrl,
-                              initials: initials,
-                              // Groups: no online/offline presence indicator.
-                              showPresence: !isGroup,
-                              isOnline: isOnline || isBusy,
-                              isBusy: isBusy,
-                              isDark: isDarkMode,
-                            ),
-                            SizedBox(width: 8.w),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          displayName,
-                                          style: TextStyle(
-                                            fontSize: 15.sp,
-                                            fontWeight: FontWeight.w700,
-                                            color: titleColor,
-                                            height: 1.2,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      if (isVerified) ...[
-                                        SizedBox(width: 3.w),
-                                        Image.asset(
-                                          AppImages.verified,
-                                          height: 14.h,
-                                          width: 14.w,
-                                          color: Colors.green.shade600,
-                                        ),
-                                      ],
-                                    ],
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    displayName,
+                                    style: context.nlType.label.copyWith(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: titleColor,
+                                      height: 1.25,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  SizedBox(height: 1.h),
-                                  _AnimatedStatusLine(
-                                    statusKey: statusKey,
-                                    text: statusText,
-                                    color: subtitleColor,
-                                    activity: peerActivity,
+                                ),
+                                if (isVerified) ...[
+                                  const SizedBox(width: 4),
+                                  Image.asset(
+                                    AppImages.verified,
+                                    height: 15,
+                                    width: 15,
+                                    color: _onlineOnWine,
                                   ),
                                 ],
-                              ),
+                              ],
                             ),
-                            if (onCall != null)
-                              IconButton(
-                                tooltip: context.tr('Call'),
-onPressed: onCall,
-                                padding: EdgeInsets.zero,
-                                constraints: BoxConstraints(
-                                  minWidth: 32.w,
-                                  minHeight: 32.h,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                icon: Icon(
-                                  Icons.phone_outlined,
-                                  color: AppColors.brand(context),
-                                  size: 18.sp,
-                                ),
-                              ),
-                            if (onInfo != null)
-                              Padding(
-                                padding: EdgeInsetsDirectional.only(end: 4.w),
-                                child: Icon(
-                                  Icons.info_outline_rounded,
-                                  color: AppColors.brand(context),
-                                  size: 18.sp,
-                                ),
-                              ),
+                            const SizedBox(height: 2),
+                            _AnimatedStatusLine(
+                              statusKey: statusKey,
+                              text: statusText,
+                              color: subtitleColor,
+                              activity: peerActivity,
+                            ),
                           ],
                         ),
                       ),
-                    ),
+                      if (onCall != null) ...[
+                        const SizedBox(width: 6),
+                        NLWineButton(
+                          tooltip: context.tr('Call'),
+                          onPressed: onCall,
+                          icon: Icons.phone_outlined,
+                        ),
+                      ],
+                      if (onInfo != null) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          width: 40,
+                          height: 40,
+                          margin: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .1),
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Icon(
+                            Icons.info_outline_rounded,
+                            color: c.panelText,
+                            size: 20,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -508,7 +486,7 @@ class _AnimatedStatusLine extends StatelessWidget {
                   // Keep the app font: this style replaces the inherited one.
                   style: DefaultTextStyle.of(context).style.merge(
                         TextStyle(
-                          fontSize: 11.sp,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: color,
                           height: 1.15,
@@ -597,56 +575,68 @@ class _TypingDotsState extends State<_TypingDots>
   }
 }
 
+/// Presence green that stays readable on the wine panel.
+const _onlineOnWine = Color(0xFF6FD39C);
+
 class _ChatAvatar extends StatelessWidget {
   final String? imageUrl;
   final String initials;
   final bool showPresence;
   final bool isOnline;
   final bool isBusy;
-  final bool isDark;
 
   const _ChatAvatar({
     required this.initials,
     required this.isOnline,
     required this.isBusy,
-    required this.isDark,
     this.showPresence = true,
     this.imageUrl,
   });
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nl;
     final dotColor = isBusy
-        ? AppColors.primary
+        ? c.panelAccent
         : isOnline
-            ? const Color(0xFF2E8F5A)
-            : (isDark ? const Color(0xFF6A6470) : const Color(0xFF948A7B));
+            ? _onlineOnWine
+            : c.panelMuted;
     final initialsText = Text(
       initials,
       style: TextStyle(
-        color: AppColors.brand(context),
-        fontWeight: FontWeight.w600,
-        fontSize: 11.sp,
+        color: c.paperText,
+        fontWeight: FontWeight.w700,
+        fontSize: 13,
       ),
     );
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        CircleAvatar(
-          radius: 18.r,
-          backgroundColor: AppColors.brand(context).withOpacity(0.15),
-          child: imageUrl != null && imageUrl!.isNotEmpty
-              ? ClipOval(
-                  child: ChatAuthCachedImage(
-                    imageUrl: imageUrl!,
-                    width: 36.r,
-                    height: 36.r,
-                    fit: BoxFit.cover,
-                    errorWidget: Center(child: initialsText),
-                  ),
-                )
-              : initialsText,
+        Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Colors.white.withValues(alpha: .35),
+              width: 1.2,
+            ),
+          ),
+          child: CircleAvatar(
+            radius: 19,
+            backgroundColor: c.paper,
+            child: imageUrl != null && imageUrl!.isNotEmpty
+                ? ClipOval(
+                    child: ChatAuthCachedImage(
+                      imageUrl: imageUrl!,
+                      width: 38,
+                      height: 38,
+                      fit: BoxFit.cover,
+                      errorWidget: Center(child: initialsText),
+                    ),
+                  )
+                : initialsText,
+          ),
         ),
         if (showPresence)
           Positioned(
@@ -655,7 +645,7 @@ class _ChatAvatar extends StatelessWidget {
             child: _PresenceDot(
               color: dotColor,
               isActive: isOnline || isBusy,
-              borderColor: isDark ? const Color(0xFF211B1E) : Colors.white,
+              borderColor: const Color(0xFF41131F),
             ),
           ),
       ],

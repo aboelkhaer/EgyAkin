@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/my_groups_cubit/my_groups_in_community_state.dart';
@@ -225,14 +226,10 @@ class _GroupsTabViewState extends State<_GroupsTabView> {
                       MyGroupsInCommunityState>(
                     builder: (context, state) {
                       return state.maybeWhen(
-                        orElse: () => const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 28),
-                          child: Center(
-                            child: SizedBox.square(
-                              dimension: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2.4),
-                            ),
-                          ),
+                        orElse: () => const NLSkeleton(
+                          kind: NLSkeletonKind.rows,
+                          count: 3,
+                          padding: EdgeInsets.zero,
                         ),
                         error: (_) => DesktopYourGroupsEmpty(
                           onBrowse: () => _openAllGroups(initialTab: 2),
@@ -257,14 +254,10 @@ class _GroupsTabViewState extends State<_GroupsTabView> {
                   return BlocBuilder<GroupsCubit, GroupsState>(
                     builder: (context, state) {
                       return state.maybeWhen(
-                        orElse: () => const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 28),
-                          child: Center(
-                            child: SizedBox.square(
-                              dimension: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2.4),
-                            ),
-                          ),
+                        orElse: () => const NLSkeleton(
+                          kind: NLSkeletonKind.rows,
+                          count: 3,
+                          padding: EdgeInsets.zero,
                         ),
                         error: (_) => AppEmptyState(
                           message: context.tr(AppStrings.noDataAvailable),
@@ -849,21 +842,12 @@ class _DiscoverLoading extends StatelessWidget {
   const _DiscoverLoading({required this.isDark});
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        for (var i = 0; i < 4; i++) ...[
-          if (i > 0) SizedBox(height: 10.h),
-          _ShimmerBox(
-            isDark: isDark,
-            width: double.infinity,
-            height: 70.h,
-            radius: 18.r,
-          ),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => NLSkeleton(
+    kind: NLSkeletonKind.rows,
+    count: 4,
+    padding: EdgeInsets.zero,
+    isDark: isDark,
+  );
 }
 
 class _YourGroupsEmpty extends StatelessWidget {
@@ -923,7 +907,7 @@ class _DiscoverEmpty extends StatelessWidget {
   }
 }
 
-class _ShimmerBox extends StatefulWidget {
+class _ShimmerBox extends StatelessWidget {
   final bool isDark;
   final double width;
   final double height;
@@ -937,49 +921,20 @@ class _ShimmerBox extends StatefulWidget {
   });
 
   @override
-  State<_ShimmerBox> createState() => _ShimmerBoxState();
-}
-
-class _ShimmerBoxState extends State<_ShimmerBox>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _t;
-
-  @override
-  void initState() {
-    super.initState();
-    // Color lerp pulse — avoids Shimmer's ShaderMask, which Impeller rejects
-    // for tiny textures (mip_count / size (4,4) validation on refresh).
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    )..repeat(reverse: true);
-    _t = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final base = widget.isDark ? AppColors.darkSurface : Colors.grey[300]!;
-    final highlight = widget.isDark ? AppColors.darkBorder : Colors.grey[100]!;
-
-    return AnimatedBuilder(
-      animation: _t,
-      builder: (context, _) {
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            color: Color.lerp(base, highlight, _t.value),
-            borderRadius: BorderRadius.circular(widget.radius),
-          ),
-        );
-      },
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final base = isDark ? const Color(0xFF463E42) : c.segmentTrack;
+    return Shimmer.fromColors(
+      baseColor: base,
+      highlightColor: isDark ? const Color(0xFF564C51) : c.surface,
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: base,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      ),
     );
   }
 }

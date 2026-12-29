@@ -112,7 +112,14 @@ Future<void> _pump(
     ),
   );
   await tester.tap(find.text('open'));
-  await tester.pumpAndSettle();
+  await _settleLoading(tester);
+}
+
+/// The loading blocks shimmer on, so the tree never settles under them.
+Future<void> _settleLoading(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 final _skeleton = find.byKey(const ValueKey('web-tool-skeleton'));
@@ -231,7 +238,7 @@ void main() {
     _loaded();
     await tester.pumpAndSettle();
     _leaving();
-    await tester.pumpAndSettle();
+    await _settleLoading(tester);
     expect(_skeleton, findsOneWidget);
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();

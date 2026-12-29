@@ -8,6 +8,9 @@ import '../../../exports.dart';
 import '../app_link.dart';
 import '../data/web_tool_models.dart';
 import '../data/web_tools_repository.dart';
+import '../../v4_patient_file/presentation/widgets/patient_panel_parts.dart'
+    show PatientPanel;
+import 'calculator_look.dart';
 import 'web_tool_cubit.dart';
 import 'web_tool_frame.dart';
 
@@ -148,18 +151,24 @@ class _WebToolScreenState extends State<WebToolScreen> {
             ? state.code.titleFor(language).ifEmpty(widget.title)
             : widget.title;
         final cubit = context.read<WebToolCubit>();
+        final calculator = isCalculatorTool(
+          tool: cubit.tool ?? (state is WebToolReady ? state.code.tool : null),
+          path: cubit.path,
+        );
+        final panel = !context.isDesktopLayout;
         final screen = AnnotatedRegion<SystemUiOverlayStyle>(
-          value: c.isDark
+          value: c.isDark || panel
               ? SystemUiOverlayStyle.light
               : SystemUiOverlayStyle.dark,
           child: Scaffold(
             backgroundColor: c.background,
             body: SafeArea(
+              top: !panel,
               bottom: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  WebToolBar(title: title),
+                  WebToolBar(title: title, panel: panel),
                   Expanded(
                     child: switch (state) {
                       WebToolLoading() => const WebToolSkeleton(),
@@ -168,16 +177,16 @@ class _WebToolScreenState extends State<WebToolScreen> {
                         onRetry: cubit.retry,
                       ),
                       WebToolReady(:final code)
-                        when !(widget.canShowInside ?? canShowInsideApp)(
-                          code.url,
-                        ) =>
-                      WebToolOtherTab(
-                        onOpen: () {
-                          (widget.openTab ?? openInNewTab)(code.url);
-                          // The code in the address works once.
-                          cubit.retry();
-                        },
-                      ),
+                          when !(widget.canShowInside ?? canShowInsideApp)(
+                            code.url,
+                          ) =>
+                        WebToolOtherTab(
+                          onOpen: () {
+                            (widget.openTab ?? openInNewTab)(code.url);
+                            // The code in the address works once.
+                            cubit.retry();
+                          },
+                        ),
                       WebToolReady(:final code) => Stack(
                         children: [
                           Positioned.fill(
@@ -196,6 +205,7 @@ class _WebToolScreenState extends State<WebToolScreen> {
                                   onCodeExpired: cubit.codeExpired,
                                   onFailed: cubit.pageFailed,
                                   onAppLink: _handleLink,
+                                  calculatorLook: calculator,
                                 ),
                           ),
                           Positioned.fill(
@@ -241,13 +251,71 @@ extension on String {
 
 /// The app's own 56 px bar: back + title (same look as NLPageScaffold).
 class WebToolBar extends StatelessWidget {
-  const WebToolBar({super.key, required this.title});
+  const WebToolBar({super.key, required this.title, this.panel = false});
 
   final String title;
+
+  /// Drawn on the wine panel, up under the status bar.
+  final bool panel;
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    if (panel) {
+      return PatientPanel(
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          12,
+          MediaQuery.paddingOf(context).top + 6,
+          16,
+          12,
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              key: const ValueKey('web-tool-back'),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
+              style: IconButton.styleFrom(
+                fixedSize: const Size.square(40),
+                minimumSize: const Size.square(40),
+                padding: EdgeInsets.zero,
+                backgroundColor: Colors.white.withValues(alpha: .1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
+              ),
+              icon: Icon(
+                Icons.arrow_back_rounded,
+                size: 20,
+                color: c.panelText,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: PageFromLine(
+                name: title,
+                color: c.panelMuted,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.nlType.label.copyWith(
+                      fontSize: 17,
+                      height: 1.3,
+                      fontWeight: FontWeight.w700,
+                      color: c.panelText,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Container(
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -304,13 +372,7 @@ class WebToolSkeleton extends StatelessWidget {
       child: FractionallySizedBox(
         alignment: AlignmentDirectional.centerStart,
         widthFactor: widthFactor,
-        child: Container(
-          height: height,
-          decoration: BoxDecoration(
-            color: c.segmentTrack,
-            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-          ),
-        ),
+        child: NLSkeletonBlock(height),
       ),
     );
     return ColoredBox(

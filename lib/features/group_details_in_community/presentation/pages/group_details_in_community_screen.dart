@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
+    show homeShadow;
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
@@ -374,7 +376,9 @@ class _GroupDetailsInCommunityScreenState
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = HomeDashboardColors.primary(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
+        final scaffold = desktop
+            ? HomeDashboardColors.scaffold(isDark)
+            : (isDark ? NewLookColors.dark : NewLookColors.light).background;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
@@ -686,21 +690,7 @@ class _GroupDetailsInCommunityScreenState
                                   _tab == 0 &&
                                   showPosts &&
                                   isSeeMore)
-                                SliverToBoxAdapter(
-                                  child: Padding(
-                                    padding: EdgeInsets.only(bottom: 20.h),
-                                    child: Center(
-                                      child: SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2.4,
-                                          color: primary,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                const SliverToBoxAdapter(child: NLMoreLoading()),
                               SliverToBoxAdapter(child: SizedBox(height: 16.h)),
                             ],
                           ),
@@ -781,7 +771,6 @@ class _GroupDetailsInCommunityScreenState
     required bool showPosts,
     required bool isSeeMore,
   }) {
-    final t = context.tokens;
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
@@ -807,17 +796,7 @@ class _GroupDetailsInCommunityScreenState
                         },
                       ),
                   ],
-                  if (showPosts && isSeeMore)
-                    Center(
-                      child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.4,
-                          color: t.primary,
-                        ),
-                      ),
-                    ),
+                  if (showPosts && isSeeMore) const NLMoreLoading(),
                 ],
               ),
             ),
@@ -964,7 +943,7 @@ class _ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final private = group.privacy == GroupStatus.private.name;
-    final scaffold = HomeDashboardColors.scaffold(isDark);
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
     final imageUrl = group.groupImage?.toString() ?? '';
     final initial = (group.name != null && group.name!.trim().isNotEmpty)
         ? group.name!.trim()[0].toUpperCase()
@@ -1540,28 +1519,23 @@ class _ProfileHeader extends StatelessWidget {
         SizedBox(height: 14.h),
         if (showTabs)
           Container(
+            margin: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: scaffold,
-              border: Border(
-                bottom: BorderSide(
-                  color: HomeDashboardColors.border(isDark)
-                      .withValues(alpha: 0.75),
-                ),
-              ),
+              color: c.segmentTrack,
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               children: [
                 _SimpleTab(
                   label: context.tr(AppStrings.posts),
                   selected: tab == 0,
-                  primary: primary,
                   isDark: isDark,
                   onTap: () => onTab(0),
                 ),
                 _SimpleTab(
                   label: context.tr(AppStrings.about),
                   selected: tab == 1,
-                  primary: primary,
                   isDark: isDark,
                   onTap: () => onTab(1),
                 ),
@@ -1723,50 +1697,39 @@ class _MiniStat extends StatelessWidget {
 class _SimpleTab extends StatelessWidget {
   final String label;
   final bool selected;
-  final Color primary;
   final bool isDark;
   final VoidCallback onTap;
 
   const _SimpleTab({
     required this.label,
     required this.selected,
-    required this.primary,
     required this.isDark,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 12.h),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13.5.sp,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                  color: selected
-                      ? HomeDashboardColors.title(isDark)
-                      : HomeDashboardColors.subtitle(isDark),
-                ),
-              ),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? c.segmentThumb : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: context.nlType.label.copyWith(
+              fontSize: 14,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              color: selected ? c.accent : c.muted,
             ),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: 2.5,
-              margin: EdgeInsets.symmetric(horizontal: 36.w),
-              decoration: BoxDecoration(
-                color: selected ? primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1965,13 +1928,22 @@ class _AboutBody extends StatelessWidget {
     final owner = [group.owner?.firstName, group.owner?.lastName]
         .where((e) => e != null && e.trim().isNotEmpty)
         .join(' ');
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final card = context.isDesktopLayout
+        ? HomeDashboardDecor.card(isDark)
+        : BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: c.hairline.withValues(alpha: .8)),
+            boxShadow: homeShadow(c),
+          );
 
     return Column(
       children: [
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(16.w),
-          decoration: HomeDashboardDecor.card(isDark),
+          decoration: card,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2024,7 +1996,7 @@ class _AboutBody extends StatelessWidget {
         Container(
           width: double.infinity,
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-          decoration: HomeDashboardDecor.card(isDark),
+          decoration: card,
           child: Column(
             children: [
               _AboutRow(
@@ -2067,19 +2039,23 @@ class _AboutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = isDark ? NewLookColors.dark : NewLookColors.light;
+    final desktop = context.isDesktopLayout;
     return Row(
       children: [
         Container(
           width: 34.r,
           height: 34.r,
           decoration: BoxDecoration(
-            color: HomeDashboardColors.surfaceBg(isDark),
+            color: desktop
+                ? HomeDashboardColors.surfaceBg(isDark)
+                : c.accent.withValues(alpha: .1),
             borderRadius: BorderRadius.circular(10.r),
           ),
           child: Icon(
             icon,
             size: 16.sp,
-            color: HomeDashboardColors.subtitle(isDark),
+            color: desktop ? HomeDashboardColors.subtitle(isDark) : c.accent,
           ),
         ),
         SizedBox(width: 10.w),
@@ -2226,12 +2202,12 @@ class _Loading extends StatelessWidget {
               itemCount: 2,
               separatorBuilder: (_, __) => SizedBox(height: 12.h),
               itemBuilder: (context, index) {
-                return Shimmer.fromColors(
-                  baseColor: base,
-                  highlightColor: highlight,
-                  child: Container(
-                    padding: EdgeInsets.all(12.w),
-                    decoration: HomeDashboardDecor.card(isDark),
+                return Container(
+                  padding: EdgeInsets.all(12.w),
+                  decoration: HomeDashboardDecor.card(isDark),
+                  child: Shimmer.fromColors(
+                    baseColor: base,
+                    highlightColor: highlight,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -2240,27 +2216,16 @@ class _Loading extends StatelessWidget {
                             Container(
                               width: 36.r,
                               height: 36.r,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: bone,
-                              ),
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: bone),
                             ),
                             SizedBox(width: 10.w),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  _LoadBar(
-                                    width: 120.w,
-                                    height: 12.h,
-                                    color: bone,
-                                  ),
+                                  _LoadBar(width: 120.w, height: 12.h, color: bone),
                                   SizedBox(height: 6.h),
-                                  _LoadBar(
-                                    width: 72.w,
-                                    height: 10.h,
-                                    color: bone,
-                                  ),
+                                  _LoadBar(width: 72.w, height: 10.h, color: bone),
                                 ],
                               ),
                             ),

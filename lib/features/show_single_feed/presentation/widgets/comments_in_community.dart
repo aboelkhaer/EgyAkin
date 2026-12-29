@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_exit_animator.dart';
 
@@ -23,18 +24,11 @@ class CommentsInCommunity extends StatelessWidget {
 
     return PermissionGuard(
       permission: AppPermissions.viewFeedComments,
-      loading: Padding(
-        padding: EdgeInsets.symmetric(vertical: 36.h),
-        child: Center(
-          child: SizedBox(
-            width: 22.r,
-            height: 22.r,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.2,
-              color: primary,
-            ),
-          ),
-        ),
+      loading: NLSkeleton(
+        kind: NLSkeletonKind.people,
+        count: 3,
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+        isDark: isDark,
       ),
       fallback: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
@@ -81,18 +75,11 @@ class CommentsInCommunity extends StatelessWidget {
         },
         builder: (context, state) {
           return state.maybeWhen(
-            orElse: () => Padding(
-              padding: EdgeInsets.symmetric(vertical: 36.h),
-              child: Center(
-                child: SizedBox(
-                  width: 22.r,
-                  height: 22.r,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: primary,
-                  ),
-                ),
-              ),
+            orElse: () => NLSkeleton(
+              kind: NLSkeletonKind.people,
+              count: 3,
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+              isDark: isDark,
             ),
             loaded: (
               commentsResponse,
@@ -194,20 +181,7 @@ class CommentsInCommunity extends StatelessWidget {
                           ],
                         ],
                       ),
-                    if (isSeeMore) ...[
-                      SizedBox(height: 14.h),
-                      Center(
-                        child: SizedBox(
-                          width: 18.r,
-                          height: 18.r,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: primary,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 8.h),
-                    ],
+                    if (isSeeMore) const NLMoreLoading(),
                   ],
                 ),
               );

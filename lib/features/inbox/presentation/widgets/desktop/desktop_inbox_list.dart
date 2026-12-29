@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
@@ -231,18 +232,7 @@ class DesktopInboxList extends StatelessWidget {
         itemCount: threads.length + (isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {
           if (index >= threads.length) {
-            return Padding(
-              padding: const EdgeInsets.all(AppSpace.md),
-              child: Center(
-                child: SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: t.primary,
-                  ),
-                ),
-              ),
-            );
+            return const NLMoreLoading(padding: AppSpace.md);
           }
           final thread = threads[index];
           return DesktopInboxRow(
@@ -627,46 +617,10 @@ class _LoadingRows extends StatelessWidget {
   const _LoadingRows();
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    Widget bar(double width, Color color) => Container(
-      width: width,
-      height: 10,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(6),
-      ),
-    );
-    return ListView(
-      padding: const EdgeInsets.all(14),
-      physics: const NeverScrollableScrollPhysics(),
-      children: [
-        for (var i = 0; i < 7; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: t.surfaceMuted,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: AppSpace.md),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    bar(110, t.surfaceMuted),
-                    const SizedBox(height: 8),
-                    bar(170, t.surfaceMuted.withValues(alpha: 0.6)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const NLSkeleton(
+    kind: NLSkeletonKind.people,
+    count: 7,
+    padding: EdgeInsets.all(14),
+    framed: false,
+  );
 }

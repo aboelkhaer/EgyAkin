@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/desktop/desktop_email_verification.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/nl_email_verification_form.dart';
@@ -150,9 +151,12 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
       child: Builder(
         builder: (context) => NLPageScaffold(
           title: context.tr(AppStrings.verifyYourEmail),
-          child: BlocConsumer<EmailVerificationCubit, EmailVerificationState>(
-            listener: _onState,
-            builder: (context, state) => _form(context, cubit, state),
+          child: HomeSurface(
+            padding: const EdgeInsets.all(16),
+            child: BlocConsumer<EmailVerificationCubit, EmailVerificationState>(
+              listener: _onState,
+              builder: (context, state) => _form(context, cubit, state),
+            ),
           ),
         ),
       ),

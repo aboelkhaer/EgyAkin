@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_state.dart';
+import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/edit_profile_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Update extends Fake implements UpdateDoctorProfileUsecase {}
@@ -188,4 +189,88 @@ void main() {
       );
     }
   }
+
+  for (final (width, dark, rtl) in [
+    (390.0, false, false),
+    (320.0, true, true),
+  ]) {
+    testWidgets('a choice opens in a card on a $width phone', (tester) async {
+      final cubit = await _pump(
+        tester,
+        size: Size(width, 700),
+        dark: dark,
+        rtl: rtl,
+      );
+      final select = find.byType(EditProfileSelect);
+      await tester.ensureVisible(select);
+      await tester.pumpAndSettle();
+      await tester.tap(select);
+      await tester.pumpAndSettle();
+      final card = tester.getRect(_key('edit-profile-options'));
+      expect(card.left, greaterThanOrEqualTo(0));
+      expect(card.right, lessThanOrEqualTo(width));
+      expect(card.top, greaterThanOrEqualTo(0));
+      expect(card.bottom, lessThanOrEqualTo(700));
+      expect(card.overlaps(tester.getRect(select)), isFalse);
+      await tester.tap(_key('edit-profile-option-KSA'));
+      await tester.pumpAndSettle();
+      expect(_key('edit-profile-options'), findsNothing);
+      expect(cubit.profileValues['country'], 'KSA');
+      expect(find.text('KSA'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a choice stays shown when its parent keeps the old value', (
+    tester,
+  ) async {
+    final form = GlobalKey<FormState>();
+    String? picked;
+    await tester.pumpWidget(
+      BlocProvider<LocalizationBloc>(
+        create: (_) => LocalizationBloc(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: NewLookTheme(
+              isDark: false,
+              child: Form(
+                key: form,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: EditProfileSelect(
+                    fieldKey: 'highestdegree',
+                    value: null,
+                    options: const [
+                      'MBBCH',
+                      'Master Degree',
+                      'Fellowship',
+                      'MD',
+                      'Other',
+                    ],
+                    onChanged: (v) => picked = v,
+                    validator: (v) => v == null ? 'Required' : null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(form.currentState!.validate(), isFalse);
+    await tester.pumpAndSettle();
+    expect(find.text('Required'), findsOneWidget);
+
+    await tester.tap(find.byType(EditProfileSelect));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(_key('edit-profile-options')).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(EditProfileSelect)).top),
+    );
+    await tester.tap(_key('edit-profile-option-MD'));
+    await tester.pumpAndSettle();
+    expect(picked, 'MD');
+    expect(find.text('MD'), findsOneWidget);
+    expect(form.currentState!.validate(), isTrue);
+  });
 }

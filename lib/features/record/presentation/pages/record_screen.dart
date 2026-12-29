@@ -462,6 +462,8 @@ class _RecordScreenState extends State<RecordScreen> {
             ? [const Color(0xFF211B1E), const Color(0xFF211B1E)]
             : [const Color(0xFFF6F2EA), const Color(0xFFF6F2EA)];
 
+        final inDialog = ModalRoute.of(context) is PopupRoute;
+
         return BlocConsumer<RecordCubit, RecordState>(
             listenWhen: (prev, curr) {
               final err = curr.errorMessage != prev.errorMessage &&
@@ -493,12 +495,16 @@ class _RecordScreenState extends State<RecordScreen> {
             builder: (context, recordState) => Scaffold(
                   backgroundColor:
                       isDarkMode ? AppColors.darkScaffoldBG : Colors.white,
-                  appBar: AppBar(
-                    title: Text(context.tr('Record Answers')),
-                    centerTitle: true,
-                    elevation: 0,
-                  ),
-                  body: Container(
+                  appBar: inDialog
+                      ? AppBar(
+                          title: Text(context.tr('Record Answers')),
+                          centerTitle: true,
+                          elevation: 0,
+                        )
+                      : null,
+                  body: _RecordFrame(
+                    title: inDialog ? null : context.tr('Record Answers'),
+                    child: Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
@@ -1116,8 +1122,39 @@ onPressed: _togglePlayPause,
                       ),
                     ),
                   ),
+                  ),
                 ));
       },
+    );
+  }
+}
+
+/// The wine head over the recording page on phones.
+class _RecordFrame extends StatelessWidget {
+  const _RecordFrame({required this.title, required this.child});
+
+  final String? title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = this.title;
+    if (title == null) return child;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NLWineHeader(
+          title: title,
+          showBack: ModalRoute.of(context)?.impliesAppBarDismissal ?? true,
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: child,
+          ),
+        ),
+      ],
     );
   }
 }

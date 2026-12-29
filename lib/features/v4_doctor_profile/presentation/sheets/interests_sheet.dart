@@ -76,9 +76,11 @@ class _InterestsSheetState extends State<InterestsSheet> {
           ? _list(context, options)
           : _failed
           ? ProfileLoadProblem(onRetry: _load)
-          : const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
+          : const NLSkeleton(
+              kind: NLSkeletonKind.rows,
+              count: 4,
+              padding: EdgeInsets.zero,
+              framed: false,
             ),
     );
   }

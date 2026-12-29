@@ -178,20 +178,11 @@ class _MyResearchPageState extends State<MyResearchPage> {
         ],
       );
     } else if (me == null) {
-      body = Column(
-        key: const ValueKey('my-research-skeleton'),
-        children: [
-          for (final h in const [84.0, 140.0, 120.0])
-            Container(
-              height: h,
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: c.segmentTrack,
-                borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-              ),
-            ),
-        ],
-      );
+      body = const NLSkeletonBlocks([
+        84,
+        140,
+        120,
+      ], key: ValueKey('my-research-skeleton'));
     } else if (me.isNew) {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

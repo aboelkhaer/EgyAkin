@@ -589,7 +589,11 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                 }
 
                 if (context.isDesktopLayout) {
-                  const loading = Center(child: CircularProgressIndicator());
+                  final loading = NLSkeleton(
+                    kind: NLSkeletonKind.cards,
+                    padding: const EdgeInsets.all(AppSpace.xxl),
+                    isDark: isDark,
+                  );
                   return state.maybeWhen(
                     orElse: () => loading,
                     error: (message) => LoadErrorView(
@@ -709,14 +713,12 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
         Column(
           children: [
             _HeaderGlowBackground(
-              isDark: isDark,
               child: SafeArea(
                 bottom: false,
                 child: ValueListenableBuilder<double>(
                   valueListenable: _collapseProgress,
                   builder: (context, progress, _) {
                     return _CollapsingHeader(
-                      isDark: isDark,
                       progress: progress,
                       patientName: patientName,
                       percent: percent,
@@ -738,6 +740,7 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 8),
             Expanded(
               child: CustomScrollView(
                 controller: _scrollController,
@@ -1057,109 +1060,22 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
 }
 
 class _HeaderGlowBackground extends StatelessWidget {
-  final bool isDark;
   final Widget child;
 
-  const _HeaderGlowBackground({
-    required this.isDark,
-    required this.child,
-  });
+  const _HeaderGlowBackground({required this.child});
 
   @override
   Widget build(BuildContext context) {
-    final base = isDark
-        ? HomeDashboardColors.headerDark
-        : HomeDashboardColors.headerLight;
-    final glow = isDark ? const Color(0xFF41131F) : AppColors.primary;
-    final scaffold = HomeDashboardColors.scaffold(isDark);
-
-    return ClipRect(
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    base,
-                    Color.lerp(base, scaffold, isDark ? 0.35 : 0.55)!,
-                    scaffold,
-                  ],
-                  stops: const [0, 0.72, 1],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: -50.h,
-            right: -30.w,
-            child: IgnorePointer(
-              child: Container(
-                width: 240.w,
-                height: 240.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      glow.withValues(alpha: isDark ? 0.55 : 0.18),
-                      glow.withValues(alpha: isDark ? 0.18 : 0.08),
-                      glow.withValues(alpha: 0),
-                    ],
-                    stops: const [0, 0.45, 1],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (isDark)
-            Positioned(
-              top: -20.h,
-              left: 40.w,
-              right: 40.w,
-              child: IgnorePointer(
-                child: Container(
-                  height: 120.h,
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: [
-                        AppColors.brand(context).withValues(alpha: 0.22),
-                        AppColors.brand(context).withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            )
-          else
-            Positioned(
-              top: -10.h,
-              left: 24.w,
-              right: 24.w,
-              child: IgnorePointer(
-                child: Container(
-                  height: 90.h,
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: [
-                        AppColors.brand(context).withValues(alpha: 0.1),
-                        AppColors.brand(context).withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          child,
-        ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
       ),
+      child: NLWinePanel(child: child),
     );
   }
 }
 
 class _CollapsingHeader extends StatelessWidget {
-  final bool isDark;
   final double progress;
   final String patientName;
   final int percent;
@@ -1171,7 +1087,6 @@ class _CollapsingHeader extends StatelessWidget {
   final VoidCallback onBookmark;
 
   const _CollapsingHeader({
-    required this.isDark,
     required this.progress,
     required this.patientName,
     required this.percent,
@@ -1185,152 +1100,161 @@ class _CollapsingHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = HomeDashboardColors.title(isDark);
-    final subtitleColor = HomeDashboardColors.subtitle(isDark);
-    final circleBg = isDark
-        ? const Color(0xFF3A3337)
-        : Colors.white;
-    final circleBorder = HomeDashboardColors.border(isDark);
-    final iconColor = HomeDashboardColors.title(isDark);
-    final primary = HomeDashboardColors.primary(isDark);
-    final nameSize = ui.lerpDouble(18.sp, 14.sp, progress)!;
+    final c = context.nl;
+    final type = context.nlType;
+    final titleColor = c.panelText;
+    final subtitleColor = c.panelMuted;
+    final nameSize = ui.lerpDouble(22, 17, progress)!;
     final subtitleOpacity = (1 - progress).clamp(0.0, 1.0);
     final subtitleHeight = ui.lerpDouble(18.h, 0, progress)!;
+    final bookmark = isBookmarked ? Icons.bookmark : Icons.bookmark_border;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 2.h, 12.w, 10.h),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 14, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              _RoundIconButton(
-                icon: Icons.arrow_back_ios_new_rounded,
-                background: circleBg,
-                borderColor: circleBorder,
-                iconColor: iconColor,
-                isDark: isDark,
-                onTap: onBack,
+              NLWineButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: onBack,
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: PageFromLine(
                   name: patientName,
-                  color: HomeDashboardColors.subtitle(isDark),
+                  color: c.panelMuted,
                   child: const SizedBox.shrink(),
                 ),
               ),
-              _RoundIconButton(
+              NLWineButton(
                 icon: Icons.chat_bubble_outline_rounded,
-                background: circleBg,
-                borderColor: circleBorder,
-                iconColor: iconColor,
-                isDark: isDark,
-                onTap: onChat,
+                tooltip: context.tr(AppStrings.comment),
+                onPressed: onChat,
               ),
-              SizedBox(width: 8.w),
-              _RoundIconButton(
-                icon: isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                background: circleBg,
-                borderColor: circleBorder,
-                iconColor: isBookmarked ? primary : iconColor,
-                isDark: isDark,
-                onTap: onBookmark,
-              ),
-            ],
-          ),
-          SizedBox(height: ui.lerpDouble(12.h, 4.h, progress)),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
-                  patientName,
-                  textDirection: textDirection,
-                  maxLines: progress > 0.6 ? 1 : 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: nameSize,
-                    height: 1.15,
-                    fontWeight: FontWeight.w800,
-                    color: titleColor,
+              const SizedBox(width: 6),
+              IconButton(
+                tooltip: iconSemanticLabel(context, bookmark),
+                onPressed: onBookmark,
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(40),
+                  minimumSize: const Size.square(40),
+                  padding: EdgeInsets.zero,
+                  backgroundColor: Colors.white.withValues(alpha: .1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
                   ),
                 ),
-              ),
-              SizedBox(width: 8.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: primary.withValues(alpha: isDark ? 0.22 : 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: primary.withValues(alpha: isDark ? 0.28 : 0.18),
-                  ),
-                ),
-                child: Text(
-                  '$percent%',
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? AppColors.darkPrimaryText : primary,
-                  ),
+                icon: Icon(
+                  bookmark,
+                  size: 20,
+                  color: isBookmarked ? c.panelAccent : c.panelText,
                 ),
               ),
             ],
           ),
-          ClipRect(
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              heightFactor: subtitleOpacity,
-              child: Opacity(
-                opacity: subtitleOpacity,
-                child: SizedBox(
-                  height: subtitleHeight <= 0 ? 0 : null,
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 6.h),
-                    child: Row(
-                      children: [
-                        Text(
-                          context.tr(AppStrings.patientSections),
-                          style: TextStyle(
-                            fontSize: 10.5.sp,
-                            fontWeight: FontWeight.w500,
-                            color: subtitleColor,
+          SizedBox(height: ui.lerpDouble(10, 4, progress)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          patientName,
+                          textDirection: textDirection,
+                          maxLines: progress > 0.6 ? 1 : 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.label.copyWith(
+                            fontSize: nameSize,
+                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                            color: titleColor,
                           ),
                         ),
-                        if (savedLabel != null) ...[
-                          Text(
-                            '  ·  ',
-                            style: TextStyle(
-                              fontSize: 9.5.sp,
-                              color: subtitleColor,
-                            ),
-                          ),
-                          Icon(
-                            Icons.check_circle_rounded,
-                            size: 11.sp,
-                            color: HomeDashboardColors.success,
-                          ),
-                          SizedBox(width: 3.w),
-                          Flexible(
-                            child: Text(
-                              '${context.tr(AppStrings.saved)} $savedLabel',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 9.5.sp,
-                                fontWeight: FontWeight.w500,
-                                height: 1.25,
-                                color: subtitleColor,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: nlWineGlass(radius: 999),
+                      child: Text(
+                        '$percent%',
+                        style: type.small.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: c.panelText,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                ClipRect(
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    heightFactor: subtitleOpacity,
+                    child: Opacity(
+                      opacity: subtitleOpacity,
+                      child: SizedBox(
+                        height: subtitleHeight <= 0 ? 0 : null,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Row(
+                            children: [
+                              Text(
+                                context.tr(AppStrings.patientSections),
+                                style: type.small.copyWith(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: subtitleColor,
+                                ),
                               ),
-                            ),
+                              if (savedLabel != null) ...[
+                                Text(
+                                  '  ·  ',
+                                  style: type.small.copyWith(
+                                    fontSize: 12,
+                                    color: subtitleColor,
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 13,
+                                  color: HomeDashboardColors.success,
+                                ),
+                                const SizedBox(width: 3),
+                                Flexible(
+                                  child: Text(
+                                    '${context.tr(AppStrings.saved)} $savedLabel',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: type.small.copyWith(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      height: 1.25,
+                                      color: subtitleColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                        ],
-                      ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -1418,53 +1342,6 @@ class _CaseChatCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  final IconData icon;
-  final Color background;
-  final Color borderColor;
-  final Color iconColor;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _RoundIconButton({
-    required this.icon,
-    required this.background,
-    required this.borderColor,
-    required this.iconColor,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: iconSemanticLabel(context, icon),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-      color: background,
-      elevation: isDark ? 0 : 1.5,
-      shadowColor: Colors.black.withValues(alpha: 0.12),
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Container(
-          width: 36.w,
-          height: 36.w,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: borderColor, width: 1),
-          ),
-          child: Icon(icon, size: 16.sp, color: iconColor),
-        ),
-      ),
-    ),
     );
   }
 }

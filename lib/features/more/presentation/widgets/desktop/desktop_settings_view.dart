@@ -255,6 +255,7 @@ class DesktopSettingsView extends StatelessWidget {
             icon: icon,
             title: context.tr(title),
             subtitle: context.tr(subtitle),
+            external: true,
             onTap: () => onWebsite?.call(path),
           ),
       ],
@@ -430,6 +431,7 @@ class SettingsRow extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
+    this.external = false,
   });
 
   final Color color;
@@ -438,6 +440,9 @@ class SettingsRow extends StatelessWidget {
   final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
+
+  /// Opens a page outside the app.
+  final bool external;
 
   @override
   Widget build(BuildContext context) {
@@ -496,8 +501,11 @@ class SettingsRow extends StatelessWidget {
               trailing ??
                   (onTap == null
                       ? const SizedBox.shrink()
-                      : Icon(Icons.chevron_right_rounded,
-                          size: 20, color: t.muted)),
+                      : external
+                          ? Icon(Icons.open_in_new_rounded,
+                              size: 17, color: t.muted)
+                          : Icon(Icons.chevron_right_rounded,
+                              size: 20, color: t.muted)),
             ],
           ),
         ),

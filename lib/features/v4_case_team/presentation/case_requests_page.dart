@@ -145,9 +145,10 @@ class _CaseRequestsPageState extends State<CaseRequestsPage> {
       final closed = _error == null ? null : NoAccessView.ofAccount(context);
       if (closed != null) return closed;
       return _error == null
-          ? const Padding(
-              padding: EdgeInsets.symmetric(vertical: 48),
-              child: Center(child: CircularProgressIndicator()),
+          ? const NLSkeleton(
+              kind: NLSkeletonKind.cards,
+              count: 2,
+              padding: EdgeInsets.zero,
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

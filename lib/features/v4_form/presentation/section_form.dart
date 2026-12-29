@@ -27,6 +27,7 @@ import 'widgets/auto_filled_pill.dart';
 import 'widgets/national_id_field.dart';
 import 'widgets/old_answers.dart';
 import 'widgets/changed_answer.dart';
+import 'widgets/section_form_look.dart';
 import 'widgets/v4_question_field.dart';
 
 /// Marks answers set by "All normal" until the doctor edits them.
@@ -327,6 +328,7 @@ class _SectionFormViewState extends State<SectionFormView> {
     bool twoColumns = false,
   }) {
     final c = context.nl;
+    final cards = SectionFormLook.of(context);
     final cubit = context.read<DataTabCubit>();
     final state = cubit.state;
     final visible = parentVisible && reader.sectionVisible(section);
@@ -354,22 +356,33 @@ class _SectionFormViewState extends State<SectionFormView> {
       final session = section.key == _dialysisSessionKey;
       final title = context.tr(session ? 'Add session' : "Add a day's readings");
       out.add(
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 4, bottom: 8),
-            child: IntrinsicWidth(
-              child: NLSecondaryButton(
-                key: ValueKey('add-day-${section.id}'),
-                icon: Icons.playlist_add_rounded,
-                label: title,
-                height: 40,
-                fontSize: 14,
-                onPressed: () => _addDay(context, title, dayReadings),
+        cards
+            ? Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: SectionActionTile(
+                  key: ValueKey('add-day-${section.id}'),
+                  icon: Icons.playlist_add_rounded,
+                  label: title,
+                  onPressed: () => _addDay(context, title, dayReadings),
+                ),
+              )
+            :
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 8),
+                child: IntrinsicWidth(
+                  child: NLSecondaryButton(
+                    key: ValueKey('add-day-${section.id}'),
+                    icon: Icons.playlist_add_rounded,
+                    label: title,
+                    height: 40,
+                    fontSize: 14,
+                    onPressed: () => _addDay(context, title, dayReadings),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
       );
     }
     // The questions of one row, in two columns: up to two narrow fields.
@@ -381,12 +394,12 @@ class _SectionFormViewState extends State<SectionFormView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: row.first),
-            const SizedBox(width: 24),
+            SizedBox(width: cards ? 12 : 24),
             Expanded(child: row.length > 1 ? row[1] : const SizedBox.shrink()),
           ],
         ),
       );
-      out.add(Divider(height: 1, color: c.hairline));
+      if (!cards) out.add(Divider(height: 1, color: c.hairline));
       row.clear();
     }
 
@@ -602,7 +615,13 @@ class _SectionFormViewState extends State<SectionFormView> {
       if (q.id == _focus) {
         field = KeyedSubtree(key: _focusKey, child: field);
       }
-      final cell = q.conditions.isEmpty
+      final cell = cards
+          ? SectionQuestionCard(
+              highlighted: q.id == _focus,
+              nested: q.conditions.isNotEmpty,
+              child: field,
+            )
+          : q.conditions.isEmpty
           ? field
           : Container(
               margin: const EdgeInsetsDirectional.only(start: 8),
@@ -621,7 +640,7 @@ class _SectionFormViewState extends State<SectionFormView> {
       }
       endRow();
       out.add(cell);
-      out.add(Divider(height: 1, color: c.hairline));
+      if (!cards) out.add(Divider(height: 1, color: c.hairline));
     }
     endRow();
     if (section.oldAnswers.isNotEmpty) {
@@ -640,16 +659,21 @@ class _SectionFormViewState extends State<SectionFormView> {
       );
       if (childBody.isEmpty) continue;
       out.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 16, bottom: 4),
-          child: Text(
-            child.nameFor(context.currentLocale?.languageCode ?? 'en'),
-            style: context.nlType.label.copyWith(
-              fontWeight: FontWeight.w700,
-              color: c.text,
+        cards
+            ? SectionPartTitle(
+                child.nameFor(context.currentLocale?.languageCode ?? 'en'),
+              )
+            :
+            Padding(
+              padding: const EdgeInsets.only(top: 16, bottom: 4),
+              child: Text(
+                child.nameFor(context.currentLocale?.languageCode ?? 'en'),
+                style: context.nlType.label.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: c.text,
+                ),
+              ),
             ),
-          ),
-        ),
       );
       out.addAll(childBody);
     }
@@ -836,7 +860,14 @@ String? _saveProblem(BuildContext context, DataTabState state, String key) =>
 /// Whether the section's answers are saved, always in view at the top of
 /// the section, with a Save beside it.
 class _SaveStatus extends StatelessWidget {
-  const _SaveStatus({required this.episodeId, required this.section});
+  const _SaveStatus({
+    required this.episodeId,
+    required this.section,
+    this.onPanel = false,
+  });
+
+  /// Inside the wine head of the page.
+  final bool onPanel;
 
   static const height = 40.0;
 
@@ -865,23 +896,43 @@ class _SaveStatus extends StatelessWidget {
       ),
       _ => (context.tr('Saved'), c.muted, Icons.check_circle_outline_rounded),
     };
+    final reader = onPanel ? cubit.readerFor(episodeId) : null;
+    final summary = reader?.summaryOf(section);
+    final ink = !onPanel
+        ? color
+        : saving
+        ? c.panelMuted
+        : pending > 0 && problem != null
+        ? NewLookColors.dark.danger
+        : pending > 0
+        ? NewLookColors.dark.warning
+        : NewLookColors.dark.success;
     return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(bottom: BorderSide(color: c.hairline)),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      height: onPanel ? 42 : height,
+      margin: onPanel ? const EdgeInsets.only(top: 12) : null,
+      decoration: onPanel
+          ? BoxDecoration(
+              color: Colors.white.withValues(alpha: .08),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: Colors.white.withValues(alpha: .12)),
+            )
+          : BoxDecoration(
+              color: c.surface,
+              border: Border(bottom: BorderSide(color: c.hairline)),
+            ),
+      padding: onPanel
+          ? const EdgeInsetsDirectional.only(start: 12, end: 5)
+          : const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           if (icon == null)
             SizedBox(
               width: 14,
               height: 14,
-              child: CircularProgressIndicator(strokeWidth: 2, color: c.muted),
+              child: CircularProgressIndicator(strokeWidth: 2, color: ink),
             )
           else
-            Icon(icon, size: 16, color: color),
+            Icon(icon, size: 16, color: ink),
           const SizedBox(width: 6),
           Expanded(
             child: Semantics(
@@ -894,22 +945,72 @@ class _SaveStatus extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: context.nlType.small.copyWith(
                   height: 1.2,
-                  fontSize: pending > 0 && problem != null ? 13 : null,
+                  fontSize: pending > 0 && problem != null
+                      ? 13
+                      : onPanel
+                      ? 13
+                      : null,
                   fontWeight: FontWeight.w600,
-                  color: color,
+                  color: onPanel ? c.panelText : color,
                 ),
               ),
             ),
           ),
+          if (summary != null && summary.total > 0 && pending == 0 && !saving)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8, end: 7),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(
+                    child: SizedBox.square(
+                      dimension: 14,
+                      child: CircularProgressIndicator(
+                        value: (summary.answered / summary.total)
+                            .clamp(0, 1)
+                            .toDouble(),
+                        strokeWidth: 2.5,
+                        strokeCap: StrokeCap.round,
+                        color: c.panelAccent,
+                        backgroundColor: Colors.white.withValues(alpha: .18),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    context
+                        .tr('{n} of {total}')
+                        .replaceAll('{n}', '${summary.answered}')
+                        .replaceAll('{total}', '${summary.total}'),
+                    style: context.nlType.small.copyWith(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: c.panelMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           if (pending > 0 && !saving)
             FilledButton.icon(
               key: const ValueKey('section-save-top'),
               onPressed: () => _saveSection(context, episodeId, section.id),
-              style: FilledButton.styleFrom(
-                backgroundColor: c.primary,
-                foregroundColor: c.onPrimary,
-                visualDensity: VisualDensity.compact,
-              ),
+              style: onPanel
+                  ? FilledButton.styleFrom(
+                      backgroundColor: c.paper,
+                      foregroundColor: NewLookColors.light.primary,
+                      minimumSize: const Size(0, 32),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                    )
+                  : FilledButton.styleFrom(
+                      backgroundColor: c.primary,
+                      foregroundColor: c.onPrimary,
+                      visualDensity: VisualDensity.compact,
+                    ),
               icon: const Icon(Icons.check_rounded, size: 18),
               label: Text(context.tr('Save')),
             ),
@@ -1100,6 +1201,22 @@ class SectionFormPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final showsStatus = canEdit && cubit.canSave;
+    final line = _patientLine(context);
+    Widget? status({bool onPanel = false}) => !showsStatus
+        ? null
+        : BlocBuilder<DataTabCubit, DataTabState>(
+            builder: (_, __) => switch (cubit.sectionOf(
+              episodeId,
+              sectionId,
+            )) {
+              final section? when !section.locked => _SaveStatus(
+                episodeId: episodeId,
+                section: section,
+                onPanel: onPanel,
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          );
     return BlocProvider.value(
       value: cubit,
       child: UnsavedChangesGuard(
@@ -1107,30 +1224,26 @@ class SectionFormPage extends StatelessWidget {
         section: (episodeId: episodeId, sectionId: sectionId),
         child: NLPageScaffold(
           title: title,
-          subtitle: _patientLine(context),
+          subtitle: line,
           subtitleOnPhone: true,
-          pinned: !showsStatus
-              ? null
-              : BlocBuilder<DataTabCubit, DataTabState>(
-                  builder: (_, __) => switch (cubit.sectionOf(
-                    episodeId,
-                    sectionId,
-                  )) {
-                    final section? when !section.locked => _SaveStatus(
-                      episodeId: episodeId,
-                      section: section,
-                    ),
-                    _ => const SizedBox.shrink(),
-                  },
-                ),
+          pinned: status(),
+          phoneHeader: SectionFormHeader(
+            title: title,
+            subtitle: line,
+            status: status(onPanel: true),
+          ),
           maxWidth: 720,
           desktopMaxWidth: ContentWidth.wide,
-          child: SectionFormView(
-            episodeId: episodeId,
-            sectionId: sectionId,
-            canEdit: canEdit,
-            focusQuestionId: focusQuestionId,
-            header: header,
+          child: SectionFormLook(
+            child: NLSoftFields(
+              child: SectionFormView(
+                episodeId: episodeId,
+                sectionId: sectionId,
+                canEdit: canEdit,
+                focusQuestionId: focusQuestionId,
+                header: header,
+              ),
+            ),
           ),
         ),
       ),

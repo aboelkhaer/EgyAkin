@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
@@ -29,7 +30,6 @@ class DesktopGroupsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
     return GridView.builder(
       controller: scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
@@ -43,16 +43,7 @@ class DesktopGroupsGrid extends StatelessWidget {
       itemCount: groups.length + (isLoadingMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= groups.length) {
-          return Center(
-            child: SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.4,
-                color: t.primary,
-              ),
-            ),
-          );
+          return const NLMoreLoading();
         }
         final group = groups[index];
         return _GroupCard(

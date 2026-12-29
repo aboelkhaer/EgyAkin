@@ -146,7 +146,7 @@ PatientFileActions _all(void Function(String) tapped) => PatientFileActions(
 );
 
 Future<void> _scrollDown(WidgetTester tester) async {
-  await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+  await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
   await tester.pumpAndSettle();
 }
 

@@ -1,6 +1,6 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 import '../../../exports.dart';
 import '../../v4_case_team/presentation/ask_for_case.dart';
@@ -13,6 +13,7 @@ import '../../v4_lookup/dictionary_lookup.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
 import '../../v4_patient_file/presentation/consent_photo_sheet.dart'
     show ConsentPhotoField;
+import 'add_patient_look.dart';
 import 'add_patient_v4_cubit.dart';
 
 /// v4 add patient (specs 2.2, 2.20): on the phone three steps (who,
@@ -127,10 +128,8 @@ class AddPatientV4Screen extends StatelessWidget {
         final body = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (notice != null) ...[notice!, const SizedBox(height: 16)],
-            NLStepIndicator(step: i + 1, total: steps.length, label: titles[i]),
-            const SizedBox(height: 20),
-            steps[i],
+            if (notice != null) ...[notice!, const SizedBox(height: 12)],
+            AddPatientEntrance(child: NLSoftFields(child: steps[i])),
           ],
         );
         final last = i == steps.length - 1;
@@ -147,6 +146,9 @@ class AddPatientV4Screen extends StatelessWidget {
                   key: const ValueKey('add-back'),
                   label: context.tr('Back'),
                   icon: Icons.arrow_back_rounded,
+                  height: 54,
+                  fontSize: 15,
+                  shrink: true,
                   onPressed: cubit.back,
                 ),
               ),
@@ -154,16 +156,25 @@ class AddPatientV4Screen extends StatelessWidget {
             ],
             Expanded(
               flex: 2,
-              child: NLPrimaryButton(
-                key: ValueKey(last ? 'add-create' : 'add-next'),
-                label: context.tr(last ? 'Create file' : 'Next'),
-                icon: last
-                    ? Icons.note_add_outlined
-                    : Icons.arrow_forward_rounded,
-                loading: state.creating,
-                onPressed: !valid
-                    ? null
-                    : (last ? () => cubit.create() : () => cubit.next()),
+              child: DecoratedBox(
+                position: valid
+                    ? DecorationPosition.background
+                    : DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+                  border: valid ? null : Border.all(color: c.hairline),
+                  boxShadow: valid ? homeShadow(c, tint: c.primary) : null,
+                ),
+                child: NLPrimaryButton(
+                  key: ValueKey(last ? 'add-create' : 'add-next'),
+                  label: context.tr(last ? 'Create file' : 'Next'),
+                  icon: last ? Icons.note_add_outlined : null,
+                  fontSize: 16,
+                  loading: state.creating,
+                  onPressed: !valid
+                      ? null
+                      : (last ? () => cubit.create() : () => cubit.next()),
+                ),
               ),
             ),
           ],
@@ -172,66 +183,78 @@ class AddPatientV4Screen extends StatelessWidget {
         return guarded(
           Scaffold(
             backgroundColor: c.background,
-            body: SafeArea(
-              bottom: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _TopBar(
-                    onBack: state.step.index > 0
-                        ? cubit.back
-                        : () => Navigator.of(context).maybePop(),
-                  ),
-                  Expanded(
-                    // A new one for each step, so it opens at its top.
-                    child: SingleChildScrollView(
-                      key: ValueKey('add-step-$i'),
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 560),
-                          child: body,
-                        ),
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AddPatientHeader(
+                  step: i,
+                  titles: titles,
+                  typing: MediaQuery.viewInsetsOf(context).bottom > 0,
+                  onBack: state.step.index > 0
+                      ? cubit.back
+                      : () => Navigator.of(context).maybePop(),
+                ),
+                Expanded(
+                  // A new one for each step, so it opens at its top.
+                  child: SingleChildScrollView(
+                    key: ValueKey('add-step-$i'),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: body,
                       ),
                     ),
                   ),
-                  Container(
-                    padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottom),
-                    decoration: BoxDecoration(
-                      color: c.surface,
-                      border: Border(top: BorderSide(color: c.hairline)),
+                ),
+                Container(
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + bottom),
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(22),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 560),
-                            child: _MissingLine(state: state, step: state.step),
-                          ),
-                        ),
-                        if (message != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: NLNotice(
-                              key: const ValueKey('add-message'),
-                              text: context.tr(message),
-                              kind: NLNoticeKind.warning,
-                              icon: Icons.warning_amber_rounded,
+                    border: Border.all(color: c.hairline.withValues(alpha: .8)),
+                    boxShadow: c.isDark
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: c.primary.withValues(alpha: .07),
+                              blurRadius: 20,
+                              offset: const Offset(0, -6),
                             ),
-                          ),
-                        Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 560),
-                            child: footer,
+                          ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: _MissingLine(state: state, step: state.step),
+                        ),
+                      ),
+                      if (message != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: NLNotice(
+                            key: const ValueKey('add-message'),
+                            text: context.tr(message),
+                            kind: NLNoticeKind.warning,
+                            icon: Icons.warning_amber_rounded,
                           ),
                         ),
-                      ],
-                    ),
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: footer,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -369,21 +392,42 @@ class _MissingLine extends StatelessWidget {
     final lang = context.currentLocale?.languageCode ?? 'en';
     final step = this.step;
     final padding = EdgeInsets.only(bottom: step == null ? 12 : 8);
-    if (state.lookup == LookupStatus.found) {
-      return Padding(
-        padding: padding,
-        child: Text(
-          context.tr('This patient already has a file'),
-          key: const ValueKey('add-missing'),
-          style: context.nlType.small.copyWith(color: context.nl.muted),
+    final c = context.nl;
+    Widget strip(Widget line) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: c.isDark ? c.text.withValues(alpha: .06) : c.background,
+          borderRadius: BorderRadius.circular(10),
         ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(Icons.info_outline_rounded, size: 16, color: c.accent),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: line),
+          ],
+        ),
+      ),
+    );
+    if (state.lookup == LookupStatus.found) {
+      final found = Text(
+        context.tr('This patient already has a file'),
+        key: const ValueKey('add-missing'),
+        style: context.nlType.small.copyWith(color: context.nl.muted),
       );
+      return step == null ? Padding(padding: padding, child: found) : strip(found);
     }
     final missing = step == null ? state.missing : state.missingFor(step);
     if (missing.isEmpty) return const SizedBox.shrink();
-    return NLMissingLine(
+    final line = NLMissingLine(
       key: const ValueKey('add-missing'),
-      padding: padding,
+      padding: step == null ? padding : EdgeInsets.zero,
       [
         for (final m in missing)
           switch (m) {
@@ -399,6 +443,7 @@ class _MissingLine extends StatelessWidget {
           },
       ],
     );
+    return step == null ? line : strip(line);
   }
 }
 
@@ -527,21 +572,29 @@ class _DesktopAddPatientState extends State<_DesktopAddPatient> {
                         for (var i = 0; i < widget.steps.length; i++) ...[
                           KeyedSubtree(
                             key: _cards[i],
-                            child: NLCard(
+                            child: HomeSurface(
                               key: ValueKey('add-step-card-$i'),
                               padding: const EdgeInsets.all(24),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text(
-                                    '${i + 1}. ${widget.titles[i]}',
-                                    style: type.heading2.copyWith(
-                                      fontSize: 18,
-                                      color: c.text,
-                                    ),
+                                  Row(
+                                    children: [
+                                      NLIconTile(addPatientStepIcons[i]),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          '${i + 1}. ${widget.titles[i]}',
+                                          style: type.heading2.copyWith(
+                                            fontSize: 18,
+                                            color: c.text,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 16),
-                                  widget.steps[i],
+                                  const SizedBox(height: 20),
+                                  NLSoftFields(child: widget.steps[i]),
                                 ],
                               ),
                             ),
@@ -652,50 +705,6 @@ class _StepLink extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onBack});
-
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.hairline)),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            key: const ValueKey('add-top-back'),
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: onBack,
-            icon: Icon(Icons.arrow_back_rounded, color: c.text),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: PageFromLine(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  context.tr('New patient'),
-                  style: context.nlType.label.copyWith(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -858,6 +867,15 @@ class _IdentityStep extends StatelessWidget {
         opacity: s.noId ? 0.5 : 1,
         child: NLSegmented(
           key: const ValueKey('add-id-type'),
+          filled: true,
+          icons: [
+            for (final t in s.types)
+              switch (t.key) {
+                v4.IdentifierType.phoneKey => Icons.phone_iphone_rounded,
+                v4.IdentifierType.passportKey => Icons.menu_book_outlined,
+                _ => Icons.badge_outlined,
+              },
+          ],
           options: [for (final t in s.types) t.nameFor(lang)],
           selected: s.types.indexWhere((t) => t.key == s.typeKey),
           onSelect: (i) => cubit.setType(s.types[i].key),
@@ -869,6 +887,9 @@ class _IdentityStep extends StatelessWidget {
       key: ValueKey('add-id-${s.typeKey}'),
       label: s.type.nameFor(lang),
       required: true,
+      icon: s.typeKey == v4.IdentifierType.phoneKey
+          ? Icons.phone_outlined
+          : Icons.pin_outlined,
       // Ready to type on a computer; on a phone the keyboard would hide the
       // page.
       autofocus: wide,
@@ -932,23 +953,18 @@ class _IdentityStep extends StatelessWidget {
       icon: Icons.info_outline_rounded,
     );
     // Only beside the ID: without one nothing is searched.
-    final logged = Row(
+    final logged = AddPatientHint(
       key: const ValueKey('add-id-logged'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(Icons.lock_outline_rounded, size: 18, color: c.muted),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            context.tr('ID searches are logged.'),
-            style: type.small.copyWith(color: c.muted),
-          ),
-        ),
-      ],
+      icon: Icons.lock_outline_rounded,
+      child: Text(
+        context.tr('ID searches are logged.'),
+        style: type.small.copyWith(fontSize: 12, height: 1.4, color: c.muted),
+      ),
     );
     final name = NLTextField(
       key: const ValueKey('add-name'),
       label: context.tr('Full name'),
+      icon: Icons.person_outline_rounded,
       required: true,
       initialValue: s.name,
       // What the server keeps of a name.
@@ -984,6 +1000,7 @@ class _IdentityStep extends StatelessWidget {
           key: ValueKey('add-age-${s.idFills}'),
           child: NLTextField(
             key: const ValueKey('add-age'),
+            icon: Icons.cake_outlined,
             label: context.tr(s.ageInMonths ? 'Age (months)' : 'Age (years)'),
             required: true,
             initialValue: s.age,
@@ -1001,9 +1018,10 @@ class _IdentityStep extends StatelessWidget {
             key: const ValueKey('add-age-problem'),
             text: ageProblem,
           ),
-        gap(6),
+        gap(8),
         NLSegmented(
           key: const ValueKey('add-age-unit'),
+          filled: true,
           options: [context.tr('Years'), context.tr('Under 2 years: months')],
           selected: s.ageInMonths ? 1 : 0,
           onSelect: (i) => cubit.setAgeInMonths(i == 1),
@@ -1025,6 +1043,8 @@ class _IdentityStep extends StatelessWidget {
         gap(6),
         NLSegmented(
           key: const ValueKey('add-gender'),
+          filled: true,
+          icons: const [Icons.male_rounded, Icons.female_rounded],
           options: [context.tr('Male'), context.tr('Female')],
           selected: switch (s.gender) {
             'male' => 0,
@@ -1046,6 +1066,7 @@ class _IdentityStep extends StatelessWidget {
       s.phoneType,
       key: const ValueKey('add-phone'),
       label: context.tr('Phone (optional)'),
+      icon: Icons.phone_outlined,
       initialValue: s.phone,
       onChanged: cubit.setPhone,
       error: s.errors['phone'],
@@ -1165,35 +1186,67 @@ class _IdentityStep extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
       children: [
-        idTypeLabel,
-        gap(6),
-        idType,
-        gap(),
-        if (!s.noId) ...[idField, gap(8), logged],
-        if (s.phoneIsId && phoneShared != null) ...[gap(8), phoneShared],
-        gap(8),
-        noIdBox,
-        ...found,
-        if (s.noId) ...[gap(), noIdNotice],
-        gap(20),
-        name,
-        ?nameError,
-        gap(),
-        born,
-        gap(),
-        age,
-        if (fromId != null) ...[gap(6), fromId],
-        gap(),
-        sex,
-        gap(),
-        if (!s.phoneIsId) ...[
-          phone,
-          if (phoneShared != null) ...[gap(8), phoneShared],
-          gap(),
-        ],
-        department,
-        if (country != null) ...[gap(), country],
+        AddPatientSection(
+          icon: Icons.badge_outlined,
+          title: context.tr('Patient identity'),
+          children: [
+            idTypeLabel,
+            gap(6),
+            idType,
+            gap(),
+            if (!s.noId) ...[idField, gap(8), logged],
+            if (s.phoneIsId && phoneShared != null) ...[gap(8), phoneShared],
+            gap(10),
+            Container(
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              decoration: BoxDecoration(
+                color: s.noId
+                    ? c.accent.withValues(alpha: c.isDark ? .12 : .05)
+                    : null,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: s.noId ? context.nlSelected.line : c.hairline,
+                ),
+              ),
+              child: noIdBox,
+            ),
+            ...found,
+            if (s.noId) ...[gap(), noIdNotice],
+          ],
+        ),
+        AddPatientSection(
+          icon: Icons.person_outline_rounded,
+          title: context.tr('Basic info'),
+          children: [
+            name,
+            ?nameError,
+            gap(),
+            born,
+            gap(),
+            age,
+            if (fromId != null) ...[
+              gap(8),
+              AddPatientHint(icon: Icons.auto_awesome_outlined, child: fromId),
+            ],
+            gap(),
+            sex,
+          ],
+        ),
+        AddPatientSection(
+          icon: Icons.local_hospital_outlined,
+          title: context.tr('Contact and department'),
+          children: [
+            if (!s.phoneIsId) ...[
+              phone,
+              if (phoneShared != null) ...[gap(8), phoneShared],
+              gap(),
+            ],
+            department,
+            if (country != null) ...[gap(), country],
+          ],
+        ),
       ],
     );
   }
@@ -1330,27 +1383,29 @@ class _RegistriesStep extends StatelessWidget {
                 .firstOrNull
           : null;
       return Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: 10),
         child: Semantics(
           button: true,
           selected: selected,
           child: InkWell(
             key: ValueKey('registry-option-${n.key}'),
-            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            borderRadius: BorderRadius.circular(16),
             onTap: () => cubit.toggleClassification(n.key),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: selected ? context.nlSelected.fill : c.surface,
-                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                border: Border.all(
-                  color: selected ? context.nlSelected.line : c.border,
-                ),
-              ),
+            child: AnimatedContainer(
+              duration: NewLookMetrics.reduceMotion(context)
+                  ? Duration.zero
+                  : NewLookMetrics.tap,
+              padding: const EdgeInsets.all(12),
+              decoration: addPatientChoice(context, selected),
               child: Row(
                 children: [
-                  NLCheckMark(selected: selected),
-                  const SizedBox(width: 10),
+                  NLIconTile(
+                    n.kind == 'control'
+                        ? Icons.people_outline_rounded
+                        : Icons.folder_outlined,
+                    size: 38,
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1387,6 +1442,8 @@ class _RegistriesStep extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  NLCheckMark(selected: selected),
                 ],
               ),
             ),
@@ -1401,8 +1458,17 @@ class _RegistriesStep extends StatelessWidget {
       children: [
         card(n),
         if (s.selected.contains(n.key) && n.children.isNotEmpty)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 24, bottom: 12),
+          Container(
+            margin: const EdgeInsetsDirectional.only(start: 12, bottom: 14),
+            padding: const EdgeInsetsDirectional.only(start: 12),
+            decoration: BoxDecoration(
+              border: BorderDirectional(
+                start: BorderSide(
+                  color: c.accent.withValues(alpha: .3),
+                  width: 2,
+                ),
+              ),
+            ),
             child: _StageButtons(
               registry: n,
               selected: s.selected,
@@ -1435,29 +1501,23 @@ class _RegistriesStep extends StatelessWidget {
     }
 
     if (s.tree.isEmpty) {
-      return Column(
-        children: [
-          for (var i = 0; i < 3; i++)
-            Container(
-              height: 52,
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: c.segmentTrack,
-                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              ),
-            ),
-        ],
-      );
+      return const NLSkeletonBlocks([64, 64, 64], gap: 10);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NLFieldLabel(
-          context.tr('Which registries is this patient in?'),
-          required: true,
-          style: type.small.copyWith(color: c.muted),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 2, bottom: 12),
+          child: NLFieldLabel(
+            context.tr('Which registries is this patient in?'),
+            required: true,
+            style: type.label.copyWith(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
         ),
-        const SizedBox(height: 12),
         group(s.tree.where((n) => n.kind != 'control')),
         // Shown only when the admin makes the control group visible (the
         // server then sends it).
@@ -1573,15 +1633,15 @@ class _StageButtons extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       child: InkWell(
         key: ValueKey('registry-option-$key'),
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        borderRadius: BorderRadius.circular(12),
         onTap: locked ? null : () => onTap(key),
         child: Container(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: on ? context.nlSelected.fill : c.surface,
-            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-            border: Border.all(color: on ? context.nlSelected.line : c.border),
+            color: on ? c.primary : c.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: on ? c.primary : c.border),
           ),
           child: Center(
             widthFactor: 1,
@@ -1593,7 +1653,7 @@ class _StageButtons extends StatelessWidget {
                   label,
                   style: context.nlType.label.copyWith(
                     fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                    color: locked && !on ? c.muted : c.text,
+                    color: on ? c.onPrimary : (locked ? c.muted : c.text),
                   ),
                 ),
                 if (_egfrRanges[key] case final range?)
@@ -1601,7 +1661,7 @@ class _StageButtons extends StatelessWidget {
                     context.tr(range),
                     style: context.nlType.small.copyWith(
                       fontSize: 12,
-                      color: c.muted,
+                      color: on ? c.onPrimary.withValues(alpha: .8) : c.muted,
                     ),
                   ),
               ],
@@ -1640,24 +1700,26 @@ class _ConsentStep extends StatelessWidget {
     Widget radio(ConsentMethod m, String title, String hint) {
       final on = s.consent == m;
       return Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: 10),
         child: InkWell(
           key: ValueKey('consent-${m.name}'),
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          borderRadius: BorderRadius.circular(16),
           onTap: () => cubit.setConsent(m),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: on ? context.nlSelected.fill : c.surface,
-              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              border: Border.all(
-                color: on ? context.nlSelected.line : c.border,
-              ),
-            ),
+          child: AnimatedContainer(
+            duration: NewLookMetrics.reduceMotion(context)
+                ? Duration.zero
+                : NewLookMetrics.tap,
+            padding: const EdgeInsets.all(12),
+            decoration: addPatientChoice(context, on),
             child: Row(
               children: [
-                NLRadioMark(selected: on),
-                const SizedBox(width: 10),
+                NLIconTile(
+                  m == ConsentMethod.verbal
+                      ? Icons.record_voice_over_outlined
+                      : Icons.draw_outlined,
+                  size: 38,
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1676,6 +1738,8 @@ class _ConsentStep extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 10),
+                NLRadioMark(selected: on),
               ],
             ),
           ),
@@ -1683,156 +1747,194 @@ class _ConsentStep extends StatelessWidget {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        NLFieldLabel(
-          context.tr(
-            s.isMinor
-                ? 'How did the parent or guardian agree?'
-                : 'How did the patient agree?',
+    final wide =
+        MediaQuery.sizeOf(context).width >= AddPatientV4Screen.wideWidth;
+    final heading = type.label.copyWith(
+      fontSize: 15,
+      height: 1.3,
+      fontWeight: FontWeight.w700,
+      color: c.text,
+    );
+    final consentTitle = NLFieldLabel(
+      context.tr(
+        s.isMinor
+            ? 'How did the parent or guardian agree?'
+            : 'How did the patient agree?',
+      ),
+      required: true,
+      style: heading,
+    );
+    final consent = <Widget>[
+      radio(
+        ConsentMethod.verbal,
+        'Verbal consent',
+        s.isMinor
+            ? 'The parent or guardian agreed after you explained the registry.'
+            : 'The patient agreed after you explained the registry.',
+      ),
+      radio(
+        ConsentMethod.written,
+        'Signed form',
+        s.isMinor
+            ? 'The parent or guardian signed the printed consent form.'
+            : 'The patient signed the printed consent form.',
+      ),
+      if (s.errors['consent.method'] != null)
+        NLFieldMessage(text: s.errors['consent.method']!),
+      if (s.consent == ConsentMethod.written && pickConsentPhoto != null) ...[
+        const SizedBox(height: 4),
+        ConsentPhotoField(
+          path: s.consentPhoto,
+          pick: pickConsentPhoto,
+          optional: true,
+          onChanged: cubit.setConsentPhoto,
+        ),
+      ],
+      if (onPrintConsent != null)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('consent-print'),
+            onPressed: onPrintConsent,
+            icon: Icon(Icons.print_outlined, size: 18, color: c.accent),
+            label: Text(
+              context.tr('Print the consent form'),
+              style: type.small.copyWith(
+                fontWeight: FontWeight.w600,
+                color: c.accent,
+              ),
+            ),
           ),
+        ),
+      if (s.isMinor) ...[
+        const SizedBox(height: 12),
+        NLNotice(
+          key: const ValueKey('consent-minor'),
+          text: context.tr(
+            'The patient is under 18. A parent or guardian gives consent.',
+          ),
+          kind: NLNoticeKind.info,
+          icon: Icons.family_restroom_rounded,
+        ),
+        const SizedBox(height: 12),
+        NLTextField(
+          key: const ValueKey('guardian-name'),
+          icon: Icons.person_outline_rounded,
+          label: context.tr('Guardian name'),
           required: true,
+          initialValue: s.guardianName,
+          onChanged: cubit.setGuardianName,
         ),
-        const SizedBox(height: 8),
-        radio(
-          ConsentMethod.verbal,
-          'Verbal consent',
-          s.isMinor
-              ? 'The parent or guardian agreed after you explained the registry.'
-              : 'The patient agreed after you explained the registry.',
+        const SizedBox(height: 12),
+        NLTextField(
+          key: const ValueKey('guardian-relation'),
+          icon: Icons.family_restroom_rounded,
+          label: context.tr('Relation to the patient'),
+          required: true,
+          hint: context.tr('e.g. father'),
+          initialValue: s.guardianRelation,
+          onChanged: cubit.setGuardianRelation,
         ),
-        radio(
-          ConsentMethod.written,
-          'Signed form',
-          s.isMinor
-              ? 'The parent or guardian signed the printed consent form.'
-              : 'The patient signed the printed consent form.',
+      ],
+    ];
+    final centerTitle = NLFieldLabel(
+      context.tr('Case center'),
+      required: true,
+      style: heading,
+    );
+    final remembered = s.remembered.contains('center')
+        ? const AutoFilledPill(label: 'From your last case', muted: true)
+        : null;
+    final center = <Widget>[
+      Text(
+        context.tr(
+          'The hospital in the file is this center. You can change it in Patient details.',
         ),
-        if (s.errors['consent.method'] != null)
-          NLFieldMessage(text: s.errors['consent.method']!),
-        if (s.consent == ConsentMethod.written && pickConsentPhoto != null) ...[
-          const SizedBox(height: 4),
-          ConsentPhotoField(
-            path: s.consentPhoto,
-            pick: pickConsentPhoto,
-            optional: true,
-            onChanged: cubit.setConsentPhoto,
+        key: const ValueKey('add-center-is-hospital'),
+        style: type.small.copyWith(color: c.muted),
+      ),
+      const SizedBox(height: 8),
+      if (s.centers.isEmpty)
+        PickBox(
+          key: const ValueKey('add-pick-center'),
+          text: context.tr('Choose a center'),
+          detail: context.tr('Choose the hospital or center of this case.'),
+          placeholder: true,
+          onTap: pickCenter == null ? null : pick,
+        )
+      else ...[
+        if (s.centerId == null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              context.tr('Choose the hospital or center of this case.'),
+              key: const ValueKey('add-center-required'),
+              style: type.small.copyWith(color: c.muted),
+            ),
           ),
-        ],
-        if (onPrintConsent != null)
+        for (final center
+            in pickCenter == null ? s.centers : s.shortCenters)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: CenterTile(
+              key: ValueKey('center-${center.id}'),
+              center: center,
+              language: lang,
+              selected: s.centerId == center.id,
+              onTap: () => cubit.setCenter(center.id),
+              rich: true,
+            ),
+          ),
+        if (pickCenter != null)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: const ValueKey('consent-print'),
-              onPressed: onPrintConsent,
-              icon: Icon(Icons.print_outlined, size: 18, color: c.accent),
-              label: Text(
-                context.tr('Print the consent form'),
-                style: type.small.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: c.accent,
-                ),
+            child: IntrinsicWidth(
+              child: NLSecondaryButton(
+                key: const ValueKey('add-pick-center'),
+                label: context.tr('Another center'),
+                leading: const Icon(Icons.search_rounded),
+                height: NewLookMetrics.denseButtonHeight,
+                fontSize: 14,
+                onPressed: pick,
               ),
             ),
           ),
-        if (s.isMinor) ...[
-          const SizedBox(height: 12),
-          NLNotice(
-            key: const ValueKey('consent-minor'),
-            text: context.tr(
-              'The patient is under 18. A parent or guardian gives consent.',
-            ),
-            kind: NLNoticeKind.info,
-            icon: Icons.family_restroom_rounded,
-          ),
-          const SizedBox(height: 12),
-          NLTextField(
-            key: const ValueKey('guardian-name'),
-            label: context.tr('Guardian name'),
-            required: true,
-            initialValue: s.guardianName,
-            onChanged: cubit.setGuardianName,
-          ),
-          const SizedBox(height: 12),
-          NLTextField(
-            key: const ValueKey('guardian-relation'),
-            label: context.tr('Relation to the patient'),
-            required: true,
-            hint: context.tr('e.g. father'),
-            initialValue: s.guardianRelation,
-            onChanged: cubit.setGuardianRelation,
-          ),
-        ],
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: NLFieldLabel(context.tr('Case center'), required: true),
-            ),
-            if (s.remembered.contains('center'))
-              const AutoFilledPill(label: 'From your last case', muted: true),
-          ],
+      ],
+      if (s.errors['center_id'] != null)
+        NLFieldMessage(
+          key: const ValueKey('add-center-error'),
+          text: s.errors['center_id']!,
         ),
-        const SizedBox(height: 4),
-        Text(
-          context.tr(
-            'The hospital in the file is this center. You can change it in Patient details.',
-          ),
-          key: const ValueKey('add-center-is-hospital'),
-          style: type.small.copyWith(color: c.muted),
-        ),
-        const SizedBox(height: 8),
-        if (s.centers.isEmpty)
-          PickBox(
-            key: const ValueKey('add-pick-center'),
-            text: context.tr('Choose a center'),
-            detail: context.tr('Choose the hospital or center of this case.'),
-            placeholder: true,
-            onTap: pickCenter == null ? null : pick,
-          )
-        else ...[
-          if (s.centerId == null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                context.tr('Choose the hospital or center of this case.'),
-                key: const ValueKey('add-center-required'),
-                style: type.small.copyWith(color: c.muted),
-              ),
-            ),
-          for (final center
-              in pickCenter == null ? s.centers : s.shortCenters)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: CenterTile(
-                key: ValueKey('center-${center.id}'),
-                center: center,
-                language: lang,
-                selected: s.centerId == center.id,
-                onTap: () => cubit.setCenter(center.id),
-              ),
-            ),
-          if (pickCenter != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: IntrinsicWidth(
-                child: NLSecondaryButton(
-                  key: const ValueKey('add-pick-center'),
-                  label: context.tr('Another center'),
-                  leading: const Icon(Icons.search_rounded),
-                  height: NewLookMetrics.denseButtonHeight,
-                  fontSize: 14,
-                  onPressed: pick,
-                ),
-              ),
-            ),
+    ];
+    if (wide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          consentTitle,
+          const SizedBox(height: 10),
+          ...consent,
+          const SizedBox(height: 20),
+          Row(children: [Expanded(child: centerTitle), ?remembered]),
+          const SizedBox(height: 4),
+          ...center,
         ],
-        if (s.errors['center_id'] != null)
-          NLFieldMessage(
-            key: const ValueKey('add-center-error'),
-            text: s.errors['center_id']!,
-          ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        AddPatientSection(
+          icon: Icons.verified_user_outlined,
+          title: consentTitle,
+          children: consent,
+        ),
+        AddPatientSection(
+          icon: Icons.apartment_rounded,
+          title: centerTitle,
+          trailing: remembered,
+          children: center,
+        ),
       ],
     );
   }

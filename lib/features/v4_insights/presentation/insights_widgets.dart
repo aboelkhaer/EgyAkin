@@ -1,8 +1,12 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
+    show HomeSurface;
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_completeness/domain/completeness.dart';
+import '../../v4_form/presentation/widgets/section_form_look.dart'
+    show SectionFormLook;
 import '../data/insights_api.dart';
 import 'insights_cubit.dart';
 
@@ -189,10 +193,11 @@ class _InsightTileState extends State<InsightTile> {
     final folds = insight.hasMore || actions.isNotEmpty;
     final open = _open || !folds;
     final body = type.small.copyWith(color: c.text);
-    final radius = BorderRadius.circular(NewLookMetrics.radius);
+    final soft = SectionFormLook.of(context);
+    final radius = BorderRadius.circular(soft ? 13 : NewLookMetrics.radius);
     return Material(
       key: ValueKey('insight-${insight.rule ?? insight.message}'),
-      color: look.fill,
+      color: soft && !insight.isCritical ? SectionFormLook.inset(c) : look.fill,
       borderRadius: radius,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -206,13 +211,23 @@ class _InsightTileState extends State<InsightTile> {
               borderRadius: radius,
               onTap: folds ? () => setState(() => _open = !_open) : null,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
+                padding: soft
+                    ? const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 8)
+                    : const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(
                   children: [
-                    Icon(look.icon, size: 18, color: look.color),
+                    if (soft)
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: look.color.withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(look.icon, size: 18, color: look.color),
+                      )
+                    else
+                      Icon(look.icon, size: 18, color: look.color),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -236,7 +251,11 @@ class _InsightTileState extends State<InsightTile> {
                           Text(
                             insight.headline,
                             style: type.small.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontSize: soft ? 13.5 : null,
+                              height: soft ? 1.35 : null,
+                              fontWeight: soft && !insight.isCritical
+                                  ? FontWeight.w500
+                                  : FontWeight.w700,
                               color: c.text,
                             ),
                           ),
@@ -248,6 +267,7 @@ class _InsightTileState extends State<InsightTile> {
                         open
                             ? Icons.expand_less_rounded
                             : Icons.expand_more_rounded,
+                        size: soft ? 20 : null,
                         color: c.muted,
                       ),
                   ],
@@ -257,7 +277,7 @@ class _InsightTileState extends State<InsightTile> {
           ),
           if (open && folds)
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(42, 0, 14, 6),
+              padding: EdgeInsetsDirectional.fromSTEB(soft ? 50 : 42, 0, 14, 6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -282,7 +302,7 @@ class _InsightTileState extends State<InsightTile> {
             ),
           if (open && actions.isNotEmpty)
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(34, 0, 14, 6),
+              padding: EdgeInsetsDirectional.fromSTEB(soft ? 42 : 34, 0, 14, 6),
               child: Wrap(spacing: 4, children: actions),
             ),
         ],
@@ -588,74 +608,109 @@ class _InsightsStripState extends State<InsightsStrip> {
             }
           });
         }
+        final soft = SectionFormLook.of(context);
+        final tone = items.first.isCritical ? c.danger : c.warning;
+        Widget framed(Widget child) => soft
+            ? HomeSurface(
+                radius: 18,
+                padding: const EdgeInsets.all(12),
+                child: child,
+              )
+            : child;
         return Padding(
           key: ValueKey('insights-strip-${widget.sectionId}'),
           padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              InkWell(
-                key: const ValueKey('insights-toggle'),
-                onTap: () => setState(() => _open = !_open),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.lightbulb_outline_rounded,
-                        size: 18,
-                        color: items.first.isCritical ? c.danger : c.warning,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          context
-                              .tr('Insights · {count}')
-                              .replaceAll('{count}', '${items.length}'),
-                          style: type.label.copyWith(color: c.text),
+          child: framed(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InkWell(
+                  key: const ValueKey('insights-toggle'),
+                  onTap: () => setState(() => _open = !_open),
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      top: soft ? 0 : 6,
+                      bottom: soft ? (_open ? 10 : 0) : 6,
+                    ),
+                    child: Row(
+                      children: [
+                        if (soft)
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: tone.withValues(alpha: .12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              Icons.lightbulb_outline_rounded,
+                              size: 18,
+                              color: tone,
+                            ),
+                          )
+                        else
+                          Icon(
+                            Icons.lightbulb_outline_rounded,
+                            size: 18,
+                            color: tone,
+                          ),
+                        SizedBox(width: soft ? 10 : 6),
+                        Expanded(
+                          child: Text(
+                            context
+                                .tr('Insights · {count}')
+                                .replaceAll('{count}', '${items.length}'),
+                            style: type.label.copyWith(
+                              color: c.text,
+                              fontWeight: soft ? FontWeight.w700 : null,
+                            ),
+                          ),
                         ),
-                      ),
-                      Icon(
-                        _open
-                            ? Icons.expand_less_rounded
-                            : Icons.expand_more_rounded,
-                        color: c.muted,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (_open) ...[
-                for (final i in items)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: InsightTile(
-                      insight: i,
-                      onGoToField:
-                          widget.onGoToField == null || i.questionIds.isEmpty
-                          ? null
-                          : () {
-                              cubit.wentToField(i);
-                              widget.onGoToField!(i.questionIds.first);
-                            },
-                      onDismiss: widget.canDismiss
-                          ? (reason, note) => cubit.dismiss(
-                              widget.episodeId,
-                              i,
-                              reason,
-                              note: note,
-                            )
-                          : null,
+                        Icon(
+                          _open
+                              ? Icons.expand_less_rounded
+                              : Icons.expand_more_rounded,
+                          color: c.muted,
+                        ),
+                      ],
                     ),
                   ),
-                NLOwnText(
-                  s.footer ??
-                      context.tr('EgyAkin suggests; the doctor decides.'),
-                  key: const ValueKey('insights-footer'),
-                  style: type.small.copyWith(color: c.muted),
                 ),
+                if (_open) ...[
+                  for (final i in items)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: InsightTile(
+                        insight: i,
+                        onGoToField:
+                            widget.onGoToField == null || i.questionIds.isEmpty
+                            ? null
+                            : () {
+                                cubit.wentToField(i);
+                                widget.onGoToField!(i.questionIds.first);
+                              },
+                        onDismiss: widget.canDismiss
+                            ? (reason, note) => cubit.dismiss(
+                                widget.episodeId,
+                                i,
+                                reason,
+                                note: note,
+                              )
+                            : null,
+                      ),
+                    ),
+                  NLOwnText(
+                    s.footer ??
+                        context.tr('EgyAkin suggests; the doctor decides.'),
+                    key: const ValueKey('insights-footer'),
+                    style: type.small.copyWith(
+                      fontSize: soft ? 12 : null,
+                      color: c.muted,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },

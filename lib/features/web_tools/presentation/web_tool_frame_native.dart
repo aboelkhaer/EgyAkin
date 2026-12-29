@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../web_tool_navigation.dart';
+import 'calculator_look.dart';
 import 'web_tool_frame.dart' show WebToolHistory;
 
 Widget buildWebToolFrame({
@@ -17,6 +18,7 @@ Widget buildWebToolFrame({
   required VoidCallback onCodeExpired,
   required void Function({bool offline}) onFailed,
   required ValueChanged<Uri> onAppLink,
+  bool calculatorLook = false,
 }) =>
     _NativeWebToolFrame(
       key: ValueKey(url),
@@ -28,6 +30,7 @@ Widget buildWebToolFrame({
       onCodeExpired: onCodeExpired,
       onFailed: onFailed,
       onAppLink: onAppLink,
+      calculatorLook: calculatorLook,
     );
 
 class _NativeWebToolFrame extends StatefulWidget {
@@ -41,6 +44,7 @@ class _NativeWebToolFrame extends StatefulWidget {
     required this.onCodeExpired,
     required this.onFailed,
     required this.onAppLink,
+    required this.calculatorLook,
   });
 
   final String url;
@@ -51,6 +55,7 @@ class _NativeWebToolFrame extends StatefulWidget {
   final VoidCallback onCodeExpired;
   final void Function({bool offline}) onFailed;
   final ValueChanged<Uri> onAppLink;
+  final bool calculatorLook;
 
   @override
   State<_NativeWebToolFrame> createState() => _NativeWebToolFrameState();
@@ -112,12 +117,27 @@ class _NativeWebToolFrameState extends State<_NativeWebToolFrame> {
           onPageFinished: (url) {
             if (_reported || !mounted) return;
             _shown = url;
-            widget.onLoaded();
+            unawaited(_styled(url));
             unawaited(_updateHistory());
           },
         ),
       )
       ..loadRequest(Uri.parse(widget.url));
+  }
+
+  /// Calculator pages take the app's look before they are uncovered.
+  Future<void> _styled(String url) async {
+    if (widget.calculatorLook || isCalculatorTool(path: url)) {
+      try {
+        await _controller
+            .runJavaScript(calculatorLookScript)
+            .timeout(const Duration(seconds: 1));
+      } catch (_) {
+        // The page still works in its own look.
+      }
+      if (_reported || !mounted) return;
+    }
+    widget.onLoaded();
   }
 
   Future<void> _updateHistory() async {

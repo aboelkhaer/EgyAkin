@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -317,23 +318,10 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Column(
-        children: [
-          SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(strokeWidth: 2.5, color: t.primary),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            context.tr(AppStrings.searching),
-            style: AppText.secondary.copyWith(color: t.muted),
-          ),
-        ],
-      ),
+    return const NLSkeleton(
+      kind: NLSkeletonKind.people,
+      count: 5,
+      padding: EdgeInsets.zero,
     );
   }
 }

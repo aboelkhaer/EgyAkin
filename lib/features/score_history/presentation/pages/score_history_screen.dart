@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/score_history/presentation/cubit/score_history_state.dart';
@@ -94,95 +95,85 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
           color: scaffold,
           child: Column(
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 10.h),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 40.w,
-                      height: 4.h,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withOpacity(0.18)
-                            : const Color(0xFFCFC6B6),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    Row(
-                      children: [
-                        Container(
-                          width: 44.r,
-                          height: 44.r,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                HomeDashboardColors.score,
-                                Color.lerp(
-                                  HomeDashboardColors.score,
-                                  primary,
-                                  0.35,
-                                )!,
-                              ],
+              NewLookTheme(
+                isDark: isDark,
+                child: Builder(
+                  builder: (context) {
+                    final c = context.nl;
+                    final type = context.nlType;
+                    return NLWinePanel(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(
+                            child: Container(
+                              width: 40,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: .3),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: HomeDashboardColors.score
-                                    .withOpacity(0.35),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
                           ),
-                          child: Icon(
-                            Icons.stars_rounded,
-                            color: Colors.white,
-                            size: 22.sp,
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          const SizedBox(height: 14),
+                          Row(
                             children: [
-                              Text(
-                                context.tr(AppStrings.scoreHistory),
-                                style: TextStyle(
-                                  fontSize: 17.sp,
-                                  fontWeight: FontWeight.w800,
-                                  color: titleColor,
-                                  letterSpacing: -0.2,
+                              Container(
+                                width: 46,
+                                height: 46,
+                                decoration: nlWineGlass(radius: 15),
+                                child: Icon(
+                                  Icons.stars_rounded,
+                                  color: c.panelText,
+                                  size: 24,
                                 ),
                               ),
-                              SizedBox(height: 2.h),
-                              Text(
-                                context.tr(
-                                  AppStrings.trackPointsEarnedFromYourActivity,
-                                ),
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: muted,
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      context.tr(AppStrings.scoreHistory),
+                                      style: type.label.copyWith(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                        color: c.panelText,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      context.tr(
+                                        AppStrings
+                                            .trackPointsEarnedFromYourActivity,
+                                      ),
+                                      style: type.small.copyWith(
+                                        fontSize: 12.5,
+                                        color: c.panelMuted,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ],
-                    ),
-                    const PointsGuideLink(),
-                  ],
+                          PointsGuideLink(color: c.panelText),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
+              const SizedBox(height: 8),
               Expanded(
                 child: BlocBuilder<ScoreHistoryCubit, ScoreHistoryState>(
                   builder: (context, state) {
                     return state.maybeWhen(
-                      orElse: () => Center(
-                        child: CircularProgressIndicator(color: primary),
+                      orElse: () => NLSkeleton(
+                        kind: NLSkeletonKind.rows,
+                        count: 6,
+                        isDark: isDark,
                       ),
                       error: (message) => LoadErrorView(
                         message: message,
@@ -234,19 +225,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                           separatorBuilder: (_, __) => SizedBox(height: 8.h),
                           itemBuilder: (context, index) {
                             if (index >= entries.length) {
-                              return Padding(
-                                padding: EdgeInsets.symmetric(vertical: 12.h),
-                                child: Center(
-                                  child: SizedBox(
-                                    width: 22.r,
-                                    height: 22.r,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.5,
-                                      color: primary,
-                                    ),
-                                  ),
-                                ),
-                              );
+                              return const NLMoreLoading(padding: 8);
                             }
 
                             final scoreModel = entries[index];

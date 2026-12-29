@@ -150,10 +150,10 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
     }
     final prefs = _prefs;
     if (prefs == null) {
-      return const Padding(
+      return const NLSkeleton(
         key: ValueKey('notifications-loading'),
-        padding: EdgeInsets.all(32),
-        child: Center(child: CircularProgressIndicator()),
+        kind: NLSkeletonKind.rows,
+        padding: EdgeInsets.zero,
       );
     }
     Widget head(String label) => SizedBox(

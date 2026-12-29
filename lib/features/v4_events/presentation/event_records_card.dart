@@ -76,15 +76,11 @@ class EventRecordsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             switch (state.load) {
-              RecordsLoad.loading => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Center(
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.5),
-                  ),
-                ),
+              RecordsLoad.loading => const NLSkeleton(
+                kind: NLSkeletonKind.rows,
+                count: 2,
+                padding: EdgeInsets.zero,
+                framed: false,
               ),
               RecordsLoad.failed => Row(
                 children: [

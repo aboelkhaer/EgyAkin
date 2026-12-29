@@ -1,6 +1,8 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
+import 'consult_look.dart';
 import 'doctor_row_action.dart';
 
 class ConsultationDoctorCard extends StatelessWidget {
@@ -31,7 +33,8 @@ class ConsultationDoctorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final c = consultColors(isDark);
+    final primary = c.accent;
     final checked = isSelected;
     final canTick = action == null && !isExistingMember;
     // The row chooses the doctor, as on desktop; the picture and the name
@@ -60,18 +63,21 @@ class ConsultationDoctorCard extends StatelessWidget {
       child: InkWell(
         key: ValueKey('doctor-row-${doctor.id}'),
         onTap: choose ?? onOpenProfile,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(18),
         child: Ink(
-          decoration: HomeDashboardDecor.card(isDark).copyWith(
-            borderRadius: BorderRadius.circular(16.r),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: checked && !isCurrentUser
-                  ? primary.withOpacity(isDark ? 0.55 : 0.4)
-                  : HomeDashboardColors.border(isDark).withOpacity(0.7),
+                  ? c.accent
+                  : c.hairline.withValues(alpha: .9),
+              width: checked && !isCurrentUser ? 1.5 : 1,
             ),
+            boxShadow: homeShadow(c),
           ),
           child: Padding(
-            padding: EdgeInsets.all(12.w),
+            padding: const EdgeInsets.all(13),
             child: Row(
               children: [
                 Semantics(
@@ -140,14 +146,25 @@ class ConsultationDoctorCard extends StatelessWidget {
                       ],
                       if (specialty.isNotEmpty) ...[
                         SizedBox(height: 2.h),
-                        Text(
-                          specialty,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w600,
-                            color: primary,
+                        Container(
+                          margin: const EdgeInsets.only(top: 2, bottom: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: consultInset(c),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            specialty,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.w600,
+                              color: primary,
+                            ),
                           ),
                         ),
                       ],
@@ -274,7 +291,8 @@ class _SelectionControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final c = consultColors(isDark);
+    final primary = c.primary;
 
     return Semantics(
       button: true,
@@ -289,7 +307,7 @@ class _SelectionControl extends StatelessWidget {
           shape: BoxShape.circle,
           color: checked ? primary : Colors.transparent,
           border: Border.all(
-            color: checked ? primary : HomeDashboardColors.border(isDark),
+            color: checked ? primary : c.fieldBorder,
             width: 1.6,
           ),
         ),

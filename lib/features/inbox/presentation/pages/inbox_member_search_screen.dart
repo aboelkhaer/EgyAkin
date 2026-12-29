@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
@@ -189,6 +190,7 @@ class _InboxMemberSearchScreenState extends State<InboxMemberSearchScreen>
                   ),
                 ),
                 SafeArea(
+                  top: context.isDesktopLayout,
                   child: FadeTransition(
                     opacity: _introFade,
                     child: SlideTransition(
@@ -201,7 +203,12 @@ class _InboxMemberSearchScreenState extends State<InboxMemberSearchScreen>
                             subtitle: subtitle,
                           ),
                           Padding(
-                            padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+                            padding: EdgeInsets.fromLTRB(
+                              16.w,
+                              context.isDesktopLayout ? 4.h : 14.h,
+                              16.w,
+                              12.h,
+                            ),
                             child: _SearchField(
                               controller: _searchController,
                               focusNode: _searchFocusNode,
@@ -330,6 +337,14 @@ class _HeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!context.isDesktopLayout) {
+      return NLWineHeader(
+        title: context.tr(AppStrings.startChatWithMember),
+        subtitle: context.tr(AppStrings.startChatWithMemberSubtitle),
+        backIcon: Icons.arrow_back_ios_new_rounded,
+        onBack: () => Navigator.of(context).pop(),
+      );
+    }
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(6.w, 4.h, 16.w, 8.h),
       child: Row(
@@ -587,112 +602,11 @@ class _LoadingList extends StatelessWidget {
   const _LoadingList({required this.isDark});
 
   @override
-  Widget build(BuildContext context) {
-    return ListView.separated(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
-      itemCount: 6,
-      separatorBuilder: (_, __) => SizedBox(height: 10.h),
-      itemBuilder: (context, index) {
-        return _ShimmerTile(isDark: isDark, delayMs: index * 60);
-      },
-    );
-  }
-}
-
-class _ShimmerTile extends StatefulWidget {
-  final bool isDark;
-  final int delayMs;
-
-  const _ShimmerTile({
-    required this.isDark,
-    required this.delayMs,
-  });
-
-  @override
-  State<_ShimmerTile> createState() => _ShimmerTileState();
-}
-
-class _ShimmerTileState extends State<_ShimmerTile>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    );
-    Future<void>.delayed(Duration(milliseconds: widget.delayMs), () {
-      if (mounted) _pulse.repeat(reverse: true);
-    });
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final base = widget.isDark ? const Color(0xFF3A3337) : const Color(0xFFE8E9EE);
-    final highlight =
-        widget.isDark ? const Color(0xFF342E31) : const Color(0xFFF4F5F8);
-
-    return AnimatedBuilder(
-      animation: _pulse,
-      builder: (context, _) {
-        final t = Curves.easeInOut.transform(_pulse.value);
-        final color = Color.lerp(base, highlight, t)!;
-        return Container(
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(
-            color: widget.isDark ? const Color(0xFF342E31) : Colors.white,
-            borderRadius: BorderRadius.circular(18.r),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 46.r,
-                height: 46.r,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 12.h,
-                      width: 140.w,
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(6.r),
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Container(
-                      height: 10.h,
-                      width: 96.w,
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(6.r),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => NLSkeleton(
+    kind: NLSkeletonKind.people,
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    isDark: isDark,
+  );
 }
 
 class _ResultsList extends StatelessWidget {

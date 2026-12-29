@@ -110,13 +110,16 @@ class _Step extends StatelessWidget {
               children: [
                 if (!(first && last))
                   Positioned(
-                    top: first ? 14 : 0,
+                    top: first ? 25 : 0,
                     bottom: last ? null : 0,
-                    height: last ? 14 : null,
-                    child: Container(width: 2, color: c.hairline),
+                    height: last ? 25 : null,
+                    child: Container(
+                      width: 2,
+                      color: c.accent.withValues(alpha: .18),
+                    ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.only(top: 18),
                   child: _Dot(state: j.state, color: color),
                 ),
               ],
@@ -124,19 +127,31 @@ class _Step extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 3),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8),
+              decoration: BoxDecoration(
+                color: due
+                    ? c.warningFill
+                    : c.isDark
+                    ? c.text.withValues(alpha: .06)
+                    : c.background,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
                 children: [
-                  NLOwnText(
-                    j.label,
-                    style: type.small.copyWith(
-                      color: j.state == JourneyState.suggested
-                          ? c.muted
-                          : c.text,
-                      fontWeight: due ? FontWeight.w600 : null,
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          NLOwnText(
+                            j.label,
+                            style: type.small.copyWith(
+                              color: j.state == JourneyState.suggested
+                                  ? c.muted
+                                  : c.text,
+                              fontWeight: due ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
                   if (detail.isNotEmpty)
@@ -148,14 +163,18 @@ class _Step extends StatelessWidget {
                       ),
                     ),
                 ],
+                    ),
+                  ),
+                  if (onTap != null)
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: c.muted.withValues(alpha: .8),
+                    ),
+                ],
               ),
             ),
           ),
-          if (onTap != null)
-            Icon(
-              Icons.chevron_right_rounded,
-              color: c.muted,
-            ),
         ],
       ),
     );

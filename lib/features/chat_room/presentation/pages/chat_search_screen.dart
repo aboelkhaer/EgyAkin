@@ -347,7 +347,13 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final scaffold = isDark ? AppColors.darkScaffoldBG : Colors.white;
+        final phone = !context.isDesktopLayout;
+        final look = isDark ? NewLookColors.dark : NewLookColors.light;
+        final scaffold = phone
+            ? look.background
+            : isDark
+                ? AppColors.darkScaffoldBG
+                : Colors.white;
         final titleColor = isDark ? AppColors.darkTitle : AppColors.title;
         final subColor =
             isDark ? AppColors.darkDescription : AppColors.description;
@@ -360,6 +366,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
           child: Scaffold(
             backgroundColor: scaffold,
             body: SafeArea(
+              top: !phone,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -428,7 +435,14 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
       );
     }
     if (_loading && _hits.isEmpty) {
-      return _LoadingState(subColor: subColor, primary: primary);
+      return Align(
+        alignment: Alignment.topCenter,
+        child: NLSkeleton(
+          kind: NLSkeletonKind.people,
+          count: 6,
+          isDark: isDark,
+        ),
+      );
     }
     if (_error != null && _hits.isEmpty) {
       return _MessageState(
@@ -451,11 +465,12 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
       );
     }
 
+    final phone = !context.isDesktopLayout;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 6.h),
+          padding: EdgeInsets.fromLTRB(16.w, phone ? 14.h : 2.h, 16.w, phone ? 10.h : 6.h),
           child: Text(
             '${_hits.length}${_hasMore ? '+' : ''} ${context.tr(AppStrings.results)}',
             style: TextStyle(
@@ -468,9 +483,11 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
         ),
         Expanded(
           child: ListView.separated(
-            padding: EdgeInsets.only(bottom: 20.h),
+            padding: phone
+                ? EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h)
+                : EdgeInsets.only(bottom: 20.h),
             itemCount: _hits.length + (_hasMore ? 1 : 0),
-            separatorBuilder: (_, __) => Divider(
+            separatorBuilder: (_, __) => phone ? SizedBox(height: 8.h) : Divider(
               height: 1,
               thickness: 0.5,
               indent: 62.w,
@@ -485,14 +502,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
                   padding: EdgeInsets.symmetric(vertical: 12.h),
                   child: Center(
                     child: _loadingMore
-                        ? SizedBox(
-                            width: 18.r,
-                            height: 18.r,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: primary,
-                            ),
-                          )
+                        ? const NLMoreLoading(padding: 0)
                         : TextButton(
                             onPressed: () => unawaited(_search(reset: false)),
                             style: TextButton.styleFrom(
@@ -565,12 +575,99 @@ class _SearchHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = isDark ? AppColors.darkSurface : const Color(0xFFEFE9DE);
-    final iconColor = subColor;
-    final fieldText = titleColor;
-    final ring = focused
-        ? primary.withOpacity(isDark ? 0.45 : 0.28)
-        : Colors.transparent;
+    final phone = !context.isDesktopLayout;
+    final c = context.nl;
+    final fill = phone
+        ? Colors.white.withValues(alpha: .1)
+        : isDark
+            ? AppColors.darkSurface
+            : const Color(0xFFEFE9DE);
+    final iconColor = phone ? c.panelMuted : subColor;
+    final fieldText = phone ? c.panelText : titleColor;
+    final ring = phone
+        ? (focused ? c.panelMuted : Colors.white.withValues(alpha: .16))
+        : focused
+            ? primary.withOpacity(isDark ? 0.45 : 0.28)
+            : Colors.transparent;
+
+    final field = AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      height: phone ? 44 : 36.h,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(phone ? 14 : 10.r),
+        border: Border.all(color: ring, width: 1),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: phone ? 12 : 10.w),
+      child: Row(
+        children: [
+          Icon(Icons.search_rounded, size: 17.sp, color: iconColor),
+          SizedBox(width: 6.w),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              autofocus: true,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              textInputAction: TextInputAction.search,
+              style: TextStyle(
+                fontSize: 13.5.sp,
+                fontWeight: FontWeight.w500,
+                color: fieldText,
+                height: 1.2,
+              ),
+              cursorColor: phone ? c.panelText : primary,
+              decoration: InputDecoration(
+                isDense: true,
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                hintText: context.tr(AppStrings.searchMessages),
+                hintStyle: TextStyle(
+                  fontSize: 13.5.sp,
+                  fontWeight: FontWeight.w400,
+                  color: iconColor,
+                ),
+              ),
+            ),
+          ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 160),
+            child: hasText
+                ? Semantics(
+                  button: true,
+                  label: context.tr('Clear'),
+                  child: GestureDetector(
+                    key: const ValueKey('clear'),
+                    onTap: onClear,
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: EdgeInsets.all(2.r),
+                      child: Icon(
+                        Icons.cancel_rounded,
+                        size: 16.sp,
+                        color: iconColor,
+                      ),
+                    ),
+                  ),
+                )
+                : const SizedBox.shrink(key: ValueKey('empty')),
+          ),
+        ],
+      ),
+    );
+    if (phone) {
+      return NLWineHeader(
+        title: context.tr(AppStrings.searchMessages),
+        titleWidget: field,
+        backIcon: Icons.arrow_back_ios_new_rounded,
+        onBack: onBack,
+      );
+    }
 
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(2.w, 4.h, 12.w, 6.h),
@@ -587,78 +684,7 @@ class _SearchHeader extends StatelessWidget {
               color: titleColor,
             ),
           ),
-          Expanded(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              height: 36.h,
-              decoration: BoxDecoration(
-                color: fill,
-                borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(color: ring, width: 1),
-              ),
-              padding: EdgeInsets.symmetric(horizontal: 10.w),
-              child: Row(
-                children: [
-                  Icon(Icons.search_rounded, size: 17.sp, color: iconColor),
-                  SizedBox(width: 6.w),
-                  Expanded(
-                    child: TextField(
-                      controller: controller,
-                      focusNode: focusNode,
-                      autofocus: true,
-                      onChanged: onChanged,
-                      onSubmitted: onSubmitted,
-                      textInputAction: TextInputAction.search,
-                      style: TextStyle(
-                        fontSize: 13.5.sp,
-                        fontWeight: FontWeight.w500,
-                        color: fieldText,
-                        height: 1.2,
-                      ),
-                      cursorColor: primary,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        filled: false,
-                        contentPadding: EdgeInsets.zero,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        hintText: context.tr(AppStrings.searchMessages),
-                        hintStyle: TextStyle(
-                          fontSize: 13.5.sp,
-                          fontWeight: FontWeight.w400,
-                          color: iconColor,
-                        ),
-                      ),
-                    ),
-                  ),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 160),
-                    child: hasText
-                        ? Semantics(
-                          button: true,
-                          label: context.tr('Clear'),
-                          child: GestureDetector(
-                            key: const ValueKey('clear'),
-                            onTap: onClear,
-                            behavior: HitTestBehavior.opaque,
-                            child: Padding(
-                              padding: EdgeInsets.all(2.r),
-                              child: Icon(
-                                Icons.cancel_rounded,
-                                size: 16.sp,
-                                color: iconColor,
-                              ),
-                            ),
-                          ),
-                        )
-                        : const SizedBox.shrink(key: ValueKey('empty')),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          Expanded(child: field),
         ],
       ),
     );
@@ -700,8 +726,12 @@ class _IdleState extends StatelessWidget {
               width: 52.r,
               height: 52.r,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isDark ? AppColors.darkSurface : AppColors.subBG,
+                borderRadius: BorderRadius.circular(
+                  context.isDesktopLayout ? 26.r : 16.r,
+                ),
+                color: context.isDesktopLayout
+                    ? (isDark ? AppColors.darkSurface : AppColors.subBG)
+                    : primary.withOpacity(isDark ? 0.16 : 0.08),
               ),
               child: Icon(
                 needsMoreChars ? Icons.keyboard_rounded : Icons.search_rounded,
@@ -738,44 +768,6 @@ class _IdleState extends StatelessWidget {
   }
 }
 
-class _LoadingState extends StatelessWidget {
-  final Color subColor;
-  final Color primary;
-
-  const _LoadingState({
-    required this.subColor,
-    required this.primary,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 20.r,
-            height: 20.r,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: primary,
-            ),
-          ),
-          SizedBox(height: 10.h),
-          Text(
-            context.tr(AppStrings.searchingMessages),
-            style: TextStyle(
-              color: subColor,
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _MessageState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -801,7 +793,18 @@ class _MessageState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 32.sp, color: primary.withOpacity(0.7)),
+            if (context.isDesktopLayout)
+              Icon(icon, size: 32.sp, color: primary.withOpacity(0.7))
+            else
+              Container(
+                width: 52.r,
+                height: 52.r,
+                decoration: BoxDecoration(
+                  color: primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                child: Icon(icon, size: 24.sp, color: primary),
+              ),
             SizedBox(height: 12.h),
             Text(
               title,
@@ -875,12 +878,23 @@ class _SearchResultTile extends StatelessWidget {
       backgroundColor: primary.withOpacity(isDark ? 0.28 : 0.16),
     );
 
+    final look = isDark ? NewLookColors.dark : NewLookColors.light;
+    final phone = !context.isDesktopLayout;
     return Material(
-      color: Colors.transparent,
+      color: phone ? look.surface : Colors.transparent,
+      shape: phone
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: look.hairline),
+            )
+          : null,
+      clipBehavior: phone ? Clip.antiAlias : Clip.none,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(14.w, 9.h, 14.w, 9.h),
+          padding: phone
+              ? EdgeInsets.symmetric(horizontal: 12.w, vertical: 11.h)
+              : EdgeInsets.fromLTRB(14.w, 9.h, 14.w, 9.h),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

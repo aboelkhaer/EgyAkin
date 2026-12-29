@@ -1,5 +1,4 @@
 import 'package:egy_akin/features/agreements/agreements.dart';
-import 'dart:ui';
 
 import 'package:egy_akin/app/services/kept_form.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
@@ -10,6 +9,7 @@ import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_picker.dart';
 
 import '../../../../exports.dart';
+import 'comment_keyboard.dart';
 
 class WriteCommentInCommunity extends StatefulWidget {
   final bool accountVerification;
@@ -75,7 +75,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
       final nextHasText = _controller.text.trim().isNotEmpty;
       final nextDirection = _directionFor(_controller.text);
       if (!mounted) return;
-      // Avoid rebuilding the whole composer (BackdropFilter) on every keystroke.
+      // Avoid rebuilding the whole composer on every keystroke.
       if (nextHasText != _hasText || nextDirection != _textDirection) {
         setState(() {
           _hasText = nextHasText;
@@ -194,28 +194,20 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
   @override
   Widget build(BuildContext context) {
     final cubit = ShowSingleFeedCubit.get(context);
-    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
     return PermissionGuard(
       permission: AppPermissions.createFeedComment,
-      child: ListenableBuilder(
+      child: CommentKeyboard(
+        focusNode: cubit.commentFocusNode,
+        // Hidden only while another field owns the keyboard (e.g. a poll
+        // option). Always mounted, so the bar does not flash.
+        builder: (context, _, elsewhere, child) => IgnorePointer(
+          ignoring: elsewhere,
+          child: Opacity(opacity: elsewhere ? 0 : 1, child: child),
+        ),
+        child: ListenableBuilder(
         listenable: cubit.commentFocusNode,
         builder: (context, _) {
-          // Always follow the live keyboard inset — switching to safeBottom the
-          // instant focus drops (while the keyboard is still animating away)
-          // made the bar jump to the floor then snap back up.
-          final commentFocused = cubit.commentFocusNode.hasFocus;
-          final bottomInset =
-              keyboard > safeBottom ? keyboard : safeBottom;
-          // Hide only when another field owns the keyboard (e.g. poll option).
-          // On plain dismiss, primary focus is null — keep the bar visible and
-          // ride the keyboard down to its resting place.
-          final otherFieldOwnsKeyboard = keyboard > safeBottom &&
-              !commentFocused &&
-              (FocusManager.instance.primaryFocus?.hasFocus ?? false);
-          final hideBehindKeyboard = otherFieldOwnsKeyboard;
-
           return BlocBuilder<ThemeBloc, ThemeState>(
             builder: (context, themeState) {
               final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
@@ -300,37 +292,30 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
 
                   final canSend = _hasText && !isSending;
 
-                  // Always keep the composer mounted to avoid bottom-bar flashes.
-                  return IgnorePointer(
-                    ignoring: hideBehindKeyboard,
-                    child: Opacity(
-                      opacity: hideBehindKeyboard ? 0 : 1,
-                      child: _ComposerShell(
-                        isDark: isDark,
-                        primary: primary,
-                        bottomInset: bottomInset,
-                        replyingTo:
-                            cubit.replyToAnswer ?? cubit.commentToReply,
-                        hasText: _hasText,
-                        canSend: canSend,
-                        isSending: isSending,
-                        controller: _controller,
-                        picker: _picker,
-                        textDirection: _textDirection,
-                        focusNode: cubit.commentFocusNode,
-                        onClearReply: () {
-                          cubit.clearReplyTarget();
-                          setState(() {});
-                        },
-                        onSend: () => _submit(cubit, commentsData),
-                      ),
-                    ),
+                  return _ComposerShell(
+                    isDark: isDark,
+                    primary: primary,
+                    replyingTo:
+                        cubit.replyToAnswer ?? cubit.commentToReply,
+                    hasText: _hasText,
+                    canSend: canSend,
+                    isSending: isSending,
+                    controller: _controller,
+                    picker: _picker,
+                    textDirection: _textDirection,
+                    focusNode: cubit.commentFocusNode,
+                    onClearReply: () {
+                      cubit.clearReplyTarget();
+                      setState(() {});
+                    },
+                    onSend: () => _submit(cubit, commentsData),
                   );
                 },
               );
             },
           );
         },
+      ),
       ),
     );
   }
@@ -339,7 +324,6 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
 class _ComposerShell extends StatelessWidget {
   final bool isDark;
   final Color primary;
-  final double bottomInset;
   final dynamic replyingTo;
   final bool hasText;
   final bool canSend;
@@ -354,7 +338,6 @@ class _ComposerShell extends StatelessWidget {
   const _ComposerShell({
     required this.isDark,
     required this.primary,
-    required this.bottomInset,
     required this.replyingTo,
     required this.hasText,
     required this.canSend,
@@ -372,20 +355,22 @@ class _ComposerShell extends StatelessWidget {
     final replyName =
         replyingTo == null ? null : doctorDisplayName(replyingTo.doctor);
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
+    return RepaintBoundary(
+      child: Container(
           width: double.infinity,
-          padding: EdgeInsets.fromLTRB(12.w, 10, 12.w, 10 + bottomInset),
           decoration: BoxDecoration(
-            color: (isDark ? const Color(0xFF211B1E) : Colors.white)
-                .withValues(alpha: 0.94),
+            color: isDark ? const Color(0xFF211B1E) : Colors.white,
             border: Border(
               top: BorderSide(
                 color: HomeDashboardColors.border(isDark).withValues(alpha: 0.85),
               ),
             ),
+          ),
+          child: CommentKeyboard(
+          focusNode: focusNode,
+          builder: (context, inset, _, child) => Padding(
+            padding: EdgeInsets.fromLTRB(12.w, 10, 12.w, 10 + inset),
+            child: child,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -563,8 +548,8 @@ class _ComposerShell extends StatelessWidget {
               ),
             ],
           ),
+          ),
         ),
-      ),
     );
   }
 }

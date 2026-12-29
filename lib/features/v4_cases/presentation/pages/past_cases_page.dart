@@ -84,7 +84,7 @@ class _PastCasesPageState extends State<PastCasesPage> {
               onOpen: () => widget.onOpenPost(item.postId),
             ),
           if (_loading)
-            const CaseLoading()
+            CaseLoading(more: _cases.isNotEmpty)
           else if (_problem case final problem?)
             CaseProblem(problem: problem, onRetry: () => _load(next))
           else if (_cases.isEmpty)

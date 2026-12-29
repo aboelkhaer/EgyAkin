@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/widgets/desktop/app_button.dart';
-import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/new_consultation.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -31,6 +32,7 @@ class ConsultationList extends StatelessWidget {
     final primary = HomeDashboardColors.primary(isDarkMode);
     final titleColor = HomeDashboardColors.title(isDarkMode);
     final muted = HomeDashboardColors.subtitle(isDarkMode);
+    final c = isDarkMode ? NewLookColors.dark : NewLookColors.light;
 
     if (consultations.isEmpty) {
       return ListView(
@@ -40,14 +42,22 @@ class ConsultationList extends StatelessWidget {
           Center(
             child: Column(
               children: [
-                Icon(
-                  isReceivedConsultation
-                      ? Icons.inbox_outlined
-                      : Icons.outbox_outlined,
-                  size: 36.sp,
-                  color: muted,
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: c.accent.withValues(alpha: isDarkMode ? .16 : .08),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Icon(
+                    isReceivedConsultation
+                        ? Icons.inbox_outlined
+                        : Icons.outbox_outlined,
+                    size: 30,
+                    color: c.accent,
+                  ),
                 ),
-                SizedBox(height: 10.h),
+                const SizedBox(height: 14),
                 Text(
                   context.tr(
                     isFiltered
@@ -101,7 +111,7 @@ class ConsultationList extends StatelessWidget {
     return ListView.builder(
       itemCount: consultations.length,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 50.h),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 50),
       itemBuilder: (context, index) {
         final consult = consultations[index];
         final isOpen = consult.isOpen ?? false;
@@ -112,236 +122,230 @@ class ConsultationList extends StatelessWidget {
             : askedDoctorsLine(context, consult.asked ?? const []);
 
         return Padding(
-          padding: EdgeInsets.only(bottom: 10.h),
-          child: Material(
-            color: HomeDashboardColors.cardBg(isDarkMode),
-            borderRadius: BorderRadius.circular(16.r),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16.r),
-              onTap: () {
-                if (!isReceivedConsultation) {
-                  ConsultationCubit.get(context).markAnswersRead('${consult.id}');
-                }
-                navigatorKey.currentState?.pushNamed(
-                  AppRoutes.consultationDetails,
-                  arguments: AppRoutesArgs.consultationDetailsRouteArgs(
-                    homeDataModel: homeDataModel,
-                    currentDoctorModel: currentDoctorModel,
-                    patientName: consult.patientName.toString(),
-                    consultationId: consult.id.toString(),
-                    isReceivedConsultation: isReceivedConsultation,
-                    isOpen: isOpen,
-                  ),
-                );
-              },
-              child: Container(
-                padding: EdgeInsets.all(14.w),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(
-                    color: HomeDashboardColors.border(isDarkMode),
-                  ),
-                  boxShadow: isDarkMode
-                      ? null
-                      : [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          button: true,
-                          label: context.tr('Open profile'),
-                          child: GestureDetector(
-                          onTap: () {
-                            navigatorKey.currentState?.pushNamed(
-                              AppRoutes.doctorInfoView,
-                              arguments:
-                                  AppRoutesArgs.doctorInfoViewRouteArgs(
-                                initialIndex: 0,
-                                doctorId: consult.doctorId.toString(),
-                                currentDoctorModel: currentDoctorModel,
-                                isSyndicateCardRequired: homeDataModel
-                                    .isSyndicateCardRequired
-                                    .toString(),
-                                accountVerification: homeDataModel.verified!,
-                                currentDoctorRole: homeDataModel.role!,
-                                currentDoctorPoints: wholeNumber(homeDataModel.scoreValue),
-                                homeDataModel: homeDataModel,
-                                isNavigateToTheButtonOfInformationTab: false,
-                              ),
-                            );
-                          },
-                          child: Container(
-                            width: 40.w,
-                            height: 40.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: primary.withOpacity(0.15),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: CustomCachedNetworkImage(
-                              imageUrl: consult.image.toString(),
-                              personName:
-                                  '${consult.doctorFirstName ?? ''} ${consult.doctorLastName ?? ''}',
-                              height: 40.w,
+          padding: const EdgeInsets.only(bottom: 12),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: homeShadow(c),
+            ),
+            child: Material(
+              color: c.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(color: c.hairline.withValues(alpha: .8)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  if (!isReceivedConsultation) {
+                    ConsultationCubit.get(context).markAnswersRead('${consult.id}');
+                  }
+                  navigatorKey.currentState?.pushNamed(
+                    AppRoutes.consultationDetails,
+                    arguments: AppRoutesArgs.consultationDetailsRouteArgs(
+                      homeDataModel: homeDataModel,
+                      currentDoctorModel: currentDoctorModel,
+                      patientName: consult.patientName.toString(),
+                      consultationId: consult.id.toString(),
+                      isReceivedConsultation: isReceivedConsultation,
+                      isOpen: isOpen,
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Semantics(
+                            button: true,
+                            label: context.tr('Open profile'),
+                            child: GestureDetector(
+                            onTap: () {
+                              navigatorKey.currentState?.pushNamed(
+                                AppRoutes.doctorInfoView,
+                                arguments:
+                                    AppRoutesArgs.doctorInfoViewRouteArgs(
+                                  initialIndex: 0,
+                                  doctorId: consult.doctorId.toString(),
+                                  currentDoctorModel: currentDoctorModel,
+                                  isSyndicateCardRequired: homeDataModel
+                                      .isSyndicateCardRequired
+                                      .toString(),
+                                  accountVerification: homeDataModel.verified!,
+                                  currentDoctorRole: homeDataModel.role!,
+                                  currentDoctorPoints: wholeNumber(homeDataModel.scoreValue),
+                                  homeDataModel: homeDataModel,
+                                  isNavigateToTheButtonOfInformationTab: false,
+                                ),
+                              );
+                            },
+                            child: Container(
                               width: 40.w,
+                              height: 40.w,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: primary.withOpacity(0.15),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: CustomCachedNetworkImage(
+                                imageUrl: consult.image.toString(),
+                                personName:
+                                    '${consult.doctorFirstName ?? ''} ${consult.doctorLastName ?? ''}',
+                                height: 40.w,
+                                width: 40.w,
+                              ),
                             ),
                           ),
-                        ),
-                        ),
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      doctorName(
-                                        firstName: consult.doctorFirstName,
-                                        lastName: consult.doctorLastName,
-                                        role:
-                                            consult.isSyndicateCard.toString(),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: isMine
-                                            ? const Color(0xFF2E8F5A)
-                                            : titleColor,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12.sp,
+                          ),
+                          SizedBox(width: 10.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        doctorName(
+                                          firstName: consult.doctorFirstName,
+                                          lastName: consult.doctorLastName,
+                                          role:
+                                              consult.isSyndicateCard.toString(),
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: isMine
+                                              ? const Color(0xFF2E8F5A)
+                                              : titleColor,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12.sp,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  if (consult.isSyndicateCard ==
-                                      'Verified') ...[
-                                    SizedBox(width: 4.w),
-                                    const VerificationIcon(duration: 300),
+                                    if (consult.isSyndicateCard ==
+                                        'Verified') ...[
+                                      SizedBox(width: 4.w),
+                                      const VerificationIcon(duration: 300),
+                                    ],
                                   ],
-                                ],
-                              ),
-                              SizedBox(height: 4.h),
-                              NLOwnText(
-                                '${consult.consultMessage}',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 11.5.sp,
-                                  height: 1.35,
-                                  color: muted,
                                 ),
-                              ),
-                            ],
+                                SizedBox(height: 4.h),
+                                NLOwnText(
+                                  '${consult.consultMessage}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 11.5.sp,
+                                    height: 1.35,
+                                    color: muted,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        SizedBox(width: 8.w),
-                        _StatusBadge(
-                          isDark: isDarkMode,
-                          isOpen: isOpen,
-                          openLabel: consultationStateText(
-                            context,
-                            isOpen: true,
-                          ),
-                          closedLabel: consultationStateText(
-                            context,
-                            isOpen: false,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 10.h),
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 8.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDarkMode
-                            ? HomeDashboardColors.surfaceBg(isDarkMode)
-                            : primary.withOpacity(0.06),
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.person_outline_rounded,
-                            size: 14.sp,
-                            color: primary,
-                          ),
-                          SizedBox(width: 6.w),
-                          Expanded(
-                            child: Text(
-                              '${context.tr(AppStrings.thePatient)}: ${consult.patientName}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: titleColor,
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          SizedBox(width: 8.w),
+                          _StatusBadge(
+                            isDark: isDarkMode,
+                            isOpen: isOpen,
+                            openLabel: consultationStateText(
+                              context,
+                              isOpen: true,
+                            ),
+                            closedLabel: consultationStateText(
+                              context,
+                              isOpen: false,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    if (asked.isNotEmpty) ...[
-                      SizedBox(height: 8.h),
-                      Text(
-                        asked,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: titleColor,
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w500,
+                      SizedBox(height: 10.h),
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 8.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDarkMode
+                              ? c.text.withValues(alpha: .05)
+                              : c.background,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.person_outline_rounded,
+                              size: 14.sp,
+                              color: primary,
+                            ),
+                            SizedBox(width: 6.w),
+                            Expanded(
+                              child: Text(
+                                '${context.tr(AppStrings.thePatient)}: ${consult.patientName}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: titleColor,
+                                  fontSize: 11.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                    SizedBox(height: 8.h),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.schedule_rounded,
-                          size: 12.sp,
-                          color: muted,
-                        ),
-                        SizedBox(width: 4.w),
+                      if (asked.isNotEmpty) ...[
+                        SizedBox(height: 8.h),
                         Text(
-                          TimeAgoService.instance.formatTimeAgoFromString(
-                            consult.createdAt.toString(),
-                            context,
-                          ),
+                          asked,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: muted,
-                            fontSize: 10.sp,
+                            color: titleColor,
+                            fontSize: 11.sp,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const Spacer(),
-                        if (!isReceivedConsultation)
-                          NewAnswersPill(count: consult.newAnswers),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 18.sp,
-                          color: muted,
-                          textDirection: Directionality.of(context),
-                        ),
                       ],
-                    ),
-                  ],
+                      SizedBox(height: 8.h),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.schedule_rounded,
+                            size: 12.sp,
+                            color: muted,
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            TimeAgoService.instance.formatTimeAgoFromString(
+                              consult.createdAt.toString(),
+                              context,
+                            ),
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const Spacer(),
+                          if (!isReceivedConsultation)
+                            NewAnswersPill(count: consult.newAnswers),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 18.sp,
+                            color: muted,
+                            textDirection: Directionality.of(context),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

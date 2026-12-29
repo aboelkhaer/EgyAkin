@@ -165,6 +165,7 @@ Future<NLLeave?> _ask(
             thirdLabel: third?.label,
             thirdLeading: third?.icon,
             onThird: third == null ? null : () => answer(third),
+            featured: third != null,
           ),
         ),
       );

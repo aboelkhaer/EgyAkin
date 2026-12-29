@@ -1867,6 +1867,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
               peerActivity: peerActivity,
               typingName: peerTypingName,
               onClose: widget.onClose,
+              flatBottom: widget.chatType == ChatApiType.caseGroup,
               onSearch: () => _openDesktopShortcut(
                 AppRoutes.chatSearch,
                 messages,
@@ -2044,11 +2045,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: SystemUiOverlayStyle(
                 statusBarColor: Colors.transparent,
-                // Dark icons on light header; light icons on dark header.
-                statusBarIconBrightness:
-                    isDarkMode ? Brightness.light : Brightness.dark,
-                statusBarBrightness:
-                    isDarkMode ? Brightness.dark : Brightness.light,
+                // Light icons on the wine phone header and on dark desktop.
+                statusBarIconBrightness: isDarkMode || !context.isDesktopLayout
+                    ? Brightness.light
+                    : Brightness.dark,
+                statusBarBrightness: isDarkMode || !context.isDesktopLayout
+                    ? Brightness.dark
+                    : Brightness.light,
                 systemStatusBarContrastEnforced: false,
                 systemNavigationBarColor:
                     ChatRoomGlassSurface.solidBarColor(isDarkMode),

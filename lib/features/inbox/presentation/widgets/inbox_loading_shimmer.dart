@@ -1,145 +1,101 @@
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/inbox/presentation/widgets/inbox_header.dart';
 
 /// Skeleton that mirrors the inbox header + thread list layout.
 class InboxLoadingShimmer extends StatelessWidget {
   final bool isDark;
 
-  const InboxLoadingShimmer({
-    super.key,
-    required this.isDark,
-  });
+  const InboxLoadingShimmer({super.key, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
     final scaffold = HomeDashboardColors.scaffold(isDark);
-    final primary = HomeDashboardColors.primary(isDark);
     final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
-    final highlight =
-        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
+    final highlight = isDark
+        ? const Color(0xFF463E42)
+        : const Color(0xFFF6F2EA);
 
-    return Scaffold(
-      backgroundColor: scaffold,
-      body: FadeIn(
-        duration: const Duration(milliseconds: 280),
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: isDark
-                      ? [
-                          const Color(0xFF41131F).withOpacity(0.40),
-                          const Color(0xFF41131F).withOpacity(0.18),
-                          const Color(0xFF41131F).withOpacity(0.0),
-                        ]
-                      : [
-                          const Color(0xFFD2566A).withOpacity(0.36),
-                          const Color(0xFFFFB3BD).withOpacity(0.16),
-                          const Color(0xFFFFB3BD).withOpacity(0.0),
-                        ],
-                  stops: const [0.0, 0.45, 1.0],
-                ),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(28.r),
-                  bottomRight: Radius.circular(28.r),
-                ),
-              ),
-              child: SafeArea(
-                bottom: false,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: inboxHeaderStatusBar,
+      child: Scaffold(
+        backgroundColor: scaffold,
+        body: FadeIn(
+          duration: const Duration(milliseconds: 280),
+          child: Column(
+            children: [
+              InboxHeaderPanel(
+                isDark: isDark,
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
                   child: Shimmer.fromColors(
-                    baseColor: base,
-                    highlightColor: highlight,
+                    baseColor: Colors.white.withValues(alpha: .12),
+                    highlightColor: Colors.white.withValues(alpha: .26),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
                           children: [
-                            Expanded(
-                              child: Container(
-                                height: 22.h,
-                                width: 120.w,
-                                decoration: BoxDecoration(
-                                  color: base,
-                                  borderRadius: BorderRadius.circular(8.r),
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: 40.r,
-                              height: 40.r,
-                              decoration: BoxDecoration(
-                                color: primary.withOpacity(0.45),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
+                            _bone(96, 24, 8),
+                            const Spacer(),
+                            _bone(42, 42, 14),
                           ],
                         ),
-                        SizedBox(height: 14.h),
-                        Container(
-                          height: 42.h,
-                          decoration: BoxDecoration(
-                            color: base,
-                            borderRadius: BorderRadius.circular(14.r),
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
+                        const SizedBox(height: 12),
+                        _bone(null, 46, 15),
+                        const SizedBox(height: 12),
                         Row(
-                          children: List.generate(4, (i) {
-                            return Padding(
-                              padding: EdgeInsetsDirectional.only(end: 8.w),
-                              child: Container(
-                                height: 30.h,
-                                width: (56 + i * 10).w,
-                                decoration: BoxDecoration(
-                                  color: base,
-                                  borderRadius: BorderRadius.circular(20.r),
-                                ),
-                              ),
-                            );
-                          }),
+                          children: [
+                            for (var i = 0; i < 3; i++) ...[
+                              if (i > 0) const SizedBox(width: 8),
+                              Expanded(child: _bone(null, 36, 12)),
+                            ],
+                          ],
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-            ),
-            Expanded(
-              child: ListView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
-                itemCount: 8,
-                itemBuilder: (context, index) {
-                  return FadeInUp(
-                    from: 12,
-                    duration: const Duration(milliseconds: 380),
-                    delay: Duration(milliseconds: 40 * index),
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: 10.h),
-                      child: _ThreadRowBone(
-                        isDark: isDark,
-                        base: base,
-                        highlight: highlight,
-                        titleWidth: index.isEven ? 0.55 : 0.42,
-                        previewWidth: index.isEven ? 0.88 : 0.7,
+              Expanded(
+                child: ListView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
+                  itemCount: 8,
+                  itemBuilder: (context, index) {
+                    return FadeInUp(
+                      from: 12,
+                      duration: const Duration(milliseconds: 380),
+                      delay: Duration(milliseconds: 40 * index),
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: 10.h),
+                        child: _ThreadRowBone(
+                          isDark: isDark,
+                          base: base,
+                          highlight: highlight,
+                          titleWidth: index.isEven ? 0.55 : 0.42,
+                          previewWidth: index.isEven ? 0.88 : 0.7,
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+
+  static Widget _bone(double? width, double height, double radius) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
 }
 
 class _ThreadRowBone extends StatelessWidget {
@@ -159,22 +115,19 @@ class _ThreadRowBone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-        decoration: HomeDashboardDecor.card(isDark),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+      decoration: HomeDashboardDecor.card(isDark),
+      child: Shimmer.fromColors(
+        baseColor: base,
+        highlightColor: highlight,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               width: 40.r,
               height: 40.r,
-              decoration: BoxDecoration(
-                color: base,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: base, shape: BoxShape.circle),
             ),
             SizedBox(width: 10.w),
             Expanded(

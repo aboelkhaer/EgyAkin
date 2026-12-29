@@ -1,9 +1,8 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/all_groups_tab.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/groups_invitation_screen.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/my_groups_tab.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
 
@@ -229,19 +228,11 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = HomeDashboardColors.primary(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
-        final top = MediaQuery.paddingOf(context).top;
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
+        final type = context.nlType;
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness:
-                isDark ? Brightness.light : Brightness.dark,
-            statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-          ),
-          child: Scaffold(
-            backgroundColor: scaffold,
+        return Scaffold(
+            backgroundColor: c.background,
             body: DefaultTabController(
               length: 3,
               initialIndex: widget.initialTab.clamp(0, 2).toInt(),
@@ -251,94 +242,52 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                     opacity: _headerFade,
                     child: SlideTransition(
                       position: _headerSlide,
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(8.w, top + 6.h, 12.w, 8.h),
-                        child: Row(
-                          children: [
-                            IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
-                              onPressed: () => Navigator.maybePop(context),
-                              icon: Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                size: 18.sp,
-                                color: HomeDashboardColors.title(isDark),
+                      child: NLWineHeader(
+                        title: context.tr(AppStrings.groups),
+                        onBack: () => Navigator.maybePop(context),
+                        actions: [
+                          Hero(
+                            tag: 'add_icon',
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: NLWineButton(
+                                icon: Icons.add_rounded,
+                                tooltip: context.tr('Create group'),
+                                onPressed: _openCreateGroup,
                               ),
                             ),
-                            Expanded(
-                              child: PageFromLine(
-                                color: HomeDashboardColors.subtitle(isDark),
-                                child: Text(
-                                  context.tr(AppStrings.groups),
-                                  style: TextStyle(
-                                    fontSize: 20.sp,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.4,
-                                    color: HomeDashboardColors.title(isDark),
-                                  ),
-                                ),
-                              ),
+                          ),
+                        ],
+                        below: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: nlWineGlass(radius: 14),
+                          child: TabBar(
+                            indicator: BoxDecoration(
+                              color: Colors.white.withValues(alpha: .16),
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            Hero(
-                              tag: 'add_icon',
-                              child: Material(
-                                color: primary,
-                                shape: const CircleBorder(),
-                                child: Semantics(
-                                  button: true,
-                                  label: context.tr('Create group'),
-                                  child: InkWell(
-                                  customBorder: const CircleBorder(),
-                                  onTap: _openCreateGroup,
-                                  child: SizedBox(
-                                    width: 38.r,
-                                    height: 38.r,
-                                    child: Icon(
-                                      Icons.add_rounded,
-                                      size: 22.sp,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                                ),
-                              ),
+                            indicatorSize: TabBarIndicatorSize.tab,
+                            labelColor: c.panelText,
+                            unselectedLabelColor: c.panelMuted,
+                            labelPadding:
+                                const EdgeInsets.symmetric(horizontal: 4),
+                            labelStyle: type.label.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  FadeIn(
-                    duration: const Duration(milliseconds: 420),
-                    delay: const Duration(milliseconds: 80),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(
-                            color: HomeDashboardColors.border(isDark)
-                                .withOpacity(0.8),
+                            unselectedLabelStyle: type.label.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            dividerColor: Colors.transparent,
+                            splashBorderRadius: BorderRadius.circular(10),
+                            tabs: [
+                              Tab(height: 38, text: context.tr(AppStrings.myGroups)),
+                              Tab(height: 38, text: context.tr('Invitations')),
+                              Tab(height: 38, text: context.tr(AppStrings.allGroups)),
+                            ],
                           ),
                         ),
-                      ),
-                      child: TabBar(
-                        indicatorColor: primary,
-                        indicatorWeight: 2.4,
-                        indicatorSize: TabBarIndicatorSize.label,
-                        labelColor: HomeDashboardColors.title(isDark),
-                        unselectedLabelColor:
-                            HomeDashboardColors.subtitle(isDark),
-                        labelStyle: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        unselectedLabelStyle: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        dividerColor: Colors.transparent,
-                        tabs: [
-                          Tab(text: context.tr(AppStrings.myGroups)),
-                          Tab(text: context.tr('Invitations')),
-                          Tab(text: context.tr(AppStrings.allGroups)),
-                        ],
                       ),
                     ),
                   ),
@@ -353,7 +302,6 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                 ],
               ),
             ),
-          ),
         );
       },
     );

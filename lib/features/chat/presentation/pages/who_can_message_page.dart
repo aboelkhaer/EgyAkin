@@ -92,9 +92,10 @@ class _WhoCanMessagePageState extends State<WhoCanMessagePage> {
     return NLPageScaffold(
       title: context.tr('Who can message me'),
       child: _loading
-          ? const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
+          ? const NLSkeleton(
+              kind: NLSkeletonKind.rows,
+              count: 3,
+              padding: EdgeInsets.zero,
             )
           : _saved == null
           ? Column(

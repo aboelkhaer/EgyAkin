@@ -256,9 +256,11 @@ class _AchievementsTabState extends State<AchievementsTab> {
   Widget _buildDesktop() {
     return BlocBuilder<DoctorInfoViewCubit, DoctorInfoViewState>(
       builder: (context, state) {
-        const loading = Padding(
-          padding: EdgeInsets.all(AppSpace.xxl),
-          child: Center(heightFactor: 1, child: CircularProgressIndicator()),
+        final loading = NLSkeleton(
+          kind: NLSkeletonKind.rows,
+          count: 4,
+          padding: const EdgeInsets.all(AppSpace.lg),
+          framed: !widget.nestInParentScroll,
         );
         int? count;
         final body = state.maybeWhen(
@@ -769,38 +771,42 @@ class _LoadingBody extends StatelessWidget {
               color: HomeDashboardColors.border(isDark).withOpacity(0.7),
             ),
           ),
-          child: Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: Container(
-                    width: 56.r,
-                    height: 56.r,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: shimmer,
+          child: Shimmer.fromColors(
+            baseColor: shimmer,
+            highlightColor: isDark ? const Color(0xFF564C51) : Colors.white,
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: Container(
+                      width: 56.r,
+                      height: 56.r,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: shimmer,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Container(
-                height: 10.h,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: shimmer,
-                  borderRadius: BorderRadius.circular(6.r),
+                Container(
+                  height: 10.h,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: shimmer,
+                    borderRadius: BorderRadius.circular(6.r),
+                  ),
                 ),
-              ),
-              SizedBox(height: 6.h),
-              Container(
-                height: 8.h,
-                width: 36.w,
-                decoration: BoxDecoration(
-                  color: shimmer.withOpacity(0.7),
-                  borderRadius: BorderRadius.circular(6.r),
+                SizedBox(height: 6.h),
+                Container(
+                  height: 8.h,
+                  width: 36.w,
+                  decoration: BoxDecoration(
+                    color: shimmer.withOpacity(0.7),
+                    borderRadius: BorderRadius.circular(6.r),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

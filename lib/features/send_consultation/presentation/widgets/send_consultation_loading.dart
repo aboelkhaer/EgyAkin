@@ -1,6 +1,8 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
+import 'consult_look.dart';
 
 class SendConsultationLoadingList extends StatelessWidget {
   final bool isDark;
@@ -13,73 +15,12 @@ class SendConsultationLoadingList extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
-    final highlight =
-        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
-    final bone = isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE);
-
-    return ListView.separated(
-      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 100.h),
-      itemCount: count,
-      separatorBuilder: (_, __) => SizedBox(height: 10.h),
-      itemBuilder: (context, index) {
-        return Shimmer.fromColors(
-          baseColor: base,
-          highlightColor: highlight,
-          child: Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: HomeDashboardDecor.card(isDark),
-            child: Row(
-              children: [
-                Container(
-                  width: 40.r,
-                  height: 40.r,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: bone,
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 140.w,
-                        height: 12.h,
-                        decoration: BoxDecoration(
-                          color: bone,
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
-                      ),
-                      SizedBox(height: 8.h),
-                      Container(
-                        width: 100.w,
-                        height: 10.h,
-                        decoration: BoxDecoration(
-                          color: bone,
-                          borderRadius: BorderRadius.circular(5.r),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 24.r,
-                  height: 24.r,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: bone,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => NLSkeleton(
+    kind: NLSkeletonKind.people,
+    count: count,
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+    isDark: isDark,
+  );
 }
 
 class SendConsultationSendingOverlay extends StatelessWidget {
@@ -135,60 +76,101 @@ class SendConsultationEmptyState extends StatelessWidget {
   final String title;
   final String subtitle;
 
+  /// Shows what the search finds doctors by.
+  final bool ways;
+
   const SendConsultationEmptyState({
     super.key,
     required this.isDark,
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.ways = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final c = consultColors(isDark);
+    final type = context.nlType;
+    Widget way(IconData icon, String label) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: c.hairline),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: c.accent),
+          const SizedBox(width: 6),
+          Text(
+            context.tr(label),
+            style: type.small.copyWith(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: c.text,
+            ),
+          ),
+        ],
+      ),
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 24).clamp(0, double.infinity),
+            ),
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 64.r,
-                    height: 64.r,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: HomeDashboardColors.primary(isDark)
-                          .withOpacity(isDark ? 0.18 : 0.1),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 380),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ConsultArt(
+                      colors: c,
+                      icon: icon,
+                      first: Icons.local_hospital_outlined,
+                      second: Icons.verified_outlined,
                     ),
-                    child: Icon(
-                      icon,
-                      size: 28.sp,
-                      color: HomeDashboardColors.primary(isDark),
+                    const SizedBox(height: 16),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: type.heading2.copyWith(
+                        fontSize: 20,
+                        color: c.text,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 14.h),
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w700,
-                      color: HomeDashboardColors.title(isDark),
+                    const SizedBox(height: 6),
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      style: type.body.copyWith(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: c.muted,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 6.h),
-                  Text(
-                    subtitle,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: HomeDashboardColors.subtitle(isDark),
-                    ),
-                  ),
-                ],
+                    if (ways) ...[
+                      const SizedBox(height: 18),
+                      ExcludeSemantics(
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            way(Icons.person_outline_rounded, 'Name'),
+                            way(Icons.local_hospital_outlined, 'Hospital'),
+                            way(Icons.mail_outline_rounded, 'Email'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),

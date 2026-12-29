@@ -102,9 +102,11 @@ class _DrugPickerState extends State<DrugPicker> {
         final rows = <Widget>[];
         if (s.status == DrugSearchStatus.searching) {
           rows.add(
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            const NLSkeleton(
+              kind: NLSkeletonKind.rows,
+              count: 3,
+              padding: EdgeInsets.zero,
+              framed: false,
             ),
           );
         } else if (s.status == DrugSearchStatus.failed) {

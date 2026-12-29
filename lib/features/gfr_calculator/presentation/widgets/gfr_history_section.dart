@@ -208,17 +208,27 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
       width: double.infinity,
       padding: EdgeInsets.symmetric(vertical: 28.h, horizontal: 16.w),
       decoration: BoxDecoration(
-        color: theme.surfaceBg,
-        borderRadius: BorderRadius.circular(12.r),
+        color: theme.cardBg,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: theme.border),
         boxShadow: theme.cardShadow,
       ),
       child: Column(
         children: [
-          Icon(
-            Icons.calculate_outlined,
-            size: 32.sp,
-            color: theme.subtitle,
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: theme.colors.accent.withValues(
+                alpha: theme.isDarkMode ? .16 : .08,
+              ),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(
+              Icons.calculate_outlined,
+              size: 26,
+              color: theme.colors.accent,
+            ),
           ),
           SizedBox(height: 10.h),
           Text(
@@ -253,7 +263,7 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
                 Icon(
                   Icons.history,
                   size: 18.sp,
-                  color: AppColors.brand(context),
+                  color: theme.colors.accent,
                 ),
                 SizedBox(width: 8.w),
                 Text(
@@ -435,7 +445,7 @@ class _HistoryEntryCard extends StatelessWidget {
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
         color: theme.cardBg,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: theme.border),
         boxShadow: theme.cardShadow,
       ),

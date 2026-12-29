@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
@@ -176,7 +177,12 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
 
         return Scaffold(
           backgroundColor: scaffold,
-          appBar: AppBar(
+          appBar: !context.isDesktopLayout
+              ? NLWineAppBar(
+                  title: context.tr(AppStrings.archivedChats),
+                  onBack: () => Navigator.maybePop(context),
+                )
+              : AppBar(
             backgroundColor: scaffold,
             elevation: 0,
             scrolledUnderElevation: 0,
@@ -205,7 +211,11 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
             builder: (context, _, __) {
               final threads = cubit.archivedThreads;
               if (_loading && threads.isEmpty) {
-                return Center(child: CircularProgressIndicator(color: primary));
+                return NLSkeleton(
+                  kind: NLSkeletonKind.people,
+                  count: 6,
+                  isDark: isDark,
+                );
               }
               return RefreshIndicator(
                 color: primary,
@@ -242,11 +252,26 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
                             padding: EdgeInsets.only(top: 120.h),
                             child: Column(
                               children: [
-                                Icon(
-                                  Icons.archive_outlined,
-                                  size: 42.sp,
-                                  color: subtitle,
-                                ),
+                                if (context.isDesktopLayout)
+                                  Icon(
+                                    Icons.archive_outlined,
+                                    size: 42.sp,
+                                    color: subtitle,
+                                  )
+                                else
+                                  Container(
+                                    width: 64.r,
+                                    height: 64.r,
+                                    decoration: BoxDecoration(
+                                      color: primary.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(20.r),
+                                    ),
+                                    child: Icon(
+                                      Icons.archive_outlined,
+                                      size: 30.sp,
+                                      color: primary,
+                                    ),
+                                  ),
                                 SizedBox(height: 12.h),
                                 Text(
                                   context.tr(AppStrings.noArchivedChats),
@@ -274,12 +299,7 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
                           ),
                         ),
                         if (cubit.hasMoreArchived)
-                          Padding(
-                            padding: EdgeInsets.only(top: 16.h),
-                            child: Center(
-                              child: CircularProgressIndicator(color: primary),
-                            ),
-                          ),
+                          const NLMoreLoading(),
                       ],
                     ),
                   ),

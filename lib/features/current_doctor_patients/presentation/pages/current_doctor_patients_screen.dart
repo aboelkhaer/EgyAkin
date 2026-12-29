@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
@@ -84,9 +85,7 @@ class _CurrentDoctorPatientsScreenState
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = HomeDashboardColors.primary(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
         final scaffold = HomeDashboardColors.scaffold(isDark);
-        final muted = HomeDashboardColors.subtitle(isDark);
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: isDark
@@ -99,10 +98,6 @@ class _CurrentDoctorPatientsScreenState
             body: Column(
               children: [
                 _PatientsScreenHeader(
-                  isDark: isDark,
-                  scaffold: scaffold,
-                  primary: primary,
-                  titleColor: titleColor,
                   title: context.tr(AppStrings.yourPatients),
                   onBack: () => Navigator.of(context).maybePop(),
                   onTitleTap: () {
@@ -135,14 +130,23 @@ class _CurrentDoctorPatientsScreenState
                               }
                               final shown = response.data?.data?.length ?? 0;
                               return Padding(
-                                padding: EdgeInsetsDirectional.only(end: 4.w),
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 6,
+                                ),
                                 child: FadeIn(
-                                  child: Text(
-                                    '$shown ${context.tr(AppStrings.of)} ${cubit.totalPatientInFilter}',
-                                    style: TextStyle(
-                                      color: isDark ? Colors.white70 : muted,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 11.sp,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration: nlWineGlass(radius: 12),
+                                    child: Text(
+                                      '$shown ${context.tr(AppStrings.of)} ${cubit.totalPatientInFilter}',
+                                      style: context.nlType.small.copyWith(
+                                        color: context.nl.panelText,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -157,7 +161,6 @@ class _CurrentDoctorPatientsScreenState
                           return state.maybeWhen(
                             orElse: () {
                               return _HeaderIconButton(
-                                isDark: isDark,
                                 icon: Icons.tune_rounded,
                                 onTap: () {},
                               );
@@ -175,11 +178,12 @@ class _CurrentDoctorPatientsScreenState
                               totalPatientInFilter,
                             ) {
                               return _HeaderIconButton(
-                                isDark: isDark,
                                 icon: cubit.isApplyFilterDone
                                     ? Icons.filter_alt_rounded
                                     : Icons.tune_rounded,
-                                color: cubit.isApplyFilterDone ? primary : null,
+                                color: cubit.isApplyFilterDone
+                                    ? context.nl.panelAccent
+                                    : null,
                                 onTap: () {
                                   showCustomBottomSheet(
                                     context: context,
@@ -234,8 +238,9 @@ class _CurrentDoctorPatientsScreenState
                     totalPatientInFilter,
                   ) {
                     if (isApplyFilterLoading) {
-                      return Center(
-                        child: CircularProgressIndicator(color: primary),
+                      return NLSkeleton(
+                        kind: NLSkeletonKind.cards,
+                        isDark: isDark,
                       );
                     }
 
@@ -384,19 +389,7 @@ class _CurrentDoctorPatientsScreenState
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       isSeeMore
-                          ? Column(
-                              children: [
-                                SizedBox(
-                                  height: 15,
-                                  width: 15,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 3,
-                                    color: primary,
-                                  ),
-                                ),
-                                SizedBox(height: 20.h),
-                              ],
-                            )
+                          ? const NLMoreLoading(padding: 8)
                           : GestureDetector(
                               onTap: () {
                                 if (cubit.isApplyFilterDone) {
@@ -592,20 +585,12 @@ class _CurrentDoctorPatientsScreenState
 }
 
 class _PatientsScreenHeader extends StatelessWidget {
-  final bool isDark;
-  final Color scaffold;
-  final Color primary;
-  final Color titleColor;
   final String title;
   final VoidCallback onBack;
   final VoidCallback onTitleTap;
   final Widget trailing;
 
   const _PatientsScreenHeader({
-    required this.isDark,
-    required this.scaffold,
-    required this.primary,
-    required this.titleColor,
     required this.title,
     required this.onBack,
     required this.onTitleTap,
@@ -614,135 +599,66 @@ class _PatientsScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [
-                  const Color(0xFF8E0E23),
-                  const Color(0xFF342E31),
-                  scaffold,
-                ]
-              : [
-                  primary.withOpacity(0.28),
-                  primary.withOpacity(0.14),
-                  scaffold,
-                ],
-          stops: const [0.0, 0.55, 1.0],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(14.w, 4.h, 10.w, 12.h),
-          child: Row(
-            children: [
-              Material(
-                color: isDark ? const Color(0xFF3A3337) : Colors.white,
-                shape: const CircleBorder(),
-                child: Semantics(
-                  button: true,
-                  label: context.tr('Back'),
-                  child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onBack,
-                  child: Container(
-                    width: 36.w,
-                    height: 36.w,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0xFF463E42)
-                            : const Color(0xFFEFE9DE),
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 16.sp,
-                      color: isDark ? Colors.white : const Color(0xFF16131A),
-                    ),
-                  ),
-                ),
-                ),
+    return NLWineHeader(
+      title: title,
+      onBack: onBack,
+      backTooltip: context.tr('Back'),
+      titleWidget: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTitleTap,
+        child: PageFromLine(
+          name: title,
+          color: context.nl.panelMuted,
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.nlType.label.copyWith(
+                fontSize: 18,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                color: context.nl.panelText,
               ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: GestureDetector(
-                  onTap: onTitleTap,
-                  child: PageFromLine(
-                    name: title,
-                    color: isDark ? Colors.white70 : const Color(0xFF5E5559),
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : titleColor,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              trailing,
-            ],
+            ),
           ),
         ),
       ),
+      actions: [trailing],
     );
   }
 }
 
 class _HeaderIconButton extends StatelessWidget {
-  final bool isDark;
   final IconData icon;
   final VoidCallback onTap;
   final Color? color;
 
-  const _HeaderIconButton({
-    required this.isDark,
-    required this.icon,
-    required this.onTap,
-    this.color,
-  });
+  const _HeaderIconButton({required this.icon, required this.onTap, this.color});
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ??
-        (isDark ? Colors.white : const Color(0xFF16131A));
-
     return Semantics(
       button: true,
       label: iconSemanticLabel(context, icon),
       excludeSemantics: true,
       onTap: onTap,
-      child: Material(
-      color: isDark ? const Color(0xFF3A3337) : Colors.white,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Container(
-          width: 36.w,
-          height: 36.w,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isDark
-                  ? const Color(0xFF463E42)
-                  : const Color(0xFFEFE9DE),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Material(
+          color: Colors.white.withValues(alpha: .1),
+          borderRadius: BorderRadius.circular(13),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(13),
+            onTap: onTap,
+            child: SizedBox.square(
+              dimension: 40,
+              child: Icon(icon, size: 20, color: color ?? context.nl.panelText),
             ),
           ),
-          child: Icon(icon, size: 18.sp, color: fg),
         ),
       ),
-    ),
     );
   }
 }

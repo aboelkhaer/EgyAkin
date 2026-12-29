@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/profile/presentation/widgets/phone_profile_parts.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import '../../../../../exports.dart';
 
@@ -39,6 +40,21 @@ class ProfileEmailVerificationStatus extends StatelessWidget {
     final subtitle = isVerified
         ? context.tr(AppStrings.yourEmailIsVerified)
         : context.tr(AppStrings.tapToVerifyYourEmail);
+
+    if (HomeLook.of(context).nl case final c?) {
+      return PhoneProfileNotice(
+        icon: isVerified
+            ? Icons.verified_rounded
+            : Icons.mark_email_unread_outlined,
+        tone: isVerified ? c.success : c.warning,
+        title: title,
+        subtitle: email != null && email!.isNotEmpty
+            ? '$subtitle\n$email'
+            : subtitle,
+        badge: isVerified ? context.tr(AppStrings.verified) : null,
+        onTap: isVerified ? null : onTap,
+      );
+    }
 
     return Material(
       color: Colors.transparent,

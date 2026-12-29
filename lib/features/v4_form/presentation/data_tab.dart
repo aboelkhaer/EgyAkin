@@ -844,19 +844,8 @@ class _RowSkeleton extends StatelessWidget {
   const _RowSkeleton();
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var i = 0; i < 3; i++)
-        Container(
-          height: 36,
-          margin: const EdgeInsets.symmetric(vertical: 6),
-          decoration: BoxDecoration(
-            color: context.nl.segmentTrack,
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) =>
+      const NLSkeletonBlocks([36, 36, 36]);
 }
 
 class _Skeleton extends StatelessWidget {
@@ -864,19 +853,12 @@ class _Skeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
-    Widget block(double h) => Container(
-      height: h,
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: c.segmentTrack,
-        borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-      ),
-    );
-    return Column(
-      key: const ValueKey('data-skeleton'),
-      children: [block(52), block(36), block(160), block(200)],
-    );
+    return const NLSkeletonBlocks([
+      52,
+      36,
+      160,
+      200,
+    ], key: ValueKey('data-skeleton'));
   }
 }
 

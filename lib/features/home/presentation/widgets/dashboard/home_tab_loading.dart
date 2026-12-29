@@ -347,12 +347,13 @@ class _DraftsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      child: Container(
-        padding: EdgeInsets.all(12.w),
-        decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
+    return Container(
+      padding: EdgeInsets.all(12.w),
+      decoration: HomeLook.of(context)
+          .card(color: HomeLook.of(context).tintedCardBg),
+      child: Shimmer.fromColors(
+        baseColor: base,
+        highlightColor: highlight,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -380,17 +381,9 @@ class _DraftsSkeleton extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _Bone(
-                            width: 110.w,
-                            height: 12.h,
-                            color: bone,
-                            radius: 6.r),
+                        _Bone(width: 110.w, height: 12.h, color: bone, radius: 6.r),
                         SizedBox(height: 6.h),
-                        _Bone(
-                            width: 80.w,
-                            height: 10.h,
-                            color: bone,
-                            radius: 5.r),
+                        _Bone(width: 80.w, height: 10.h, color: bone, radius: 5.r),
                       ],
                     ),
                   ),
@@ -451,12 +444,12 @@ class _ListRowSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      child: Container(
-        padding: EdgeInsets.all(11.w),
-        decoration: HomeLook.of(context).card(),
+    return Container(
+      padding: EdgeInsets.all(11.w),
+      decoration: HomeLook.of(context).card(),
+      child: Shimmer.fromColors(
+        baseColor: base,
+        highlightColor: highlight,
         child: Row(
           children: [
             _Bone(width: 36.r, height: 36.r, color: bone, radius: 18.r),
@@ -495,15 +488,15 @@ class _ToggleSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      child: Container(
-        padding: EdgeInsets.all(4.w),
-        decoration: BoxDecoration(
-          color: HomeLook.of(context).surfaceBg,
-          borderRadius: BorderRadius.circular(14.r),
-        ),
+    return Container(
+      padding: EdgeInsets.all(4.w),
+      decoration: BoxDecoration(
+        color: HomeLook.of(context).surfaceBg,
+        borderRadius: BorderRadius.circular(14.r),
+      ),
+      child: Shimmer.fromColors(
+        baseColor: base,
+        highlightColor: highlight,
         child: Row(
           children: [
             Expanded(
@@ -704,12 +697,13 @@ class _WeekSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      decoration: HomeLook.of(context)
+          .card(color: HomeLook.of(context).tintedCardBg),
+      child: Shimmer.fromColors(
+        baseColor: base,
+        highlightColor: highlight,
         child: Column(
           children: [
             Row(
@@ -729,17 +723,9 @@ class _WeekSkeleton extends StatelessWidget {
                     padding: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 8.w),
                     child: Column(
                       children: [
-                        _Bone(
-                            width: 36.w,
-                            height: 16.h,
-                            color: bone,
-                            radius: 6.r),
+                        _Bone(width: 36.w, height: 16.h, color: bone, radius: 6.r),
                         SizedBox(height: 6.h),
-                        _Bone(
-                            width: 48.w,
-                            height: 10.h,
-                            color: bone,
-                            radius: 5.r),
+                        _Bone(width: 48.w, height: 10.h, color: bone, radius: 5.r),
                       ],
                     ),
                   ),
@@ -768,12 +754,13 @@ class _InsightsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      child: Container(
-        padding: EdgeInsets.all(12.w),
-        decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
+    return Container(
+      padding: EdgeInsets.all(12.w),
+      decoration: HomeLook.of(context)
+          .card(color: HomeLook.of(context).tintedCardBg),
+      child: Shimmer.fromColors(
+        baseColor: base,
+        highlightColor: highlight,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

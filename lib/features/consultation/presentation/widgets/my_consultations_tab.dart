@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/consultation_filter.dart';
@@ -53,15 +54,11 @@ class _MyConsultationsTabState extends State<MyConsultationsTab> {
           builder: (context, state) {
             final cubit = ConsultationCubit.get(context);
             if (cubit.isLoadingMy && cubit.myConsultations.isEmpty) {
-              return Center(
-                child: SizedBox(
-                  width: 28.w,
-                  height: 28.w,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: primary,
-                  ),
-                ),
+              return NLSkeleton(
+                kind: NLSkeletonKind.cards,
+                count: 3,
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                isDark: isDark,
               );
             }
             final error = cubit.myError;

@@ -8,10 +8,15 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/permissions/app_permissions.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../community_moderation/presentation/community_moderation.dart';
+import '../../../doctor_info_view/presentation/cubit/doctor_info_view_cubit.dart';
+import '../../../v4_patient_file/presentation/widgets/patient_panel_parts.dart'
+    show PatientPanel;
 import '../../../v4_centers/data/centers_api.dart';
 import '../../data/doctor_papers_api.dart';
 import '../../data/doctor_profile_api.dart';
@@ -23,6 +28,7 @@ import '../sheets/profile_entry_sheets.dart';
 import '../sheets/profile_sheet_frame.dart';
 import '../sheets/profile_text_sheets.dart';
 import '../widgets/follow_button.dart';
+import '../widgets/profile_account_details.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/profile_parts.dart';
 import '../widgets/profile_sections.dart';
@@ -44,7 +50,17 @@ class DoctorProfilePage extends StatefulWidget {
     this.contributorSwitch,
     this.openAt,
     this.olderScreen,
+    this.accountDetails,
+    this.toCardReview = false,
+    this.toDetails = false,
   });
+
+  /// Reads the account details an administrator sees under the profile.
+  final DoctorInfoViewCubit Function()? accountDetails;
+
+  /// Scrolls to the syndicate card review, or to the account details.
+  final bool toCardReview;
+  final bool toDetails;
 
   final DoctorProfileApi api;
   final DoctorProfileLinks links;
@@ -74,16 +90,22 @@ class DoctorProfilePage extends StatefulWidget {
 
 class _DoctorProfilePageState extends State<DoctorProfilePage> {
   late final _cubit = DoctorProfileCubit(widget.api, doctorId: widget.doctorId);
+  late final DoctorInfoViewCubit? _details = widget.doctorId == null
+      ? null
+      : widget.accountDetails?.call();
 
   @override
   void initState() {
     super.initState();
     unawaited(_cubit.load());
+    _details?.getDoctorInfo(widget.doctorId!);
   }
 
   @override
   void dispose() {
     unawaited(_cubit.close());
+    _details?.doctorInfoViewScrollController.dispose();
+    unawaited(_details?.close());
     super.dispose();
   }
 
@@ -91,14 +113,25 @@ class _DoctorProfilePageState extends State<DoctorProfilePage> {
   Widget build(BuildContext context) =>
       BlocSelector<DoctorProfileCubit, DoctorProfileState, bool>(
         bloc: _cubit,
-        selector: (state) => state.problem == DoctorProfileProblem.unsupported,
+        selector: (state) =>
+            state.problem == DoctorProfileProblem.unsupported ||
+            // An administrator still reaches the account of a doctor whose
+            // profile cannot be read.
+            (_details != null &&
+                (state.problem == DoctorProfileProblem.notFound ||
+                    ((widget.toCardReview || widget.toDetails) &&
+                        state.problem != null))),
         builder: (context, unsupported) {
           final older = widget.olderScreen;
           // The older screen keeps its own look: no new-look theme over it.
           return unsupported && older != null
               ? older(context)
               : NewLookTheme(
-                  child: _ProfileScreen(page: widget, cubit: _cubit),
+                  child: _ProfileScreen(
+                    page: widget,
+                    cubit: _cubit,
+                    details: _details,
+                  ),
                 );
         },
       );
@@ -107,7 +140,9 @@ class _DoctorProfilePageState extends State<DoctorProfilePage> {
 /// The profile itself. On my own one every part can be edited. One column on
 /// phones, two on wide windows.
 class _ProfileScreen extends StatefulWidget {
-  const _ProfileScreen({required this.page, required this.cubit});
+  const _ProfileScreen({required this.page, required this.cubit, this.details});
+
+  final DoctorInfoViewCubit? details;
 
   final DoctorProfilePage page;
   final DoctorProfileCubit cubit;
@@ -120,6 +155,15 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   static const _twoColumns = 860.0;
 
   final _openAtKey = GlobalKey();
+  final _detailsKey = GlobalKey();
+  Timer? _reload;
+
+  @override
+  void dispose() {
+    _reload?.cancel();
+    super.dispose();
+  }
+
   bool _scrolled = false;
   bool _savingPhoto = false;
   bool _allAchievements = false;
@@ -154,8 +198,14 @@ class _ProfileScreenState extends State<_ProfileScreen> {
         final problem = state.problem;
         final profile = state.profile;
         if (profile != null) _scrollToSection();
+        final title = context.tr(
+          _cubit.isMine ? 'My profile' : 'Doctor profile',
+        );
+        if (!context.isDesktopLayout) {
+          return _phone(context, title, state);
+        }
         return NLPageScaffold(
-          title: context.tr(_cubit.isMine ? 'My profile' : 'Doctor profile'),
+          title: title,
           maxWidth: 1100,
           desktopMaxWidth: ContentWidth.dashboard,
           child: profile != null
@@ -168,6 +218,157 @@ class _ProfileScreenState extends State<_ProfileScreen> {
               : _problem(context, problem),
         );
       },
+    );
+  }
+
+  /// A phone: the doctor's head across the whole width, under a wine bar.
+  Widget _phone(BuildContext context, String title, DoctorProfileState state) {
+    final c = context.nl;
+    final pad = MediaQuery.paddingOf(context);
+    final profile = state.profile;
+    final problem = state.problem;
+    final menu = profile == null
+        ? const <ProfileMenuAction>[]
+        : _menu(context, profile);
+    final completeness = profile?.completeness;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+      ),
+      child: Scaffold(
+        backgroundColor: c.background,
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PatientPanel(
+                flat: true,
+                padding: EdgeInsets.fromLTRB(14, pad.top + 6, 14, 8),
+                child: Row(
+                  children: [
+                    IconButton(
+                      key: const ValueKey('nl-page-back'),
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size.square(40),
+                        minimumSize: const Size.square(40),
+                        padding: EdgeInsets.zero,
+                        backgroundColor: Colors.white.withValues(alpha: .1),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        size: 20,
+                        color: c.panelText,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: PageFromLine(
+                        name: title,
+                        color: c.panelMuted,
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.nlType.label.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: c.panelText,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (menu.isNotEmpty)
+                      ProfileMoreMenu(actions: menu, onPanel: true),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  padding: EdgeInsets.only(bottom: 32 + pad.bottom),
+                  child: profile == null
+                      ? Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: problem == null
+                              ? const ProfileSkeleton(
+                                  key: ValueKey('profile-loading'),
+                                  heights: [260, 120, 180],
+                                )
+                              : _problem(context, problem),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _header(context, profile, hero: true),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 720,
+                                  ),
+                                  child: _column([
+                                    if (completeness != null &&
+                                        completeness.missing.isNotEmpty)
+                                      ProfileCompletenessCard(
+                                        completeness: completeness,
+                                        onItem: (key) =>
+                                            _complete(profile, key),
+                                      ),
+                                    ..._phoneOrder(context, profile),
+                                    ?_details(context, profile),
+                                  ]),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The account details and the administrator's tools.
+  Widget? _details(BuildContext context, DoctorProfile p) {
+    final details = widget.details;
+    if (details == null || p.isMe) return null;
+    return BlocProvider.value(
+      value: details,
+      child: ProfileAccountDetails(
+        doctorId: '${p.id}',
+        homeData: _links.homeData,
+        toCardReview: widget.page.toCardReview,
+        toDetails: widget.page.toDetails,
+        onPatients: () => _links.openPatients(p),
+        key: _detailsKey,
+        onPoints: p.header.verified
+            ? null
+            : () => _links.openPoints(context, p),
+        onPosts: p.counts.posts != null ? null : () => _links.openPosts(p),
+        onChanged: () {
+          _reload?.cancel();
+          _reload = Timer(
+            const Duration(milliseconds: 800),
+            () => unawaited(_cubit.load()),
+          );
+        },
+      ),
     );
   }
 
@@ -214,8 +415,9 @@ class _ProfileScreenState extends State<_ProfileScreen> {
               onItem: (key) => _complete(p, key),
             ),
         ];
+        final details = _details(context, p);
         if (box.maxWidth < _twoColumns) {
-          return _column([...top, ..._phoneOrder(context, p)]);
+          return _column([...top, ..._phoneOrder(context, p), ?details]);
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -233,6 +435,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
                   Expanded(child: _column([...top.skip(1), ...side], gap: 16)),
                 ],
               ),
+            if (details != null) ...[const SizedBox(height: 16), details],
           ],
         );
       },
@@ -264,12 +467,13 @@ class _ProfileScreenState extends State<_ProfileScreen> {
 
   // ── Header ────────────────────────────────────────────────────────────────
 
-  Widget _header(BuildContext context, DoctorProfile p) {
+  Widget _header(BuildContext context, DoctorProfile p, {bool hero = false}) {
     final photo = p.header.image;
     return ProfileHeaderCard(
       profile: p,
+      hero: hero,
       buttons: p.isMe ? _myButtons(context, p) : _theirButtons(context, p),
-      menu: _menu(context, p),
+      menu: hero ? const [] : _menu(context, p),
       onPhoto: photo == null ? null : () => _links.openPhoto(context, photo),
       photoAction: p.isMe ? _photoButton(context) : null,
       onEditHeadline: p.isMe ? () => _editHeadline(p) : null,
@@ -296,6 +500,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
       if (follow?.canMessage ?? true)
         NLSecondaryButton(
           key: const ValueKey('profile-message'),
+          radius: 14,
           label: context.tr('Send a message'),
           leading: _buttonIcon(context, Icons.chat_bubble_outline_rounded),
           height: NewLookMetrics.denseButtonHeight,
@@ -306,7 +511,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   }
 
   Widget _buttonIcon(BuildContext context, IconData icon) =>
-      Icon(icon, size: 18, color: context.nl.text);
+      Icon(icon, size: 18, color: context.nl.accent);
 
   List<Widget> _myButtons(BuildContext context, DoctorProfile p) => [
     NLPrimaryButton(
@@ -314,12 +519,14 @@ class _ProfileScreenState extends State<_ProfileScreen> {
       label: context.tr('Who sees it'),
       icon: Icons.visibility_outlined,
       arrow: false,
+      radius: 14,
       height: NewLookMetrics.denseButtonHeight,
       fontSize: 15,
       onPressed: _openVisibility,
     ),
     NLSecondaryButton(
       key: const ValueKey('profile-account'),
+      radius: 14,
       label: context.tr('Edit Profile'),
       leading: _buttonIcon(context, Icons.edit_outlined),
       height: NewLookMetrics.denseButtonHeight,
@@ -348,13 +555,27 @@ class _ProfileScreenState extends State<_ProfileScreen> {
           label: context.tr('Share profile'),
           onTap: () => unawaited(_links.share(url)),
         ),
-      // The card review is only on the older page, and only for administrators.
+      // Only for administrators: the details under this profile.
       if (reviews)
         ProfileMenuAction(
           key: 'details',
           icon: Icons.badge_outlined,
           label: context.tr('Contact and account details'),
-          onTap: () => unawaited(_links.openDoctor(p.id, accountDetails: true)),
+          onTap: () {
+            final target = _detailsKey.currentContext;
+            if (target == null) {
+              unawaited(_links.openDoctor(p.id, accountDetails: true));
+              return;
+            }
+            unawaited(
+              Scrollable.ensureVisible(
+                target,
+                duration: NewLookMetrics.reduceMotion(target)
+                    ? Duration.zero
+                    : NewLookMetrics.page,
+              ),
+            );
+          },
         ),
       if (!p.isMe)
         ProfileMenuAction(

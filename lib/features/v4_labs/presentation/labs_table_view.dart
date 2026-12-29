@@ -2,10 +2,13 @@ import 'dart:math' as math;
 
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 
 import '../../../exports.dart';
 import '../../v4_form/domain/number_range.dart' show RangeCheck;
+import '../../v4_form/presentation/widgets/section_form_look.dart'
+    show SectionFormHeader;
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
 import '../../v4_patient_api/patient_api_v4.dart';
 import '../data/lab_trends_api.dart';
@@ -14,6 +17,7 @@ import '../domain/lab_trends.dart' show LabRange;
 import 'add_reading_sheet.dart';
 import 'lab_day_sheet.dart';
 import 'labs_table_cubit.dart';
+import 'labs_table_look.dart';
 import 'readings_sheet.dart';
 
 /// The lab × date table as its own page (spec 2.8).
@@ -70,6 +74,10 @@ class LabsTablePage extends StatelessWidget {
       title: context.tr('Labs'),
       subtitle: patientName,
       subtitleOnPhone: true,
+      phoneHeader: SectionFormHeader(
+        title: context.tr('Labs'),
+        subtitle: patientName,
+      ),
       maxWidth: 1100,
       desktopMaxWidth: ContentWidth.dashboard,
       child: LabsTableView(
@@ -93,10 +101,10 @@ class LabsTableView extends StatelessWidget {
   final List<({String id, String name})> episodes;
   final String? patientName;
 
-  static const _labWidth = 150.0;
+  static const _labWidth = 140.0;
   static const _dateWidth = 92.0;
   static const _wideDate = 160.0;
-  static const _rowHeight = 66.0;
+  static const _rowHeight = 68.0;
   static const _headHeight = 40.0;
 
   Future<void> _add(BuildContext context) => AddReadingSheet.show(
@@ -142,20 +150,19 @@ class LabsTableView extends StatelessWidget {
       builder: (context, s) {
         final cubit = context.read<LabsTableCubit>();
         if (s.loading && s.table.rows.isEmpty) {
+          Widget block(double h) => NLSkeletonBlock(h);
           return Column(
             key: const ValueKey('labs-skeleton'),
             children: [
-              for (final h in [40.0, 160.0])
-                Container(
-                  height: h,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: c.segmentTrack,
-                    borderRadius: BorderRadius.circular(
-                      NewLookMetrics.cardRadius,
-                    ),
-                  ),
-                ),
+              Row(
+                children: [
+                  Expanded(child: block(52)),
+                  const SizedBox(width: 10),
+                  Expanded(child: block(52)),
+                ],
+              ),
+              const SizedBox(height: 14),
+              block(260),
             ],
           );
         }
@@ -179,86 +186,107 @@ class LabsTableView extends StatelessWidget {
           );
         }
         final t = s.table;
-        final addButtons = canEdit
-            ? Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    IntrinsicWidth(
-                      child: NLSecondaryButton(
-                        key: const ValueKey('labs-add-day'),
-                        icon: Icons.playlist_add_rounded,
-                        label: context.tr("Add a day's labs"),
-                        onPressed: () => _addDay(context),
-                        height: 40,
-                        fontSize: 14,
-                      ),
-                    ),
-                    IntrinsicWidth(
-                      child: NLPrimaryButton(
-                        key: const ValueKey('labs-add'),
-                        icon: Icons.add_rounded,
-                        label: context.tr('Add reading'),
-                        onPressed: () => _add(context),
-                        arrow: false,
-                        height: 40,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            : null;
+        LabsAction addDay({bool detailed = false}) => LabsAction(
+          key: const ValueKey('labs-add-day'),
+          icon: Icons.playlist_add_rounded,
+          label: context.tr("Add a day's labs"),
+          detail: detailed
+              ? context.tr('Several results from the same day')
+              : null,
+          onPressed: () => _addDay(context),
+        );
+        LabsAction addOne({bool detailed = false}) => LabsAction(
+          key: const ValueKey('labs-add'),
+          icon: Icons.add_rounded,
+          label: context.tr('Add reading'),
+          detail: detailed ? context.tr('One lab result') : null,
+          primary: true,
+          onPressed: () => _add(context),
+        );
         if (t.isEmpty) {
-          return Column(
+          return Padding(
             key: const ValueKey('labs-empty'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 24),
-              Icon(Icons.science_outlined, size: 40, color: c.muted),
-              const SizedBox(height: 8),
-              Text(
-                context.tr('Add the first reading'),
-                textAlign: TextAlign.center,
-                style: type.label.copyWith(color: c.text),
+            padding: const EdgeInsets.only(top: 12),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: HomeSurface(
+                  radius: 24,
+                  padding: const EdgeInsets.fromLTRB(18, 26, 18, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: LabsEmptyArt()),
+                      const SizedBox(height: 18),
+                      Text(
+                        context.tr('Add the first reading'),
+                        textAlign: TextAlign.center,
+                        style: type.heading2.copyWith(
+                          fontSize: 20,
+                          color: c.text,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        context.tr(
+                          'Lab results will appear here, arranged by date.',
+                        ),
+                        textAlign: TextAlign.center,
+                        style: type.small.copyWith(
+                          height: 1.45,
+                          color: c.muted,
+                        ),
+                      ),
+                      if (canEdit) ...[
+                        const SizedBox(height: 22),
+                        addOne(detailed: true),
+                        const SizedBox(height: 10),
+                        addDay(detailed: true),
+                      ] else
+                        const SizedBox(height: 8),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 16),
-              ?addButtons,
-            ],
+            ),
           );
         }
         final rows = t.rowsWithReadings;
         final dates = context.nlDates('d MMM yy');
-        Widget head(String text, {Key? key, Color? fill, double? width}) =>
-            Container(
-              key: key,
-              width: width,
-              height: _headHeight,
-              alignment: AlignmentDirectional.centerStart,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: fill,
-                border: Border(bottom: BorderSide(color: c.hairline)),
-              ),
-              child: Text(
-                text,
-                style: type.small.copyWith(fontSize: 12, color: c.muted),
-              ),
-            );
+        Widget head(
+          String text, {
+          Key? key,
+          Color? fill,
+          double? width,
+          double start = 12,
+        }) => Container(
+          key: key,
+          width: width,
+          height: _headHeight,
+          alignment: AlignmentDirectional.centerStart,
+          padding: EdgeInsetsDirectional.only(start: start, end: 4),
+          color: fill,
+          child: Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: type.small.copyWith(
+              fontSize: 12,
+              height: 1.2,
+              fontWeight: FontWeight.w600,
+              color: fill == null ? c.muted : c.warning,
+            ),
+          ),
+        );
         final labColumn = Column(
           children: [
-            head(context.tr('Lab'), width: _labWidth),
+            head(context.tr('Lab'), width: _labWidth, start: 14),
             for (final r in rows)
               Container(
                 key: ValueKey('lab-row-${r.key}'),
                 width: _labWidth,
                 height: _rowHeight,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.hairline)),
-                ),
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 0),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,6 +296,8 @@ class LabsTableView extends StatelessWidget {
                       maxLines: r.extra ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: type.small.copyWith(
+                        fontSize: 13.5,
+                        height: 1.25,
                         fontWeight: FontWeight.w600,
                         color: c.text,
                       ),
@@ -334,8 +364,12 @@ class LabsTableView extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textDirection: TextDirection.ltr,
             style: type.small.copyWith(
+              fontSize: 13.5,
+              height: 1.3,
               color: color,
-              fontWeight: check == RangeCheck.ok ? null : FontWeight.w600,
+              fontWeight: check == RangeCheck.ok
+                  ? FontWeight.w500
+                  : FontWeight.w700,
             ),
           );
           if (entered.isNotEmpty) {
@@ -352,12 +386,25 @@ class LabsTableView extends StatelessWidget {
             width: width,
             height: _rowHeight,
             alignment: AlignmentDirectional.centerStart,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              color: fill,
-              border: Border(bottom: BorderSide(color: c.hairline)),
-            ),
-            child: body,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: list.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: ExcludeSemantics(
+                      child: Container(width: 10, height: 2, color: c.hairline),
+                    ),
+                  )
+                : Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: fill ?? labsInset(c),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: body,
+                  ),
           );
           // A worked out value has no readings to open.
           if (list.isEmpty || r.computed) return box;
@@ -374,51 +421,125 @@ class LabsTableView extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (addButtons != null) ...[
-              addButtons,
-              const SizedBox(height: 12),
-            ],
-            NLCard(
-              padding: EdgeInsets.zero,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  labColumn,
-                  Expanded(
-                    // Few dates share the width; many scroll sideways.
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final width = math.max(
-                          _dateWidth,
-                          math.min(_wideDate, box.maxWidth / t.dates.length),
-                        );
-                        return _DateColumns(
-                          key: ValueKey('labs-strip-${t.dates.length}'),
-                          count: t.dates.length,
-                          width: width,
-                          viewport: box.maxWidth,
-                          height: _headHeight + rows.length * _rowHeight,
-                          itemBuilder: (context, i) {
-                            final d = t.dates[i];
-                            return Column(
-                              children: [
-                                head(
-                                  d == null
-                                      ? context.tr('Date unknown')
-                                      : dates.format(d),
-                                  key: d == null
-                                      ? const ValueKey('labs-no-date')
-                                      : null,
-                                  fill: d == null ? c.warningFill : null,
-                                  width: width,
-                                ),
-                                for (final r in rows) cell(r, d, width),
-                              ],
-                            );
-                          },
-                        );
-                      },
+            if (canEdit) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: addDay()),
+                        const SizedBox(width: 10),
+                        Expanded(child: addOne()),
+                      ],
                     ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            HomeSurface(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const LabsTableTitle(),
+                  Stack(
+                    children: [
+                      // The rows' lines run on where few dates end.
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: IgnorePointer(
+                          child: Column(
+                            children: [
+                              Container(
+                                height: _headHeight,
+                                decoration: BoxDecoration(
+                                  color: labsInset(c),
+                                  border: Border.symmetric(
+                                    horizontal: BorderSide(
+                                      color: c.hairline.withValues(alpha: .7),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              for (final _ in rows)
+                                Container(
+                                  height: _rowHeight,
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: c.hairline.withValues(alpha: .7),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DecoratedBox(
+                            position: DecorationPosition.foreground,
+                            decoration: BoxDecoration(
+                              border: BorderDirectional(
+                                end: BorderSide(
+                                  color: c.hairline.withValues(alpha: .7),
+                                ),
+                              ),
+                            ),
+                            child: labColumn,
+                          ),
+                          Expanded(
+                            // Few dates share the width; many scroll sideways.
+                            child: LayoutBuilder(
+                              builder: (context, box) {
+                                final width = math.max(
+                                  _dateWidth,
+                                  math.min(
+                                    _wideDate,
+                                    box.maxWidth / t.dates.length,
+                                  ),
+                                );
+                                return _DateColumns(
+                                  key: ValueKey('labs-strip-${t.dates.length}'),
+                                  count: t.dates.length,
+                                  width: width,
+                                  viewport: box.maxWidth,
+                                  height:
+                                      _headHeight + rows.length * _rowHeight,
+                                  itemBuilder: (context, i) {
+                                    final d = t.dates[i];
+                                    return Column(
+                                      children: [
+                                        head(
+                                          d == null
+                                              ? context.tr('Date unknown')
+                                              : dates.format(d),
+                                          key: d == null
+                                              ? const ValueKey('labs-no-date')
+                                              : null,
+                                          fill: d == null
+                                              ? c.warningFill
+                                              : null,
+                                          width: width,
+                                        ),
+                                        for (final r in rows) cell(r, d, width),
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ],
               ),

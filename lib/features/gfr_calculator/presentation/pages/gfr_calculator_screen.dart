@@ -24,30 +24,23 @@ class GfrCalculatorScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: theme.scaffoldBg,
-          appBar: AppBar(
-            elevation: 0,
-            iconTheme: IconThemeData(color: theme.title),
-            scrolledUnderElevation: 0,
-            backgroundColor: theme.scaffoldBg,
-            foregroundColor: theme.title,
-            title: Text(
-              context.tr(AppStrings.gfrCalculator),
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 17.sp,
-                color: theme.title,
-              ),
-            ),
-          ),
+          appBar: NLWineAppBar(title: context.tr(AppStrings.gfrCalculator)),
           body: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                24 + MediaQuery.paddingOf(context).bottom,
+              ),
               child: GfrForm(
                 cubit: cubit,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const GfrCalculatorHeroBanner(),
+                    SizedBox(height: 16.h),
                     BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
                       builder: (context, _) => GfrFilledNotice(cubit: cubit),
                     ),
@@ -129,8 +122,6 @@ class GfrCalculatorScreen extends StatelessWidget {
                         return GfrHistorySection(history: cubit.gfrHistory);
                       },
                     ),
-                    SizedBox(height: 24.h),
-                    const GfrCalculatorHeroBanner(),
                   ],
                 ),
               ),

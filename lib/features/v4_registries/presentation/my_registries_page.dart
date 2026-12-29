@@ -76,21 +76,9 @@ class MyRegistriesScreen extends StatelessWidget {
       child: BlocBuilder<MyRegistriesCubit, MyRegistriesState>(
         builder: (context, s) {
           if (s.loading) {
-            return Column(
-              key: const ValueKey('registries-skeleton'),
-              children: [
-                for (var i = 0; i < 3; i++)
-                  Container(
-                    height: 120,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: c.segmentTrack,
-                      borderRadius: BorderRadius.circular(
-                        NewLookMetrics.cardRadius,
-                      ),
-                    ),
-                  ),
-              ],
+            return const NLSkeletonBlocks(
+              [120, 120, 120],
+              key: ValueKey('registries-skeleton'),
             );
           }
           if (s.failed) {

@@ -1,7 +1,7 @@
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
-import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/consultation_filter.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/new_consultation.dart';
@@ -299,8 +299,10 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
           ),
           Expanded(
             child: loading
-                ? const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2.4),
+                ? const NLSkeleton(
+                    kind: NLSkeletonKind.people,
+                    count: 6,
+                    framed: false,
                   )
                 : closed != null
                 ? SingleChildScrollView(child: closed)

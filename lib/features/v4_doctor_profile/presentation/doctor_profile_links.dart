@@ -25,8 +25,8 @@ class DoctorProfileLinks {
 
   bool isMe(int doctorId) => doctorId == doctor.id;
 
-  /// [accountDetails] opens the older screen: contact details, saved posts
-  /// and, for admins, the card review.
+  /// [accountDetails] scrolls to the contact details and, for admins, the
+  /// card review under the profile.
   Future<void> openDoctor(int doctorId, {bool accountDetails = false}) async {
     await _nav?.pushNamed(
       AppRoutes.doctorInfoView,

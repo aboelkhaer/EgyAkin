@@ -4,7 +4,11 @@ import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
+
 import '../../../../exports.dart';
+import '../../../v4_form/presentation/widgets/section_form_look.dart'
+    show SectionFormHeader;
 import '../../../v4_mentions/data/mention.dart';
 import '../../../v4_mentions/presentation/mention_fields.dart';
 import '../../../v4_mentions/presentation/mention_list.dart';
@@ -15,6 +19,7 @@ import '../cases_links.dart';
 import '../share_case_cubit.dart';
 import '../widgets/case_card_view.dart';
 import '../widgets/case_parts.dart';
+import '../widgets/share_case_look.dart';
 
 /// Opens [ShareCasePage] for a patient of the signed-in doctor, then the
 /// post once it is there.
@@ -208,6 +213,10 @@ class _ShareCasePageState extends State<ShareCasePage> {
         listener: _onState,
         builder: (context, state) {
           final wide = _wide;
+          final title = context.tr(
+            _reviewing && !wide ? 'Read your post' : 'Discuss in community',
+          );
+          final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
           return LeaveGuard(
             unsaved:
                 state.postId == null &&
@@ -216,8 +225,20 @@ class _ShareCasePageState extends State<ShareCasePage> {
             message: context.tr('What you wrote here is lost.'),
             onBack: _stepBack,
             child: NLPageScaffold(
-              title: context.tr(
-                _reviewing && !wide ? 'Read your post' : 'Discuss in community',
+              title: title,
+              phoneHeader: SectionFormHeader(
+                title: title,
+                status: state.preview == null || typing
+                    ? null
+                    : _reviewing
+                    ? ShareCaseSteps(
+                        step: 2,
+                        label: _stepLabel(context, 2, 'Read it, then post'),
+                      )
+                    : ShareCaseSteps(
+                        step: 1,
+                        label: _stepLabel(context, 1, 'Write your question'),
+                      ),
               ),
               maxWidth: wide ? 1200 : 680,
               onBack: () => Navigator.of(context).maybePop(),
@@ -239,7 +260,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
     if (state.preview == null) {
       return switch (state.problem) {
         final problem? => CaseProblem(problem: problem, onRetry: _cubit.load),
-        null => const CaseLoading(),
+        null => const CaseLoading(kind: NLSkeletonKind.form),
       };
     }
     if (wide) {
@@ -283,6 +304,8 @@ class _ShareCasePageState extends State<ShareCasePage> {
             key: const ValueKey('share-case-next'),
             label: context.tr('Next: read and post'),
             icon: Icons.arrow_forward_rounded,
+            radius: 15,
+            fontSize: 16,
             loading: state.busy,
             missing: _missingText(context),
             onMissing: _showMissing,
@@ -294,17 +317,23 @@ class _ShareCasePageState extends State<ShareCasePage> {
     );
   }
 
-  Widget _stepBar(BuildContext context, int step, String label) => Padding(
-        padding: const EdgeInsets.only(bottom: 20),
-        child: NLStepIndicator(
-          step: step,
-          total: 2,
-          label: context
-              .tr('Step {step} of 2: {name}')
-              .replaceAll('{step}', '$step')
-              .replaceAll('{name}', context.tr(label)),
-        ),
-      );
+  String _stepLabel(BuildContext context, int step, String label) => context
+      .tr('Step {step} of 2: {name}')
+      .replaceAll('{step}', '$step')
+      .replaceAll('{name}', context.tr(label));
+
+  /// On a phone the head of the page shows the step.
+  Widget _stepBar(BuildContext context, int step, String label) =>
+      !context.isDesktopLayout
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: NLStepIndicator(
+            step: step,
+            total: 2,
+            label: _stepLabel(context, step, label),
+          ),
+        );
 
   String _rareNames(BuildContext context, CaseCardPreview preview) => {
         for (final key in preview.rareKeys)
@@ -343,148 +372,216 @@ class _ShareCasePageState extends State<ShareCasePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.episodes.length > 1) ...[
-          _title(context, 'Which registry?'),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          ShareCaseCard(
+            icon: Icons.folder_copy_outlined,
+            title: context.tr('Which registry?'),
             children: [
-              for (final e in widget.episodes)
-                _EpisodeChoice(
-                  key: ValueKey('share-episode-${e.id}'),
-                  name: e.name,
-                  selected: e.id == state.choice.episodeId,
-                  onTap: () {
-                    if (e.id != state.choice.episodeId) {
-                      unawaited(_cubit.setEpisode(e.id));
-                    }
-                  },
-                ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final e in widget.episodes)
+                    _EpisodeChoice(
+                      key: ValueKey('share-episode-${e.id}'),
+                      name: e.name,
+                      selected: e.id == state.choice.episodeId,
+                      onTap: () {
+                        if (e.id != state.choice.episodeId) {
+                          unawaited(_cubit.setEpisode(e.id));
+                        }
+                      },
+                    ),
+                ],
+              ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
         ],
-        _title(context, 'Your question to colleagues', required: true),
-        const SizedBox(height: 8),
-        _TextBox(
-          key: _textKey,
-          focusNode: _textFocus,
-          controller: _text,
-          picker: _picker,
-          maxText: _maxText,
-          readOnly: state.posting,
-          failed: state.textErrors.isNotEmpty,
-          onChanged: (_) => _cubit.textChanged(),
-        ),
-        for (final error in state.textErrors) NLFieldMessage(text: error),
-        const SizedBox(height: 8),
-        Text(
-          context.tr(
-            'Do not write names, places, exact dates or file numbers. Write the day of the illness instead, such as day 3.',
-          ),
-          style: type.small.copyWith(color: c.muted),
-        ),
-        const SizedBox(height: 24),
-        _title(context, 'Case details'),
-        const SizedBox(height: 4),
-        Text(
-          context.tr(
-            'Taken from the file without the patient’s identity. Leave out what you do not want to share.',
-          ),
-          style: type.small.copyWith(color: c.muted),
-        ),
-        const SizedBox(height: 10),
-        if (state.problem case final problem? when !_wide) ...[
-          CaseProblem(problem: problem),
-          const SizedBox(height: 10),
-        ],
-        _Updating(
-          busy: state.busy || state.posting,
-          child: CaseCardView(
-            card: state.preview!.card,
-            onLeaveOut: (key, words) => unawaited(_cubit.leaveOut(key, words)),
-          ),
-        ),
-        if (state.preview!.rareKeys.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          NLNotice(
-            key: const ValueKey('share-rare'),
-            text: context
-                .tr(
-                  'Left out, because very few patients share them and they could point to this patient: {names}.',
-                )
-                .replaceAll('{names}', _rareNames(context, state.preview!)),
-            kind: NLNoticeKind.info,
-          ),
-        ],
-        if (state.leftOut.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          Text(
-            context.tr('You left out'),
-            style: type.small.copyWith(
-              fontWeight: FontWeight.w700,
-              color: c.muted,
-            ),
-          ),
-          for (final MapEntry(key: key, value: words) in state.leftOut.entries)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    words.en,
-                    style: type.small.copyWith(color: c.text),
-                  ),
-                ),
-                NLLink(
-                  key: ValueKey('add-back-$key'),
-                  label: context.tr('Add back'),
-                  icon: Icons.add_rounded,
-                  onTap: () {
-                    if (!state.busy && !state.posting) {
-                      unawaited(_cubit.addBack(key));
-                    }
-                  },
-                ),
-              ],
-            ),
-        ],
-        const SizedBox(height: 14),
-        Row(
+        ShareCaseCard(
+          icon: Icons.forum_outlined,
+          title: context.tr('Your question to colleagues'),
+          required: true,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            const SizedBox(height: 12),
+            _TextBox(
+              key: _textKey,
+              focusNode: _textFocus,
+              controller: _text,
+              picker: _picker,
+              maxText: _maxText,
+              readOnly: state.posting,
+              failed: state.textErrors.isNotEmpty,
+              onChanged: (_) => _cubit.textChanged(),
+            ),
+            for (final error in state.textErrors) NLFieldMessage(text: error),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: c.warningFill,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    context.tr('Show the outcome too'),
-                    style: type.label.copyWith(color: c.text),
-                  ),
-                  Text(
-                    context.tr(
-                      !state.choice.includeOutcome
-                          ? 'Off: colleagues discuss the case without knowing how it ended.'
-                          : state.busy ||
-                                state.preview!.card.outcome.isNotEmpty ||
-                                state.preview!.rareKeys.isNotEmpty ||
-                                state.leftOut.isNotEmpty
-                          ? 'On: colleagues see how the case ended.'
-                          : 'No outcome recorded yet',
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(
+                      Icons.privacy_tip_outlined,
+                      size: 17,
+                      color: c.warning,
                     ),
-                    key: const ValueKey('share-outcome-note'),
-                    style: type.small.copyWith(color: c.muted),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      context.tr(
+                        'Do not write names, places, exact dates or file numbers. Write the day of the illness instead, such as day 3.',
+                      ),
+                      style: type.small.copyWith(
+                        fontSize: 12.5,
+                        height: 1.45,
+                        color: c.text.withValues(alpha: .85),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            Semantics(
-              label: context.tr('Show the outcome too'),
-              child: Switch(
-                key: const ValueKey('share-outcome'),
-                value: state.choice.includeOutcome,
-                onChanged: state.busy || state.posting
-                    ? null
-                    : (v) => unawaited(_cubit.setIncludeOutcome(v)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ShareCaseCard(
+          icon: Icons.assignment_outlined,
+          title: context.tr('Case details'),
+          children: [
+            const SizedBox(height: 8),
+            Text(
+              context.tr(
+                'Taken from the file without the patient’s identity. Leave out what you do not want to share.',
+              ),
+              style: type.small.copyWith(fontSize: 13, color: c.muted),
+            ),
+            const SizedBox(height: 12),
+            if (state.problem case final problem? when !_wide) ...[
+              CaseProblem(problem: problem),
+              const SizedBox(height: 10),
+            ],
+            _Updating(
+              busy: state.busy || state.posting,
+              child: CaseCardView(
+                card: state.preview!.card,
+                onLeaveOut: (key, words) =>
+                    unawaited(_cubit.leaveOut(key, words)),
+              ),
+            ),
+            if (state.preview!.rareKeys.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              NLNotice(
+                key: const ValueKey('share-rare'),
+                text: context
+                    .tr(
+                      'Left out, because very few patients share them and they could point to this patient: {names}.',
+                    )
+                    .replaceAll('{names}', _rareNames(context, state.preview!)),
+                kind: NLNoticeKind.info,
+              ),
+            ],
+            if (state.leftOut.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Text(
+                context.tr('You left out'),
+                style: type.small.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: c.muted,
+                ),
+              ),
+              for (final MapEntry(key: key, value: words)
+                  in state.leftOut.entries)
+                Container(
+                  margin: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: shareInset(c),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          words.en,
+                          style: type.small.copyWith(color: c.text),
+                        ),
+                      ),
+                      NLLink(
+                        key: ValueKey('add-back-$key'),
+                        label: context.tr('Add back'),
+                        icon: Icons.add_rounded,
+                        fontSize: 14,
+                        onTap: () {
+                          if (!state.busy && !state.posting) {
+                            unawaited(_cubit.addBack(key));
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 10),
+              decoration: BoxDecoration(
+                color: shareInset(c),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          context.tr('Show the outcome too'),
+                          style: type.label.copyWith(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: c.text,
+                          ),
+                        ),
+                        Text(
+                          context.tr(
+                            !state.choice.includeOutcome
+                                ? 'Off: colleagues discuss the case without knowing how it ended.'
+                                : state.busy ||
+                                      state.preview!.card.outcome.isNotEmpty ||
+                                      state.preview!.rareKeys.isNotEmpty ||
+                                      state.leftOut.isNotEmpty
+                                ? 'On: colleagues see how the case ended.'
+                                : 'No outcome recorded yet',
+                          ),
+                          key: const ValueKey('share-outcome-note'),
+                          style: type.small.copyWith(
+                            fontSize: 12.5,
+                            color: c.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Semantics(
+                    label: context.tr('Show the outcome too'),
+                    child: Switch(
+                      key: const ValueKey('share-outcome'),
+                      value: state.choice.includeOutcome,
+                      onChanged: state.busy || state.posting
+                          ? null
+                          : (v) => unawaited(_cubit.setIncludeOutcome(v)),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -533,17 +630,25 @@ class _ShareCasePageState extends State<ShareCasePage> {
               'Your name is on the post, so colleagues may guess the hospital.',
             ),
           ])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: c.hairline.withValues(alpha: .8)),
+              ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 18, color: c.muted),
+                  NLIconTile(icon, size: 30),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       context.tr(note),
-                      style: type.small.copyWith(color: c.muted),
+                      style: type.small.copyWith(
+                        fontSize: 12.5,
+                        color: c.muted,
+                      ),
                     ),
                   ),
                 ],
@@ -555,16 +660,34 @@ class _ShareCasePageState extends State<ShareCasePage> {
             ignoring: state.busy || state.posting || !_textFits,
             child: Opacity(
               opacity: state.busy || !_textFits ? .5 : 1,
-              child: NLCheckbox(
-                key: const ValueKey('share-confirm'),
-                value: state.confirmed,
-                onChanged: _cubit.setConfirmed,
-                label: NLFieldLabel(
-                  context.tr(
-                    'I read the post above, and nothing in it identifies the patient.',
+              child: Container(
+                padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: state.confirmed ? c.accent : c.border,
+                    width: state.confirmed ? 1.5 : 1,
                   ),
-                  required: true,
-                  style: type.small.copyWith(color: c.text),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: NLCheckbox(
+                    key: const ValueKey('share-confirm'),
+                    value: state.confirmed,
+                    onChanged: _cubit.setConfirmed,
+                    label: NLFieldLabel(
+                      context.tr(
+                        'I read the post above, and nothing in it identifies the patient.',
+                      ),
+                      required: true,
+                      style: type.small.copyWith(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        color: c.text,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -579,6 +702,8 @@ class _ShareCasePageState extends State<ShareCasePage> {
             label: context.tr('Post to the community'),
             icon: Icons.send_rounded,
             arrow: false,
+            radius: 15,
+            fontSize: 16,
             loading: state.posting,
             loadingLabel: context.tr('Posting'),
             missing: [
@@ -594,7 +719,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
             NLSecondaryButton(
               key: const ValueKey('share-edit'),
               label: context.tr('Edit'),
-              leading: Icon(Icons.edit_outlined, size: 20, color: c.text),
+              leading: Icon(Icons.edit_outlined, size: 20, color: c.accent),
               onPressed: state.posting ? null : () => _step(reviewing: false),
             ),
           ],
@@ -639,27 +764,42 @@ class _EpisodeChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final chosen = context.nlSelected;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? chosen.fill : c.surface,
+        color: selected ? c.primary : shareInset(c),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-          side: BorderSide(color: selected ? chosen.line : c.border),
+          borderRadius: BorderRadius.circular(13),
+          side: BorderSide(color: selected ? c.primary : c.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Text(
-              name,
-              style: context.nlType.small.copyWith(
-                fontWeight: FontWeight.w600,
-                color: c.text,
-              ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_off_rounded,
+                  size: 17,
+                  color: selected ? c.onPrimary : c.muted,
+                ),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    name,
+                    style: context.nlType.small.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: selected ? c.onPrimary : c.text,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -693,11 +833,12 @@ class _TextBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-          borderSide: BorderSide(color: color),
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: width),
         );
-    final line = failed ? c.danger : c.fieldBorder;
+    final line = failed ? c.danger : c.border;
     return ValueListenableBuilder(
       valueListenable: controller,
       builder: (context, value, _) {
@@ -721,19 +862,22 @@ class _TextBox extends StatelessWidget {
                   maxLines: 12,
                   keyboardType: TextInputType.multiline,
                   textDirection: NLOwnText.directionOf(value.text),
-                  style: type.body.copyWith(color: c.text),
+                  style: type.body.copyWith(fontSize: 15, color: c.text),
                   cursorColor: c.accent,
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: c.field,
+                    fillColor: shareInset(c),
                     hintText: context.tr(
                       'What do you want to ask about this case?',
                     ),
-                    hintStyle: type.body.copyWith(color: c.muted),
+                    hintStyle: type.body.copyWith(fontSize: 14.5, color: c.muted),
                     contentPadding: const EdgeInsets.all(14),
                     border: border(line),
                     enabledBorder: border(line),
-                    focusedBorder: border(failed ? c.danger : context.nlFocus),
+                    focusedBorder: border(
+                      failed ? c.danger : context.nlFocus,
+                      1.5,
+                    ),
                   ),
                 ),
               ),
@@ -743,7 +887,7 @@ class _TextBox extends StatelessWidget {
                 picker: picker,
                 margin: const EdgeInsets.only(top: 8),
               ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -761,10 +905,22 @@ class _TextBox extends StatelessWidget {
                       : const SizedBox.shrink(),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  '\u2066$length / $maxText\u2069',
-                  style: type.small.copyWith(
-                    color: tooLong ? c.danger : c.muted,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tooLong ? c.dangerFill : shareInset(c),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '\u2066$length / $maxText\u2069',
+                    style: type.small.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: tooLong ? c.danger : c.muted,
+                    ),
                   ),
                 ),
               ],
@@ -796,7 +952,7 @@ class _PostPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final author = resolveDoctorForAvatar(doctor) ?? doctor;
-    return NLCard(
+    return HomeSurface(
       key: const ValueKey('share-preview'),
       padding: const EdgeInsets.all(18),
       child: Column(

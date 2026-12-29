@@ -143,7 +143,7 @@ Future<void> showGfrResultDialog({
           return Dialog(
             backgroundColor: theme.cardBg,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(22),
               side: BorderSide(color: theme.border),
             ),
             insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -158,12 +158,14 @@ Future<void> showGfrResultDialog({
                       Container(
                         padding: EdgeInsets.all(10.w),
                         decoration: BoxDecoration(
-                          color: AppColors.brand(context).withOpacity(0.12),
-                          shape: BoxShape.circle,
+                          color: theme.colors.accent.withValues(
+                            alpha: theme.isDarkMode ? .16 : .08,
+                          ),
+                          borderRadius: BorderRadius.circular(13),
                         ),
                         child: Icon(
                           Icons.analytics_outlined,
-                          color: AppColors.brand(context),
+                          color: theme.colors.accent,
                           size: 22.sp,
                         ),
                       ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
@@ -213,15 +214,8 @@ class DesktopHomeLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    Widget block(double height, {double? width}) => Container(
-          width: width ?? double.infinity,
-          height: height,
-          decoration: BoxDecoration(
-            color: t.surfaceMuted,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-        );
+    Widget block(double height, {double? width}) =>
+        SizedBox(width: width, child: NLSkeletonBlock(height));
 
     return Padding(
       padding: _pagePadding,

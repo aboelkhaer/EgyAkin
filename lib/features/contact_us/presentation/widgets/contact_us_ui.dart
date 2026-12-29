@@ -1,4 +1,6 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 class ContactSectionCard extends StatelessWidget {
   final Widget child;
@@ -12,32 +14,9 @@ class ContactSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Container(
-          width: double.infinity,
-          padding: padding ?? EdgeInsets.all(16.w),
-          decoration: BoxDecoration(
-            color: isDarkMode ? AppColors.darkCardBG : Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: isDarkMode ? AppColors.darkBorder : Colors.grey.shade200,
-            ),
-            boxShadow: isDarkMode
-                ? null
-                : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-          ),
-          child: child,
-        );
-      },
+    return HomeSurface(
+      padding: padding ?? const EdgeInsets.all(16),
+      child: child,
     );
   }
 }
@@ -56,54 +35,38 @@ class ContactSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: EdgeInsets.all(10.w),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(isDarkMode ? 0.2 : 0.1),
-                borderRadius: BorderRadius.circular(12.r),
+    final c = context.nl;
+    final type = context.nlType;
+    return Row(
+      crossAxisAlignment: subtitle == null
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        NLIconTile(icon),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: type.label.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: c.text,
+                ),
               ),
-              child: Icon(icon, color: AppColors.primary, size: 20.sp),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w700,
-                      color:
-                          isDarkMode ? AppColors.darkTitle : Colors.grey.shade900,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    SizedBox(height: 4.h),
-                    Text(
-                      subtitle!,
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        height: 1.35,
-                        color: isDarkMode
-                            ? AppColors.darkDescription
-                            : Colors.grey.shade600,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+              if (subtitle != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  subtitle!,
+                  style: type.small.copyWith(fontSize: 12.5, color: c.muted),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -113,77 +76,45 @@ class ContactHeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(20.w),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDarkMode
-                  ? [
-                      AppColors.primary.withOpacity(0.35),
-                      AppColors.darkCardBG,
-                    ]
-                  : [
-                      AppColors.brand(context).withOpacity(0.12),
-                      AppColors.subBG,
-                    ],
+    final c = context.nl;
+    final type = context.nlType;
+    return HomeSurface(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: c.accent.withValues(alpha: c.isDark ? .14 : .07),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: c.accent.withValues(alpha: .14)),
             ),
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: AppColors.brand(context).withOpacity(0.25)),
+            child: Image.asset(
+              AppImages.appIcon,
+              height: 40,
+              width: 40,
+              color: c.isDark ? c.text : null,
+            ),
           ),
-          child: Column(
-            children: [
-              Container(
-                padding: EdgeInsets.all(14.w),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(isDarkMode ? 0.08 : 0.9),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.brand(context).withOpacity(0.15),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.tr(AppStrings.contactUs),
+                  style: type.heading2.copyWith(fontSize: 18, color: c.text),
                 ),
-                child: Image.asset(
-                  AppImages.appIcon,
-                  height: 48.h,
-                  width: 48.h,
-                  color: isDarkMode ? AppColors.darkTitle : null,
+                const SizedBox(height: 2),
+                Text(
+                  context.tr(AppStrings.contactUsSubtitle),
+                  style: type.small.copyWith(fontSize: 13, color: c.muted),
                 ),
-              ),
-              SizedBox(height: 14.h),
-              Text(
-                context.tr(AppStrings.contactUs),
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w800,
-                  color: isDarkMode ? AppColors.darkTitle : Colors.grey.shade900,
-                ),
-              ),
-              SizedBox(height: 6.h),
-              Text(
-                context.tr(AppStrings.contactUsSubtitle),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  height: 1.4,
-                  color: isDarkMode
-                      ? AppColors.darkDescription
-                      : Colors.grey.shade600,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
@@ -204,76 +135,54 @@ class ContactInfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
-
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(12.r),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-              decoration: BoxDecoration(
-                color: isDarkMode ? AppColors.darkSurface : AppColors.subBG,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: isDarkMode
-                      ? AppColors.darkBorder
-                      : Colors.grey.shade200,
+    final c = context.nl;
+    final type = context.nlType;
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          color: c.isDark ? c.text.withValues(alpha: .05) : c.background,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: c.hairline.withValues(alpha: .7)),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                NLIconTile(icon, size: 38),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: type.small.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: c.muted,
+                        ),
+                      ),
+                      Text(
+                        value,
+                        style: type.label.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: c.text,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(8.w),
-                    decoration: BoxDecoration(
-                      color: AppColors.brand(context).withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    child: Icon(icon, color: AppColors.brand(context), size: 20.sp),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w600,
-                            color: isDarkMode
-                                ? AppColors.darkDescription
-                                : Colors.grey.shade600,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          value,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.brand(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 14.sp,
-                    color: isDarkMode
-                        ? AppColors.darkDescription
-                        : Colors.grey.shade400,
-                  ),
-                ],
-              ),
+                Icon(Icons.chevron_right_rounded, color: c.muted),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

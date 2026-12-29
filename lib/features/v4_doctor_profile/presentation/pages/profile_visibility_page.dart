@@ -363,9 +363,11 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: ProfileLoadProblem(onRetry: _load),
                   )
-                : const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
+                : const NLSkeleton(
+                    kind: NLSkeletonKind.rows,
+                    count: 3,
+                    padding: EdgeInsets.zero,
+                    framed: false,
                   )
           else
             for (final (i, section)

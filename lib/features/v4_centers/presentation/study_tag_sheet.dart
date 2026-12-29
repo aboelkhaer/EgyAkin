@@ -171,15 +171,11 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
               onPressed: _load,
             ),
           ] else if (studies == null)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                ),
-              ),
+            const NLSkeleton(
+              kind: NLSkeletonKind.rows,
+              count: 3,
+              padding: EdgeInsets.zero,
+              framed: false,
             )
           else ...[
             for (final s in studies)

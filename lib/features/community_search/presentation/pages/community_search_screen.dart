@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_removal_animator.dart';
 import 'package:egy_akin/features/community_search/presentation/cubit/community_search_state.dart';
 import 'package:egy_akin/features/community_search/presentation/widgets/people_results.dart';
@@ -82,6 +83,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
+        final c = isDarkMode ? NewLookColors.dark : NewLookColors.light;
 
         return PopScope(
           onPopInvoked: (didPop) {
@@ -91,92 +93,64 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
             }
           },
           child: Scaffold(
-            backgroundColor:
-                isDarkMode ? AppColors.darkScaffoldBG : Colors.white,
-            appBar: PreferredSize(
-              preferredSize: const Size.fromHeight(0),
-              child: AppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                systemOverlayStyle: isDarkMode
-                    ? SystemUiOverlayStyle.light
-                    : SystemUiOverlayStyle.dark,
-              ),
-            ),
+            backgroundColor: c.background,
             body: Column(
               children: [
                 // Header with Search and Add Button
-                Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-                  child: Row(
-                    children: [
-                      IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
-                        onPressed: () {
-                          navigatorKey.currentState?.maybePop();
-                        },
-                        icon: Icon(
-                          Icons.arrow_back_ios,
-                          color:
-                              isDarkMode ? AppColors.darkTitle : Colors.black,
-                        ),
+                NLWineHeader(
+                  title: context.tr(AppStrings.searchInCommunity),
+                  onBack: () {
+                    navigatorKey.currentState?.maybePop();
+                  },
+                  titleWidget: NewLookFields(
+                    child: CustomTextFormField(
+                      title: context.tr(AppStrings.searchInCommunity),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 20,
+                        color: c.muted,
                       ),
-                      Expanded(
-                        child: CustomTextFormField(
-                          title: context.tr(AppStrings.searchInCommunity),
-                          textAlign: TextAlign.center,
-                          isSearchIconInCenter:
-                              cubit.isSearchContentEmpty ? true : false,
-                          initialValue: widget.initialValueInSearch,
-                          autoFocus: widget.initialValueInSearch == null
-                              ? true
-                              : false,
-                          textInputType: TextInputType.text,
-                          onChanged: (value) {
-                            if (value.isNotEmpty) {
-                              cubit.currentPage = 1;
-                              cubit.isSearchContentEmpty = false;
+                      initialValue: widget.initialValueInSearch,
+                      autoFocus: widget.initialValueInSearch == null
+                          ? true
+                          : false,
+                      textInputType: TextInputType.text,
+                      onChanged: (value) {
+                        if (value.isNotEmpty) {
+                          cubit.currentPage = 1;
+                          cubit.isSearchContentEmpty = false;
 
-                              cubit.searchValue = value;
+                          cubit.searchValue = value;
 
-                              cubit.getResponseOfSearchInCommunity();
-                            } else {
-                              cubit.isSearchContentEmpty = true;
-                              cubit.searchValue = value;
-                              // Reset to empty state when search is cleared
-                              cubit.resetPostsList();
-                            }
-                          },
-                          validator: (value) {
-                            return null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      IconButton(tooltip: context.tr(AppStrings.add), 
-                        onPressed: () {
-                          navigatorKey.currentState?.pushNamed(
-                            AppRoutes.createPostInCommunity,
-                            arguments:
-                                AppRoutesArgs.createPostInCommunityRouteArgs(
-                              currentDoctorModel: widget.currentDoctorModel,
-                              homeDataModel: widget.homeDataModel,
-                            ),
-                          );
-                        },
-                        icon: Icon(
-                          Icons.add,
-                          size: 30,
-                          color:
-                              isDarkMode ? AppColors.darkTitle : Colors.black,
-                        ),
-                      ),
-                    ],
+                          cubit.getResponseOfSearchInCommunity();
+                        } else {
+                          cubit.isSearchContentEmpty = true;
+                          cubit.searchValue = value;
+                          // Reset to empty state when search is cleared
+                          cubit.resetPostsList();
+                        }
+                      },
+                      validator: (value) {
+                        return null;
+                      },
+                    ),
                   ),
-                ),
-                Divider(
-                  color:
-                      isDarkMode ? AppColors.darkBorder : Colors.grey.shade200,
+                  actions: [
+                    NLWineButton(
+                      icon: Icons.add_rounded,
+                      tooltip: context.tr(AppStrings.add),
+                      onPressed: () {
+                        navigatorKey.currentState?.pushNamed(
+                          AppRoutes.createPostInCommunity,
+                          arguments:
+                              AppRoutesArgs.createPostInCommunityRouteArgs(
+                            currentDoctorModel: widget.currentDoctorModel,
+                            homeDataModel: widget.homeDataModel,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 Expanded(
                   child:
@@ -253,7 +227,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                           );
                           return response.data?.data?.isEmpty ?? true
                               ? ListView(
-                                  padding: EdgeInsets.only(bottom: 60.h),
+                                  padding: EdgeInsets.only(top: 12, bottom: 60.h),
                                   children: [
                                   people,
                                   DashboardEmptyState(
@@ -277,7 +251,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                                       const AlwaysScrollableScrollPhysics(),
                                   padding: EdgeInsets.fromLTRB(
                                     0,
-                                    8.h,
+                                    12,
                                     0,
                                     60.h,
                                   ),
@@ -345,21 +319,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                         changeCounter,
                       ) {
                         return isSeeMore
-                            ? Column(
-                                children: [
-                                  SizedBox(
-                                    height: 15,
-                                    width: 15,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 3,
-                                      color: isDarkMode
-                                          ? AppColors.darkTitle
-                                          : AppColors.primary,
-                                    ),
-                                  ),
-                                  SizedBox(height: 20.h),
-                                ],
-                              )
+                            ? const NLMoreLoading()
                             : const SizedBox.shrink();
                       },
                     );

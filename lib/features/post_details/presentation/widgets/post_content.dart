@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 
 class PostContent extends StatelessWidget {
@@ -19,7 +20,10 @@ class PostContent extends StatelessWidget {
                   });
               return true;
             },
-            textStyle: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
+            textStyle: context.nlType.body.copyWith(
+              fontSize: 14,
+              color: context.nl.text,
+            ),
           ),
         ),
       ],

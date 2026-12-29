@@ -1,8 +1,10 @@
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
+import '../../../v4_patient_file/presentation/widgets/patient_panel_parts.dart'
+    show PatientPanel, panelGlass;
+import 'consult_look.dart';
 
 class SendConsultationBottomCta extends StatelessWidget {
   final bool isDark;
@@ -22,46 +24,60 @@ class SendConsultationBottomCta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final c = consultColors(isDark);
+    final type = context.nlType;
     final hasSelection = selectedCount > 0;
+    final radius = BorderRadius.circular(22);
+    final ink = hasSelection ? c.paperText : c.panelMuted;
 
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 10.h),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: HomeDashboardColors.cardBg(isDark),
-            borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(
-              color: HomeDashboardColors.border(isDark).withOpacity(0.85),
-            ),
+            borderRadius: radius,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.28 : 0.07),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
+                color: (isDark ? Colors.black : c.primary).withValues(
+                  alpha: isDark ? .4 : .25,
+                ),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(12.w, 10.h, 10.w, 10.h),
+          child: PatientPanel(
+            borderRadius: radius,
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
             child: Row(
               children: [
                 Container(
-                  width: 36.r,
-                  height: 36.r,
-                  decoration: BoxDecoration(
-                    color: primary.withOpacity(isDark ? 0.2 : 0.12),
-                    borderRadius: BorderRadius.circular(11.r),
-                  ),
-                  child: Icon(
-                    Icons.groups_2_outlined,
-                    size: 18.sp,
-                    color: primary,
-                  ),
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: hasSelection
+                      ? BoxDecoration(
+                          color: c.paper,
+                          borderRadius: BorderRadius.circular(13),
+                        )
+                      : panelGlass(radius: 13),
+                  child: hasSelection
+                      ? Text(
+                          '$selectedCount',
+                          style: type.label.copyWith(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: c.paperText,
+                          ),
+                        )
+                      : Icon(
+                          Icons.groups_2_outlined,
+                          size: 21,
+                          color: c.panelText,
+                        ),
                 ),
-                SizedBox(width: 10.w),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,79 +87,76 @@ class SendConsultationBottomCta extends StatelessWidget {
                         hasSelection
                             ? readyTitle
                             : context.tr(AppStrings.selectDoctors),
-                        style: TextStyle(
-                          fontSize: 12.sp,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.label.copyWith(
+                          fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: HomeDashboardColors.title(isDark),
+                          color: c.panelText,
                         ),
                       ),
-                      SizedBox(height: 2.h),
                       Text(
                         hasSelection
-                            ? context.trCount('{n} doctors chosen', selectedCount)
+                            ? context.trCount(
+                                '{n} doctors chosen',
+                                selectedCount,
+                              )
                             : context.tr(AppStrings.chooseAtLeastOneDoctor),
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w500,
-                          color: hasSelection
-                              ? primary
-                              : HomeDashboardColors.subtitle(isDark),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.small.copyWith(
+                          fontSize: 12,
+                          color: c.panelMuted,
                         ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(width: 8.w),
+                const SizedBox(width: 8),
                 Material(
-                  color: Colors.transparent,
+                  color: hasSelection
+                      ? c.paper
+                      : Colors.white.withValues(alpha: .08),
+                  borderRadius: BorderRadius.circular(15),
+                  clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: hasSelection ? onPressed : null,
-                    borderRadius: BorderRadius.circular(14.r),
-                    child: Ink(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14.r),
-                        color: hasSelection ? null : context.nl.segmentTrack,
-                        gradient: hasSelection
-                            ? LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: AppColors.brandGradientColors(context),
-                              )
-                            : null,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        14,
+                        8,
+                        8,
+                        8,
                       ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 10.h,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              label,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w700,
-                                color: hasSelection ? Colors.white : context.nl.muted,
-                              ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            label,
+                            style: type.button.copyWith(
+                              fontSize: 14.5,
+                              color: ink,
                             ),
-                            SizedBox(width: 6.w),
-                            Container(
-                              width: 22.r,
-                              height: 22.r,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.18),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.arrow_forward_rounded,
-                                size: 14.sp,
-                                color: hasSelection ? Colors.white : context.nl.muted,
-                                textDirection: Directionality.of(context),
-                              ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              gradient: hasSelection ? c.primaryGradient : null,
+                              color: hasSelection
+                                  ? null
+                                  : Colors.white.withValues(alpha: .08),
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                          ],
-                        ),
+                            child: Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 17,
+                              color: hasSelection ? c.onPrimary : ink,
+                              textDirection: Directionality.of(context),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

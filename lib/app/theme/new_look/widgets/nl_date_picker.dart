@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../features/v4_form/domain/number_normalizer.dart';
 import '../../../utilities/translation_extension.dart';
+import '../new_look_theme.dart';
 import 'nl_own_text.dart';
 import 'nl_text_field.dart';
 
@@ -140,7 +141,11 @@ class NLDateField extends StatelessWidget {
       readOnly: true,
       enabled: enabled,
       trailing: trailing,
-      suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18),
+      suffixIcon: Icon(
+        Icons.calendar_today_rounded,
+        size: 18,
+        color: NLSoftFields.of(context) ? context.nl.accent : null,
+      ),
       onTap: () async {
         final picked = await showNLDatePicker(
           context: context,
@@ -204,7 +209,11 @@ class NLTimeField extends StatelessWidget {
     enabled: enabled,
     ltr: true,
     suffixIcon: value == null || !enabled
-        ? const Icon(Icons.schedule_rounded, size: 18)
+        ? Icon(
+            Icons.schedule_rounded,
+            size: 18,
+            color: NLSoftFields.of(context) ? context.nl.accent : null,
+          )
         : IconButton(
             tooltip: context.tr('Remove'),
             onPressed: () => onPicked(null),

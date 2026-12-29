@@ -13,7 +13,7 @@ import '../data/ai_inputs.dart';
 import '../data/pending_ai_draft.dart';
 import '../domain/ai_draft.dart';
 import 'ai_draft_review_cubit.dart';
-import 'ai_draft_review_page.dart' show AiFullPage;
+import 'ai_draft_review_page.dart' show AiFullPage, aiFootDecoration;
 import 'ai_price_line.dart';
 import 'nothing_found.dart';
 import 'recording_panel.dart';
@@ -190,7 +190,10 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
   @override
   Widget build(BuildContext context) {
     final body = switch (_state) {
-      _G.loading => const Center(child: CircularProgressIndicator()),
+      _G.loading => const Align(
+        alignment: Alignment.topCenter,
+        child: NLSkeleton(kind: NLSkeletonKind.rows),
+      ),
       _G.failed => ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -253,44 +256,94 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
     for (final (i, p) in _prompts.indexed) {
       groups.putIfAbsent(p.sectionId, () => []).add(i);
     }
-    return [
+    final phone = !context.isDesktopLayout;
+    final intro = [
       Text(
         context.tr('Say these in one recording'),
-        style: type.label.copyWith(color: c.text),
+        style: type.label.copyWith(
+          color: c.text,
+          fontWeight: phone ? FontWeight.w700 : null,
+        ),
       ),
       const SizedBox(height: 2),
       Text(
         context.tr('Tap a point once you have said it.'),
         style: type.small.copyWith(color: c.muted),
       ),
+    ];
+    Widget count(List<int> points) {
+      final text = Text(
+        '${points.where(_ticked.contains).length}/${points.length}',
+        textDirection: TextDirection.ltr,
+        style: type.small.copyWith(
+          color: phone ? c.accent : c.muted,
+          fontWeight: phone ? FontWeight.w700 : null,
+        ),
+      );
+      if (!phone) return text;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        decoration: BoxDecoration(
+          color: c.accent.withValues(alpha: c.isDark ? .16 : .08),
+          borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+        ),
+        child: text,
+      );
+    }
+
+    return [
+      if (phone)
+        Row(
+          children: [
+            const NLIconTile(Icons.mic_none_rounded, size: 44),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: intro,
+              ),
+            ),
+          ],
+        )
+      else
+        ...intro,
       for (final MapEntry(key: id, value: points) in groups.entries) ...[
         const SizedBox(height: 12),
         NLCard(
           key: ValueKey('guided-section-${id ?? 'medicines'}'),
+          padding: EdgeInsets.all(phone ? 16 : 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
+                  if (phone) ...[
+                    NLIconTile(
+                      id == null
+                          ? Icons.medication_outlined
+                          : Icons.checklist_rounded,
+                      size: 32,
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
                     child: Semantics(
                       header: true,
                       child: Text(
                         _prompts[points.first].section ??
                             context.tr(id == null ? 'Medicines' : 'Section'),
-                        style: type.label.copyWith(color: c.text),
+                        style: type.label.copyWith(
+                          color: c.text,
+                          fontWeight: phone ? FontWeight.w700 : null,
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    '${points.where(_ticked.contains).length}/${points.length}',
-                    textDirection: TextDirection.ltr,
-                    style: type.small.copyWith(color: c.muted),
-                  ),
+                  count(points),
                 ],
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: phone ? 8 : 4),
               for (final i in points) _point(context, i),
             ],
           ),
@@ -342,10 +395,7 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
     return Container(
       key: const ValueKey('guided-foot'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.hairline)),
-      ),
+      decoration: aiFootDecoration(context),
       child: switch (_state) {
         _G.recording => RecordingPanel(
           recorder: widget.recorder,

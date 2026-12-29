@@ -2,6 +2,8 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/community/data/community_api.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
+    show HomeSurface;
 import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dart';
 
 /// The doctors the owner invited who did not answer yet, each with Cancel.
@@ -13,6 +15,7 @@ class InvitedDoctors extends StatefulWidget {
     required this.onOpen,
     this.api,
     this.padding = EdgeInsets.zero,
+    this.raised = false,
   });
 
   final String groupId;
@@ -21,6 +24,9 @@ class InvitedDoctors extends StatefulWidget {
 
   /// Kept only while the list is drawn.
   final EdgeInsetsGeometry padding;
+
+  /// Drawn as a card, for the phone's members sheet.
+  final bool raised;
 
   @override
   State<InvitedDoctors> createState() => _InvitedDoctorsState();
@@ -78,6 +84,89 @@ class _InvitedDoctorsState extends State<InvitedDoctors> {
     if (_invited.isEmpty) return const SizedBox.shrink();
     final c = context.nl;
     final type = context.nlType;
+    if (widget.raised) {
+      return Padding(
+        padding: widget.padding,
+        child: Column(
+          key: const ValueKey('invited-doctors'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: c.info.withValues(alpha: c.isDark ? .18 : .1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    Icons.mail_outline_rounded,
+                    size: 15,
+                    color: c.info,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    '${context.tr('Invited')} · ${_invited.length}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.label.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: c.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            HomeSurface(
+              radius: 18,
+              child: Column(
+                children: [
+                  for (final (i, doctor) in _invited.indexed) ...[
+                    if (i > 0)
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        indent: 12,
+                        endIndent: 12,
+                        color: c.hairline.withValues(alpha: .8),
+                      ),
+                    InkWell(
+                      onTap: () => widget.onOpen(doctor),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AppDoctorName(doctor: doctor),
+                            const SizedBox(height: 10),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: AppButton.secondary(
+                                key: ValueKey('cancel-invitation-${doctor.id}'),
+                                label: context.tr('Cancel invitation'),
+                                icon: Icons.close_rounded,
+                                size: AppButtonSize.small,
+                                isLoading: _cancelling == doctor.id,
+                                onPressed: () => _cancel(doctor),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: widget.padding,
       child: Column(

@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/profile/presentation/widgets/phone_profile_parts.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'home_email_verification_banner.dart';
 import '../../../../../exports.dart';
@@ -76,6 +77,18 @@ class ProfileSyndicateCardStatus extends StatelessWidget {
         : (refusal ?? '').trim().isNotEmpty
         ? '${context.tr('We could not approve the card you sent:')} ${refusal!.trim()}'
         : context.tr(AppStrings.tapToUploadSyndicateCard);
+
+    if (HomeLook.of(context).nl case final c?) {
+      return PhoneProfileNotice(
+        icon: isPending ? Icons.hourglass_top_rounded : Icons.badge_outlined,
+        tone: c.warning,
+        title: title,
+        subtitle: subtitle,
+        badge: isPending ? context.tr(AppStrings.pendingReview) : null,
+        busy: isUploading,
+        onTap: isUploading ? null : onTap,
+      );
+    }
 
     return Material(
       color: Colors.transparent,

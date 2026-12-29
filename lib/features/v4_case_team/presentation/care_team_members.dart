@@ -279,8 +279,17 @@ class _CareTeamMembersState extends State<CareTeamMembers> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: type.small.copyWith(color: c.text)),
-                  Text(detail, style: type.small.copyWith(color: c.muted)),
+                  Text(
+                    label,
+                    style: type.small.copyWith(
+                      color: c.text,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    detail,
+                    style: type.small.copyWith(fontSize: 12, color: c.muted),
+                  ),
                 ],
               ),
             ),
@@ -296,11 +305,14 @@ class _CareTeamMembersState extends State<CareTeamMembers> {
     return _line(
       context,
       leading: CircleAvatar(
-        radius: 14,
-        backgroundColor: c.segmentTrack,
+        radius: 16,
+        backgroundColor: c.primary,
         child: Text(
           m.name.isEmpty ? '?' : m.name.characters.first.toUpperCase(),
-          style: context.nlType.small.copyWith(color: c.text),
+          style: context.nlType.label.copyWith(
+            fontSize: 13,
+            color: c.onPrimary,
+          ),
         ),
       ),
       label: m.id == widget.myId
@@ -331,7 +343,7 @@ class _CareTeamMembersState extends State<CareTeamMembers> {
       context,
       key: ValueKey('care-team-request-${r.id}'),
       leading: SizedBox(
-        width: 28,
+        width: 32,
         child: Icon(Icons.hourglass_top_rounded, size: 20, color: c.info),
       ),
       label: (asks ? r.from : r.to)?.name ?? '',

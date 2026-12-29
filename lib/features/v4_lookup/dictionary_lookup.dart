@@ -156,15 +156,11 @@ class DictionaryLookupSheet extends StatelessWidget {
                   ),
                 ),
               if (s.status == LookupStatus.searching)
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(
-                    child: SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
+                const NLSkeleton(
+                  kind: NLSkeletonKind.rows,
+                  count: 3,
+                  padding: EdgeInsets.zero,
+                  framed: false,
                 )
               else if (s.status == LookupStatus.failed) ...[
                 NLNotice(
@@ -344,8 +340,11 @@ class _DictionaryLookupFieldState extends State<DictionaryLookupField> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
+              color: NLSoftFields.of(context) ? c.background : null,
               border: Border.all(color: c.border),
-              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+              borderRadius: BorderRadius.circular(
+                NLSoftFields.of(context) ? 12 : NewLookMetrics.radius,
+              ),
             ),
             child: Row(
               children: [

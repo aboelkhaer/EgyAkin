@@ -1,6 +1,8 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
 import '../../../../exports.dart';
 
-/// Same loading pattern as [patient_section_details_screen] question cards.
+/// Placeholders for the outcome fields while they load.
 class OutcomeLoadingShimmer extends StatelessWidget {
   final bool isDark;
   final int itemCount;
@@ -12,50 +14,10 @@ class OutcomeLoadingShimmer extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
-    final shimmer = isDark ? const Color(0xFF3A3337) : const Color(0xFFE4DCCD);
-
-    return ListView.separated(
-      padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 24.h),
-      itemCount: itemCount,
-      separatorBuilder: (_, __) => SizedBox(height: 8.h),
-      itemBuilder: (_, __) {
-        return Container(
-          padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 12.h),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withOpacity(0.06)
-                  : const Color(0xFFE4DCCD),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 12.h,
-                width: 140.w,
-                decoration: BoxDecoration(
-                  color: shimmer,
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
-              ),
-              SizedBox(height: 12.h),
-              Container(
-                height: 42.h,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: shimmer.withOpacity(0.7),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => NLSkeleton(
+    kind: NLSkeletonKind.form,
+    count: itemCount,
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    isDark: isDark,
+  );
 }

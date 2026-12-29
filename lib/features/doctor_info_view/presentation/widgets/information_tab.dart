@@ -4,6 +4,9 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashb
 
 import '../../../../exports.dart';
 
+/// One fact of a doctor's account.
+typedef DoctorInfoFact = ({IconData icon, String label, String value});
+
 class InformationTab extends StatelessWidget {
   final DoctorModel currentDoctorModel;
   final HomeModelResponse homeDataModel;
@@ -37,52 +40,7 @@ class InformationTab extends StatelessWidget {
                 scoreHistory,
                 changesCounter,
               ) {
-                final data = doctorInfo?.data;
-                final lang = LocalizationService.instance.currentLanguageCode;
-                final profileFields = doctorInfo?.profileFields;
-                final rows = (profileFields != null && profileFields.isNotEmpty)
-                    ? _rowsFromProfileFields(context, profileFields, lang)
-                    : <_InfoRowData>[
-                        _InfoRowData(
-                          icon: Icons.work_outline_rounded,
-                          accent: const Color(0xFFD2566A),
-                          label: context.tr(AppStrings.job),
-                          value: data?.job ?? context.tr(AppStrings.noData),
-                        ),
-                        _InfoRowData(
-                          icon: Icons.apartment_rounded,
-                          accent: const Color(0xFF3B78E0),
-                          label: context.tr(AppStrings.workPlace),
-                          value:
-                              data?.workingplace ?? context.tr(AppStrings.noData),
-                        ),
-                        _InfoRowData(
-                          icon: Icons.biotech_outlined,
-                          accent: const Color(0xFFD2566A),
-                          label: context.tr(AppStrings.specialty),
-                          value:
-                              data?.specialty ?? context.tr(AppStrings.noData),
-                        ),
-                        _InfoRowData(
-                          icon: Icons.school_outlined,
-                          accent: const Color(0xFFC96A12),
-                          label: context.tr(AppStrings.highestDegree),
-                          value: data?.highestdegree ??
-                              context.tr(AppStrings.noData),
-                        ),
-                        _InfoRowData(
-                          icon: Icons.mail_outline_rounded,
-                          accent: const Color(0xFF3B78E0),
-                          label: context.tr(AppStrings.email),
-                          value: data?.email ?? context.tr(AppStrings.noData),
-                        ),
-                        _InfoRowData(
-                          icon: Icons.phone_outlined,
-                          accent: const Color(0xFF2E8F5A),
-                          label: context.tr(AppStrings.phone),
-                          value: data?.phone ?? context.tr(AppStrings.noData),
-                        ),
-                      ];
+                final rows = _rows(context, doctorInfo);
 
                 final content = Padding(
                   padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
@@ -138,7 +96,71 @@ class InformationTab extends StatelessWidget {
     );
   }
 
+  /// The facts this tab lists for [doctorInfo].
+  static List<DoctorInfoFact> factsOf(
+    BuildContext context,
+    DoctorInfoViewModelResponse? doctorInfo,
+  ) => [
+    for (final r in _rows(context, doctorInfo))
+      (icon: r.icon, label: r.label.replaceAll(':', ''), value: r.value),
+  ];
+
+  static List<_InfoRowData> _rows(
+    BuildContext context,
+    DoctorInfoViewModelResponse? doctorInfo,
+  ) {
+    final data = doctorInfo?.data;
+    final lang = LocalizationService.instance.currentLanguageCode;
+    final profileFields = doctorInfo?.profileFields;
+    final rows = (profileFields != null && profileFields.isNotEmpty)
+        ? _rowsFromProfileFields(context, profileFields, lang)
+        : <_InfoRowData>[
+            _InfoRowData(
+              icon: Icons.work_outline_rounded,
+              accent: const Color(0xFFD2566A),
+              label: context.tr(AppStrings.job),
+              value: data?.job ?? context.tr(AppStrings.noData),
+            ),
+            _InfoRowData(
+              icon: Icons.apartment_rounded,
+              accent: const Color(0xFF3B78E0),
+              label: context.tr(AppStrings.workPlace),
+              value:
+                  data?.workingplace ?? context.tr(AppStrings.noData),
+            ),
+            _InfoRowData(
+              icon: Icons.biotech_outlined,
+              accent: const Color(0xFFD2566A),
+              label: context.tr(AppStrings.specialty),
+              value:
+                  data?.specialty ?? context.tr(AppStrings.noData),
+            ),
+            _InfoRowData(
+              icon: Icons.school_outlined,
+              accent: const Color(0xFFC96A12),
+              label: context.tr(AppStrings.highestDegree),
+              value: data?.highestdegree ??
+                  context.tr(AppStrings.noData),
+            ),
+            _InfoRowData(
+              icon: Icons.mail_outline_rounded,
+              accent: const Color(0xFF3B78E0),
+              label: context.tr(AppStrings.email),
+              value: data?.email ?? context.tr(AppStrings.noData),
+            ),
+            _InfoRowData(
+              icon: Icons.phone_outlined,
+              accent: const Color(0xFF2E8F5A),
+              label: context.tr(AppStrings.phone),
+              value: data?.phone ?? context.tr(AppStrings.noData),
+            ),
+          ];
+    return rows;
+  }
+
   static IconData _iconFor(String key) => switch (key) {
+    'name' || 'first_name' || 'lname' || 'last_name' =>
+      Icons.person_outline_rounded,
     'specialty' => Icons.medical_services_outlined,
     'job' => Icons.work_outline_rounded,
     'workingplace' || 'center_id' => Icons.apartment_rounded,
@@ -152,7 +174,7 @@ class InformationTab extends StatelessWidget {
     _ => Icons.info_outline_rounded,
   };
 
-  List<_InfoRowData> _rowsFromProfileFields(
+  static List<_InfoRowData> _rowsFromProfileFields(
     BuildContext context,
     List<RegistrationFieldModel> fields,
     String lang,

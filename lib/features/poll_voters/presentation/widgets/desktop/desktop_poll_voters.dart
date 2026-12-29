@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_state.dart';
@@ -27,12 +28,9 @@ class DesktopPollVoters extends StatelessWidget {
         AppOverlayHeader(title: context.tr(AppStrings.voters)),
         Flexible(
           child: state.maybeWhen(
-            orElse: () => const Padding(
-              padding: EdgeInsets.all(AppSpace.xxl),
-              child: Center(
-                heightFactor: 1,
-                child: CircularProgressIndicator(),
-              ),
+            orElse: () => const NLSkeleton(
+              kind: NLSkeletonKind.people,
+              count: 3,
             ),
             error: (message) => AppEmptyState(
               message: message,

@@ -176,20 +176,10 @@ class _StudyPageState extends State<StudyPage> {
         ],
       );
     } else if (s == null) {
-      body = Column(
-        key: const ValueKey('study-page-skeleton'),
-        children: [
-          for (final h in const [120.0, 160.0])
-            Container(
-              height: h,
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: c.segmentTrack,
-                borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-              ),
-            ),
-        ],
-      );
+      body = const NLSkeletonBlocks([
+        120,
+        160,
+      ], key: ValueKey('study-page-skeleton'));
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

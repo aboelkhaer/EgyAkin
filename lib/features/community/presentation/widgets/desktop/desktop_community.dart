@@ -276,14 +276,11 @@ class _DesktopCommunitySideColumnState
   Widget build(BuildContext context) {
     final t = context.tokens;
     final muted = AppText.secondary.copyWith(color: t.muted);
-    const loading = Padding(
-      padding: EdgeInsets.all(AppSpace.lg),
-      child: Center(
-        child: SizedBox.square(
-          dimension: 18,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      ),
+    const loading = NLSkeleton(
+      kind: NLSkeletonKind.lines,
+      count: 3,
+      framed: false,
+      padding: EdgeInsets.fromLTRB(18, 4, 18, 18),
     );
 
     return ListView(

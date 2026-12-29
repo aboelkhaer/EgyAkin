@@ -1,4 +1,3 @@
-import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/account_type_change_dialog.dart';
@@ -142,10 +141,12 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
               },
               builder: (context, state) {
                 return state.maybeWhen(
-                  orElse: () => _ProfileLoadingView(
-                    isDark: isDark,
-                    primary: primary,
-                    message: context.tr(AppStrings.loadingProfile),
+                  orElse: () => SafeArea(
+                    child: NLSkeleton(
+                      kind: NLSkeletonKind.form,
+                      count: 5,
+                      isDark: isDark,
+                    ),
                   ),
                   loaded: (currentDoctorModel, isProfileHasChanged, message,
                       isUpdating, isSubmit, isMedicalStatistics) {
@@ -543,60 +544,24 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final type = context.nlType;
-    final title = context.tr(AppStrings.editProfile);
-    return SafeArea(
-      bottom: false,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 16, 0),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: c.hairline)),
+    return NLWineHeader(
+      title: context.tr(AppStrings.editProfile),
+      backKey: const ValueKey('edit-profile-back'),
+      actions: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: nlWineGlass(radius: NewLookMetrics.pillRadius),
+          child: Text(
+            isMedicalStatistics
+                ? context.tr(AppStrings.research)
+                : context.tr(AppStrings.member),
+            style: context.nlType.label.copyWith(
+              fontSize: 12,
+              color: c.panelText,
+            ),
+          ),
         ),
-        child: Row(
-          children: [
-            IconButton(
-              key: const ValueKey('edit-profile-back'),
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: Icon(Icons.arrow_back_rounded, color: c.text),
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: PageFromLine(
-                name: title,
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.label.copyWith(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: c.text,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: c.accent.withValues(alpha: c.isDark ? .16 : .08),
-                borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
-              ),
-              child: Text(
-                isMedicalStatistics
-                    ? context.tr(AppStrings.research)
-                    : context.tr(AppStrings.member),
-                style: type.label.copyWith(fontSize: 12, color: c.accent),
-              ),
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }

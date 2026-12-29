@@ -8,7 +8,11 @@ import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ask_
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/desktop/desktop_ai_opinions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
 import '../../../../exports.dart';
+import '../../../send_consultation/presentation/widgets/consult_look.dart'
+    show consultColors;
 import '../../../v4_ai/data/ai_api.dart';
 import '../../../v4_patient_api/patient_api_exception.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
@@ -216,8 +220,12 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = HomeDashboardColors.primary(isDark);
 
-        return Scaffold(
-          backgroundColor: HomeDashboardColors.scaffold(isDark),
+        final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+
+        return NewLookTheme(
+          isDark: isDark,
+          child: Scaffold(
+          backgroundColor: consultColors(isDark).background,
           body: BlocConsumer<ConsultationFromAICubit, ConsultationFromAIState>(
             listener: (context, state) {
               state.maybeWhen(
@@ -252,6 +260,7 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                     isDark: isDark,
                     title: context.tr(AppStrings.askAi),
                     subtitle: widget.patientLine,
+                    compact: typing,
                     trialCount: _aiApi == null ? trialCount : null,
                     onBack: () => Navigator.of(context).maybePop(),
                   ),
@@ -322,21 +331,7 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                                     SizedBox(height: 14.h),
                                 itemBuilder: (context, index) {
                                   if (index == items.length && isSeeMore) {
-                                    return Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: 16.h,
-                                      ),
-                                      child: Center(
-                                        child: SizedBox(
-                                          width: 18.r,
-                                          height: 18.r,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.2,
-                                            color: primary,
-                                          ),
-                                        ),
-                                      ),
-                                    );
+                                    return const NLMoreLoading();
                                   }
 
                                   final aiHistory = items[index];
@@ -446,6 +441,7 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
               );
             },
           ),
+        ),
         );
       },
     );

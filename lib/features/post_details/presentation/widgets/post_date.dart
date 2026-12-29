@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:intl/intl.dart';
 import '../../../../exports.dart';
 
@@ -10,11 +11,15 @@ class PostDate extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        Text(
-          DateFormat.yMMMEd().format(DateTime.parse(date)),
-          style: TextStyle(
-            color: AppColors.description,
-            fontSize: 12.sp,
+        Icon(Icons.schedule_rounded, size: 15, color: context.nl.muted),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            DateFormat.yMMMEd().format(DateTime.parse(date)),
+            style: context.nlType.small.copyWith(
+              color: context.nl.muted,
+              fontSize: 12.5,
+            ),
           ),
         ),
       ],

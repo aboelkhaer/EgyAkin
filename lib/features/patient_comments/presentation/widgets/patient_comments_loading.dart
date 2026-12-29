@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/exports.dart';
 
@@ -12,51 +13,13 @@ class PatientCommentsLoadingList extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
-    final highlight =
-        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
-    final bone = isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE);
-
-    return ListView.separated(
-      padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 20.h),
-      itemCount: count,
-      separatorBuilder: (_, __) => SizedBox(height: 8.h),
-      itemBuilder: (context, index) {
-        return Shimmer.fromColors(
-          baseColor: base,
-          highlightColor: highlight,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 36.r,
-                height: 36.r,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: bone,
-                ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Container(
-                  height: 78.h,
-                  decoration: BoxDecoration(
-                    color: bone,
-                    borderRadius: BorderRadiusDirectional.only(
-                      topEnd: Radius.circular(16.r),
-                      bottomStart: Radius.circular(16.r),
-                      bottomEnd: Radius.circular(16.r),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => NLSkeleton(
+    kind: NLSkeletonKind.people,
+    count: count,
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+    framed: false,
+    isDark: isDark,
+  );
 }
 
 class PatientCommentsEmptyState extends StatelessWidget {

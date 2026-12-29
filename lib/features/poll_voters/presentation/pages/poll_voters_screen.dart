@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_cubit.dart';
@@ -83,50 +84,71 @@ class _PollVotersScreenState extends State<PollVotersScreen> {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = HomeDashboardColors.primary(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
-        final subtitleColor = HomeDashboardColors.subtitle(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
-        final cardBg = HomeDashboardColors.cardBg(isDark);
-        final border = HomeDashboardColors.border(isDark);
+        final c = isDark ? NewLookColors.dark : NewLookColors.light;
+        final type = context.nlType;
+        final primary = c.accent;
+        final titleColor = c.text;
+        final subtitleColor = c.muted;
+        final scaffold = c.background;
+        final cardBg = c.surface;
+        final border = c.hairline;
 
         return Scaffold(
           backgroundColor: scaffold,
           body: Column(
             children: [
-              SizedBox(height: 8.h),
-              Center(
-                child: Container(
-                  height: 4.h,
-                  width: 40.w,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withOpacity(0.22)
-                        : Colors.black.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 10.h),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    '${context.tr(AppStrings.voters)} :',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15.sp,
-                      color: titleColor,
+              NLWinePanel(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        height: 4,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: .3),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: nlWineGlass(radius: 14),
+                          child: Icon(
+                            Icons.how_to_vote_outlined,
+                            size: 21,
+                            color: c.panelText,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            context.tr(AppStrings.voters),
+                            style: type.label.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
+                              color: c.panelText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: 12),
               Expanded(
                 child: BlocBuilder<PollVotersCubit, PollVotersState>(
                   builder: (context, state) {
                     return state.maybeWhen(
-                      orElse: () => Center(
-                        child: CircularProgressIndicator(color: primary),
+                      orElse: () => NLSkeleton(
+                        kind: NLSkeletonKind.people,
+                        isDark: isDark,
                       ),
                       error: (message) => LoadErrorView(
                         message: message,
@@ -168,7 +190,7 @@ class _PollVotersScreenState extends State<PollVotersScreen> {
                               child: Material(
                                 color: Colors.transparent,
                                 child: InkWell(
-                                  borderRadius: BorderRadius.circular(14.r),
+                                  borderRadius: BorderRadius.circular(18),
                                   onTap: () => _openDoctor(doctorModel),
                                   child: Ink(
                                     padding: EdgeInsets.symmetric(
@@ -177,7 +199,7 @@ class _PollVotersScreenState extends State<PollVotersScreen> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: cardBg,
-                                      borderRadius: BorderRadius.circular(14.r),
+                                      borderRadius: BorderRadius.circular(18),
                                       border: Border.all(
                                         color: border.withOpacity(
                                           isDark ? 0.9 : 0.85,
@@ -203,8 +225,8 @@ class _PollVotersScreenState extends State<PollVotersScreen> {
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: 13.sp,
+                                                  style: type.label.copyWith(
+                                                    fontSize: 14,
                                                     fontWeight: FontWeight.w700,
                                                     color: titleColor,
                                                   ),

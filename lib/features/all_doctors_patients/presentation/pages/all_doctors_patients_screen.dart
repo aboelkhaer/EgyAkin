@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/functions/hospital_text.dart';
 import 'package:egy_akin/features/all_doctors_patients/data/models/get_filters_options_model_response.dart';
@@ -118,130 +120,120 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
     AllDoctorsPatientsCubit cubit = AllDoctorsPatientsCubit.get(context);
     Size size = MediaQuery.of(context).size;
 
+    final c = context.nl;
+    final title = context.tr(AppStrings.allPatients);
+
     return Scaffold(
-      appBar: AppBar(
-        title: GestureDetector(
-          onTap: () {
-            animateToTopOfScreen(cubit.scrollController!);
-          },
-          child: Text(
-            context.tr(AppStrings.allPatients),
-            style: TextStyle(fontSize: 16.sp),
-          ),
-        ),
-        actions: [
-          BlocBuilder<AllDoctorsPatientsCubit, AllDoctorsPatientsState>(
-            builder: (context, state) {
-              return state.maybeWhen(
-                orElse: () {
-                  return const SizedBox.shrink();
-                },
-                loaded: (
-                  response,
-                  isSeeMore,
-                  message,
-                  isApplyFilterLoading,
-                  isApplyFilterLoaded,
-                  isExportLoading,
-                  isExportLoaded,
-                  fileUrl,
-                ) {
-                  return IconButton(
-                    onPressed: () {},
-                    icon: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        cubit.totalPatientInFilter == 0
-                            ? const SizedBox.shrink()
-                            : FadeIn(
-                                child: Row(
-                                  children: [
-                                    Directionality(
-                                      textDirection:
-                                          context.currentLocale?.languageCode ==
-                                                  'ar'
-                                              ? TextDirection.rtl
-                                              : TextDirection.ltr,
-                                      child: Text(
-                                        '${response.data!.data!.length} ${context.tr(AppStrings.of)} ${cubit.totalPatientInFilter}',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 9.sp,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-          BlocBuilder<AllDoctorsPatientsCubit, AllDoctorsPatientsState>(
-            builder: (context, state) {
-              return state.maybeWhen(
-                orElse: () {
-                  return IconButton(tooltip: context.tr(AppStrings.filter), 
-                    onPressed: () {},
-                    icon: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.filter_list),
-                        const SizedBox(height: 2),
-                        Text(
-                          context.tr(AppStrings.filter),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 8.sp,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                loaded: (
-                  response,
-                  isSeeMore,
-                  message,
-                  isApplyFilterLoading,
-                  isApplyFilterLoaded,
-                  isExportLoading,
-                  isExportLoaded,
-                  fileUrl,
-                ) {
-                  return IconButton(tooltip: context.tr(AppStrings.filter), 
-                    onPressed: () {
-                      _openFilterSheet(context, cubit, response.filters);
-                    },
-                    icon: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.filter_list),
-                        const SizedBox(height: 2),
-                        Text(
-                          context.tr(AppStrings.filter),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 8.sp,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-        ],
-      ),
+      backgroundColor: c.background,
       body: Column(
         children: [
+          NLWineHeader(
+            title: title,
+            showBack: ModalRoute.of(context)?.impliesAppBarDismissal ?? true,
+            titleWidget: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                animateToTopOfScreen(cubit.scrollController!);
+              },
+              child: PageFromLine(
+                name: title,
+                color: c.panelMuted,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.nlType.label.copyWith(
+                      fontSize: 18,
+                      height: 1.3,
+                      fontWeight: FontWeight.w700,
+                      color: c.panelText,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            actions: [
+              BlocBuilder<AllDoctorsPatientsCubit, AllDoctorsPatientsState>(
+                builder: (context, state) {
+                  return state.maybeWhen(
+                    orElse: () {
+                      return const SizedBox.shrink();
+                    },
+                    loaded: (
+                      response,
+                      isSeeMore,
+                      message,
+                      isApplyFilterLoading,
+                      isApplyFilterLoaded,
+                      isExportLoading,
+                      isExportLoaded,
+                      fileUrl,
+                    ) {
+                      if (cubit.totalPatientInFilter == 0) {
+                        return const SizedBox.shrink();
+                      }
+                      return FadeIn(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: nlWineGlass(radius: 12),
+                          child: Directionality(
+                            textDirection:
+                                context.currentLocale?.languageCode == 'ar'
+                                ? TextDirection.rtl
+                                : TextDirection.ltr,
+                            child: Text(
+                              '${response.data!.data!.length} ${context.tr(AppStrings.of)} ${cubit.totalPatientInFilter}',
+                              style: context.nlType.small.copyWith(
+                                color: c.panelText,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+              BlocBuilder<AllDoctorsPatientsCubit, AllDoctorsPatientsState>(
+                builder: (context, state) {
+                  return state.maybeWhen(
+                    orElse: () {
+                      return NLWineButton(
+                        icon: Icons.filter_list,
+                        tooltip: context.tr(AppStrings.filter),
+                        onPressed: () {},
+                      );
+                    },
+                    loaded: (
+                      response,
+                      isSeeMore,
+                      message,
+                      isApplyFilterLoading,
+                      isApplyFilterLoaded,
+                      isExportLoading,
+                      isExportLoaded,
+                      fileUrl,
+                    ) {
+                      return NLWineButton(
+                        icon: Icons.filter_list,
+                        tooltip: context.tr(AppStrings.filter),
+                        onPressed: () {
+                          _openFilterSheet(context, cubit, response.filters);
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
           Expanded(
             child:
                 BlocConsumer<AllDoctorsPatientsCubit, AllDoctorsPatientsState>(
@@ -274,8 +266,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
               builder: (context, state) {
                 return state.maybeWhen(
                   orElse: () {
-                    return const ShimmerLoadingPatientsCards(
-                        ishorizontal: false);
+                    return const NLSkeleton(kind: NLSkeletonKind.cards);
                   },
                   error: (message) => LoadErrorView(
                     message: message,
@@ -311,19 +302,17 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                             },
                           )
                         : isApplyFilterLoading
-                            ? const Center(
-                                child: CircularProgressIndicator(),
-                              )
+                            ? const NLSkeleton(kind: NLSkeletonKind.cards)
                             : ListView.builder(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 shrinkWrap: true,
                                 controller: cubit.scrollController,
                                 scrollDirection: Axis.vertical,
-                                padding: const EdgeInsets.only(
-                                  left: 20,
-                                  top: 20,
-                                  right: 20,
-                                  bottom: 50,
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  12,
+                                  12,
+                                  50,
                                 ),
                                 itemCount: response.data!.data!.length,
                                 itemBuilder: (BuildContext context, int index) {
@@ -334,7 +323,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                                     drFirstName: patient.doctor!.firstName ??
                                         AppStrings.empty,
                                     isAllDataOpen: false,
-                                    width: 400.w,
+                                    width: double.infinity,
                                     homeDataModel: widget.homeDataModel,
                                     accountVerification:
                                         widget.accountVerification,
@@ -448,18 +437,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       isSeeMore
-                          ? Column(
-                              children: [
-                                const SizedBox(
-                                  height: 15,
-                                  width: 15,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 3,
-                                  ),
-                                ),
-                                SizedBox(height: 20.h),
-                              ],
-                            )
+                          ? const NLMoreLoading(padding: 8)
                           : GestureDetector(
                               onTap: () {
                                 if (cubit.isApplyFilterDone) {
@@ -514,7 +492,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                       // Export patients (filtered or all)
                       cubit.exportFilteredPatients(false);
                     },
-                    backgroundColor: AppColors.brand(context).withValues(alpha: 0.8),
+                    backgroundColor: c.primary,
                     heroTag: 'export',
                     child: const Icon(
                       Icons.download,
@@ -595,7 +573,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                               // Export patients (filtered or all)
                               cubit.exportFilteredPatients(false);
                             },
-                      backgroundColor: AppColors.brand(context).withValues(alpha: 0.8),
+                      backgroundColor: c.primary,
                       heroTag: 'export',
                       child: isExportLoading
                           ? const SizedBox(
@@ -643,7 +621,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                               cubit.totalPatientInFilter = 0;
                               cubit.getCurrentDoctorPatients();
                             },
-                            backgroundColor: AppColors.brand(context).withValues(alpha: 0.8),
+                            backgroundColor: c.primary,
                             heroTag: 'clear',
                             child: const Icon(
                               Icons.clear,

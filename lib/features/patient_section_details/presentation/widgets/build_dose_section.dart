@@ -1405,26 +1405,12 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                     !isSeeMore, // Only show full loading for initial search
                 orElse: () => false,
               )) {
-            return Container(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    context.tr(AppStrings.searching),
-                    style: TextStyle(
-                      color: isDarkMode ? Colors.grey.shade400 : Colors.grey,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
+            return NLSkeleton(
+              kind: NLSkeletonKind.rows,
+              count: 3,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              framed: false,
+              isDark: isDarkMode,
             );
           }
 
@@ -1656,28 +1642,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                         isSeeMore && index == searchDataList.data!.length,
                     orElse: () => false,
                   )) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 8, horizontal: 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            context.tr(AppStrings.loadingMore),
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
+                    return const NLMoreLoading(padding: 8);
                   }
 
                   // Show load more button
@@ -2032,8 +1997,12 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                           bloc: cubit,
                           builder: (context, state) {
                             return state.maybeWhen(
-                              orElse: () => const Center(
-                                  child: CircularProgressIndicator()),
+                              orElse: () => NLSkeleton(
+                                kind: NLSkeletonKind.cards,
+                                count: 2,
+                                padding: EdgeInsets.zero,
+                                isDark: isDarkMode,
+                              ),
                               medicationSectionLoaded: (
                                 response,
                                 changesCounter,

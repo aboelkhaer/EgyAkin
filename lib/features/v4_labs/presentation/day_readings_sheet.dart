@@ -3,15 +3,18 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart'
-    show ChoiceRow, centersErrorText, showCentersSheet;
+    show centersErrorText, showCentersSheet;
 import '../../v4_form/domain/number_normalizer.dart';
 import '../../v4_form/domain/question_search.dart';
 import '../../v4_form/domain/reading_moment.dart';
 import '../../v4_form/presentation/widgets/reading_fields.dart';
+import '../../v4_form/presentation/widgets/section_form_look.dart'
+    show SectionFormLook;
 import '../../v4_form/presentation/widgets/smart_number_field.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
 import '../domain/lab_table.dart';
+import 'day_readings_look.dart';
 
 /// Saves the readings of one day: `observed_at`, `episode_id?`, `readings`.
 typedef DaySaver =
@@ -198,14 +201,23 @@ class _DayReadingsSheetState extends State<DayReadingsSheet> {
   /// The boxes, two beside each other where they fit.
   Widget _boxes() => LayoutBuilder(
     builder: (context, box) {
-      const gap = 16.0;
+      const gap = 10.0;
       final two = box.maxWidth >= 460;
       final width = two ? (box.maxWidth - gap) / 2 : box.maxWidth;
       return Wrap(
         spacing: gap,
-        runSpacing: 14,
+        runSpacing: gap,
         children: [
-          for (final r in _shown) SizedBox(width: width, child: _box(r)),
+          for (final r in _shown)
+            SizedBox(
+              key: ValueKey('day-card-${r.key}'),
+              width: width,
+              child: DayReadingsCard(
+                marked: (_typed[r.key]?.text.trim() ?? '').isNotEmpty,
+                refused: _refused.containsKey(r.key),
+                child: _box(r),
+              ),
+            ),
         ],
       );
     },
@@ -219,46 +231,70 @@ class _DayReadingsSheetState extends State<DayReadingsSheet> {
         .toList();
     if (left.isEmpty) return const SizedBox.shrink();
     if (!_searching) {
-      return Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: NLLink(
-          key: const ValueKey('day-more'),
-          icon: Icons.add_rounded,
-          label: context.tr('Add another lab'),
-          onTap: () => setState(() => _searching = true),
-        ),
+      return DayAddLab(
+        key: const ValueKey('day-more'),
+        label: context.tr('Add another lab'),
+        onTap: () => setState(() => _searching = true),
       );
     }
     final search = QuestionSearch(_search);
     final found = search.pick(left, (r) => r.matchFor(search)).take(8);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        NLTextField(
-          key: const ValueKey('day-search'),
-          label: context.tr('Search'),
-          hint: context.tr('Lab name'),
-          autofocus: true,
-          onChanged: (v) => setState(() => _search = v),
-          suffixIcon: const Icon(Icons.search_rounded, size: 20),
-        ),
-        for (final r in found)
-          InkWell(
-            key: ValueKey('day-add-${r.key}'),
-            onTap: () => setState(() {
-              _added.add(r);
-              _search = '';
-              _searching = false;
-            }),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: NLOwnText(
-                r.nameWithoutUnit,
-                style: type.small.copyWith(color: c.text),
+    return DayReadingsCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NLTextField(
+            key: const ValueKey('day-search'),
+            label: context.tr('Search'),
+            hint: context.tr('Lab name'),
+            autofocus: true,
+            onChanged: (v) => setState(() => _search = v),
+            suffixIcon: const Icon(Icons.search_rounded, size: 20),
+          ),
+          for (final r in found)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Material(
+                color: SectionFormLook.inset(c),
+                borderRadius: BorderRadius.circular(12),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: ValueKey('day-add-${r.key}'),
+                  onTap: () => setState(() {
+                    _added.add(r);
+                    _search = '';
+                    _searching = false;
+                  }),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 11,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: NLOwnText(
+                            r.nameWithoutUnit,
+                            style: type.small.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: c.text,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.add_circle_outline_rounded,
+                          size: 20,
+                          color: c.accent,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -269,99 +305,148 @@ class _DayReadingsSheetState extends State<DayReadingsSheet> {
     return LeaveGuard(
       unsaved: _filled.isNotEmpty,
       message: context.tr('The values you typed are not saved.'),
-      child: Column(
-        key: const ValueKey('day-readings-sheet'),
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    widget.title,
-                    style: type.label.copyWith(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: c.text,
-                    ),
-                  ),
-                  if (widget.patientName case final name?)
-                    NLOwnText(
-                      name,
-                      key: const ValueKey('day-patient'),
-                      style: type.small.copyWith(color: c.muted),
-                    ),
-                  const SizedBox(height: 12),
-                  ReadingMomentFields(
-                    moment: _moment,
-                    enabled: !_saving,
-                    onChanged: (at) => setState(() => _moment = at),
-                  ),
-                  if (_asksEpisode) ...[
-                    const SizedBox(height: 12),
-                    NLFieldLabel(
-                      context.tr('Which episode is this reading for?'),
-                      required: true,
-                      style: type.small.copyWith(color: c.muted),
-                    ),
-                    for (final e in widget.episodes)
-                      ChoiceRow(
-                        key: ValueKey('day-episode-${e.id}'),
-                        title: e.name,
-                        selected: _episodeId == e.id,
-                        onTap: () => setState(() => _episodeId = e.id),
+      child: SectionFormLook(
+        child: NLSoftFields(
+          child: Column(
+            key: const ValueKey('day-readings-sheet'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      DayReadingsHead(
+                        title: widget.title,
+                        patientName: widget.patientName,
+                        filled: _filled.length,
+                        total: _shown.length,
                       ),
-                  ],
-                  const SizedBox(height: 16),
-                  Text(
-                    context.tr(
-                      'Fill in what you have. Empty boxes are not saved.',
-                    ),
-                    style: type.small.copyWith(color: c.muted),
+                      const SizedBox(height: 12),
+                      DayReadingsCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ReadingMomentFields(
+                              moment: _moment,
+                              enabled: !_saving,
+                              onChanged: (at) => setState(() => _moment = at),
+                            ),
+                            if (_asksEpisode) ...[
+                              const SizedBox(height: 14),
+                              NLFieldLabel(
+                                context.tr(
+                                  'Which episode is this reading for?',
+                                ),
+                                required: true,
+                                style: type.small.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: c.text,
+                                ),
+                              ),
+                              for (final e in widget.episodes)
+                                DayEpisodeChoice(
+                                  key: ValueKey('day-episode-${e.id}'),
+                                  title: e.name,
+                                  selected: _episodeId == e.id,
+                                  onTap: () =>
+                                      setState(() => _episodeId = e.id),
+                                ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 16,
+                            color: c.accent,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              context.tr(
+                                'Fill in what you have. Empty boxes are not saved.',
+                              ),
+                              style: type.small.copyWith(
+                                fontSize: 13,
+                                color: c.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      _boxes(),
+                      const SizedBox(height: 12),
+                      _moreLabs(context),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  _boxes(),
-                  const SizedBox(height: 12),
-                  _moreLabs(context),
-                ],
+                ),
               ),
-            ),
-          ),
-          // Always in sight: the list is long and often one value is typed.
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: NLNotice(
-                key: const ValueKey('day-error'),
-                text: _error!,
-                kind: NLNoticeKind.danger,
-                icon: Icons.error_outline_rounded,
+              // Always in sight: the list is long and often one value is
+              // typed.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  border: Border(top: BorderSide(color: c.hairline)),
+                  boxShadow: c.isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: c.primary.withValues(alpha: .06),
+                            blurRadius: 16,
+                            offset: const Offset(0, -4),
+                          ),
+                        ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                        child: NLNotice(
+                          key: const ValueKey('day-error'),
+                          text: _error!,
+                          kind: NLNoticeKind.danger,
+                          icon: Icons.error_outline_rounded,
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                      child: NLPrimaryButton(
+                        key: const ValueKey('day-save'),
+                        icon: Icons.check_rounded,
+                        radius: 15,
+                        fontSize: 16,
+                        label: _filled.isEmpty
+                            ? context.tr('Save')
+                            : context
+                                  .tr('Save ({count})')
+                                  .replaceAll('{count}', '${_filled.length}'),
+                        arrow: false,
+                        loading: _saving,
+                        missing: [
+                          if (_filled.isEmpty || !_allNumbers)
+                            context.tr('Value'),
+                        ],
+                        onPressed: _saving || _filled.isEmpty || !_allNumbers
+                            ? null
+                            : _save,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: NLPrimaryButton(
-              key: const ValueKey('day-save'),
-              icon: Icons.check_rounded,
-              label: _filled.isEmpty
-                  ? context.tr('Save')
-                  : context
-                        .tr('Save ({count})')
-                        .replaceAll('{count}', '${_filled.length}'),
-              arrow: false,
-              loading: _saving,
-              missing: [
-                if (_filled.isEmpty || !_allNumbers) context.tr('Value'),
-              ],
-              onPressed: _saving || _filled.isEmpty || !_allNumbers
-                  ? null
-                  : _save,
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
