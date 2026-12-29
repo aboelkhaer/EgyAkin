@@ -183,6 +183,7 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
   Future<void> _rename(TreatmentTemplate t) async {
     final name = await showCentersSheet<String>(
       context,
+      titleBesideClose: true,
       builder: (_) => _NameSheet(title: context.tr('Rename'), initial: t.name),
     );
     if (name == null || name == t.name) return;
@@ -193,6 +194,7 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
   Future<void> _create() async {
     final name = await showCentersSheet<String>(
       context,
+      titleBesideClose: true,
       builder: (_) => _NameSheet(
         title: context.tr('New template'),
         hint: context.tr('Then add its first medicine.'),
@@ -351,16 +353,8 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final type = context.nlType;
     final list = _templates;
-    final newTemplate = IntrinsicWidth(
-      child: NLSecondaryButton(
-        key: const ValueKey('my-templates-new'),
-        icon: Icons.add_rounded,
-        label: context.tr('New template'),
-        onPressed: () => unawaited(_create()),
-      ),
-    );
+    void create() => unawaited(_create());
     Widget body;
     final closed = _failed ? NoAccessView.ofAccount(context) : null;
     if (closed != null) {
@@ -383,25 +377,14 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
         ],
       );
     } else if (list == null) {
-      body = const Center(
+      body = Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: CircularProgressIndicator(),
+          padding: const EdgeInsets.all(48),
+          child: CircularProgressIndicator(color: c.accent, strokeWidth: 3),
         ),
       );
     } else if (list.isEmpty) {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.tr('Save a discharge list as a template to reuse it.'),
-            key: const ValueKey('my-templates-empty'),
-            style: type.body.copyWith(color: c.muted),
-          ),
-          const SizedBox(height: 12),
-          newTemplate,
-        ],
-      );
+      body = _NoTemplates(onCreate: create);
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -412,13 +395,10 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
               kind: NLNoticeKind.danger,
               text: _error!,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
           ],
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: newTemplate,
-          ),
-          const SizedBox(height: 12),
+          _TemplatesBanner(count: list.length, onCreate: create),
+          const SizedBox(height: 18),
           if (context.isDesktopLayout)
             NLCardGrid(
               key: const ValueKey('my-templates-grid'),
@@ -426,16 +406,255 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
               children: [for (final t in list) _card(t)],
             )
           else
-            for (final t in list) ...[_card(t), const SizedBox(height: 12)],
+            for (final (i, t) in list.indexed) ...[
+              if (i > 0) const SizedBox(height: 14),
+              _card(t),
+            ],
         ],
       );
     }
     return NLPageScaffold(
       title: context.tr('My templates'),
+      maxWidth: 640,
       desktopMaxWidth: ContentWidth.dashboard,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: body,
+      child: body,
+    );
+  }
+}
+
+/// The wine panel over the list: how many there are and a way to add one.
+class _TemplatesBanner extends StatelessWidget {
+  const _TemplatesBanner({required this.count, required this.onCreate});
+
+  final int count;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final on = c.onPrimary;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: c.primaryGradient),
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              end: -20,
+              bottom: -30,
+              child: ExcludeSemantics(
+                child: Icon(
+                  Icons.medication_rounded,
+                  size: 130,
+                  color: on.withValues(alpha: 0.06),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.tr('Discharge medicines'),
+                          style: type.small.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: on.withValues(alpha: 0.78),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          templatesCount(context, count),
+                          style: type.heading2.copyWith(
+                            fontSize: 19,
+                            color: on,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 190),
+                    child: Material(
+                      color: c.paper,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        key: const ValueKey('my-templates-new'),
+                        onTap: onCreate,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.add_rounded,
+                                size: 18,
+                                color: NewLookColors.light.accent,
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  context.tr('New template'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.label.copyWith(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: c.paperText,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Before the first template: what one is for and how to make it.
+class _NoTemplates extends StatelessWidget {
+  const _NoTemplates({required this.onCreate});
+
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    Widget step(int n, String text) => Row(
+      children: [
+        Container(
+          width: 26,
+          height: 26,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: c.accent.withValues(alpha: c.isDark ? 0.16 : 0.08),
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            '$n',
+            style: type.label.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: c.accent,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: type.small.copyWith(
+              fontWeight: FontWeight.w500,
+              color: c.text,
+            ),
+          ),
+        ),
+      ],
+    );
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: NLCard(
+          padding: const EdgeInsets.fromLTRB(22, 30, 22, 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: ExcludeSemantics(
+                  child: Container(
+                    width: 112,
+                    height: 112,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: c.accent.withValues(alpha: c.isDark ? 0.14 : 0.07),
+                    ),
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        gradient: c.primaryGradient,
+                        borderRadius: BorderRadius.circular(22),
+                        boxShadow: [
+                          BoxShadow(
+                            color: c.primary.withValues(alpha: 0.25),
+                            blurRadius: 18,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.medication_outlined,
+                        size: 34,
+                        color: c.onPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                context.tr('No templates yet'),
+                textAlign: TextAlign.center,
+                style: type.heading2.copyWith(fontSize: 20, color: c.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                context.tr('Save a discharge list as a template to reuse it.'),
+                key: const ValueKey('my-templates-empty'),
+                textAlign: TextAlign.center,
+                style: type.small.copyWith(color: c.muted),
+              ),
+              const SizedBox(height: 22),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: c.background,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: c.hairline),
+                ),
+                child: Column(
+                  children: [
+                    step(1, context.tr('Name your template')),
+                    const SizedBox(height: 12),
+                    step(2, context.tr('Then add its first medicine.')),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              NLPrimaryButton(
+                key: const ValueKey('my-templates-new'),
+                icon: Icons.add_rounded,
+                arrow: false,
+                height: 50,
+                fontSize: 16,
+                label: context.tr('New template'),
+                onPressed: onCreate,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -468,78 +687,148 @@ class _TemplateCard extends StatelessWidget {
     final type = context.nlType;
     final t = template;
     final medicines = t.medicines;
+    Widget action(
+      String key,
+      String tip,
+      IconData icon,
+      Color color,
+      VoidCallback onTap,
+    ) => IconButton(
+      key: ValueKey(key),
+      tooltip: context.tr(tip),
+      visualDensity: VisualDensity.compact,
+      icon: Icon(icon, color: color, size: 19),
+      onPressed: busy ? null : onTap,
+    );
     return NLCard(
       key: ValueKey('my-template-${t.id}'),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TemplateRow(
-            template: t,
+          InkWell(
+            key: ValueKey('template-${t.id}'),
             onTap: busy ? null : onRename,
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
+            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            child: Row(
               children: [
+                const DoctorToolIcon(Icons.description_outlined),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        t.name,
+                        style: type.label.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: c.text,
+                        ),
+                      ),
+                      Text(
+                        [
+                          medicinesCount(context, t.items.length),
+                          ?t.registryName,
+                        ].join(' · '),
+                        style: type.small.copyWith(
+                          fontSize: 13,
+                          color: c.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 if (busy)
-                  const SizedBox(
+                  SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: c.accent,
+                    ),
                   ),
-                IconButton(
-                  key: ValueKey('my-template-rename-${t.id}'),
-                  tooltip: context.tr('Rename'),
-                  icon: Icon(Icons.edit_outlined, color: c.muted, size: 20),
-                  onPressed: busy ? null : onRename,
+                action(
+                  'my-template-rename-${t.id}',
+                  'Rename',
+                  Icons.edit_outlined,
+                  c.muted,
+                  onRename,
                 ),
-                IconButton(
-                  key: ValueKey('my-template-delete-${t.id}'),
-                  tooltip: context.tr('Delete'),
-                  icon: Icon(
-                    Icons.delete_outline_rounded,
-                    color: c.danger,
-                    size: 20,
-                  ),
-                  onPressed: busy ? null : onDelete,
+                action(
+                  'my-template-delete-${t.id}',
+                  'Delete',
+                  Icons.delete_outline_rounded,
+                  c.danger,
+                  onDelete,
                 ),
               ],
             ),
           ),
-          Divider(color: c.hairline, height: 1),
-          for (final (i, medicine) in medicines.indexed)
-            InkWell(
-              key: ValueKey('my-template-item-${t.id}-$i'),
-              onTap: busy ? null : () => onEditItem(i),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TemplateMedicine(
-                        medicine: medicine,
-                        options: options,
+          const SizedBox(height: 14),
+          Material(
+            color: c.background,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: c.hairline),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, medicine) in medicines.indexed) ...[
+                  if (i > 0)
+                    Divider(
+                      color: c.hairline,
+                      height: 1,
+                      indent: 14,
+                      endIndent: 14,
+                    ),
+                  InkWell(
+                    key: ValueKey('my-template-item-${t.id}-$i'),
+                    onTap: busy ? null : () => onEditItem(i),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        14,
+                        10,
+                        4,
+                        10,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TemplateMedicine(
+                              medicine: medicine,
+                              options: options,
+                            ),
+                          ),
+                          IconButton(
+                            key: ValueKey('my-template-remove-${t.id}-$i'),
+                            tooltip: context.tr('Remove'),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: c.muted,
+                              size: 18,
+                            ),
+                            onPressed: busy ? null : () => onRemoveItem(i),
+                          ),
+                        ],
                       ),
                     ),
-                    IconButton(
-                      key: ValueKey('my-template-remove-${t.id}-$i'),
-                      tooltip: context.tr('Remove'),
-                      icon: Icon(Icons.close_rounded, color: c.muted, size: 18),
-                      onPressed: busy ? null : () => onRemoveItem(i),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+                ],
+              ],
             ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: ValueKey('my-template-add-${t.id}'),
-              onPressed: busy ? null : () => onEditItem(null),
-              icon: Icon(Icons.add_rounded, color: c.accent, size: 18),
-              label: Text(
-                context.tr('Add medicine'),
-                style: type.body.copyWith(color: c.accent),
-              ),
-            ),
+          ),
+          const SizedBox(height: 12),
+          NLSecondaryButton(
+            key: ValueKey('my-template-add-${t.id}'),
+            icon: Icons.add_rounded,
+            label: context.tr('Add medicine'),
+            height: NewLookMetrics.denseButtonHeight,
+            fontSize: 14,
+            weight: FontWeight.w600,
+            onPressed: busy ? null : () => onEditItem(null),
           ),
         ],
       ),
@@ -589,24 +878,62 @@ class _NameSheetState extends State<_NameSheet> {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    return Padding(
-      padding: const EdgeInsets.all(16),
+    final creating = widget.yes != null;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        context.isDesktopLayout ? 20 : 0,
+        20,
+        20,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            widget.title,
-            style: type.heading2.copyWith(fontSize: 18, color: c.text),
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              end: NLSheetSpace.close(context),
+            ),
+            child: Row(
+              children: [
+                DoctorToolIcon(
+                  creating ? Icons.post_add_rounded : Icons.edit_outlined,
+                  size: 44,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.title,
+                        style: type.heading2.copyWith(
+                          fontSize: 19,
+                          color: c.text,
+                        ),
+                      ),
+                      if (widget.hint case final hint?)
+                        Text(
+                          hint,
+                          style: type.small.copyWith(
+                            fontSize: 13,
+                            color: c.muted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          if (widget.hint case final hint?) ...[
-            const SizedBox(height: 4),
-            Text(hint, style: type.small.copyWith(color: c.muted)),
-          ],
-          const SizedBox(height: 12),
+          if (creating) ...[const SizedBox(height: 18), const _Steps()],
+          const SizedBox(height: 20),
           NLTextField(
             key: const ValueKey('template-rename-name'),
             label: context.tr('Template name'),
+            hint: creating
+                ? context.tr('e.g. Discharge after transplant')
+                : null,
             required: true,
             controller: _name,
             textInputAction: TextInputAction.done,
@@ -616,21 +943,68 @@ class _NameSheetState extends State<_NameSheet> {
             const SizedBox(height: 8),
             NLNotice(kind: NLNoticeKind.danger, text: _error!),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 22),
           ListenableBuilder(
             listenable: _name,
             builder: (context, _) => NLPrimaryButton(
               key: const ValueKey('template-rename-save'),
-              icon: widget.yes == null
-                  ? Icons.check_rounded
-                  : Icons.arrow_forward_rounded,
+              icon: creating ? null : Icons.check_rounded,
+              arrow: creating,
+              height: 50,
+              fontSize: 16,
               label: widget.yes ?? context.tr('Save'),
+              showMissingLine: false,
               missing: [
                 if (_name.text.trim().isEmpty) context.tr('Template name'),
               ],
               onPressed: _done,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The two steps of a new template, the first one under way.
+class _Steps extends StatelessWidget {
+  const _Steps();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    Widget step(int n, String label, {required bool on}) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 4,
+            decoration: BoxDecoration(
+              color: on ? c.accent : c.segmentTrack,
+              borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$n. $label',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.small.copyWith(
+              fontSize: 12,
+              fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+              color: on ? c.text : c.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          step(1, context.tr('Template name'), on: true),
+          const SizedBox(width: 10),
+          step(2, context.tr('Medicine'), on: false),
         ],
       ),
     );
