@@ -14,6 +14,7 @@ import 'package:egy_akin/features/chat_room/presentation/widgets/chat_link_previ
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_room_background.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_picker.dart';
+import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
@@ -39,6 +40,11 @@ class ChatInputBar extends StatefulWidget {
   /// When false, skip home-indicator padding (panel open, keyboard open, or
   /// bridging panel → keyboard). Prevents the composer from jumping.
   final bool reserveBottomSafeArea;
+
+  /// How far the keyboard, or a panel in its place, has risen. The emergency
+  /// line gives up that much of its height, so the composer never dips
+  /// below its resting place.
+  final double emergencyLineCover;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onEmoji;
   final FocusNode? focusNode;
@@ -62,6 +68,7 @@ class ChatInputBar extends StatefulWidget {
     this.attachmentPanelOpen = false,
     this.emojiPanelOpen = false,
     this.reserveBottomSafeArea = true,
+    this.emergencyLineCover = 0,
     this.onOpenKeyboard,
     this.onChanged,
     this.onEmoji,
@@ -641,16 +648,19 @@ class _ChatInputBarState extends State<ChatInputBar>
                 ),
               ),
               // Nobody is sure to read a message in time.
-              Padding(
-                key: const ValueKey('chat-emergency-line'),
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-                child: Text(
-                  context.tr("For an emergency, call. Don't rely on a message."),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: AppText.caption.copyWith(
-                    fontSize: 11,
-                    color: context.tokens.muted,
+              _CoveredLine(
+                cover: widget.emergencyLineCover,
+                child: Padding(
+                  key: const ValueKey('chat-emergency-line'),
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                  child: Text(
+                    context.tr("For an emergency, call. Don't rely on a message."),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: AppText.caption.copyWith(
+                      fontSize: 11,
+                      color: context.tokens.muted,
+                    ),
                   ),
                 ),
               ),
@@ -1368,5 +1378,77 @@ class _CircleIconButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Shows its child less [cover] pixels of its height.
+class _CoveredLine extends SingleChildRenderObjectWidget {
+  const _CoveredLine({required this.cover, required super.child});
+
+  final double cover;
+
+  @override
+  _RenderCoveredLine createRenderObject(BuildContext context) =>
+      _RenderCoveredLine(cover);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderCoveredLine renderObject) {
+    renderObject.cover = cover;
+  }
+}
+
+class _RenderCoveredLine extends RenderProxyBox {
+  _RenderCoveredLine(this._cover);
+
+  double _cover;
+  set cover(double value) {
+    if (value == _cover) return;
+    _cover = value;
+    markNeedsLayout();
+    markNeedsSemanticsUpdate();
+  }
+
+  final _clip = LayerHandle<ClipRectLayer>();
+
+  Size _sizeFor(BoxConstraints constraints, Size child) => constraints.constrain(
+        Size(child.width, (child.height - _cover).clamp(0.0, child.height)),
+      );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _sizeFor(constraints, child!.getDryLayout(constraints.loosen()));
+
+  @override
+  void performLayout() {
+    child!.layout(constraints.loosen(), parentUsesSize: true);
+    size = _sizeFor(constraints, child!.size);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (size.height <= 0) {
+      _clip.layer = null;
+      return;
+    }
+    _clip.layer = context.pushClipRect(
+      needsCompositing,
+      offset,
+      Offset.zero & size,
+      super.paint,
+      oldLayer: _clip.layer,
+    );
+  }
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    if (hasSize && size.height > 0) {
+      super.visitChildrenForSemantics(visitor);
+    }
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
   }
 }

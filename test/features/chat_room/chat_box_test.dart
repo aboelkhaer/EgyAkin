@@ -224,6 +224,21 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
 
+    final bar = find.byType(ChatInputBar);
+    final resting = tester.getRect(bar);
+    final line =
+        tester.getSize(find.byKey(const ValueKey('chat-emergency-line')));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pump();
+    expect(tester.getSize(bar).height, closeTo(resting.height - line.height, 0.1));
+    // On the way down the composer stops at its resting place.
+    tester.view.viewInsets = FakeViewPadding(bottom: line.height / 2);
+    await tester.pump();
+    expect(tester.getRect(bar).top, closeTo(resting.top, 0.1));
+    tester.view.resetViewInsets();
+    await tester.pump();
+    expect(tester.getRect(bar), resting);
+
     tester.view.viewInsets = const FakeViewPadding(bottom: 55000);
     tester.view.resetViewInsets();
     await tester.pump();

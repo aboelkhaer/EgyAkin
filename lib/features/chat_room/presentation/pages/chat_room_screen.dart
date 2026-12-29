@@ -483,6 +483,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     return _idleChromeHeight(context);
   }
 
+  /// How far the keyboard, or a panel in its place, stands above the
+  /// composer's resting place.
+  double _composerRise(BuildContext context) {
+    final safe = MediaQuery.viewPaddingOf(context).bottom;
+    final rise = _bottomInset(context) - safe;
+    return rise > 0 ? rise : 0;
+  }
+
   void _animateChromeHeight({
     required double from,
     required double to,
@@ -2469,6 +2477,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                       _emojiPanelOpen,
                                                   reserveBottomSafeArea:
                                                       false,
+                                                  emergencyLineCover:
+                                                      _composerRise(context),
                                                   onAttach:
                                                       _onAttachButtonPressed,
                                                   onOpenKeyboard:
