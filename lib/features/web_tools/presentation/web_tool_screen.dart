@@ -168,7 +168,12 @@ class _WebToolScreenState extends State<WebToolScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  WebToolBar(title: title, panel: panel),
+                  GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    excludeFromSemantics: true,
+                    onTap: () => _history.closeKeyboard?.call(),
+                    child: WebToolBar(title: title, panel: panel),
+                  ),
                   Expanded(
                     child: switch (state) {
                       WebToolLoading() => const WebToolSkeleton(),

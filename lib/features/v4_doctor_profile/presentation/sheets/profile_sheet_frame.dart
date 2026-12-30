@@ -29,6 +29,8 @@ class ProfileSheetFrame<T extends Object> extends StatefulWidget {
     required this.onSave,
     required this.isDirty,
     this.icon = Icons.edit_outlined,
+    this.subtitle,
+    this.headerBelow,
     this.pinned,
     this.fields,
     this.missing,
@@ -38,6 +40,12 @@ class ProfileSheetFrame<T extends Object> extends StatefulWidget {
 
   final String title;
   final IconData icon;
+
+  /// A quieter line under [title]; it makes room for the keyboard.
+  final String? subtitle;
+
+  /// Drawn on the wine head, under the title.
+  final Widget? headerBelow;
   final Widget child;
 
   /// Stays above the scrolling [child], such as its search box.
@@ -133,7 +141,7 @@ class _ProfileSheetFrameState<T extends Object>
     if (leave && mounted) navigator.pop();
   }
 
-  static const _side = 20.0;
+  static const _side = 16.0;
 
   Widget _inset(Widget child) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: _side),
@@ -163,8 +171,15 @@ class _ProfileSheetFrameState<T extends Object>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _inset(NLSheetHeader(icon: widget.icon, title: widget.title)),
-                const SizedBox(height: 18),
+                _inset(
+                  _SheetHead(
+                    icon: widget.icon,
+                    title: widget.title,
+                    subtitle: widget.subtitle,
+                    below: widget.headerBelow,
+                  ),
+                ),
+                const SizedBox(height: 14),
                 if (widget.pinned case final pinned?) _inset(pinned),
                 Flexible(
                   child: SingleChildScrollView(
@@ -184,7 +199,9 @@ class _ProfileSheetFrameState<T extends Object>
                       text: _error!,
                     ),
                   ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 10),
+                Divider(height: 1, color: c.hairline),
+                const SizedBox(height: 12),
                 _inset(
                   ListenableBuilder(
                     listenable:
@@ -224,8 +241,9 @@ class _ProfileSheetFrameState<T extends Object>
                             label: context.tr('Save'),
                             icon: Icons.check_rounded,
                             arrow: false,
-                            height: 50,
+                            height: 52,
                             fontSize: 16,
+                            radius: 16,
                             loading: _saving,
                             missing: missing,
                             showMissingLine: false,
@@ -254,6 +272,81 @@ class _ProfileSheetFrameState<T extends Object>
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The wine head of an edit sheet.
+class _SheetHead extends StatelessWidget {
+  const _SheetHead({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.below,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? below;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final line = typing ? null : subtitle;
+    return NLWinePanel(
+      borderRadius: BorderRadius.circular(22),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: nlWineGlass(radius: 14),
+                child: Icon(icon, size: 22, color: c.panelText),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: type.heading2.copyWith(
+                          fontSize: 18,
+                          height: 1.25,
+                          color: c.panelText,
+                        ),
+                      ),
+                    ),
+                    if (line != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        line,
+                        style: type.small.copyWith(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: c.panelMuted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (below != null) ...[const SizedBox(height: 12), below!],
+        ],
       ),
     );
   }

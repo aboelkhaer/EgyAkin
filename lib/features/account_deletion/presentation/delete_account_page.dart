@@ -2,8 +2,10 @@ import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/services/doctor_leftovers.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/script_loader.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 import 'package:egy_akin/features/v4_case_team/data/case_team_api.dart';
 import 'package:egy_akin/features/v4_case_team/presentation/pick_colleague_sheet.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/profile_parts.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 
 import '../../../exports.dart';
@@ -207,120 +209,224 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NLNotice(
-          kind: NLNoticeKind.danger,
-          text: context.tr(AppStrings.deleteAccountWarning),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [c.dangerFill, Color.lerp(c.dangerFill, c.surface, .55)!],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: c.danger.withValues(alpha: .22)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: c.danger,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: homeShadow(c, tint: c.danger),
+                ),
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  size: 23,
+                  color: c.isDark ? c.background : Colors.white,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  context.tr(AppStrings.deleteAccountWarning),
+                  style: type.label.copyWith(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: c.danger,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
         _part(
           context,
           title: AppStrings.deleteAccountGoes,
           text: AppStrings.deleteAccountGoesText,
           icon: Icons.delete_outline_rounded,
+          tone: c.danger,
           counts: preview.removed,
         ),
         // A community account that never added a patient leaves none behind.
         if (!signedInIsCommunityOnly() ||
             preview.kept.values.any((count) => count > 0)) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           _part(
             context,
             title: AppStrings.deleteAccountStays,
             text: AppStrings.deleteAccountStaysText,
             icon: Icons.folder_shared_outlined,
+            tone: c.info,
             counts: preview.kept,
           ),
         ],
         if (!signedInIsCommunityOnly() &&
             !signedInIsLimited() &&
             (preview.kept['patients'] ?? 0) > 0) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           _cases(context),
         ],
-        const SizedBox(height: 20),
-        if (preview.needsPassword) ...[
-          NLTextField(
-            key: const ValueKey('delete-account-password'),
-            label: context.tr(AppStrings.password),
-            required: true,
-            controller: _password,
-            enabled: !_deleting,
-            ltr: true,
-            obscureText: !_showPassword,
-            showObscureToggle: true,
-            onToggleObscure: () =>
-                setState(() => _showPassword = !_showPassword),
-            textInputAction: TextInputAction.done,
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (preview.appleSignIn) ...[
-          Text(
-            context.tr(AppStrings.deleteAccountApple),
-            style: type.small.copyWith(color: c.muted),
-          ),
-          const SizedBox(height: 12),
-        ],
-        NLCheckbox(
-          key: const ValueKey('delete-account-understood'),
-          value: _understood,
-          onChanged: (value) {
-            if (_deleting) return;
-            setState(() {
-              _understood = value;
-              _error = null;
-            });
-          },
-          label: NLFieldLabel(
-            context.tr(AppStrings.deleteAccountUnderstood),
-            required: true,
-            style: type.small.copyWith(color: c.text),
-          ),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: 8),
-          Semantics(
-            liveRegion: true,
-            child: Text(_error!, style: type.small.copyWith(color: c.danger)),
-          ),
-        ],
-        const SizedBox(height: 16),
-        ListenableBuilder(
-          listenable: _password,
-          builder: (context, _) {
-            final password = context.tr(AppStrings.password);
-            final confirmation = context.tr('Your confirmation');
-            final missing = [
-              if (preview.needsPassword && _password.text.isEmpty) password,
-              if (!_understood) confirmation,
-            ];
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // The line keeps its room, so the button never moves away
-                // from under the finger.
-                Visibility(
-                  visible: missing.isNotEmpty && !_deleting,
-                  maintainSize: true,
-                  maintainAnimation: true,
-                  maintainState: true,
-                  child: NLMissingLine(
-                    missing.isEmpty ? [confirmation] : missing,
-                    padding: const EdgeInsets.only(bottom: 8),
+        const SizedBox(height: 14),
+        HomeSurface(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Head(
+                icon: Icons.lock_outline_rounded,
+                tone: c.danger,
+                title: context.tr('Confirm deletion'),
+              ),
+              const SizedBox(height: 14),
+              if (preview.needsPassword) ...[
+                NLTextField(
+                  key: const ValueKey('delete-account-password'),
+                  label: context.tr(AppStrings.password),
+                  icon: Icons.key_rounded,
+                  soft: true,
+                  required: true,
+                  controller: _password,
+                  enabled: !_deleting,
+                  ltr: true,
+                  obscureText: !_showPassword,
+                  showObscureToggle: true,
+                  onToggleObscure: () =>
+                      setState(() => _showPassword = !_showPassword),
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (preview.appleSignIn) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.apple, size: 18, color: c.muted),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        context.tr(AppStrings.deleteAccountApple),
+                        style: type.small.copyWith(color: c.muted),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+              AnimatedContainer(
+                duration: NewLookMetrics.reduceMotion(context)
+                    ? Duration.zero
+                    : NewLookMetrics.tap,
+                padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 12, 4),
+                decoration: BoxDecoration(
+                  color: _understood ? c.dangerFill : c.field,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: _understood
+                        ? c.danger.withValues(alpha: .35)
+                        : c.hairline,
                   ),
                 ),
-                NLPrimaryButton(
-                  key: const ValueKey('delete-account-button'),
-                  label: context.tr(AppStrings.deleteAccountButton),
-                  icon: Icons.delete_outline_rounded,
-                  arrow: false,
-                  destructive: true,
-                  loading: _deleting,
-                  onPressed: missing.isEmpty ? _delete : null,
+                child: NLCheckbox(
+                  key: const ValueKey('delete-account-understood'),
+                  value: _understood,
+                  onChanged: (value) {
+                    if (_deleting) return;
+                    setState(() {
+                      _understood = value;
+                      _error = null;
+                    });
+                  },
+                  label: NLFieldLabel(
+                    context.tr(AppStrings.deleteAccountUnderstood),
+                    required: true,
+                    style: type.small.copyWith(
+                      color: c.text,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 10),
+                Semantics(
+                  liveRegion: true,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Icon(
+                          Icons.error_outline_rounded,
+                          size: 17,
+                          color: c.danger,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          _error!,
+                          style: type.small.copyWith(color: c.danger),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
-            );
-          },
+              const SizedBox(height: 14),
+              ListenableBuilder(
+                listenable: _password,
+                builder: (context, _) {
+                  final password = context.tr(AppStrings.password);
+                  final confirmation = context.tr('Your confirmation');
+                  final missing = [
+                    if (preview.needsPassword && _password.text.isEmpty)
+                      password,
+                    if (!_understood) confirmation,
+                  ];
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // The line keeps its room, so the button never moves
+                      // away from under the finger.
+                      Visibility(
+                        visible: missing.isNotEmpty && !_deleting,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: NLMissingLine(
+                          missing.isEmpty ? [confirmation] : missing,
+                          padding: const EdgeInsets.only(bottom: 8),
+                        ),
+                      ),
+                      NLPrimaryButton(
+                        key: const ValueKey('delete-account-button'),
+                        label: context.tr(AppStrings.deleteAccountButton),
+                        icon: Icons.delete_outline_rounded,
+                        arrow: false,
+                        destructive: true,
+                        radius: 16,
+                        fontSize: 16,
+                        loading: _deleting,
+                        onPressed: missing.isEmpty ? _delete : null,
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -344,37 +450,79 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     final c = context.nl;
     final type = context.nlType;
     final colleague = _colleague;
-    return NLCard(
+    return NLWinePanel(
+      borderRadius: BorderRadius.circular(22),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const NLIconTile(Icons.swap_horiz_rounded, size: 34),
-              const SizedBox(width: 10),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: nlWineGlass(radius: 13),
+                child: Icon(
+                  Icons.swap_horiz_rounded,
+                  size: 21,
+                  color: c.panelText,
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   context.tr('Who follows your cases after you?'),
                   style: type.label.copyWith(
+                    fontSize: 16,
+                    height: 1.3,
                     fontWeight: FontWeight.w700,
-                    color: c.text,
+                    color: c.panelText,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            colleague == null
-                ? context.tr(
-                    'Without a colleague the cases stay with no doctor, until another doctor asks for them.',
-                  )
-                : context
-                      .tr('All your cases go to {name}.')
-                      .replaceAll('{name}', colleague.name),
-            key: const ValueKey('delete-account-cases'),
-            style: type.small.copyWith(
-              color: colleague == null ? c.muted : c.text,
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: nlWineGlass(radius: 16),
+            child: Row(
+              children: [
+                if (colleague != null) ...[
+                  ProfileAvatar(
+                    name: colleague.name,
+                    image: colleague.image,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 10),
+                ] else ...[
+                  Icon(
+                    Icons.person_outline_rounded,
+                    size: 20,
+                    color: c.panelAccent,
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Text(
+                    colleague == null
+                        ? context.tr(
+                            'Without a colleague the cases stay with no doctor, until another doctor asks for them.',
+                          )
+                        : context
+                              .tr('All your cases go to {name}.')
+                              .replaceAll('{name}', colleague.name),
+                    key: const ValueKey('delete-account-cases'),
+                    style: type.small.copyWith(
+                      fontSize: 13.5,
+                      color: colleague == null ? c.panelMuted : c.panelText,
+                      fontWeight: colleague == null
+                          ? FontWeight.w400
+                          : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
@@ -386,7 +534,10 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                   ? 'Give them to a colleague'
                   : 'Choose another colleague',
             ),
-            height: 46,
+            height: 48,
+            radius: 15,
+            fontSize: 15,
+            shrink: true,
             onPressed: _deleting ? null : _pickColleague,
           ),
           if (colleague != null)
@@ -394,6 +545,8 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               child: NLLink(
                 key: const ValueKey('delete-account-no-colleague'),
                 icon: Icons.person_off_outlined,
+                color: c.panelText,
+                fontSize: 14,
                 label: context.tr('Leave them with no doctor'),
                 onTap: () {
                   if (!_deleting) setState(() => _colleague = null);
@@ -410,6 +563,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     required String title,
     required String text,
     required IconData icon,
+    required Color tone,
     required Map<String, int> counts,
   }) {
     final c = context.nl;
@@ -417,50 +571,96 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     final rows = [
       for (final MapEntry(:key, :value) in counts.entries)
         if (value > 0 && _countLabels[key] != null)
-          (context.tr(_countLabels[key]!), value),
+          (key, context.tr(_countLabels[key]!), value),
     ];
-    return NLCard(
+    return HomeSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              NLIconTile(icon, size: 34),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  context.tr(title),
-                  style: type.label.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
-                  ),
-                ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  tone.withValues(alpha: c.isDark ? .12 : .07),
+                  tone.withValues(alpha: 0),
+                ],
               ),
-            ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Head(icon: icon, tone: tone, title: context.tr(title)),
+                const SizedBox(height: 10),
+                Text(
+                  context.tr(text),
+                  style: type.small.copyWith(fontSize: 13.5, color: c.muted),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            context.tr(text),
-            style: type.small.copyWith(color: c.muted),
-          ),
-          for (final (label, count) in rows)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Row(
+          if (rows.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: c.field,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: c.hairline),
+              ),
+              child: Column(
                 children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: type.small.copyWith(color: c.text),
+                  for (final (i, (key, label, count)) in rows.indexed)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(
+                        border: i == 0
+                            ? null
+                            : Border(top: BorderSide(color: c.hairline)),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            _countIcons[key] ?? Icons.circle_outlined,
+                            size: 17,
+                            color: tone,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              label,
+                              style: type.small.copyWith(
+                                fontSize: 13.5,
+                                color: c.text,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            constraints: const BoxConstraints(minWidth: 32),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tone.withValues(alpha: c.isDark ? .2 : .1),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(
+                              '$count',
+                              textAlign: TextAlign.center,
+                              style: type.small.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: tone,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(
-                    '$count',
-                    style: type.small.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: c.text,
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -469,6 +669,57 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     );
   }
 }
+
+class _Head extends StatelessWidget {
+  const _Head({required this.icon, required this.tone, required this.title});
+
+  final IconData icon;
+  final Color tone;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Row(
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: tone.withValues(alpha: c.isDark ? .18 : .1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, size: 20, color: tone),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: context.nlType.label.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+const _countIcons = {
+  'posts': Icons.article_outlined,
+  'post_comments': Icons.mode_comment_outlined,
+  'chat_messages': Icons.chat_bubble_outline_rounded,
+  'groups': Icons.groups_outlined,
+  'patients': Icons.personal_injury_outlined,
+  'answers': Icons.checklist_rounded,
+  'consultations': Icons.medical_services_outlined,
+  'patient_comments': Icons.forum_outlined,
+};
 
 /// The server's keys; one this app does not know is left out.
 const _countLabels = {

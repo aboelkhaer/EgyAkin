@@ -63,19 +63,13 @@ class ProfilePaperTile extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final kind = paperKind(context, paper.type) ?? context.tr('Paper');
-    final icon = switch (paper.type) {
-      'thesis' => Icons.school_outlined,
-      'poster' => Icons.slideshow_outlined,
-      'abstract' => Icons.short_text_rounded,
-      _ => Icons.description_outlined,
-    };
     final place = paperPlace([paper.journal, paper.year?.toString()]);
     return _Tile(
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          NLIconTile(icon, size: 36),
+          NLIconTile(paperIcon(paper.type), size: 36),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -290,7 +284,8 @@ class ProfilePapersInvite extends StatelessWidget {
   }
 }
 
-/// One recent community post.
+/// One recent community post: its day at the start, then what it says and
+/// how it was received.
 class ProfilePostTile extends StatelessWidget {
   const ProfilePostTile({super.key, required this.post, required this.onTap});
 
@@ -301,81 +296,149 @@ class ProfilePostTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    Widget number(IconData icon, int value, String label) => Semantics(
-      label: '$value ${context.tr(label)}',
-      excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
-          border: Border.all(color: c.hairline),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 13, color: c.muted),
-            const SizedBox(width: 4),
-            Text(
-              '$value',
-              style: type.label.copyWith(fontSize: 12, color: c.muted),
+    Widget chip(IconData icon, String text, Color tone, {String? label}) =>
+        Semantics(
+          label: label ?? text,
+          excludeSemantics: true,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(
+              color: tone.withValues(alpha: c.isDark ? .18 : .08),
+              borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
             ),
-          ],
-        ),
-      ),
-    );
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 14, color: tone),
+                const SizedBox(width: 5),
+                Text(
+                  text,
+                  style: type.label.copyWith(fontSize: 12, color: tone),
+                ),
+              ],
+            ),
+          ),
+        );
     return _Tile(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.schedule_rounded, size: 13, color: c.muted),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  post.createdAt == null
-                      ? context.tr('Community post')
-                      : context.nlDates().format(post.createdAt!.toLocal()),
-                  maxLines: 1,
+          _PostDay(post.createdAt?.toLocal()),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NLOwnText(
+                  post.content ?? context.tr('A post with a photo'),
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: type.small.copyWith(fontSize: 12, color: c.muted),
+                  style: type.body.copyWith(
+                    fontSize: 14.5,
+                    height: 1.45,
+                    fontWeight: FontWeight.w600,
+                    color: c.text,
+                  ),
                 ),
-              ),
-              if (post.hasMedia) ...[
-                Icon(Icons.image_outlined, size: 15, color: c.muted),
-                const SizedBox(width: 6),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    chip(
+                      post.likes > 0
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      '${post.likes}',
+                      post.likes > 0 ? c.accent : c.muted,
+                      label: '${post.likes} ${context.tr('likes')}',
+                    ),
+                    chip(
+                      Icons.chat_bubble_outline_rounded,
+                      '${post.comments}',
+                      post.comments > 0 ? c.info : c.muted,
+                      label: '${post.comments} ${context.tr('Comments')}',
+                    ),
+                    if (post.hasMedia)
+                      chip(
+                        Icons.image_outlined,
+                        context.tr('Photo'),
+                        c.success,
+                      ),
+                  ],
+                ),
               ],
-              Icon(Icons.chevron_right_rounded, size: 18, color: c.muted),
-            ],
-          ),
-          const SizedBox(height: 6),
-          NLOwnText(
-            post.content ?? context.tr('A post with a photo'),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: type.body.copyWith(
-              fontSize: 14.5,
-              height: 1.45,
-              fontWeight: FontWeight.w500,
-              color: c.text,
             ),
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              number(Icons.favorite_border_rounded, post.likes, 'likes'),
-              number(
-                Icons.chat_bubble_outline_rounded,
-                post.comments,
-                'Comments',
-              ),
-            ],
-          ),
+          const SizedBox(width: 6),
+          Icon(Icons.chevron_right_rounded, size: 20, color: c.muted),
         ],
+      ),
+    );
+  }
+}
+
+/// The day of a post, as a leaf of a calendar.
+class _PostDay extends StatelessWidget {
+  const _PostDay(this.date);
+
+  final DateTime? date;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final day = date;
+    Widget line(String text, TextStyle style) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, style: style),
+    );
+    return Semantics(
+      label: day == null
+          ? context.tr('Community post')
+          : context.nlDates().format(day),
+      excludeSemantics: true,
+      child: Container(
+        width: 52,
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+        decoration: BoxDecoration(
+          gradient: c.primaryGradient,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: day == null
+            ? Icon(Icons.forum_outlined, size: 22, color: c.onPrimary)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  line(
+                    context.nlDates('d').format(day),
+                    type.label.copyWith(
+                      fontSize: 19,
+                      height: 1.15,
+                      fontWeight: FontWeight.w700,
+                      color: c.onPrimary,
+                    ),
+                  ),
+                  line(
+                    context.nlDates('MMM').format(day),
+                    type.label.copyWith(
+                      fontSize: 12,
+                      height: 1.3,
+                      color: c.onPrimary,
+                    ),
+                  ),
+                  line(
+                    context.nlDates('yyyy').format(day),
+                    type.small.copyWith(
+                      fontSize: 10.5,
+                      height: 1.3,
+                      color: c.onPrimary.withValues(alpha: .75),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

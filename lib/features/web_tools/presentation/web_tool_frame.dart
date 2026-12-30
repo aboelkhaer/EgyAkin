@@ -9,6 +9,9 @@ class WebToolHistory extends ChangeNotifier {
   VoidCallback? _back;
   bool _canGoBack = false;
 
+  /// Closes the keyboard of the page on screen.
+  VoidCallback? closeKeyboard;
+
   bool get canGoBack => _canGoBack;
 
   /// The frame, when it is ready and each time its page changes.
@@ -23,6 +26,7 @@ class WebToolHistory extends ChangeNotifier {
   /// in.
   void clear() {
     _back = null;
+    closeKeyboard = null;
     _canGoBack = false;
   }
 

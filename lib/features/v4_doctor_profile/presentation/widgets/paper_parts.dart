@@ -51,3 +51,11 @@ String papersErrorText(BuildContext context, Object error) {
   }
   return context.tr('Something went wrong. Try again.');
 }
+
+/// The mark of a kind of paper.
+IconData paperIcon(String? type) => switch (type) {
+  'thesis' => Icons.school_outlined,
+  'poster' => Icons.slideshow_outlined,
+  'abstract' => Icons.short_text_rounded,
+  _ => Icons.description_outlined,
+};

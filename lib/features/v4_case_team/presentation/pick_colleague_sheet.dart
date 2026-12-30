@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
@@ -41,7 +42,6 @@ Future<CaseColleague?> pickColleague(
   FindColleagues find = findColleagues,
 }) => showCentersSheet<CaseColleague>(
   context,
-  titleBesideClose: true,
   builder: (_) => _PickColleague(
     title: title,
     about: about,
@@ -133,35 +133,71 @@ class _PickColleagueState extends State<_PickColleague> {
     final type = context.nlType;
     final found = _found;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              end: NLSheetSpace.close(context),
+          NLWinePanel(
+            borderRadius: BorderRadius.circular(22),
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: nlWineGlass(radius: 14),
+                  child: Icon(
+                    Icons.person_search_outlined,
+                    size: 23,
+                    color: c.panelText,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          context.tr(widget.title),
+                          style: type.heading2.copyWith(
+                            fontSize: 18,
+                            height: 1.25,
+                            color: c.panelText,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        context.tr(widget.about),
+                        style: type.small.copyWith(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: c.panelMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            child: Text(
-              context.tr(widget.title),
-              style: type.heading2.copyWith(fontSize: 18, color: c.text),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            context.tr(widget.about),
-            style: type.small.copyWith(color: c.muted),
           ),
           const SizedBox(height: 14),
           NLTextField(
             key: const ValueKey('colleague-search'),
             label: context.tr('Doctor’s name, phone or e-mail'),
+            hint: context.tr('Search'),
+            icon: Icons.search_rounded,
+            soft: true,
             autofocus: true,
             enableSuggestions: false,
             textInputAction: TextInputAction.search,
             onChanged: _type,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Flexible(
             child: SingleChildScrollView(
               child: Column(
@@ -172,7 +208,6 @@ class _PickColleagueState extends State<_PickColleague> {
                       kind: NLSkeletonKind.people,
                       count: 3,
                       padding: EdgeInsets.zero,
-                      framed: false,
                     )
                   else if (_failed) ...[
                     NLNotice(
@@ -184,22 +219,90 @@ class _PickColleagueState extends State<_PickColleague> {
                       key: const ValueKey('colleague-retry'),
                       label: context.tr(AppStrings.tryAgain),
                       icon: Icons.refresh_rounded,
-                      height: 44,
+                      height: 46,
+                      radius: 14,
                       onPressed: _search,
                     ),
                   ] else if (found != null && found.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(
-                        context.tr(
-                          'No doctor found. Only doctors whose syndicate card is checked show here.',
-                        ),
-                        key: const ValueKey('colleague-none'),
-                        style: type.small.copyWith(color: c.muted),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: c.field,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: c.hairline),
+                      ),
+                      child: Row(
+                        children: [
+                          const NLIconTile(Icons.search_off_rounded),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              context.tr(
+                                'No doctor found. Only doctors whose syndicate card is checked show here.',
+                              ),
+                              key: const ValueKey('colleague-none'),
+                              style: type.small.copyWith(
+                                fontSize: 13,
+                                color: c.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (found == null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.accent.withValues(alpha: c.isDark ? .1 : .04),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          for (final (i, (icon, label)) in const [
+                            (Icons.badge_outlined, 'Name'),
+                            (Icons.phone_outlined, 'Phone'),
+                            (Icons.alternate_email_rounded, 'Email'),
+                          ].indexed) ...[
+                            if (i > 0)
+                              Container(
+                                width: 1,
+                                height: 16,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                color: c.hairline,
+                              ),
+                            Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(icon, size: 15, color: c.accent),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      context.tr(label),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: type.small.copyWith(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: c.muted,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     )
                   else
-                    for (final d in found ?? const <CaseColleague>[])
+                    for (final d in found)
                       _ColleagueRow(
                         colleague: d,
                         action: context.tr(widget.action),
@@ -234,43 +337,60 @@ class _ColleagueRow extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          ProfileAvatar(name: colleague.name, image: colleague.image, size: 40),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  colleague.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.label.copyWith(color: c.text),
-                ),
-                if (colleague.detail.isNotEmpty)
+      padding: const EdgeInsets.only(bottom: 10),
+      child: HomeSurface(
+        radius: 18,
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            ProfileAvatar(
+              name: colleague.name,
+              image: colleague.image,
+              size: 42,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    colleague.detail,
-                    maxLines: 2,
+                    colleague.name,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: type.small.copyWith(color: c.muted),
+                    style: type.label.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: c.text,
+                    ),
                   ),
-              ],
+                  if (colleague.detail.isNotEmpty)
+                    Text(
+                      colleague.detail,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.small.copyWith(
+                        fontSize: 12.5,
+                        height: 1.35,
+                        color: c.muted,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          IntrinsicWidth(
-            child: NLSecondaryButton(
-              key: ValueKey('colleague-pick-${colleague.id}'),
-              label: action,
-              icon: icon,
-              height: NewLookMetrics.denseButtonHeight,
-              fontSize: 14,
-              onPressed: onPick,
+            const SizedBox(width: 8),
+            IntrinsicWidth(
+              child: NLSecondaryButton(
+                key: ValueKey('colleague-pick-${colleague.id}'),
+                label: action,
+                icon: icon,
+                height: NewLookMetrics.denseButtonHeight,
+                radius: 12,
+                highlighted: true,
+                fontSize: 13.5,
+                onPressed: onPick,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/web_keyboard_dismiss.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
@@ -57,6 +58,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
           },
           onPageFinished: (String url) {
             if (!mounted) return;
+            controller
+                .runJavaScript(webKeyboardDismissScript)
+                .catchError((_) {});
             setState(() {
               isLoading = false;
             });

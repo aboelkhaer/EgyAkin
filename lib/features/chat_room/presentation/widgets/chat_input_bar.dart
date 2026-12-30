@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
@@ -85,7 +86,15 @@ class ChatInputBar extends StatefulWidget {
 
 class _ChatInputBarState extends State<ChatInputBar>
     with SingleTickerProviderStateMixin {
-  static const double _barHeight = 36;
+  /// The round buttons, and one line of text beside them.
+  static const double _barHeight = 38;
+
+  /// Between the edge of the pill and what is in it.
+  static const double _pillInset = 3;
+  static const double _pillLine = 1.2;
+
+  /// The pill at rest; the recording row takes exactly its place.
+  static const double _pillHeight = _barHeight + (_pillInset + _pillLine) * 2;
 
   /// Grow with long messages so Arabic/English lines are not clipped.
   static const int _maxInputLines = 5;
@@ -192,11 +201,13 @@ class _ChatInputBarState extends State<ChatInputBar>
       return KeyEventResult.handled;
     }
     final desktop = switch (defaultTargetPlatform) {
-      TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux =>
-        true,
+      TargetPlatform.macOS ||
+      TargetPlatform.windows ||
+      TargetPlatform.linux => true,
       _ => false,
     };
-    final enter = event.logicalKey == LogicalKeyboardKey.enter ||
+    final enter =
+        event.logicalKey == LogicalKeyboardKey.enter ||
         event.logicalKey == LogicalKeyboardKey.numpadEnter;
     if (!desktop ||
         !enter ||
@@ -295,10 +306,7 @@ class _ChatInputBarState extends State<ChatInputBar>
       final allowed = await _recorder.hasPermission();
       if (!allowed) {
         if (!mounted) return;
-        showPermissionRefused(
-          context,
-          AppStrings.microphonePermissionRequired,
-        );
+        showPermissionRefused(context, AppStrings.microphonePermissionRequired);
         return;
       }
 
@@ -570,12 +578,7 @@ class _ChatInputBarState extends State<ChatInputBar>
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
-        final borderColor =
-            isDarkMode ? AppColors.darkBorder : Colors.grey.shade400;
-        final fieldBg = ChatRoomGlassSurface.fieldGlassColor(isDarkMode);
-        final hintColor = isDarkMode
-            ? AppColors.darkDescription
-            : Colors.grey.shade600;
+        final look = isDarkMode ? NewLookColors.dark : NewLookColors.light;
         final textColor = isDarkMode ? AppColors.darkTitle : AppColors.title;
 
         final controller = widget.controller;
@@ -602,7 +605,7 @@ class _ChatInputBarState extends State<ChatInputBar>
 
         return ChatRoomGlassSurface(
           isDark: isDarkMode,
-          border: Border(top: BorderSide(color: borderColor, width: 1)),
+          border: Border(top: BorderSide(color: look.hairline)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -620,7 +623,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                   onDismiss: _dismissComposerPreview,
                 ),
               Padding(
-                padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, bottomPad),
+                padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, bottomPad),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -631,9 +634,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                         opacity: _recording ? 0 : 1,
                         child: _buildIdleRow(
                           isDarkMode: isDarkMode,
-                          borderColor: borderColor,
-                          fieldBg: fieldBg,
-                          hintColor: hintColor,
+                          look: look,
                           textColor: textColor,
                         ),
                       ),
@@ -653,14 +654,29 @@ class _ChatInputBarState extends State<ChatInputBar>
                 child: Padding(
                   key: const ValueKey('chat-emergency-line'),
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-                  child: Text(
-                    context.tr("For an emergency, call. Don't rely on a message."),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: AppText.caption.copyWith(
-                      fontSize: 11,
-                      color: context.tokens.muted,
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.call_outlined,
+                        size: 13,
+                        color: context.tokens.muted,
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          context.tr(
+                            "For an emergency, call. Don't rely on a message.",
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: AppText.caption.copyWith(
+                            fontSize: 11,
+                            color: context.tokens.muted,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -673,9 +689,7 @@ class _ChatInputBarState extends State<ChatInputBar>
 
   Widget _buildIdleRow({
     required bool isDarkMode,
-    required Color borderColor,
-    required Color fieldBg,
-    required Color hintColor,
+    required NewLookColors look,
     required Color textColor,
   }) {
     final isRtlLocale = context.isRTL;
@@ -684,7 +698,7 @@ class _ChatInputBarState extends State<ChatInputBar>
     final lineHeight = 15.sp * 1.25;
     final maxFieldHeight = _barHeight + (lineHeight * (_maxInputLines - 1));
 
-    return Row(
+    final row = Row(
       textDirection: TextDirection.ltr,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -699,18 +713,13 @@ class _ChatInputBarState extends State<ChatInputBar>
                 widget.attachmentPanelOpen ? 'Keyboard' : 'Attach',
               ),
               onPressed: widget.isEditing ? () {} : widget.onAttach,
-              backgroundColor: fieldBg,
+              look: look,
               icon: widget.attachmentPanelOpen
                   ? Icons.keyboard_rounded
                   : Icons.add_rounded,
-              iconColor: widget.attachmentPanelOpen
-                  ? (isDarkMode ? AppColors.darkTitle : AppColors.title)
-                  : hintColor,
-              borderColor: borderColor,
             ),
           ),
         ),
-        SizedBox(width: 8.w),
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -735,185 +744,160 @@ class _ChatInputBarState extends State<ChatInputBar>
               // suffixIcon + expands both break equal top/bottom text inset.
               final verticalPad = ((_barHeight - lineHeight) / 2).clamp(
                 0.0,
-                12.0,
+                16.0,
               );
-              final focusListenable =
-                  widget.focusNode ?? const AlwaysStoppedAnimation<int>(0);
-
               return IgnorePointer(
                 ignoring: _recording,
                 child: AnimatedSize(
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOutCubic,
                   alignment: Alignment.center,
-                  child: ListenableBuilder(
-                    listenable: focusListenable,
-                    builder: (context, _) {
-                      final focused = widget.focusNode?.hasFocus ?? false;
-                      final activeBorder = focused
-                          ? (isDarkMode
-                                ? AppColors.darkPrimary
-                                : AppColors.primary)
-                          : borderColor;
-
-                      return Container(
-                        width: constraints.maxWidth,
-                        constraints: BoxConstraints(
-                          minHeight: _barHeight,
-                          maxHeight: maxFieldHeight,
-                        ),
-                        decoration: BoxDecoration(
-                          color: fieldBg,
-                          borderRadius: BorderRadius.circular(_barHeight / 2),
-                          border: Border.all(color: activeBorder),
-                        ),
-                        child: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Expanded(
-                                child: Focus(
-                                  canRequestFocus: false,
-                                  skipTraversal: true,
-                                  onKeyEvent: _onComposerKey,
-                                  child: TextField(
-                                    controller: widget.controller,
-                                    focusNode: widget.focusNode,
-                                    onTap:
-                                        (widget.attachmentPanelOpen ||
-                                            widget.emojiPanelOpen)
-                                        ? widget.onOpenKeyboard
-                                        : null,
-                                    onChanged: (value) {
-                                      _syncTextDirection();
-                                      widget.onChanged?.call(value);
-                                    },
-                                    onSubmitted: (_) {
-                                      if (widget.hasText) {
-                                        widget.onSendText();
-                                      }
-                                    },
-                                    textInputAction: TextInputAction.newline,
-                                    keyboardType: TextInputType.multiline,
-                                    minLines: 1,
-                                    maxLines: _maxInputLines,
-                                    textDirection: textDir,
-                                    // start follows textDirection (RTL/LTR) so
-                                    // mixed Arabic + emoji stay tightly packed.
-                                    textAlign: TextAlign.start,
-                                    textAlignVertical: TextAlignVertical.center,
-                                    cursorOpacityAnimates: true,
-                                    enableSuggestions: true,
-                                    contextMenuBuilder: (context, editableTextState) {
-                                      if (SystemContextMenu.isSupported(
-                                        context,
-                                      )) {
-                                        return SystemContextMenu.editableText(
-                                          editableTextState: editableTextState,
-                                        );
-                                      }
-                                      final items =
-                                          List<ContextMenuButtonItem>.of(
-                                            editableTextState
-                                                .contextMenuButtonItems,
+                  child: Container(
+                    width: constraints.maxWidth,
+                    constraints: BoxConstraints(
+                      minHeight: _barHeight,
+                      maxHeight: maxFieldHeight,
+                    ),
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Focus(
+                              canRequestFocus: false,
+                              skipTraversal: true,
+                              onKeyEvent: _onComposerKey,
+                              child: TextField(
+                                controller: widget.controller,
+                                focusNode: widget.focusNode,
+                                onTap:
+                                    (widget.attachmentPanelOpen ||
+                                        widget.emojiPanelOpen)
+                                    ? widget.onOpenKeyboard
+                                    : null,
+                                onChanged: (value) {
+                                  _syncTextDirection();
+                                  widget.onChanged?.call(value);
+                                },
+                                onSubmitted: (_) {
+                                  if (widget.hasText) {
+                                    widget.onSendText();
+                                  }
+                                },
+                                textInputAction: TextInputAction.newline,
+                                keyboardType: TextInputType.multiline,
+                                minLines: 1,
+                                maxLines: _maxInputLines,
+                                textDirection: textDir,
+                                // start follows textDirection (RTL/LTR) so
+                                // mixed Arabic + emoji stay tightly packed.
+                                textAlign: TextAlign.start,
+                                textAlignVertical: TextAlignVertical.center,
+                                cursorOpacityAnimates: true,
+                                enableSuggestions: true,
+                                contextMenuBuilder: (context, editableTextState) {
+                                  if (SystemContextMenu.isSupported(context)) {
+                                    return SystemContextMenu.editableText(
+                                      editableTextState: editableTextState,
+                                    );
+                                  }
+                                  final items = List<ContextMenuButtonItem>.of(
+                                    editableTextState.contextMenuButtonItems,
+                                  );
+                                  final hasPaste = items.any(
+                                    (item) =>
+                                        item.type ==
+                                        ContextMenuButtonType.paste,
+                                  );
+                                  if (!hasPaste) {
+                                    items.insert(
+                                      0,
+                                      ContextMenuButtonItem(
+                                        type: ContextMenuButtonType.paste,
+                                        onPressed: () {
+                                          editableTextState.pasteText(
+                                            SelectionChangedCause.toolbar,
                                           );
-                                      final hasPaste = items.any(
-                                        (item) =>
-                                            item.type ==
-                                            ContextMenuButtonType.paste,
-                                      );
-                                      if (!hasPaste) {
-                                        items.insert(
-                                          0,
-                                          ContextMenuButtonItem(
-                                            type: ContextMenuButtonType.paste,
-                                            onPressed: () {
-                                              editableTextState.pasteText(
-                                                SelectionChangedCause.toolbar,
-                                              );
-                                            },
-                                          ),
-                                        );
-                                      }
-                                      return AdaptiveTextSelectionToolbar.buttonItems(
-                                        anchors:
-                                            editableTextState.contextMenuAnchors,
-                                        buttonItems: items,
-                                      );
-                                    },
-                                    style: fieldStyle,
-                                    strutStyle: StrutStyle(
-                                      fontSize: 15.sp,
-                                      height: 1.25,
-                                      forceStrutHeight: true,
-                                      leadingDistribution:
-                                          TextLeadingDistribution.even,
-                                    ),
-                                    cursorColor: AppColors.brand(context),
-                                    decoration: InputDecoration(
-                                      isCollapsed: true,
-                                      isDense: true,
-                                      border: InputBorder.none,
-                                      enabledBorder: InputBorder.none,
-                                      focusedBorder: InputBorder.none,
-                                      disabledBorder: InputBorder.none,
-                                      filled: false,
-                                      hintText: context.tr('Write a message'),
-                                      hintStyle: fieldStyle.copyWith(
-                                        color: hintColor,
-                                        fontWeight: FontWeight.w400,
+                                        },
                                       ),
-                                      hintMaxLines: 1,
-                                      // Equal top/bottom so glyphs sit centered
-                                      // inside the fixed pill height.
-                                      contentPadding: EdgeInsets.fromLTRB(
-                                        12.w,
-                                        verticalPad,
-                                        4.w,
-                                        verticalPad,
-                                      ),
-                                    ),
+                                    );
+                                  }
+                                  return AdaptiveTextSelectionToolbar.buttonItems(
+                                    anchors:
+                                        editableTextState.contextMenuAnchors,
+                                    buttonItems: items,
+                                  );
+                                },
+                                style: fieldStyle,
+                                strutStyle: StrutStyle(
+                                  fontSize: 15.sp,
+                                  height: 1.25,
+                                  forceStrutHeight: true,
+                                  leadingDistribution:
+                                      TextLeadingDistribution.even,
+                                ),
+                                cursorColor: AppColors.brand(context),
+                                decoration: InputDecoration(
+                                  isCollapsed: true,
+                                  isDense: true,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  filled: false,
+                                  hintText: context.tr('Write a message'),
+                                  hintStyle: fieldStyle.copyWith(
+                                    color: look.muted,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                  hintMaxLines: 1,
+                                  // Equal top/bottom so glyphs sit centered
+                                  // inside the fixed pill height.
+                                  contentPadding: EdgeInsets.fromLTRB(
+                                    10.w,
+                                    verticalPad,
+                                    2.w,
+                                    verticalPad,
                                   ),
                                 ),
                               ),
-                              SizedBox(
-                                key: widget.emojiButtonKey,
-                                width: _barHeight,
-                                height: _barHeight,
-                                child: IconButton(
-                                  tooltip: context.tr(widget.emojiPanelOpen ? 'Keyboard' : 'Emoji'),
-onPressed: widget.onEmoji ?? () {},
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(
-                                    minWidth: _barHeight,
-                                    minHeight: _barHeight,
-                                  ),
-                                  icon: Icon(
-                                    widget.emojiPanelOpen
-                                        ? Icons.keyboard_rounded
-                                        : Icons.emoji_emotions_outlined,
-                                    color: widget.emojiPanelOpen
-                                        ? (isDarkMode
-                                              ? AppColors.darkPrimary
-                                              : AppColors.primary)
-                                        : hintColor,
-                                    size: 20.sp,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                          SizedBox(
+                            key: widget.emojiButtonKey,
+                            width: _barHeight,
+                            height: _barHeight,
+                            child: IconButton(
+                              tooltip: context.tr(
+                                widget.emojiPanelOpen ? 'Keyboard' : 'Emoji',
+                              ),
+                              onPressed: widget.onEmoji ?? () {},
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: _barHeight,
+                                minHeight: _barHeight,
+                              ),
+                              icon: Icon(
+                                widget.emojiPanelOpen
+                                    ? Icons.keyboard_rounded
+                                    : Icons.emoji_emotions_outlined,
+                                color: widget.emojiPanelOpen
+                                    ? look.accent
+                                    : look.muted,
+                                size: 21,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               );
             },
           ),
         ),
-        SizedBox(width: 8.w),
         widget.hasText
             ? IgnorePointer(
                 ignoring: _recording,
@@ -921,11 +905,11 @@ onPressed: widget.onEmoji ?? () {},
                   size: _barHeight,
                   label: context.tr(widget.isEditing ? 'Save' : 'Send'),
                   onPressed: widget.onSendText,
-                  backgroundColor: AppColors.brand(context),
+                  look: look,
+                  filled: true,
                   icon: widget.isEditing
                       ? Icons.check_rounded
                       : Icons.send_rounded,
-                  iconColor: Colors.white,
                 ),
               )
             // Mic Listener must stay mounted + hittable during hold-to-send.
@@ -938,67 +922,92 @@ onPressed: widget.onEmoji ?? () {},
                   unawaited(_startRecording(locked: true));
                 },
                 child: Listener(
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: (e) {
-                  if (widget.hasText || _recording || _starting) return;
-                  _holdArmTimer?.cancel();
-                  _pointerActive = true;
-                  _holdArmed = false;
-                  _finishHoldWhenReady = false;
-                  _cancelHoldWhenReady = false;
-                  _pointerStart = e.position;
-                  _slideDx = 0;
-                  _willCancel = false;
-                  _holdArmTimer = Timer(const Duration(milliseconds: 140), () {
-                    if (!_pointerActive || _recording || _starting) {
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (e) {
+                    if (widget.hasText || _recording || _starting) return;
+                    _holdArmTimer?.cancel();
+                    _pointerActive = true;
+                    _holdArmed = false;
+                    _finishHoldWhenReady = false;
+                    _cancelHoldWhenReady = false;
+                    _pointerStart = e.position;
+                    _slideDx = 0;
+                    _willCancel = false;
+                    _holdArmTimer = Timer(
+                      const Duration(milliseconds: 140),
+                      () {
+                        if (!_pointerActive || _recording || _starting) {
+                          return;
+                        }
+                        _holdArmed = true;
+                        unawaited(_startRecording(locked: false));
+                      },
+                    );
+                  },
+                  onPointerMove: (e) {
+                    if (_holdArmed || _holdMode) {
+                      _updateHoldSlide(e.position);
+                    }
+                  },
+                  onPointerUp: (_) {
+                    _holdArmTimer?.cancel();
+                    final wasArmed = _holdArmed;
+                    _pointerActive = false;
+                    if (!wasArmed && !_recording && !_starting) {
+                      unawaited(_startRecording(locked: true));
                       return;
                     }
-                    _holdArmed = true;
-                    unawaited(_startRecording(locked: false));
-                  });
-                },
-                onPointerMove: (e) {
-                  if (_holdArmed || _holdMode) {
-                    _updateHoldSlide(e.position);
-                  }
-                },
-                onPointerUp: (_) {
-                  _holdArmTimer?.cancel();
-                  final wasArmed = _holdArmed;
-                  _pointerActive = false;
-                  if (!wasArmed && !_recording && !_starting) {
-                    unawaited(_startRecording(locked: true));
-                    return;
-                  }
-                  _requestHoldFinish(send: !_willCancel);
-                },
-                onPointerCancel: (_) {
-                  _holdArmTimer?.cancel();
-                  _pointerActive = false;
-                  if (_holdArmed || _holdMode) {
                     _requestHoldFinish(send: !_willCancel);
-                  }
-                },
-                child: SizedBox(
-                  width: _barHeight,
-                  height: _barHeight,
-                  child: Material(
-                    color: AppColors.brand(context),
-                    shape: const CircleBorder(),
-                    elevation: 0,
-                    clipBehavior: Clip.antiAlias,
-                    child: const Center(
-                      child: Icon(
-                        Icons.mic_rounded,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                    ),
+                  },
+                  onPointerCancel: (_) {
+                    _holdArmTimer?.cancel();
+                    _pointerActive = false;
+                    if (_holdArmed || _holdMode) {
+                      _requestHoldFinish(send: !_willCancel);
+                    }
+                  },
+                  child: _RoundFace(
+                    size: _barHeight,
+                    look: look,
+                    filled: true,
+                    icon: Icons.mic_rounded,
                   ),
                 ),
               ),
-              ),
       ],
+    );
+
+    return ListenableBuilder(
+      listenable: widget.focusNode ?? const AlwaysStoppedAnimation<int>(0),
+      builder: (context, row) {
+        final focused = widget.focusNode?.hasFocus ?? false;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.all(_pillInset),
+          decoration: BoxDecoration(
+            color: focused && !isDarkMode ? look.surface : look.background,
+            borderRadius: BorderRadius.circular(_pillHeight / 2),
+            border: Border.all(
+              width: _pillLine,
+              color: focused ? look.accent.withValues(alpha: .55) : look.border,
+            ),
+            boxShadow: isDarkMode
+                ? null
+                : [
+                    BoxShadow(
+                      color: look.primary.withValues(
+                        alpha: focused ? .12 : .06,
+                      ),
+                      blurRadius: focused ? 18 : 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+          ),
+          child: row,
+        );
+      },
+      child: row,
     );
   }
 
@@ -1011,11 +1020,11 @@ onPressed: widget.onEmoji ?? () {},
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
-      height: 56.h,
-      padding: EdgeInsets.fromLTRB(4.w, 0, _lockedMode ? 4.w : 8.w, 0),
+      height: _pillHeight,
+      padding: const EdgeInsets.symmetric(horizontal: _pillInset),
       decoration: BoxDecoration(
         color: _willCancel ? cancelSurface : surface,
-        borderRadius: BorderRadius.circular(28.r),
+        borderRadius: BorderRadius.circular(_pillHeight / 2),
         border: Border.all(
           color: _willCancel
               ? const Color(0xFFD23A4E).withOpacity(0.35)
@@ -1137,33 +1146,33 @@ onPressed: widget.onEmoji ?? () {},
               button: true,
               label: context.tr('Send'),
               child: GestureDetector(
-              onTapDown: (_) {
-                if (_finishing) return;
-                setState(() => _sendPressed = true);
-              },
-              onTapCancel: () {
-                if (mounted) setState(() => _sendPressed = false);
-              },
-              onTapUp: (_) {
-                if (_finishing) return;
-                setState(() => _sendPressed = false);
-                unawaited(_finishRecording(send: true));
-              },
-              child: AnimatedScale(
-                scale: _sendPressed ? 0.86 : 1.0,
-                duration: const Duration(milliseconds: 90),
-                curve: Curves.easeOutCubic,
-                child: AnimatedOpacity(
-                  opacity: _finishing ? 0.65 : 1,
-                  duration: const Duration(milliseconds: 120),
-                  child: _micOrb(
-                    cancel: false,
-                    icon: Icons.send_rounded,
-                    ampBoost: false,
+                onTapDown: (_) {
+                  if (_finishing) return;
+                  setState(() => _sendPressed = true);
+                },
+                onTapCancel: () {
+                  if (mounted) setState(() => _sendPressed = false);
+                },
+                onTapUp: (_) {
+                  if (_finishing) return;
+                  setState(() => _sendPressed = false);
+                  unawaited(_finishRecording(send: true));
+                },
+                child: AnimatedScale(
+                  scale: _sendPressed ? 0.86 : 1.0,
+                  duration: const Duration(milliseconds: 90),
+                  curve: Curves.easeOutCubic,
+                  child: AnimatedOpacity(
+                    opacity: _finishing ? 0.65 : 1,
+                    duration: const Duration(milliseconds: 120),
+                    child: _micOrb(
+                      cancel: false,
+                      icon: Icons.send_rounded,
+                      ampBoost: false,
+                    ),
                   ),
                 ),
               ),
-            ),
             ),
           ],
         ],
@@ -1187,11 +1196,12 @@ onPressed: widget.onEmoji ?? () {},
         return Transform.scale(
           scale: scale,
           child: Container(
-            width: 52.r,
-            height: 52.r,
+            width: _barHeight,
+            height: _barHeight,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: color,
+              gradient: cancel ? null : context.nl.primaryGradient,
               boxShadow: [
                 BoxShadow(
                   color: color.withOpacity(0.28 + ring * 0.22),
@@ -1210,7 +1220,7 @@ onPressed: widget.onEmoji ?? () {},
           icon,
           key: ValueKey(icon.codePoint),
           color: Colors.white,
-          size: 22.sp,
+          size: 19,
         ),
       ),
     );
@@ -1241,14 +1251,14 @@ class _RecIconButton extends StatelessWidget {
           button: true,
           label: iconSemanticLabel(context, icon),
           child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: 40.r,
-            height: 40.r,
-            child: Icon(icon, color: iconColor, size: 22.sp),
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: Icon(icon, color: iconColor, size: 20),
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -1265,17 +1275,22 @@ class _SlideChevrons extends StatelessWidget {
     final color = isDark
         ? Colors.white38
         : AppColors.description.withOpacity(0.7);
+    // Drawn over each other: side by side they are wider than their place.
     return SizedBox(
-      width: 18.w,
-      child: Row(
+      width: 14.sp + 8,
+      height: 14.sp,
+      child: Stack(
         children: [
-          Icon(
-            Icons.chevron_left_rounded,
-            size: 14.sp,
-            color: color.withOpacity(0.45),
+          Positioned(
+            left: 0,
+            child: Icon(
+              Icons.chevron_left_rounded,
+              size: 14.sp,
+              color: color.withOpacity(0.45),
+            ),
           ),
-          Transform.translate(
-            offset: Offset(-6.w, 0),
+          Positioned(
+            left: 8,
             child: Icon(Icons.chevron_left_rounded, size: 14.sp, color: color),
           ),
         ],
@@ -1337,46 +1352,99 @@ class _CircleIconButton extends StatelessWidget {
   final String label;
   final double size;
   final VoidCallback onPressed;
-  final Color backgroundColor;
+  final NewLookColors look;
   final IconData icon;
-  final Color iconColor;
-  final Color? borderColor;
+  final bool filled;
 
   const _CircleIconButton({
     super.key,
     required this.label,
     required this.size,
     required this.onPressed,
-    required this.backgroundColor,
+    required this.look,
     required this.icon,
-    required this.iconColor,
-    this.borderColor,
+    this.filled = false,
   });
 
   @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: _RoundFace(
+      size: size,
+      look: look,
+      icon: icon,
+      filled: filled,
+      onTap: onPressed,
+    ),
+  );
+}
+
+/// A round button of the composer: tinted, or [filled] with the wine of the
+/// main buttons. Its icon grows in when it changes.
+class _RoundFace extends StatelessWidget {
+  const _RoundFace({
+    required this.size,
+    required this.look,
+    required this.icon,
+    this.filled = false,
+    this.onTap,
+  });
+
+  final double size;
+  final NewLookColors look;
+  final IconData icon;
+  final bool filled;
+  final VoidCallback? onTap;
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Material(
-        color: backgroundColor,
-        shape: CircleBorder(
-          side: borderColor != null
-              ? BorderSide(color: borderColor!, width: 1)
-              : BorderSide.none,
-        ),
-        elevation: 0,
-        clipBehavior: Clip.antiAlias,
-        child: Semantics(
-          button: true,
-          label: label,
-          child: InkWell(
-          onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: Center(child: Icon(icon, color: iconColor, size: 18)),
-        ),
+    final face = Center(
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(icon.codePoint),
+        tween: Tween(begin: .6, end: 1),
+        duration: NewLookMetrics.reduceMotion(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        curve: Curves.easeOutBack,
+        builder: (context, scale, child) =>
+            Transform.scale(scale: scale, child: child),
+        child: Icon(
+          icon,
+          size: filled ? 19 : 22,
+          color: filled ? look.onPrimary : look.accent,
         ),
       ),
+    );
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: filled
+            ? null
+            : look.accent.withValues(alpha: look.isDark ? .18 : .09),
+        gradient: filled ? look.primaryGradient : null,
+        boxShadow: filled && !look.isDark
+            ? [
+                BoxShadow(
+                  color: look.primary.withValues(alpha: .28),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : null,
+      ),
+      child: onTap == null
+          ? face
+          : Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                customBorder: const CircleBorder(),
+                child: face,
+              ),
+            ),
     );
   }
 }
@@ -1392,7 +1460,10 @@ class _CoveredLine extends SingleChildRenderObjectWidget {
       _RenderCoveredLine(cover);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderCoveredLine renderObject) {
+  void updateRenderObject(
+    BuildContext context,
+    _RenderCoveredLine renderObject,
+  ) {
     renderObject.cover = cover;
   }
 }
@@ -1410,7 +1481,8 @@ class _RenderCoveredLine extends RenderProxyBox {
 
   final _clip = LayerHandle<ClipRectLayer>();
 
-  Size _sizeFor(BoxConstraints constraints, Size child) => constraints.constrain(
+  Size _sizeFor(BoxConstraints constraints, Size child) =>
+      constraints.constrain(
         Size(child.width, (child.height - _cover).clamp(0.0, child.height)),
       );
 

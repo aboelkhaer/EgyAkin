@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/shared/widgets/web_keyboard_dismiss.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -117,12 +118,19 @@ class _NativeWebToolFrameState extends State<_NativeWebToolFrame> {
           onPageFinished: (url) {
             if (_reported || !mounted) return;
             _shown = url;
+            _run(webKeyboardDismissScript);
             unawaited(_styled(url));
             unawaited(_updateHistory());
           },
         ),
       )
       ..loadRequest(Uri.parse(widget.url));
+    widget.history.closeKeyboard = () => _run(webKeyboardCloseScript);
+  }
+
+  void _run(String script) {
+    if (!mounted || _reported) return;
+    _controller.runJavaScript(script).catchError((_) {});
   }
 
   /// Calculator pages take the app's look before they are uncovered.
