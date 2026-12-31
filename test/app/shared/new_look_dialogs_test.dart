@@ -80,6 +80,51 @@ void main() {
     }
   });
 
+  group('NLDialog on a small phone', () {
+    testWidgets('three ways and big letters fit and scroll', (tester) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var left = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 480),
+              textScaler: TextScaler.linear(1.6),
+            ),
+            child: NewLookTheme(
+              isDark: false,
+              child: NLDialog(
+                icon: Icons.warning_amber_rounded,
+                tone: NLDialogTone.warning,
+                title: 'Leave without saving?',
+                message: 'Your answers in this section are not saved yet.',
+                primaryLabel: 'Save and leave',
+                primaryLeading: Icons.check_rounded,
+                onPrimary: () {},
+                secondaryLabel: 'Keep editing',
+                secondaryLeading: Icons.edit_outlined,
+                onSecondary: () {},
+                thirdLabel: 'Leave without saving',
+                thirdLeading: Icons.logout_rounded,
+                onThird: () => left++,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.warning_amber_rounded)).color,
+        NewLookColors.light.warning,
+      );
+      await tester.ensureVisible(find.text('Leave without saving'));
+      await tester.tap(find.text('Leave without saving'));
+      expect(left, 1);
+    });
+  });
+
   group('blocked account', () {
     testWidgets('new-look dialog; Close runs the sign-out callback', (
       tester,
@@ -343,8 +388,14 @@ void main() {
         isDestructive: true,
       ),
     );
-    final delete = find.byIcon(Icons.delete_outline_rounded);
-    expect(delete, findsOneWidget);
+    // On the head and on the button.
+    final icons = find.byIcon(Icons.delete_outline_rounded);
+    expect(icons, findsNWidgets(2));
+    expect(
+      tester.widget<Icon>(icons.first).color,
+      NewLookColors.light.danger,
+    );
+    final delete = icons.last;
     final ink = tester.widget<Ink>(
         find.ancestor(of: delete, matching: find.byType(Ink)).first);
     final nl = tester.element(delete).nl;

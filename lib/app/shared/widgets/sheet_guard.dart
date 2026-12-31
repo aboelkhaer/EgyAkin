@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_scroll_controller.dart';
 import 'package:egy_akin/features/v4_form/data/browser_leave_warning.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -185,7 +186,8 @@ class SheetGuardState extends State<SheetGuard> {
   );
 }
 
-/// [showModalBottomSheet] with a [SheetGuard] around the content.
+/// [showModalBottomSheet] with a [SheetGuard] around the content, which a pull
+/// down at the top of its list closes ([SheetPull]).
 Future<T?> showGuardedBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -207,7 +209,7 @@ Future<T?> showGuardedBottomSheet<T>({
       guard: guard,
       builder: (_) => SheetGuard(
         key: guard,
-        child: Builder(builder: builder),
+        child: SheetPull(child: Builder(builder: builder)),
       ),
       capturedThemes: InheritedTheme.capture(
         from: context,

@@ -165,8 +165,9 @@ Future<void> _pump(
   WidgetTester tester,
   Widget child, {
   bool scroll = true,
+  _Look? look,
 }) async {
-  final l = _looks.currentValue ?? const _Look(390);
+  final l = look ?? _looks.currentValue ?? const _Look(390);
   tester.view.physicalSize = Size(l.width, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -302,6 +303,46 @@ void main() {
     },
     variant: _looks,
   );
+
+  testWidgets('a pull down closes the template sheet, from either page', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showApplyTemplateSheet(
+            context,
+            api: _Templates(),
+            patientId: '5',
+            onManage: () {},
+          ),
+          child: const Text('open'),
+        ),
+      ),
+      look: const _Look(390),
+    );
+    Future<void> pull(String key) async {
+      await tester.timedDrag(
+        find.byKey(ValueKey(key)),
+        const Offset(0, 900),
+        const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ApplyTemplateSheet), findsNothing);
+    }
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('templates-manage')), findsOneWidget);
+    await pull('template-m1');
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('template-s1')));
+    await tester.pumpAndSettle();
+    await pull('template-item-0');
+  });
 
   for (final (key, answer) in [
     ('med-ask-confirm', 'skip'),

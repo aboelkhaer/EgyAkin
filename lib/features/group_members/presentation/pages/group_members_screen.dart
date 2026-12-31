@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/sheet_scroll_controller.dart';
 import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
@@ -47,7 +48,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _cubit = context.read<GroupMembersCubit>();
       if (!_cubit!.isClosed) {
-        _cubit!.scrollController = ScrollController();
+        _cubit!.scrollController = SheetScrollController();
         _cubit!.scrollController!.addListener(_onScroll);
       }
     });

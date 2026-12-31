@@ -1,8 +1,12 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_scroll_controller.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
+    show HomeSurface;
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_form/presentation/widgets/section_form_look.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/templates_api.dart';
 import '../domain/medication_models.dart';
@@ -77,6 +81,10 @@ class ApplyTemplateSheet extends StatefulWidget {
 }
 
 class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
+  /// Pulling either page down at its top pulls the sheet with it.
+  final _listScroll = SheetScrollController();
+  final _previewScroll = SheetScrollController();
+
   List<TreatmentTemplate>? _templates;
   bool _failed = false;
   bool _applying = false;
@@ -89,6 +97,13 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _listScroll.dispose();
+    _previewScroll.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -134,181 +149,332 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
     final picked = _picked;
+    return picked == null ? _listPage(context) : _previewPage(context, picked);
+  }
+
+  /// The head stays while the rest scrolls under it.
+  Widget _page({
+    required Key key,
+    required Widget head,
+    required ScrollController controller,
+    required List<Widget> children,
+  }) => Column(
+    key: key,
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: head),
+      Flexible(
+        child: SingleChildScrollView(
+          controller: controller,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  /// First the template.
+  Widget _listPage(BuildContext context) {
     final list = _templates;
-    Widget title(String text) =>
-        Text(text, style: type.heading2.copyWith(fontSize: 18, color: c.text));
-    if (picked != null) {
-      return SingleChildScrollView(
-        key: const ValueKey('template-preview'),
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  key: const ValueKey('template-back'),
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onPressed: () => setState(() {
-                    _picked = null;
-                    _alreadyListed = null;
-                  }),
-                  icon: Icon(Icons.arrow_back_rounded, color: c.text),
+    final groups = [
+      (
+        context.tr('Shared'),
+        Icons.groups_outlined,
+        [...?list?.where((t) => t.shared)],
+      ),
+      (
+        context.tr('My templates'),
+        Icons.bookmark_border_rounded,
+        [...?list?.where((t) => !t.shared)],
+      ),
+    ];
+    return _page(
+      key: const ValueKey('templates-sheet'),
+      controller: _listScroll,
+      head: NLSheetHead(
+        icon: Icons.description_outlined,
+        title: context.tr('Apply template'),
+        subtitle: context.tr('Choose one to add its medicines to Discharge.'),
+      ),
+      children: [
+        if (_failed) ...[
+          NLNotice(
+            text: context.tr("Couldn't load. Try again."),
+            kind: NLNoticeKind.warning,
+            icon: Icons.warning_amber_rounded,
+          ),
+          const SizedBox(height: 10),
+          NLSecondaryButton(
+            key: const ValueKey('templates-retry'),
+            icon: Icons.refresh_rounded,
+            label: context.tr('Retry'),
+            onPressed: _load,
+          ),
+        ] else if (list == null)
+          const NLSkeleton(
+            kind: NLSkeletonKind.rows,
+            count: 3,
+            padding: EdgeInsets.zero,
+            framed: false,
+          )
+        else if (list.isEmpty)
+          const _NoTemplatesYet()
+        else
+          for (final (title, icon, templates) in groups)
+            if (templates.isNotEmpty) ...[
+              _GroupLabel(text: title, icon: icon),
+              for (final t in templates)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: TemplateRow(
+                    template: t,
+                    onTap: () => setState(() => _picked = t),
+                  ),
                 ),
-                Expanded(child: title(picked.name)),
+              const SizedBox(height: 6),
+            ],
+        if (widget.onManage case final manage? when list != null) ...[
+          if (list.isEmpty) const SizedBox(height: 12),
+          _ManageRow(
+            key: const ValueKey('templates-manage'),
+            onTap: () {
+              Navigator.of(context).pop();
+              manage();
+            },
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Then what is in it. Add comes after the limits, not pinned over them.
+  Widget _previewPage(BuildContext context, TreatmentTemplate picked) {
+    final c = context.nl;
+    final small = context.nlType.small;
+    return _page(
+      key: const ValueKey('template-preview'),
+      controller: _previewScroll,
+      head: NLSheetHead(
+        icon: Icons.description_outlined,
+        title: picked.name,
+        subtitle: [
+          medicinesCount(context, picked.items.length),
+          ?picked.registryName,
+        ].join(' · '),
+        backKey: const ValueKey('template-back'),
+        onBack: () => setState(() {
+          _picked = null;
+          _alreadyListed = null;
+        }),
+      ),
+      children: [
+        if (picked.items.isNotEmpty)
+          HomeSurface(
+            radius: 18,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, medicine) in picked.medicines.indexed) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      indent: 14,
+                      endIndent: 14,
+                      color: c.hairline,
+                    ),
+                  Padding(
+                    key: ValueKey('template-item-$i'),
+                    padding: const EdgeInsets.all(14),
+                    child: TemplateMedicine(
+                      medicine: medicine,
+                      options: widget.options,
+                      tile: true,
+                    ),
+                  ),
+                ],
               ],
             ),
-            for (final (i, medicine) in picked.medicines.indexed)
-              Padding(
-                key: ValueKey('template-item-$i'),
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: TemplateMedicine(
-                  medicine: medicine,
-                  options: widget.options,
-                ),
-              ),
-            if (picked.noteText != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                picked.noteText!,
-                style: type.small.copyWith(color: c.muted),
-              ),
-            ],
-            if (picked.sourceNote case final note?) ...[
-              const SizedBox(height: 12),
-              TemplateSourceNote(text: note),
-            ],
-            const SizedBox(height: 16),
-            if (_alreadyListed case final text?)
-              MedicineQuestion(
-                key: const ValueKey('template-already-listed'),
-                text: text,
-                confirmLabel: context.tr('Add the rest only'),
-                cancelLabel: context.tr('Add anyway'),
-                confirmIcon: Icons.playlist_add_rounded,
-                cancelIcon: Icons.add_rounded,
-                onConfirm: () => _apply(picked, AlreadyListed.skip),
-                onCancel: () => _apply(picked, AlreadyListed.add),
-              )
-            else
-              NLPrimaryButton(
-                key: const ValueKey('template-add'),
-                icon: Icons.add_rounded,
-                label: addMedicinesCount(context, picked.items.length),
-                loading: _applying,
-                onPressed: picked.items.isEmpty || _applying
-                    ? null
-                    : () => _apply(picked),
-              ),
-            const SizedBox(height: 6),
-            Text(
-              context.tr('They are added to Discharge. Edit them after.'),
-              style: type.small.copyWith(color: c.muted),
+          ),
+        if (picked.noteText case final note?) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: SectionFormLook.inset(c),
+              borderRadius: BorderRadius.circular(16),
             ),
-          ],
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(Icons.notes_rounded, size: 18, color: c.muted),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: NLOwnText(note, style: small.copyWith(color: c.text)),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (picked.sourceNote case final note?) ...[
+          const SizedBox(height: 10),
+          TemplateSourceNote(text: note),
+        ],
+        const SizedBox(height: 16),
+        if (_alreadyListed case final text?)
+          MedicineQuestion(
+            key: const ValueKey('template-already-listed'),
+            text: text,
+            confirmLabel: context.tr('Add the rest only'),
+            cancelLabel: context.tr('Add anyway'),
+            confirmIcon: Icons.playlist_add_rounded,
+            cancelIcon: Icons.add_rounded,
+            onConfirm: () => _apply(picked, AlreadyListed.skip),
+            onCancel: () => _apply(picked, AlreadyListed.add),
+          )
+        else
+          NLPrimaryButton(
+            key: const ValueKey('template-add'),
+            icon: Icons.add_rounded,
+            label: addMedicinesCount(context, picked.items.length),
+            height: 52,
+            fontSize: 16,
+            radius: 16,
+            loading: _applying,
+            onPressed: picked.items.isEmpty || _applying
+                ? null
+                : () => _apply(picked),
+          ),
+        const SizedBox(height: 8),
+        Text(
+          context.tr('They are added to Discharge. Edit them after.'),
+          textAlign: TextAlign.center,
+          style: small.copyWith(fontSize: 13, color: c.muted),
         ),
-      );
-    }
-    final shared = [
-      for (final t in list ?? const <TreatmentTemplate>[])
-        if (t.shared) t,
-    ];
-    final mine = [
-      for (final t in list ?? const <TreatmentTemplate>[])
-        if (!t.shared) t,
-    ];
-    return SingleChildScrollView(
-      key: const ValueKey('templates-sheet'),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          title(context.tr('Apply template')),
-          const SizedBox(height: 8),
-          if (_failed) ...[
-            NLNotice(
-              text: context.tr("Couldn't load. Try again."),
-              kind: NLNoticeKind.warning,
-              icon: Icons.warning_amber_rounded,
-            ),
-            const SizedBox(height: 8),
-            NLSecondaryButton(
-              key: const ValueKey('templates-retry'),
-              icon: Icons.refresh_rounded,
-              label: context.tr('Retry'),
-              onPressed: _load,
-            ),
-          ] else if (list == null)
-            const NLSkeleton(
-              kind: NLSkeletonKind.rows,
-              count: 3,
-              padding: EdgeInsets.zero,
-              framed: false,
-            )
-          else if (list.isEmpty)
-            Text(
-              context.tr('Save a discharge list as a template to reuse it.'),
-              key: const ValueKey('templates-empty'),
-              style: type.body.copyWith(color: c.muted),
-            )
-          else ...[
-            if (shared.isNotEmpty) ...[
-              _GroupLabel(text: context.tr('Shared')),
-              for (final t in shared)
-                TemplateRow(
-                  template: t,
-                  onTap: () => setState(() => _picked = t),
-                ),
-            ],
-            if (mine.isNotEmpty) ...[
-              _GroupLabel(text: context.tr('My templates')),
-              for (final t in mine)
-                TemplateRow(
-                  template: t,
-                  onTap: () => setState(() => _picked = t),
-                ),
-            ],
-          ],
-          if (widget.onManage case final manage? when list != null) ...[
-            const SizedBox(height: 12),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: NLLink(
-                key: const ValueKey('templates-manage'),
-                icon: Icons.tune_rounded,
-                label: context.tr('Manage my templates'),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  manage();
-                },
+      ],
+    );
+  }
+}
+
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel({required this.text, required this.icon});
+
+  final String text;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(
+      children: [
+        NLIconTile(icon, size: 28),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              text,
+              style: context.nlType.label.copyWith(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+                color: context.nl.text,
               ),
             ),
-          ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Before the first template: what one is for.
+class _NoTemplatesYet extends StatelessWidget {
+  const _NoTemplatesYet();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return HomeSurface(
+      radius: 18,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      child: Column(
+        children: [
+          const NLIconTile(Icons.bookmark_border_rounded, size: 52),
+          const SizedBox(height: 14),
+          Text(
+            context.tr('No templates yet'),
+            textAlign: TextAlign.center,
+            style: type.label.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            context.tr('Save a discharge list as a template to reuse it.'),
+            key: const ValueKey('templates-empty'),
+            textAlign: TextAlign.center,
+            style: type.small.copyWith(color: c.muted),
+          ),
         ],
       ),
     );
   }
 }
 
-class _GroupLabel extends StatelessWidget {
-  const _GroupLabel({required this.text});
+/// The way to the doctor's own templates.
+class _ManageRow extends StatelessWidget {
+  const _ManageRow({super.key, required this.onTap});
 
-  final String text;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12, bottom: 4),
-    child: Text(
-      text,
-      style: context.nlType.small.copyWith(
-        fontWeight: FontWeight.w700,
-        color: context.nl.muted,
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: SectionFormLook.inset(c),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: c.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(
+              children: [
+                const NLIconTile(Icons.tune_rounded, size: 30),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    context.tr('Manage my templates'),
+                    style: context.nlType.label.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: c.text,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, size: 20, color: c.muted),
+              ],
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// What a shared template says of itself, just above Add: the first line
@@ -345,10 +511,14 @@ class TemplateMedicine extends StatelessWidget {
     super.key,
     required this.medicine,
     required this.options,
+    this.tile = false,
   });
 
   final Medication medicine;
   final MedicationOptions options;
+
+  /// Its icon on a tile and its name bold, on a card of its own.
+  final bool tile;
 
   @override
   Widget build(BuildContext context) {
@@ -358,16 +528,28 @@ class TemplateMedicine extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Icon(Icons.medication_outlined, size: 18, color: c.muted),
-        ),
-        const SizedBox(width: 8),
+        if (tile)
+          const NLIconTile(Icons.medication_outlined, size: 36)
+        else
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.medication_outlined, size: 18, color: c.muted),
+          ),
+        SizedBox(width: tile ? 12 : 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(medicine.title, style: type.body.copyWith(color: c.text)),
+              Text(
+                medicine.title,
+                style: tile
+                    ? type.label.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: c.text,
+                      )
+                    : type.body.copyWith(color: c.text),
+              ),
               if (how.isEmpty)
                 Text(
                   context.tr('No dose in the template'),
@@ -386,57 +568,105 @@ class TemplateMedicine extends StatelessWidget {
   }
 }
 
-/// Name, number of medicines and the registry tag.
+/// A card to pick: the name, number of medicines and the registry tag.
 class TemplateRow extends StatelessWidget {
-  const TemplateRow({
-    super.key,
-    required this.template,
-    this.onTap,
-    this.trailing,
-  });
+  const TemplateRow({super.key, required this.template, required this.onTap});
 
   final TreatmentTemplate template;
-  final VoidCallback? onTap;
-  final Widget? trailing;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final type = context.nlType;
     final t = template;
-    return InkWell(
-      key: ValueKey('template-${t.id}'),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t.name,
-                    style: type.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: c.text,
-                    ),
+    return Semantics(
+      button: true,
+      child: HomeSurface(
+        radius: 18,
+        child: InkWell(
+          key: ValueKey('template-${t.id}'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 13, 10, 13),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      NLOwnText(
+                        t.name,
+                        style: context.nlType.label.copyWith(
+                          fontSize: 15,
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                          color: c.text,
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _Tag(
+                            icon: Icons.medication_outlined,
+                            text: medicinesCount(context, t.items.length),
+                            accent: true,
+                          ),
+                          if (t.registryName case final name?) _Tag(text: name),
+                        ],
+                      ),
+                    ],
                   ),
-                  Text(
-                    [
-                      medicinesCount(context, t.items.length),
-                      ?t.registryName,
-                    ].join(' · '),
-                    style: type.small.copyWith(color: c.muted),
-                  ),
-                ],
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_right_rounded, color: c.muted, size: 22),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag({required this.text, this.icon, this.accent = false});
+
+  final String text;
+  final IconData? icon;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final color = accent ? c.accent : c.muted;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: accent
+            ? c.accent.withValues(alpha: c.isDark ? .16 : .08)
+            : SectionFormLook.inset(c),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              style: context.nlType.small.copyWith(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: color,
               ),
             ),
-            trailing ??
-                Icon(Icons.chevron_right_rounded, color: c.muted, size: 20),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

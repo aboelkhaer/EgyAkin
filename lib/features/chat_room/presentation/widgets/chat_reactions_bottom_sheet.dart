@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/sheet_scroll_controller.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
@@ -87,10 +88,12 @@ class ChatReactionsBottomSheet extends StatefulWidget {
                         ),
                       ],
                     ),
-                    child: ChatReactionsBottomSheet(
-                      reactions: reactions,
-                      initialEmoji: initialEmoji,
-                      currentUserId: currentUserId,
+                    child: SheetPull(
+                      child: ChatReactionsBottomSheet(
+                        reactions: reactions,
+                        initialEmoji: initialEmoji,
+                        currentUserId: currentUserId,
+                      ),
                     ),
                   ),
                 ),

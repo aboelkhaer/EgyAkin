@@ -182,7 +182,7 @@ class _Count extends StatelessWidget {
                 ),
                 duration: NewLookMetrics.reduceMotion(context)
                     ? Duration.zero
-                    : NewLookMetrics.page,
+                    : NewLookMetrics.tap,
                 curve: Curves.easeOutCubic,
                 builder: (context, value, _) => LinearProgressIndicator(
                   value: value,
@@ -225,10 +225,8 @@ class _InterestChip extends StatelessWidget {
       button: true,
       checked: selected,
       enabled: onTap != null,
-      child: AnimatedContainer(
-        duration: NewLookMetrics.reduceMotion(context)
-            ? Duration.zero
-            : NewLookMetrics.tap,
+      // Not animated: a fill that fades in makes every choice feel late.
+      child: DecoratedBox(
         decoration: BoxDecoration(
           color: selected ? null : c.field,
           gradient: selected ? c.primaryGradient : null,

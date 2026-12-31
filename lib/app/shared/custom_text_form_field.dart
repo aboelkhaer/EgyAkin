@@ -5,7 +5,11 @@ import '../../exports.dart';
 
 /// Draws every [CustomTextFormField] below it in the new look.
 class NewLookFields extends InheritedWidget {
-  const NewLookFields({super.key, required super.child});
+  const NewLookFields({super.key, this.focusColor, required super.child});
+
+  /// The border of the field being typed in, on a coloured header; the blue
+  /// of the other fields when null.
+  final Color? focusColor;
 
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NewLookFields>() != null;
@@ -19,6 +23,9 @@ class NewLookFields extends InheritedWidget {
     BoxConstraints? prefixConstraints,
   }) {
     final c = context.nl;
+    final focus = context
+        .dependOnInheritedWidgetOfExactType<NewLookFields>()
+        ?.focusColor;
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -37,7 +44,7 @@ class NewLookFields extends InheritedWidget {
       border: border(c.border),
       enabledBorder: border(c.border),
       disabledBorder: border(c.hairline),
-      focusedBorder: border(context.nlFocus, 1.5),
+      focusedBorder: border(focus ?? context.nlFocus, 1.5),
       errorBorder: border(c.danger),
       focusedErrorBorder: border(c.danger, 1.5),
       prefixIcon: prefix,
@@ -56,7 +63,8 @@ class NewLookFields extends InheritedWidget {
       .copyWith(fontSize: 15, height: 1.35, color: context.nl.text);
 
   @override
-  bool updateShouldNotify(NewLookFields oldWidget) => false;
+  bool updateShouldNotify(NewLookFields oldWidget) =>
+      focusColor != oldWidget.focusColor;
 }
 
 class CustomTextFormField extends StatefulWidget {

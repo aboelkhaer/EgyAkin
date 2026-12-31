@@ -1,7 +1,10 @@
+import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/community/data/community_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/profile_parts.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_picker.dart';
@@ -35,6 +38,8 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
     hashtagStyle: const TextStyle(fontWeight: FontWeight.w700),
   );
   late final MentionPicker? _picker = doctorsPicker(_text);
+  late final _author = resolveDoctorForAvatar(widget.comment.doctor);
+  final _focus = FocusNode();
   bool _saving = false;
   Object? _problem;
 
@@ -47,6 +52,7 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
   void dispose() {
     _picker?.dispose();
     _text.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -71,32 +77,141 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
     }
   }
 
+  bool get _keyboardUp => MediaQuery.viewInsetsOf(context).bottom > 0;
+
+  /// A small phone with its keyboard up has room for the words only.
+  bool get _tight =>
+      _keyboardUp &&
+      MediaQuery.sizeOf(context).height -
+              MediaQuery.viewInsetsOf(context).bottom <
+          380;
+
+  /// The first press outside, or back, only closes the keyboard.
+  bool _closeKeyboard() {
+    if (!_keyboardUp) return false;
+    dismissKeyboard();
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final type = context.nlType;
     final reply = widget.comment.parentId != null;
     _text.updateHashtagStyle(
       TextStyle(color: c.accent, fontWeight: FontWeight.w700),
     );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              context.tr(reply ? 'Edit reply' : 'Edit comment'),
-              style: type.heading2.copyWith(color: c.text),
+    return ListenableBuilder(
+      listenable: _text,
+      builder: (context, child) => LeaveGuard(
+        unsaved: _changed,
+        message: context.tr('What you wrote here is not saved.'),
+        onBack: _closeKeyboard,
+        // The guard answers for this one too, by [_closeKeyboard].
+        child: PopScope<Object?>(canPop: !_keyboardUp, child: child!),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            NLSheetHead(
+              icon: Icons.edit_outlined,
+              title: context.tr(reply ? 'Edit reply' : 'Edit comment'),
+              subtitle: _tight
+                  ? null
+                  : context.tr('“Edited” shows beside it after you save.'),
             ),
+            const SizedBox(height: 14),
+            Flexible(
+              // From the bottom, so the names offered never push the text
+              // out of sight on a small phone.
+              child: SingleChildScrollView(
+                reverse: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_picker case final picker?)
+                      MentionList(
+                        picker: picker,
+                        margin: const EdgeInsets.only(bottom: 8),
+                      ),
+                    _editor(context),
+                  ],
+                ),
+              ),
+            ),
+            if (_problem case final problem?) ...[
+              const SizedBox(height: 10),
+              NLFieldMessage(text: centersErrorText(context, problem)),
+            ],
+            const SizedBox(height: 14),
+            ListenableBuilder(
+              listenable: _text,
+              builder: (context, _) => NLPrimaryButton(
+                key: const ValueKey('save-comment'),
+                label: context.tr(AppStrings.save),
+                icon: Icons.check_rounded,
+                arrow: false,
+                height: 52,
+                fontSize: 16,
+                radius: 16,
+                loading: _saving,
+                onPressed: _changed && !_saving ? _save : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The comment as it looks in the post: its author, then the words.
+  Widget _editor(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final name = doctorDisplayName(_author);
+    return ListenableBuilder(
+      listenable: _focus,
+      builder: (context, child) => AnimatedContainer(
+        duration: NewLookMetrics.reduceMotion(context)
+            ? Duration.zero
+            : NewLookMetrics.tap,
+        decoration: BoxDecoration(
+          color: c.isDark ? c.text.withValues(alpha: .05) : c.background,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            width: 1.5,
+            color: _focus.hasFocus ? context.nlFocus : c.fieldBorder,
           ),
-          const SizedBox(height: 14),
-          if (_picker case final picker?)
-            MentionList(
-              picker: picker,
-              margin: const EdgeInsets.only(bottom: 8),
+        ),
+        child: child,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (name.isNotEmpty && !_tight)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 0),
+              child: Row(
+                children: [
+                  ProfileAvatar(
+                    name: name,
+                    image: doctorImageUrl(_author),
+                    size: 30,
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.label.copyWith(fontSize: 14, color: c.text),
+                    ),
+                  ),
+                ],
+              ),
             ),
           MentionKeys(
             picker: _picker,
@@ -105,43 +220,25 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
               child: TextField(
                 key: const ValueKey('edit-comment-text'),
                 controller: _text,
+                focusNode: _focus,
                 autofocus: true,
                 enabled: !_saving,
-                minLines: 3,
+                minLines: _tight ? 2 : 3,
                 maxLines: 8,
                 keyboardType: TextInputType.multiline,
-                style: type.body.copyWith(color: c.text),
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                  ),
+                textCapitalization: TextCapitalization.sentences,
+                cursorColor: c.accent,
+                style: type.body.copyWith(height: 1.45, color: c.text),
+                decoration: const InputDecoration(
+                  isDense: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.fromLTRB(14, 10, 14, 14),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            context.tr('“Edited” shows beside it after you save.'),
-            style: type.small.copyWith(color: c.muted),
-          ),
-          if (_problem case final problem?) ...[
-            const SizedBox(height: 10),
-            Text(
-              centersErrorText(context, problem),
-              style: type.small.copyWith(color: c.danger),
-            ),
-          ],
-          const SizedBox(height: 14),
-          ListenableBuilder(
-            listenable: _text,
-            builder: (context, _) => NLPrimaryButton(
-              key: const ValueKey('save-comment'),
-              label: context.tr(AppStrings.save),
-              icon: Icons.check_rounded,
-              arrow: false,
-              height: 50,
-              loading: _saving,
-              onPressed: _changed && !_saving ? _save : null,
             ),
           ),
         ],

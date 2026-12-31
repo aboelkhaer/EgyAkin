@@ -6,7 +6,12 @@ import 'package:flutter/material.dart';
 /// For a list that fills a bottom sheet: pulling down at its top moves the
 /// sheet with the finger, and letting go far or fast enough closes it.
 /// Outside a draggable [BottomSheet] it is a plain [ScrollController].
+///
+/// [SheetPull] gives it to the lists of a sheet. Only a list that needs its
+/// own controller has to make one.
 class SheetScrollController extends ScrollController {
+  SheetScrollController({super.initialScrollOffset});
+
   @override
   ScrollPosition createScrollPosition(
     ScrollPhysics physics,
@@ -20,6 +25,31 @@ class SheetScrollController extends ScrollController {
     oldPosition: oldPosition,
     debugLabel: debugLabel,
   );
+}
+
+/// Around the content of every bottom sheet: pulling its list down at the top
+/// closes the sheet, without the list having to ask for it.
+class SheetPull extends StatefulWidget {
+  const SheetPull({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<SheetPull> createState() => _SheetPullState();
+}
+
+class _SheetPullState extends State<SheetPull> {
+  final _scroll = SheetScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      PrimaryScrollController(controller: _scroll, child: widget.child);
 }
 
 class _SheetScrollPosition extends ScrollPositionWithSingleContext {
@@ -76,7 +106,9 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
       if (rest < 0) super.applyUserOffset(rest);
       return;
     }
-    if (delta > 0 && pixels - delta < minScrollExtent) {
+    if (delta > 0 &&
+        axisDirection == AxisDirection.down &&
+        pixels - delta < minScrollExtent) {
       final sheet = _findSheet();
       final animation = sheet?.animationController;
       if (sheet != null && animation!.status == AnimationStatus.completed) {

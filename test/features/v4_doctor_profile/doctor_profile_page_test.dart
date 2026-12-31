@@ -456,14 +456,85 @@ void main() {
       await tester.enterText(byKey('interests-search'), 'acute');
       await tester.pumpAndSettle();
       expect(byKey('pick-stones'), findsNothing);
-      await tapKey(tester, 'pick-aki');
+      // Filled in the very next frame, not faded in.
+      await tester.tap(byKey('pick-aki'));
+      await tester.pump();
+      final chip = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: byKey('pick-aki'),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect((chip.decoration as BoxDecoration).gradient, isNotNull);
       expect(find.text('2 of 2 chosen'), findsOneWidget);
+      await tester.pumpAndSettle();
       await tester.enterText(byKey('interests-search'), '');
       await tester.pumpAndSettle();
       await tapKey(tester, 'pick-stones');
       expect(find.text('2 of 2 chosen'), findsOneWidget, reason: 'full');
       await tapKey(tester, 'profile-save');
       expect(api.calls.last, 'save {interests: [peritoneal_dialysis, aki]}');
+    });
+
+    testWidgets('interests: a pull down at the top closes the sheet', (
+      tester,
+    ) async {
+      api.choices = ProfileOptions(
+        interests: [
+          for (var i = 0; i < 40; i++)
+            ProfileLabel(key: 'field-$i', label: 'A field of work, number $i'),
+        ],
+        interestsLimit: 15,
+      );
+      await pumpProfile(tester, _page(api, links, mine: true));
+      final list = find.ancestor(
+        of: byKey('pick-field-0'),
+        matching: find.byType(SingleChildScrollView),
+      );
+      final save = byKey('profile-save');
+      Future<void> pull(double by) async {
+        await tester.timedDrag(
+          list.first,
+          Offset(0, by),
+          const Duration(milliseconds: 800),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await tapKey(tester, 'edit-interests');
+      final top = tester.getTopLeft(byKey('interests-search')).dy;
+
+      // The sheet follows the finger, and a short pull puts it back.
+      final finger = await tester.startGesture(tester.getCenter(list.first));
+      await finger.moveBy(const Offset(0, 30));
+      await finger.moveBy(const Offset(0, 40));
+      await tester.pump();
+      expect(tester.getTopLeft(byKey('interests-search')).dy, greaterThan(top));
+      await tester.pump(const Duration(seconds: 1));
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(byKey('interests-search')).dy, top);
+
+      // Away from the top it only scrolls the list.
+      await pull(-300);
+      await pull(150);
+      expect(tester.getTopLeft(byKey('interests-search')).dy, top);
+      await pull(150);
+
+      // A changed choice is asked about first.
+      await tapKey(tester, 'pick-field-0');
+      await pull(400);
+      expect(byKey('nl-question-no'), findsOneWidget);
+      await tapKey(tester, 'nl-question-no');
+      expect(save, findsOneWidget);
+      expect(tester.getTopLeft(byKey('interests-search')).dy, top);
+      await tapKey(tester, 'pick-field-0');
+
+      await pull(400);
+      expect(byKey('nl-question-no'), findsNothing);
+      expect(save, findsNothing);
     });
 
     testWidgets('the photo and the account details read my profile again', (

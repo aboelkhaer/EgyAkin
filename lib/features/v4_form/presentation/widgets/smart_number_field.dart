@@ -1,5 +1,6 @@
 import 'section_form_look.dart' show SectionFormLook;
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_scroll_controller.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
@@ -197,33 +198,15 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
   }
 
   Future<void> _pickUnit(BuildContext context) async {
-    final c = context.nl;
     final picked = await showNLSheet<String>(
       context,
       isScrollControlled: false,
       anchored: true,
-      builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final u in _choices)
-                ListTile(
-                  key: ValueKey('unit-option-${widget.questionId}-$u'),
-                  title: Text(
-                    u,
-                    textDirection: TextDirection.ltr,
-                    style: sheetContext.nlType.body.copyWith(color: c.text),
-                  ),
-                  trailing: u == _unit
-                      ? Icon(Icons.check, color: c.primary)
-                      : null,
-                  onTap: () => Navigator.of(sheetContext).pop(u),
-                ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        ),
+      builder: (_) => _UnitSheet(
+        questionId: widget.questionId,
+        label: widget.label,
+        units: _choices,
+        selected: _unit,
       ),
     );
     if (picked != null && mounted) _setUnit(picked);
@@ -404,6 +387,148 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The units a number can be typed in: a sheet with a head on phones, only
+/// the units in the desktop dropdown. Pops with the picked one.
+class _UnitSheet extends StatefulWidget {
+  const _UnitSheet({
+    required this.questionId,
+    required this.label,
+    required this.units,
+    required this.selected,
+  });
+
+  final String questionId;
+
+  /// What is measured, under the title.
+  final String label;
+  final List<String> units;
+
+  /// Null while the unit is unknown.
+  final String? selected;
+
+  @override
+  State<_UnitSheet> createState() => _UnitSheetState();
+}
+
+class _UnitSheetState extends State<_UnitSheet> {
+  final _scroll = SheetScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final desktop = context.isDesktopLayout;
+    final label = widget.label.trim();
+    return SafeArea(
+      child: SingleChildScrollView(
+        controller: _scroll,
+        padding: desktop
+            ? const EdgeInsets.fromLTRB(10, 0, 10, 10)
+            : const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!desktop) ...[
+              NLSheetHead(
+                icon: Icons.straighten_rounded,
+                title: context.tr('Choose the unit'),
+                subtitle: label.isEmpty ? null : label,
+              ),
+              const SizedBox(height: 14),
+            ],
+            for (final (i, u) in widget.units.indexed) ...[
+              if (i > 0) SizedBox(height: desktop ? 6 : 10),
+              _UnitChoice(
+                key: ValueKey('unit-option-${widget.questionId}-$u'),
+                unit: u,
+                selected: u == widget.selected,
+                dense: desktop,
+                onTap: () => Navigator.of(context).pop(u),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UnitChoice extends StatelessWidget {
+  const _UnitChoice({
+    super.key,
+    required this.unit,
+    required this.selected,
+    required this.dense,
+    required this.onTap,
+  });
+
+  final String unit;
+  final bool selected;
+  final bool dense;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected
+            ? c.accent.withValues(alpha: c.isDark ? .14 : .07)
+            : SectionFormLook.inset(c),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(dense ? 12 : 16),
+          side: BorderSide(
+            color: selected ? c.accent : c.border,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: dense ? 44 : 56),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: dense ? 12 : 16,
+                vertical: 8,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        unit,
+                        textDirection: TextDirection.ltr,
+                        style: context.nlType.label.copyWith(
+                          fontSize: dense ? 14 : 16,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                          color: c.text,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  NLRadioMark(selected: selected, size: dense ? 20 : 22),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

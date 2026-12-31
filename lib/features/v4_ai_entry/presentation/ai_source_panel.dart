@@ -175,31 +175,36 @@ class _LargePhoto extends StatelessWidget {
       key: const ValueKey('ai-source-large'),
       backgroundColor: c.surface,
       insetPadding: const EdgeInsets.all(12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: size.width,
         height: size.height,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+            NLWinePanel(
+              borderRadius: BorderRadius.zero,
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
               child: Row(
                 children: [
+                  Icon(Icons.image_outlined, size: 20, color: c.panelMuted),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: NLOwnText(
                       file.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: context.nlType.label.copyWith(color: c.text),
+                      style: context.nlType.label.copyWith(color: c.panelText),
                     ),
                   ),
-                  IconButton(
+                  const SizedBox(width: 8),
+                  NLWineButton(
                     key: const ValueKey('ai-source-large-close'),
+                    icon: Icons.close_rounded,
                     tooltip: MaterialLocalizations.of(
                       context,
                     ).closeButtonTooltip,
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: c.text),
                   ),
                 ],
               ),

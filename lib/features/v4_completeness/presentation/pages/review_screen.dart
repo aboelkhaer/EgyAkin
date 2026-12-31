@@ -178,23 +178,68 @@ class _ReviewScreenState extends State<ReviewScreen> {
               secondaryLabel: dialogContext.tr('Go back'),
               secondaryLeading: Icons.arrow_back_rounded,
               onSecondary: () => Navigator.of(dialogContext).pop(false),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.patientName case final name?)
-                    NLOwnText(name, style: type.label.copyWith(color: c.text)),
-                  Text(
-                    missing == 0
-                        ? dialogContext.tr('Nothing missing')
-                        : dialogContext
-                              .tr('Missing answers: {n}')
-                              .replaceAll('{n}', '$missing'),
-                    key: const ValueKey('submit-confirm-missing'),
-                    style: type.label.copyWith(
-                      color: missing == 0 ? c.success : c.warning,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: c.isDark ? c.field : c.background,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: c.hairline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.patientName case final name?) ...[
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.person_outline_rounded,
+                            size: 20,
+                            color: c.muted,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: NLOwnText(
+                              name,
+                              style: type.label.copyWith(color: c.text),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Divider(height: 1, color: c.hairline),
+                      ),
+                    ],
+                    Row(
+                      children: [
+                        Icon(
+                          missing == 0
+                              ? Icons.check_circle_outline_rounded
+                              : Icons.error_outline_rounded,
+                          size: 20,
+                          color: missing == 0 ? c.success : c.warning,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            missing == 0
+                                ? dialogContext.tr('Nothing missing')
+                                : dialogContext
+                                      .tr('Missing answers: {n}')
+                                      .replaceAll('{n}', '$missing'),
+                            key: const ValueKey('submit-confirm-missing'),
+                            style: type.label.copyWith(
+                              color: missing == 0 ? c.success : c.warning,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },
@@ -217,7 +262,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _submitError = null;
     });
     unawaited(
-      AppAnalytics.track('final_submitted', {'with_missing': report.hasMissing}),
+      AppAnalytics.track('final_submitted', {
+        'with_missing': report.hasMissing,
+      }),
     );
     try {
       await widget.onSubmit(withMissing: report.hasMissing);
@@ -453,8 +500,7 @@ class _ReviewBody extends StatelessWidget {
           const SizedBox(height: 8),
           Text(context.tr('Open insights · you decide'), style: heading),
           const SizedBox(height: 8),
-          for (final (i, w) in others.indexed)
-            _insight(critical.length + i, w),
+          for (final (i, w) in others.indexed) _insight(critical.length + i, w),
         ],
         if (insights.isNotEmpty)
           Text(
@@ -496,9 +542,7 @@ class _ReviewBody extends StatelessWidget {
         ],
         if (sections.isNotEmpty && context.isDesktopLayout) ...[
           const SizedBox(height: 16),
-          SubmittedSectionsCard(
-            sections: sections,
-          ),
+          SubmittedSectionsCard(sections: sections),
         ],
         if (unlinkedMedicines != null) ...[
           const SizedBox(height: 16),

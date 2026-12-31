@@ -5,18 +5,22 @@ import '../../../exports.dart';
 import '../../v4_patient_file/presentation/widgets/patient_panel_parts.dart'
     show PatientPanel, panelGlass;
 
-/// The wine head of the day readings sheet.
+/// The wine head of the sheets that add readings.
 class DayReadingsHead extends StatelessWidget {
   const DayReadingsHead({
     super.key,
     required this.title,
-    required this.filled,
-    required this.total,
+    this.filled = 0,
+    this.total = 0,
     this.patientName,
+    this.patientKey = const ValueKey('day-patient'),
   });
 
   final String title;
   final String? patientName;
+  final Key patientKey;
+
+  /// How many of [total] boxes have a value; not shown without boxes.
   final int filled;
   final int total;
 
@@ -64,7 +68,7 @@ class DayReadingsHead extends StatelessWidget {
                       Flexible(
                         child: NLOwnText(
                           name,
-                          key: const ValueKey('day-patient'),
+                          key: patientKey,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: type.small.copyWith(
@@ -205,11 +209,17 @@ class DayEpisodeChoice extends StatelessWidget {
   }
 }
 
-/// Opens the search for one more lab.
+/// Opens the way to one more lab.
 class DayAddLab extends StatelessWidget {
-  const DayAddLab({super.key, required this.label, required this.onTap});
+  const DayAddLab({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.trailing = Icons.search_rounded,
+  });
 
   final String label;
+  final IconData trailing;
   final VoidCallback onTap;
 
   @override
@@ -256,7 +266,7 @@ class DayAddLab extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Icon(Icons.search_rounded, size: 20, color: c.muted),
+                  Icon(trailing, size: 20, color: c.muted),
                 ],
               ),
             ),

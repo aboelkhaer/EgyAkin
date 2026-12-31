@@ -472,6 +472,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('search-empty')), findsOneWidget);
+
+    // The cross empties it and the sections are back.
+    await tester.tap(find.byKey(const ValueKey('data-search-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('search-empty')), findsNothing);
+    expect(find.byKey(const ValueKey('data-search-clear')), findsNothing);
+    expect(find.byKey(const ValueKey('section-row-7-1')), findsOneWidget);
   }, variant: _looks);
 
   testWidgets('section form: show-if, AI tag, unknown type, other answer', (

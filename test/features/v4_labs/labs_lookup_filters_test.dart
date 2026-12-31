@@ -406,6 +406,41 @@ void main() {
       await cubit.close();
     });
 
+    testWidgets('a pull down closes the sheet, and asks about a typed value', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        LabsTablePage(patientId: '45', api: _Api()),
+        look: const _Look(390),
+        page: true,
+      );
+      final sheet = find.byKey(const ValueKey('add-reading-sheet'));
+      Future<void> pull(Finder from) async {
+        await tester.timedDrag(
+          from,
+          const Offset(0, 900),
+          const Duration(milliseconds: 600),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.byKey(const ValueKey('labs-add')));
+      await tester.pumpAndSettle();
+      await pull(find.byKey(const ValueKey('add-lab-q71')));
+      expect(sheet, findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('labs-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-lab-q71')));
+      await tester.pumpAndSettle();
+      await _type(tester, 'smart-number-add', '2');
+      await tester.pumpAndSettle();
+      await pull(find.byKey(const ValueKey('add-save')));
+      expect(find.text('Leave without saving?'), findsOneWidget);
+      expect(sheet, findsOneWidget);
+    });
+
     testWidgets('table, pending pill, add a reading', (tester) async {
       final api = _Api(extra: true);
       await _pump(tester, LabsTablePage(patientId: '45', api: api), page: true);

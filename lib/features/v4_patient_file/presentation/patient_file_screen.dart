@@ -273,10 +273,14 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     );
   }
 
+  /// Read above the Scaffold, which hides the keyboard from its body.
+  bool _keyboardUp = false;
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final top = MediaQuery.paddingOf(context).top;
+    _keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       backgroundColor: c.background,
       body: SafeArea(
@@ -495,7 +499,8 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
             ],
           ),
         ),
-        if (!wide && reviewLabel != null && _hasReviewBar)
+        // While typing, the room over the keyboard is for the page.
+        if (!wide && reviewLabel != null && _hasReviewBar && !_keyboardUp)
           PatientFileDock(
             reviewLabel: reviewLabel,
             onReview: () => unawaited(_review(o)),

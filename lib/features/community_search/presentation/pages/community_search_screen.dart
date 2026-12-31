@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_removal_animator.dart';
 import 'package:egy_akin/features/community_search/presentation/cubit/community_search_state.dart';
 import 'package:egy_akin/features/community_search/presentation/widgets/people_results.dart';
+import 'package:egy_akin/features/community_search/presentation/widgets/search_motion.dart';
 import 'package:egy_akin/features/community_search/presentation/widgets/desktop/desktop_community_search_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -36,9 +37,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
     // Initialize search if initial value is provided
     if (widget.initialValueInSearch != null) {
       // _searchController.text = widget.initialValueInSearch!;
-      _cubit.isSearchContentEmpty = false;
-      _cubit.searchValue = widget.initialValueInSearch;
-      _cubit.getResponseOfSearchInCommunity(100);
+      _cubit.openWith(widget.initialValueInSearch!);
     }
   }
 
@@ -50,7 +49,11 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
   }
 
   void _onScroll() {
-    if (_cubit.isLastPage || _cubit.isLoadingMoreForScroll) return;
+    if (_cubit.isLastPage ||
+        _cubit.isLoadingMoreForScroll ||
+        _cubit.searching.value) {
+      return;
+    }
 
     final maxScroll = _scrollController.position.maxScrollExtent;
     final currentScroll = _scrollController.position.pixels;
@@ -58,10 +61,8 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
 
     if (maxScroll - currentScroll <= threshold) {
       _cubit.isLoadingMoreForScroll = true;
-      final searchValue = widget.initialValueInSearch ?? _cubit.searchValue;
-
-      if (searchValue?.isNotEmpty ?? false) {
-        _cubit.loadMorePosts(searchValue!);
+      if (_cubit.shownQuery.isNotEmpty) {
+        _cubit.loadMorePosts(_cubit.shownQuery);
       }
     }
   }
@@ -103,12 +104,13 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                     navigatorKey.currentState?.maybePop();
                   },
                   titleWidget: NewLookFields(
+                    focusColor: c.panelAccent,
                     child: CustomTextFormField(
                       title: context.tr(AppStrings.searchInCommunity),
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        size: 20,
+                      prefixIcon: SearchStatusIcon(
+                        searching: cubit.searching,
                         color: c.muted,
+                        activeColor: c.accent,
                       ),
                       initialValue: widget.initialValueInSearch,
                       autoFocus: widget.initialValueInSearch == null
@@ -164,10 +166,23 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                       );
                     },
                     builder: (context, state) {
-                      return state.maybeWhen(
+                      final isIdle = cubit.shownQuery.isEmpty ||
+                          cubit.isSearchContentEmpty ||
+                          (cubit.searchValue?.isEmpty ?? true);
+                      return SearchViews(
+                        searching: cubit.searching,
+                        view: state.maybeWhen(
+                          orElse: () => SearchView.idle,
+                          loading: () => SearchView.loading,
+                          loaded: (_, __, ___, ____, _____) => isIdle
+                              ? SearchView.idle
+                              : SearchView.results,
+                        ),
+                        child: state.maybeWhen(
                         orElse: () {
                           // Show empty state for initial state
-                          if (widget.initialValueInSearch != null) {
+                          if (widget.initialValueInSearch != null &&
+                              cubit.searchValue != '') {
                             return const SizedBox.shrink();
                           }
                           return Center(
@@ -200,8 +215,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                         ) {
                           // Check if search is empty and show initial state
 
-                          if (cubit.isSearchContentEmpty ||
-                              (cubit.searchValue?.isEmpty ?? true)) {
+                          if (isIdle) {
                             return Center(
                               child: DashboardEmptyState(
                                 isDark: isDarkMode,
@@ -221,12 +235,13 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
 
                           final people = PeopleResults(
                             key: const ValueKey('search-people'),
-                            query: cubit.searchValue ?? '',
+                            people: cubit.people,
                             homeDataModel: widget.homeDataModel,
                             currentDoctorModel: widget.currentDoctorModel,
                           );
                           return response.data?.data?.isEmpty ?? true
                               ? ListView(
+                                  key: ValueKey('none-${cubit.shownQuery}'),
                                   padding: EdgeInsets.only(top: 12, bottom: 60.h),
                                   children: [
                                   people,
@@ -234,7 +249,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                                     isDark: isDarkMode,
                                     icon: Icons.search_off_rounded,
                                     title:
-                                        '${context.tr(AppStrings.noPostsFoundFor)} “${cubit.searchValue}”',
+                                        '${context.tr(AppStrings.noPostsFoundFor)} “${cubit.shownQuery}”',
                                     subtitle: context
                                         .tr(AppStrings.tryDifferentSearchTerms),
                                     hint: context.tr(
@@ -245,6 +260,8 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                                   ],
                                 )
                               : ListView.builder(
+                                  // New results start from the top.
+                                  key: ValueKey('found-${cubit.shownQuery}'),
                                   itemCount: response.data!.data!.length + 1,
                                   controller: _scrollController,
                                   physics:
@@ -274,7 +291,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                                             ShowPostFromEnum.searchTab.name,
                                         currentDoctorModel:
                                             widget.currentDoctorModel,
-                                        highlightWord: _cubit.searchValue,
+                                        highlightWord: cubit.shownQuery,
                                         onLikeAndUnlikeAdditional: () {
                                           cubit.addLikeOrUnlikeOnPost(
                                             feed.id.toString(),
@@ -301,6 +318,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                                   },
                                 );
                         },
+                        ),
                       );
                     },
                   ),

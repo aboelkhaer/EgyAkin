@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:egy_akin/app/shared/widgets/app_keys.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
@@ -22,12 +24,21 @@ class PatientFileDock extends StatelessWidget {
   /// The safe area under the dock.
   final double bottom;
 
+  /// The iPhone's safe area is much taller than its home line, so the dock
+  /// goes down into it. Android's can hold the navigation keys.
+  double _under(BuildContext context) {
+    if (bottom == 0 || Theme.of(context).platform != TargetPlatform.iOS) {
+      return 10 + bottom;
+    }
+    return math.max(16, bottom - 12);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final radius = BorderRadius.circular(22);
     return Container(
-      padding: EdgeInsets.fromLTRB(12, 8, 12, 10 + bottom),
+      padding: EdgeInsets.fromLTRB(12, 8, 12, _under(context)),
       color: c.background,
       child: DecoratedBox(
         decoration: BoxDecoration(

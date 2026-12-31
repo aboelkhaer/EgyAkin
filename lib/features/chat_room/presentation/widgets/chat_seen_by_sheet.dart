@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/sheet_scroll_controller.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat_room/presentation/cubit/chat_room_cubit.dart';
 import 'package:egy_akin/features/chat_room/presentation/cubit/chat_room_state.dart';
@@ -73,7 +74,7 @@ class ChatSeenBySheet extends StatefulWidget {
         if (cubit != null) {
           sheet = BlocProvider.value(value: cubit, child: sheet);
         }
-        return sheet;
+        return SheetPull(child: sheet);
       },
     );
   }

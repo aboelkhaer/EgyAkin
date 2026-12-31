@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_guard.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_scroll_controller.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -73,9 +75,20 @@ class _ProfileSheetFrameState<T extends Object>
   bool _saving = false;
   String? _error;
 
+  /// Pulling the list down at its top pulls the sheet down with it.
+  final _scroll = SheetScrollController();
+  SheetHold? _hold;
+
   @override
   void initState() {
     super.initState();
+    // A pull down closes a sheet without asking its PopScope: this has it
+    // ask first when something would be lost, and stay while it saves.
+    _hold = SheetGuard.handOver(
+      context,
+      unsaved: () => _saving || widget.isDirty(),
+      ask: _askToLeave,
+    );
     widget.fields?.addListener(_clearError);
   }
 
@@ -89,6 +102,8 @@ class _ProfileSheetFrameState<T extends Object>
 
   @override
   void dispose() {
+    _hold?.dispose();
+    _scroll.dispose();
     widget.fields?.removeListener(_clearError);
     super.dispose();
   }
@@ -156,197 +171,120 @@ class _ProfileSheetFrameState<T extends Object>
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_askToLeave());
       },
-      // A drag inside the form must not throw the sheet and its text away.
-      child: GestureDetector(
-        onVerticalDragUpdate: (_) {},
-        child: _SaveOnEnter(
-          save: () {
-            if ((widget.missing?.call() ?? const []).isEmpty) {
-              unawaited(_run(widget.onSave));
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+      child: _SaveOnEnter(
+        save: () {
+          if ((widget.missing?.call() ?? const []).isEmpty) {
+            unawaited(_run(widget.onSave));
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _inset(
+                NLSheetHead(
+                  icon: widget.icon,
+                  title: widget.title,
+                  // Leaves the room to the keyboard.
+                  subtitle: MediaQuery.viewInsetsOf(context).bottom > 0
+                      ? null
+                      : widget.subtitle,
+                  below: widget.headerBelow,
+                ),
+              ),
+              const SizedBox(height: 14),
+              if (widget.pinned case final pinned?) _inset(pinned),
+              Flexible(
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  // As wide as the sheet, so that the scroll bar is beside
+                  // the fields; 3 above for the ring of a focused one.
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: _side,
+                    vertical: 3,
+                  ),
+                  child: widget.child,
+                ),
+              ),
+              if (_error != null)
                 _inset(
-                  _SheetHead(
-                    icon: widget.icon,
-                    title: widget.title,
-                    subtitle: widget.subtitle,
-                    below: widget.headerBelow,
+                  NLFieldMessage(
+                    key: const ValueKey('profile-save-error'),
+                    text: _error!,
                   ),
                 ),
-                const SizedBox(height: 14),
-                if (widget.pinned case final pinned?) _inset(pinned),
-                Flexible(
-                  child: SingleChildScrollView(
-                    // As wide as the sheet, so that the scroll bar is beside
-                    // the fields; 3 above for the ring of a focused one.
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: _side,
-                      vertical: 3,
-                    ),
-                    child: widget.child,
-                  ),
-                ),
-                if (_error != null)
-                  _inset(
-                    NLFieldMessage(
-                      key: const ValueKey('profile-save-error'),
-                      text: _error!,
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                Divider(height: 1, color: c.hairline),
-                const SizedBox(height: 12),
-                _inset(
-                  ListenableBuilder(
-                    listenable:
-                        widget.fields ?? const AlwaysStoppedAnimation(0),
-                    builder: (context, _) {
-                      final missing =
-                          widget.missing?.call() ?? const <String>[];
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (!_saving && missing.isNotEmpty)
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: c.background,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.info_outline_rounded,
-                                    size: 16,
-                                    color: c.muted,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(child: NLMissingLine(missing)),
-                                ],
-                              ),
+              const SizedBox(height: 10),
+              Divider(height: 1, color: c.hairline),
+              const SizedBox(height: 12),
+              _inset(
+                ListenableBuilder(
+                  listenable: widget.fields ?? const AlwaysStoppedAnimation(0),
+                  builder: (context, _) {
+                    final missing = widget.missing?.call() ?? const <String>[];
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!_saving && missing.isNotEmpty)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
                             ),
-                          NLPrimaryButton(
-                            key: const ValueKey('profile-save'),
-                            label: context.tr('Save'),
-                            icon: Icons.check_rounded,
-                            arrow: false,
-                            height: 52,
-                            fontSize: 16,
-                            radius: 16,
-                            loading: _saving,
-                            missing: missing,
-                            showMissingLine: false,
-                            onPressed: () => _run(widget.onSave),
+                            decoration: BoxDecoration(
+                              color: c.background,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.info_outline_rounded,
+                                  size: 16,
+                                  color: c.muted,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(child: NLMissingLine(missing)),
+                              ],
+                            ),
                           ),
-                        ],
-                      );
+                        NLPrimaryButton(
+                          key: const ValueKey('profile-save'),
+                          label: context.tr('Save'),
+                          icon: Icons.check_rounded,
+                          arrow: false,
+                          height: 52,
+                          fontSize: 16,
+                          radius: 16,
+                          loading: _saving,
+                          missing: missing,
+                          showMissingLine: false,
+                          onPressed: () => _run(widget.onSave),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              if (widget.onDelete != null) ...[
+                const SizedBox(height: 8),
+                Center(
+                  child: NLLink(
+                    key: const ValueKey('profile-delete'),
+                    icon: Icons.delete_outline_rounded,
+                    label: context.tr('Delete'),
+                    color: c.danger,
+                    onTap: () {
+                      unawaited(_delete());
                     },
                   ),
                 ),
-                if (widget.onDelete != null) ...[
-                  const SizedBox(height: 8),
-                  Center(
-                    child: NLLink(
-                      key: const ValueKey('profile-delete'),
-                      icon: Icons.delete_outline_rounded,
-                      label: context.tr('Delete'),
-                      color: c.danger,
-                      onTap: () {
-                        unawaited(_delete());
-                      },
-                    ),
-                  ),
-                ],
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The wine head of an edit sheet.
-class _SheetHead extends StatelessWidget {
-  const _SheetHead({
-    required this.icon,
-    required this.title,
-    this.subtitle,
-    this.below,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final Widget? below;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
-    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final line = typing ? null : subtitle;
-    return NLWinePanel(
-      borderRadius: BorderRadius.circular(22),
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: nlWineGlass(radius: 14),
-                child: Icon(icon, size: 22, color: c.panelText),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        style: type.heading2.copyWith(
-                          fontSize: 18,
-                          height: 1.25,
-                          color: c.panelText,
-                        ),
-                      ),
-                    ),
-                    if (line != null) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        line,
-                        style: type.small.copyWith(
-                          fontSize: 13,
-                          height: 1.4,
-                          color: c.panelMuted,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
             ],
           ),
-          if (below != null) ...[const SizedBox(height: 12), below!],
-        ],
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/sheet_scroll_controller.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -1525,7 +1526,7 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
   }
 
   /// Opens scrolled to the first picked option so the answer is in view.
-  late final ScrollController _scroll = ScrollController(
+  late final ScrollController _scroll = SheetScrollController(
     initialScrollOffset: () {
       final i = widget.options.indexWhere(widget.initial.contains);
       return i <= 2 ? 0.0 : (i - 2) * _rowHeight;

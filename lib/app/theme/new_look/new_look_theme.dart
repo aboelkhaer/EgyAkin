@@ -58,8 +58,8 @@ class NewLookType {
     final size = width >= 840
         ? _NLSize.web
         : width >= 600
-            ? _NLSize.tablet
-            : _NLSize.phone;
+        ? _NLSize.tablet
+        : _NLSize.phone;
     return NewLookType._(arabic, size);
   }
 
@@ -70,22 +70,22 @@ class NewLookType {
   double _h(double latin) => _arabic ? latin + 0.1 : latin;
 
   TextStyle _base(double size, FontWeight weight, double height) => TextStyle(
-        fontFamily: family,
-        fontFamilyFallback: fallback,
-        fontSize: size,
-        fontWeight: weight,
-        height: _h(height),
-      );
+    fontFamily: family,
+    fontFamilyFallback: fallback,
+    fontSize: size,
+    fontWeight: weight,
+    height: _h(height),
+  );
 
   TextStyle get display => _base(
-        switch (_size) {
-          _NLSize.web => 50,
-          _NLSize.tablet => 40,
-          _NLSize.phone => 30,
-        },
-        FontWeight.w700,
-        1.1,
-      );
+    switch (_size) {
+      _NLSize.web => 50,
+      _NLSize.tablet => 40,
+      _NLSize.phone => 30,
+    },
+    FontWeight.w700,
+    1.1,
+  );
 
   TextStyle get heading1 =>
       _base(_size == _NLSize.web ? 32 : 26, FontWeight.w700, 1.3);
@@ -100,13 +100,13 @@ class NewLookType {
 
   /// Mono label: 13, caps, +0.1em letter spacing.
   TextStyle get mono => const TextStyle(
-        fontFamily: NewLookFonts.mono,
-        fontFamilyFallback: [NewLookFonts.sans, NewLookFonts.arabic],
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-        letterSpacing: 1.3,
-        height: 1.3,
-      );
+    fontFamily: NewLookFonts.mono,
+    fontFamilyFallback: [NewLookFonts.sans, NewLookFonts.arabic],
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 1.3,
+    height: 1.3,
+  );
 }
 
 enum _NLSize { phone, tablet, web }
@@ -175,14 +175,14 @@ class NewLookTheme extends StatelessWidget {
     );
     final scheme = (dark ? const ColorScheme.dark() : const ColorScheme.light())
         .copyWith(
-      primary: colors.accent,
-      onPrimary: colors.onAccent,
-      secondary: colors.accent,
-      surface: colors.surface,
-      onSurface: colors.text,
-      error: colors.danger,
-      outline: colors.fieldBorder,
-    );
+          primary: colors.accent,
+          onPrimary: colors.onAccent,
+          secondary: colors.accent,
+          surface: colors.surface,
+          onSurface: colors.text,
+          error: colors.danger,
+          outline: colors.fieldBorder,
+        );
     return Theme(
       data: base.copyWith(
         brightness: colors.brightness,
@@ -197,6 +197,8 @@ class NewLookTheme extends StatelessWidget {
         ),
         popupMenuTheme: NLMenuButton.themeFor(colors),
         switchTheme: _switches(colors),
+        datePickerTheme: _dates(base.datePickerTheme, colors),
+        timePickerTheme: _times(colors),
         adaptations: [
           ...base.adaptationMap.values.where(
             (a) => a is! Adaptation<SwitchThemeData>,
@@ -218,6 +220,63 @@ class NewLookTheme extends StatelessWidget {
       ),
     );
   }
+}
+
+const _pickerShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(26)),
+);
+
+/// The calendar under a wine head, as the app's dialogs.
+DatePickerThemeData _dates(DatePickerThemeData base, NewLookColors c) {
+  final chosen = c.isDark ? c.accent : c.primary;
+  final onChosen = c.isDark ? c.onAccent : c.onPrimary;
+  WidgetStateProperty<Color?> on(Color? selected, [Color? other]) =>
+      WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? selected
+            : states.contains(WidgetState.disabled)
+            ? other?.withValues(alpha: .38)
+            : other,
+      );
+  return base.copyWith(
+    backgroundColor: c.surface,
+    surfaceTintColor: Colors.transparent,
+    shape: _pickerShape,
+    headerBackgroundColor: const Color(0xFF41131F),
+    headerForegroundColor: c.panelText,
+    dividerColor: c.hairline,
+    dayBackgroundColor: on(chosen),
+    dayForegroundColor: on(onChosen, c.text),
+    todayBackgroundColor: on(chosen),
+    todayForegroundColor: on(onChosen, c.accent),
+    todayBorder: BorderSide(color: c.accent),
+    yearBackgroundColor: on(chosen),
+    yearForegroundColor: on(onChosen, c.text),
+  );
+}
+
+TimePickerThemeData _times(NewLookColors c) {
+  final chosen = c.isDark ? c.accent : c.primary;
+  final onChosen = c.isDark ? c.onAccent : c.onPrimary;
+  final box = WidgetStateColor.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? chosen : c.segmentTrack,
+  );
+  final ink = WidgetStateColor.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? onChosen : c.text,
+  );
+  return TimePickerThemeData(
+    backgroundColor: c.surface,
+    shape: _pickerShape,
+    dialBackgroundColor: c.isDark ? c.field : c.background,
+    dialHandColor: chosen,
+    dialTextColor: ink,
+    hourMinuteColor: box,
+    hourMinuteTextColor: ink,
+    dayPeriodColor: box,
+    dayPeriodTextColor: ink,
+    dayPeriodBorderSide: BorderSide(color: c.border),
+    entryModeIconColor: c.accent,
+  );
 }
 
 /// Switches in the app's own colour, not the system green or pink.

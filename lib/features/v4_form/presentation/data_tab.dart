@@ -269,13 +269,12 @@ class _DataTabState extends State<DataTab> {
         _open?.episodeId == episodeId &&
         _open?.sectionId == s.id;
     final children = <Widget>[
-      NLTextField(
+      NLSearchBox(
         key: const ValueKey('data-search'),
-        label: context.tr('Search'),
+        clearKey: const ValueKey('data-search-clear'),
+        query: state.query,
         hint: context.tr('Search in this file (e.g. HbA1c)'),
-        initialValue: state.query,
         onChanged: cubit.setQuery,
-        suffixIcon: const Icon(Icons.search_rounded, size: 20),
       ),
       const SizedBox(height: 12),
       SingleChildScrollView(
@@ -308,6 +307,9 @@ class _DataTabState extends State<DataTab> {
               _FilterChip(
                 key: ValueKey('data-filter-${f.name}'),
                 icon: icon,
+                tone: f == DataFilter.aiFilled
+                    ? context.nl.accent
+                    : context.nl.warning,
                 label: label,
                 selected: state.filter == f,
                 onTap: () => cubit.setFilter(f),
@@ -525,17 +527,30 @@ class _DataTabState extends State<DataTab> {
     if (hits.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Text(
-          context.tr('No question matches your search.'),
-          key: const ValueKey('search-empty'),
-          textAlign: TextAlign.center,
-          style: context.nlType.small.copyWith(color: c.muted),
+        child: Column(
+          children: [
+            const NLIconTile(Icons.search_off_rounded, size: 48),
+            const SizedBox(height: 10),
+            Text(
+              context.tr('No question matches your search.'),
+              key: const ValueKey('search-empty'),
+              textAlign: TextAlign.center,
+              style: context.nlType.small.copyWith(color: c.muted),
+            ),
+          ],
         ),
       );
     }
     return NLCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Column(children: hits),
+      child: Column(
+        children: [
+          for (final (i, hit) in hits.indexed) ...[
+            if (i > 0) Divider(height: 1, color: c.hairline),
+            hit,
+          ],
+        ],
+      ),
     );
   }
 }
@@ -546,10 +561,14 @@ class _FilterChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    required this.tone,
     this.icon,
   });
 
   final IconData? icon;
+
+  /// Of the icon while not selected: the colour its rows have.
+  final Color tone;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -565,16 +584,20 @@ class _FilterChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
           decoration: BoxDecoration(
-            color: selected ? c.primary : c.surface,
+            color: selected ? null : c.surface,
+            gradient: selected ? c.primaryGradient : null,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: selected ? c.primary : c.border),
+            border: Border.all(
+              color: selected ? Colors.transparent : c.hairline,
+            ),
           ),
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: ink),
+                Icon(icon, size: 16, color: selected ? ink : tone),
                 const SizedBox(width: 6),
               ],
               NLOwnText(

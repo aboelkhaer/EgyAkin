@@ -4,6 +4,7 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_removal_animator.dart';
 import 'package:egy_akin/features/community_search/presentation/cubit/community_search_state.dart';
 import 'package:egy_akin/features/community_search/presentation/widgets/people_results.dart';
+import 'package:egy_akin/features/community_search/presentation/widgets/search_motion.dart';
 
 import '../../../../../exports.dart';
 
@@ -113,6 +114,7 @@ class _DesktopCommunitySearchViewState
             _Header(
               controller: _controller,
               focusNode: _focus,
+              searching: cubit.searching,
               hasQuery: _controller.text.trim().isNotEmpty,
               onChanged: _onQuery,
               onClear: _clear,
@@ -131,7 +133,18 @@ class _DesktopCommunitySearchViewState
                   );
                 },
                 builder: (context, state) {
-                  return state.maybeWhen(
+                  final isIdle = cubit.shownQuery.isEmpty ||
+                      cubit.isSearchContentEmpty ||
+                      (cubit.searchValue?.isEmpty ?? true);
+                  return SearchViews(
+                    searching: cubit.searching,
+                    view: state.maybeWhen(
+                      orElse: () => SearchView.idle,
+                      loading: () => SearchView.loading,
+                      loaded: (_, __, ___, ____, _____) =>
+                          isIdle ? SearchView.idle : SearchView.results,
+                    ),
+                    child: state.maybeWhen(
                     orElse: () {
                       if (widget.initialValueInSearch != null &&
                           (_controller.text.isNotEmpty ||
@@ -158,22 +171,21 @@ class _DesktopCommunitySearchViewState
                       isSeeMore,
                       changeCounter,
                     ) {
-                      if (cubit.isSearchContentEmpty ||
-                          (cubit.searchValue?.isEmpty ?? true)) {
+                      if (isIdle) {
                         return _IdlePanel(onSuggestion: _applySuggestion);
                       }
 
                       final posts = response.data?.data;
                       final people = PeopleResults(
                         key: const ValueKey('search-people'),
-                        query: cubit.searchValue ?? '',
+                        people: cubit.people,
                         homeDataModel: widget.homeDataModel,
                         currentDoctorModel: widget.currentDoctorModel,
                       );
                       if (posts == null || posts.isEmpty) {
                         return _NoResults(
                           people: people,
-                          query: cubit.searchValue ?? '',
+                          query: cubit.shownQuery,
                           onClear: _clear,
                         );
                       }
@@ -185,10 +197,11 @@ class _DesktopCommunitySearchViewState
                         scrollController: widget.scrollController,
                         homeDataModel: widget.homeDataModel,
                         currentDoctorModel: widget.currentDoctorModel,
-                        highlightWord: cubit.searchValue,
+                        highlightWord: cubit.shownQuery,
                         isLoadingMore: isSeeMore,
                       );
                     },
+                    ),
                   );
                 },
               ),
@@ -206,6 +219,7 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.controller,
     required this.focusNode,
+    required this.searching,
     required this.hasQuery,
     required this.onChanged,
     required this.onClear,
@@ -215,6 +229,7 @@ class _Header extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode focusNode;
+  final ValueListenable<bool> searching;
   final bool hasQuery;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
@@ -261,6 +276,7 @@ class _Header extends StatelessWidget {
                   _SearchField(
                     controller: controller,
                     focusNode: focusNode,
+                    searching: searching,
                     hasQuery: hasQuery,
                     onChanged: onChanged,
                     onClear: onClear,
@@ -279,6 +295,7 @@ class _SearchField extends StatelessWidget {
   const _SearchField({
     required this.controller,
     required this.focusNode,
+    required this.searching,
     required this.hasQuery,
     required this.onChanged,
     required this.onClear,
@@ -286,6 +303,7 @@ class _SearchField extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode focusNode;
+  final ValueListenable<bool> searching;
   final bool hasQuery;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
@@ -318,7 +336,11 @@ class _SearchField extends StatelessWidget {
               const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           prefixIcon: Padding(
             padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
-            child: Icon(Icons.search_rounded, color: t.muted, size: 20),
+            child: SearchStatusIcon(
+              searching: searching,
+              color: t.muted,
+              activeColor: t.primary,
+            ),
           ),
           prefixIconConstraints: const BoxConstraints(minWidth: 0),
           suffixIcon: hasQuery
@@ -563,6 +585,8 @@ class _ResultsFeed extends StatelessWidget {
         ),
         Expanded(
           child: ListView.builder(
+            // New results start from the top.
+            key: ValueKey('found-$highlightWord'),
             controller: scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/sheet_scroll_controller.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -24,7 +25,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _cubit = context.read<ScoreHistoryCubit>();
       if (!_cubit!.isClosed) {
-        _cubit!.scrollController = ScrollController();
+        _cubit!.scrollController = SheetScrollController();
         _cubit!.scrollController!.addListener(_onScroll);
       }
     });

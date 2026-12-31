@@ -227,6 +227,28 @@ void main() {
     expect(reviewed?.id, '7');
   }, variant: _looks);
 
+  testWidgets('the buttons at the foot leave while the keyboard is up', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _Repo('patient-overview.json', aiEntry: true),
+      onAddDataWith: (_) {},
+    );
+    final wide = _looks.currentValue!.width >= 900;
+    final review = find.byKey(const ValueKey('patient-file-review'));
+    final add = find.byKey(const ValueKey('patient-file-add-data'));
+    expect(review, findsOneWidget);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    expect(review, wide ? findsOneWidget : findsNothing);
+    if (!wide) expect(add, findsNothing);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(review, findsOneWidget);
+    expect(add, findsWidgets);
+  }, variant: _looks);
+
   testWidgets('early server: nulls and empties show safely, no eGFR yet', (
     tester,
   ) async {

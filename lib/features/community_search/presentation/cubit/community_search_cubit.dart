@@ -1,7 +1,9 @@
 import 'package:egy_akin/features/community_moderation/presentation/blocked_doctor_listener.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/shared/functions/saved_posts_local_sync.dart';
+import 'package:egy_akin/features/community/data/community_api.dart';
 import 'package:egy_akin/features/community_search/presentation/cubit/community_search_state.dart';
+import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_models.dart';
 
 import '../../../../exports.dart';
 
@@ -10,8 +12,10 @@ class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
   CommunitySearchCubit(
       this._getResponseOfSearchInCommunityUsecase,
       this._addLikeOnPostUsecase,
-      this._saveOrUnsavePostUsecase)
-      : super(const CommunitySearchState.initial()) {
+      this._saveOrUnsavePostUsecase,
+      {CommunityApi? communityApi})
+      : _communityApi = communityApi,
+        super(const CommunitySearchState.initial()) {
     listenForBlockedDoctors();
   }
   static CommunitySearchCubit get(context) => BlocProvider.of(context);
@@ -21,6 +25,22 @@ class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
   final SaveOrUnsavePostUsecase _saveOrUnsavePostUsecase;
   bool isSearchContentEmpty = true;
   Timer? _debounce;
+  final CommunityApi? _communityApi;
+
+  /// The doctors who match [shownQuery], found together with its posts.
+  final ValueNotifier<List<DoctorCard>> people = ValueNotifier(const []);
+
+  /// From the first letter typed until its results are on the page.
+  final ValueNotifier<bool> searching = ValueNotifier(false);
+
+  /// The words the results on the page are for; [searchValue] may be ahead.
+  String shownQuery = '';
+
+  /// How long ready posts wait for the doctors, so both show at once.
+  static const peopleWait = Duration(milliseconds: 800);
+
+  /// Goes up with each search; an answer to an older one is dropped.
+  int _request = 0;
 
   String? searchValue;
 
@@ -30,40 +50,103 @@ class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
   int currentPage = 1;
   int changeCounter = 0;
 
-  void getResponseOfSearchInCommunity([int? milliseconds]) {
+  /// The first search of a page opened with its words: nothing of a search
+  /// before stays on it.
+  void openWith(String value) {
+    isSearchContentEmpty = false;
+    searchValue = value;
+    _search(const Duration(milliseconds: 100), fresh: true);
+  }
+
+  /// Searches [searchValue] once the typing stops. Results already on the
+  /// page stay there until the new ones come.
+  void getResponseOfSearchInCommunity([int milliseconds = 500]) {
+    searching.value = true;
+    _search(Duration(milliseconds: milliseconds));
+  }
+
+  void _search(Duration wait, {bool fresh = false}) {
     currentPage = 1;
-    _debounce
-        ?.cancel(); // Cancel the previous request if the user is still typing
+    isLastPage = false;
+    isLoadingMoreForScroll = false;
+    final request = ++_request;
+    _debounce?.cancel();
+    _debounce = Timer(wait, () async {
+      final query = searchValue ?? '';
+      searching.value = true;
+      final keepsResults =
+          !fresh && state.maybeMap(orElse: () => false, loaded: (_) => true) &&
+              shownQuery.isNotEmpty;
+      if (!keepsResults) emit(const CommunitySearchState.loading());
 
-    _debounce = Timer(Duration(milliseconds: milliseconds ?? 1000), () async {
-      emit(const CommunitySearchState.loading());
-
+      final doctors = _findPeople(query);
       final result = await _getResponseOfSearchInCommunityUsecase.execute(
         GetResponseOfSearchInCommunityUsecaseInput(
-          page: currentPage,
-          searchContent: searchValue ?? '',
+          page: 1,
+          searchContent: query,
         ),
       );
+      if (isClosed || request != _request) return;
 
-      result.fold((l) => emit(CommunitySearchState.error(l.message)),
-          (response) {
+      await result.fold((l) async {
+        searching.value = false;
+        emit(CommunitySearchState.error(l.message));
+      }, (response) async {
+        final found = await doctors
+            .then<List<DoctorCard>?>((list) => list)
+            .timeout(peopleWait, onTimeout: () => null);
+        if (isClosed || request != _request) return;
+        people.value = found ?? const [];
+        shownQuery = query;
+        searching.value = false;
         emit(CommunitySearchState.loaded(
           '',
           '',
           response,
           false,
-          changeCounter,
+          ++changeCounter,
         ));
-        if (isSearchContentEmpty == true) {
-          resetPostsList();
-        }
+        if (found != null) return;
+        final late = await doctors;
+        if (!isClosed && request == _request) people.value = late;
       });
     });
+  }
+
+  Future<List<DoctorCard>> _findPeople(String typed) async {
+    final query = typed.trim();
+    // A hashtag is never a name.
+    if (query.length < 2 || query.startsWith('#')) return const [];
+    final api = _communityApi ??
+        (sl.isRegistered<CommunityApi>() ? sl<CommunityApi>() : null);
+    try {
+      return await api?.people(query) ?? const [];
+    } catch (_) {
+      // The posts are still there; typing again asks again.
+      return const [];
+    }
+  }
+
+  void _stopSearching() {
+    _debounce?.cancel();
+    _request++;
+    searching.value = false;
+    people.value = const [];
+    shownQuery = '';
+  }
+
+  @override
+  Future<void> close() async {
+    _debounce?.cancel();
+    await super.close();
+    people.dispose();
+    searching.dispose();
   }
 
   void loadMorePosts(String searchContent) async {
     if (isLastPage) return;
 
+    final request = _request;
     currentPage++;
     emit(state.maybeMap(
       orElse: () => state,
@@ -82,6 +165,8 @@ class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
         searchContent: searchContent,
       ),
     );
+    // Other words were searched meanwhile.
+    if (isClosed || request != _request) return;
 
     result.fold(
       (l) {
@@ -146,10 +231,13 @@ class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
     );
   }
 
+  /// The search box was emptied.
   resetPostsList() {
+    _stopSearching();
     emit(
       state.maybeMap(
         orElse: () => state,
+        loading: (_) => const CommunitySearchState.initial(),
         loaded: (value) {
           final emptyResponse = value.response.copyWith(
             data: value.response.data?.copyWith(
@@ -173,6 +261,12 @@ class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
   @override
   void removeItemsOfDoctor(int doctorId) {
     var reload = false;
+    if (people.value.any((d) => d.id == doctorId)) {
+      people.value = [
+        for (final d in people.value)
+          if (d.id != doctorId) d,
+      ];
+    }
     emit(
       state.maybeMap(
         orElse: () => state,
@@ -204,7 +298,7 @@ class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
     currentPage = 1;
     isLastPage = false;
     isLoadingMoreForScroll = false;
-    _debounce?.cancel();
+    _stopSearching();
     emit(const CommunitySearchState.initial());
   }
 
