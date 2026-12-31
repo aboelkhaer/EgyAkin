@@ -478,6 +478,8 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
                                     : () => _setVoice(null),
                               )
                             : null,
+                        pictureCount: _pictures.length,
+                        hasVoiceDraft: _voice != null,
                         takesFiles: _takesFiles,
                         showMic:
                             _takesFiles &&
@@ -546,6 +548,8 @@ class _ComposerShell extends StatelessWidget {
 
   /// What goes with the words, null when there is nothing.
   final Widget? files;
+  final int pictureCount;
+  final bool hasVoiceDraft;
   final bool takesFiles;
   final bool showMic;
   final bool trailingMic;
@@ -576,6 +580,8 @@ class _ComposerShell extends StatelessWidget {
     required this.onSend,
     required this.uploadProgress,
     required this.files,
+    required this.pictureCount,
+    required this.hasVoiceDraft,
     required this.takesFiles,
     required this.showMic,
     required this.trailingMic,
@@ -612,7 +618,7 @@ class _ComposerShell extends StatelessWidget {
         child: CommentKeyboard(
           focusNode: focusNode,
           builder: (context, inset, _, child) => Padding(
-            padding: EdgeInsets.fromLTRB(12.w, 10, 12.w, 10 + inset),
+            padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + inset),
             child: child,
           ),
           child: Column(
@@ -681,7 +687,7 @@ class _ComposerShell extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(child: _inputBar(context)),
-                  SizedBox(width: 8.w),
+                  const SizedBox(width: 8),
                   if (trailingMic)
                     _TrailingMic(onPressed: isSending ? null : onAddVoice)
                   else
@@ -704,82 +710,139 @@ class _ComposerShell extends StatelessWidget {
 
   Widget _inputBar(BuildContext context) {
     final fieldColor = isDark ? AppColors.darkSurface : const Color(0xFFEFE9DE);
-    final borderColor = HomeDashboardColors.border(
-      isDark,
-    ).withValues(alpha: 0.8);
     return Container(
+      constraints: const BoxConstraints(minHeight: 48),
       decoration: BoxDecoration(
         color: fieldColor,
-        borderRadius: BorderRadius.circular(22.r),
-        border: Border.all(color: borderColor),
+        borderRadius: BorderRadius.circular(24),
       ),
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (files case final files?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight:
-                      (MediaQuery.sizeOf(context).height -
-                          MediaQuery.viewInsetsOf(context).bottom) *
-                      .3,
-                ),
-                child: SingleChildScrollView(child: files),
-              ),
-            ),
-          if (recording)
-            CommentRecordingBar(
-              key: recordingBar,
-              recorder: recorder,
-              isDark: isDark,
-              onReady: onRecordReady,
-              onCancel: onRecordCancel,
-              onProblem: onRecordProblem,
-            )
-          else if (preview case final draft?)
-            CommentVoicePreview(draft: draft, onDiscard: onPreviewDiscard)
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      // A new line has to move one picture above the words, and the parent
+      // does not rebuild on every keystroke.
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => LayoutBuilder(
+          builder: (context, constraints) {
+            final beside = _pictureBesideText(context, constraints.maxWidth);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (takesFiles)
-                  _AddFileButton(
-                    key: const ValueKey('comment-add-picture'),
-                    icon: Icons.image_outlined,
-                    label: context.tr('Add pictures'),
-                    color: primary,
-                    onPressed: onAddPicture,
+                if (files case final files? when !beside)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 4),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight:
+                            (MediaQuery.sizeOf(context).height -
+                                MediaQuery.viewInsetsOf(context).bottom) *
+                            .3,
+                      ),
+                      child: SingleChildScrollView(child: files),
+                    ),
                   ),
-                if (showMic && !trailingMic)
-                  _AddFileButton(
-                    key: const ValueKey('comment-add-voice'),
-                    icon: Icons.mic_none_rounded,
-                    label: context.tr('Record a voice note'),
-                    color: primary,
-                    onPressed: onAddVoice,
+                if (recording)
+                  CommentRecordingBar(
+                    key: recordingBar,
+                    recorder: recorder,
+                    isDark: isDark,
+                    onReady: onRecordReady,
+                    onCancel: onRecordCancel,
+                    onProblem: onRecordProblem,
+                  )
+                else if (preview case final draft?)
+                  CommentVoicePreview(
+                    draft: draft,
+                    onDiscard: onPreviewDiscard,
+                  )
+                else
+                  Row(
+                    crossAxisAlignment: beside
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.end,
+                    children: [
+                      if (beside)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            12,
+                            4,
+                            8,
+                            4,
+                          ),
+                          child: files,
+                        ),
+                      Expanded(
+                        child: _textField(context, startInset: beside ? 4 : 20),
+                      ),
+                      if (showMic && !trailingMic)
+                        _AddFileButton(
+                          key: const ValueKey('comment-add-voice'),
+                          icon: Icons.mic_none_rounded,
+                          label: context.tr('Record a voice note'),
+                          color: primary,
+                          onPressed: onAddVoice,
+                        ),
+                      if (takesFiles)
+                        _AddFileButton(
+                          key: const ValueKey('comment-add-picture'),
+                          icon: Icons.image_outlined,
+                          label: context.tr('Add pictures'),
+                          color: primary,
+                          onPressed: onAddPicture,
+                        ),
+                      if (takesFiles) const SizedBox(width: 4),
+                    ],
                   ),
-                Expanded(child: _textField(context)),
               ],
-            ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _textField(BuildContext context) {
-    const barHeight = 44.0;
+  /// One picture shares the row with a single line, the way the pill is drawn.
+  /// More pictures, a voice note, or a second line put the files above the words.
+  bool _pictureBesideText(BuildContext context, double pillWidth) {
+    if (files == null ||
+        hasVoiceDraft ||
+        pictureCount != 1 ||
+        recording ||
+        preview != null) {
+      return false;
+    }
+    final text = controller.text;
+    if (text.contains('\n')) return false;
+    final icons =
+        (showMic && !trailingMic ? 40.0 : 0) + (takesFiles ? 44.0 : 0);
+    final textWidth = pillWidth - 12 - 64 - 8 - icons - 8;
+    if (textWidth < 48) return false;
+    if (text.trim().isEmpty) return true;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontSize: 14.sp,
+          height: 1.2,
+          fontWeight: FontWeight.w400,
+          fontFamily: 'IBMPlexSansArabic',
+        ),
+      ),
+      textDirection: textDirection,
+      maxLines: 1,
+    )..layout(maxWidth: textWidth);
+    return !painter.didExceedMaxLines;
+  }
+
+  Widget _textField(BuildContext context, {required double startInset}) {
     const maxLines = 5;
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minHeight: barHeight,
-        maxHeight: (barHeight * maxLines) + 12,
+        minHeight: 40,
+        maxHeight: 40.0 * maxLines,
       ),
       child: Stack(
-        alignment: AlignmentDirectional.topStart,
+        alignment: AlignmentDirectional.centerStart,
         children: [
           MentionKeys(
             picker: picker,
@@ -804,12 +867,22 @@ class _ComposerShell extends StatelessWidget {
                   fontFamily: 'IBMPlexSansArabic',
                   color: HomeDashboardColors.title(isDark),
                 ),
-                decoration: const InputDecoration(
+                // The app theme draws a filled box on every field. This pill
+                // is the only box, in every state of the field.
+                decoration: InputDecoration(
                   isDense: true,
+                  filled: false,
                   border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 10,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  contentPadding: EdgeInsetsDirectional.fromSTEB(
+                    startInset,
+                    10,
+                    8,
+                    10,
                   ),
                 ),
               ),
@@ -818,7 +891,7 @@ class _ComposerShell extends StatelessWidget {
           if (!hasText)
             IgnorePointer(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+                padding: EdgeInsetsDirectional.only(start: startInset, end: 8),
                 child: Text(
                   context.isDesktopLayout
                       ? '${context.tr(AppStrings.writeComment)} (${context.tr('Ctrl+Enter sends')})'
@@ -853,8 +926,8 @@ class _TrailingMic extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primary = HomeDashboardColors.primary(isDark);
     return Container(
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(shape: BoxShape.circle, color: primary),
       child: IconButton(
         key: const ValueKey('comment-add-voice'),
@@ -889,7 +962,8 @@ class _AddFileButton extends StatelessWidget {
     padding: EdgeInsets.zero,
     visualDensity: VisualDensity.standard,
     style: IconButton.styleFrom(
-      minimumSize: const Size(40, 44),
+      minimumSize: const Size(40, 40),
+      maximumSize: const Size(40, 40),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     ),
   );
@@ -928,8 +1002,8 @@ class _SendCommentButton extends StatelessWidget {
         final shadowOpacity = 0.28 * t;
 
         return Container(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,

@@ -93,6 +93,14 @@ void main() {
 
   testWidgets('a voice note alone is a comment', (tester) async {
     await pump(tester);
+    final decoration = tester
+        .widget<TextField>(find.byType(TextField))
+        .decoration!;
+    expect(decoration.filled, isFalse);
+    expect(decoration.border, InputBorder.none);
+    expect(decoration.enabledBorder, InputBorder.none);
+    expect(decoration.focusedBorder, InputBorder.none);
+    expect(decoration.errorBorder, InputBorder.none);
     expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
     expect(find.byIcon(Icons.send_rounded), findsNothing);
     await record(tester);
@@ -257,6 +265,35 @@ void main() {
     expect(guard().canPop, isTrue);
     await record(tester);
     expect(guard().canPop, isFalse);
+  });
+
+  testWidgets('one picture shares the pill until the words need another line', (
+    tester,
+  ) async {
+    await pump(tester, size: const Size(390, 844));
+    picker.pictures = [files.file('a.jpg')];
+    await press(tester, 'comment-add-picture');
+    final picture = tester.getRect(byKey('remove-picture'));
+    final field = tester.getRect(find.byType(TextField));
+    expect(picture.right, lessThanOrEqualTo(field.left + 1));
+    expect((picture.center.dy - field.center.dy).abs(), lessThan(28));
+
+    await tester.enterText(find.byType(TextField), 'one\ntwo');
+    await tester.pump();
+    final stacked = tester.getRect(byKey('remove-picture'));
+    final words = tester.getRect(find.byType(TextField));
+    expect(stacked.bottom, lessThanOrEqualTo(words.top + 1));
+  });
+
+  testWidgets('Arabic puts the picture and the icons on the other side', (
+    tester,
+  ) async {
+    await pump(tester, size: const Size(390, 844), rtl: true);
+    final hint = tester.getCenter(find.text('Write comment'));
+    final image = tester.getCenter(find.byIcon(Icons.image_outlined));
+    final mic = tester.getCenter(find.byIcon(Icons.mic_none_rounded));
+    expect(image.dx, lessThan(hint.dx));
+    expect(mic.dx, lessThan(image.dx));
   });
 
   testWidgets('a case is discussed in words only', (tester) async {
