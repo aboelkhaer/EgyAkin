@@ -117,6 +117,9 @@ class _Recorder implements AiRecorder {
   Stream<double> get levels => _levels.stream;
 
   @override
+  Stream<bool> get paused => const Stream.empty();
+
+  @override
   Future<void> dispose() async {
     disposed = true;
     await _levels.close();

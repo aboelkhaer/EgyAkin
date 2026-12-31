@@ -24,6 +24,10 @@ abstract class AiRecorder {
   /// Loudness 0..1 while recording (level bars).
   Stream<double> get levels;
 
+  /// True when the recording stands still, also when the phone stopped it by
+  /// itself (a call, an alarm); false when it goes on.
+  Stream<bool> get paused;
+
   Future<void> dispose();
 }
 
@@ -75,6 +79,12 @@ class PluginAiRecorder implements AiRecorder {
       .onAmplitudeChanged(const Duration(milliseconds: 100))
       // dBFS -45..0 → 0..1.
       .map((a) => ((a.current + 45) / 45).clamp(0.0, 1.0).toDouble());
+
+  @override
+  Stream<bool> get paused => _recorder
+      .onStateChanged()
+      .where((state) => state != RecordState.stop)
+      .map((state) => state == RecordState.pause);
 
   @override
   Future<void> dispose() async {

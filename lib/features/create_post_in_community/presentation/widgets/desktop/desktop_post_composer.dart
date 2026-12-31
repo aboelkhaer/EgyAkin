@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/community/presentation/poll_rules.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
+import 'package:egy_akin/features/create_post_in_community/presentation/pages/create_post_in_community_screen.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/post_limits.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
@@ -23,6 +24,7 @@ class DesktopPostComposer extends StatefulWidget {
     required this.onTextChanged,
     required this.onCreatePoll,
     required this.onDeletePoll,
+    this.onRecordVoice,
     required this.onSubmit,
     required this.onCancel,
   });
@@ -43,6 +45,7 @@ class DesktopPostComposer extends StatefulWidget {
   final ValueChanged<String> onTextChanged;
   final VoidCallback onCreatePoll;
   final VoidCallback onDeletePoll;
+  final VoidCallback? onRecordVoice;
   final VoidCallback onSubmit;
   final VoidCallback onCancel;
 
@@ -135,6 +138,24 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                       onEdit: widget.onCreatePoll,
                       onDelete: widget.onDeletePoll,
                     ),
+                  ),
+                ComposerVoiceNote(
+                  cubit: cubit,
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                ),
+                if (publishing)
+                  ValueListenableBuilder<double?>(
+                    valueListenable: cubit.uploadProgress,
+                    builder: (context, sent, _) => sent == null
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                            child: LinearProgressIndicator(
+                              key: const ValueKey('composer-progress'),
+                              value: sent >= 1 ? null : sent,
+                              color: context.tokens.primary,
+                            ),
+                          ),
                   ),
                 if (hasImages)
                   Padding(
@@ -244,6 +265,15 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                 variant: AppButtonVariant.text,
                 size: AppButtonSize.small,
                 onPressed: picking || hasImages ? null : widget.onCreatePoll,
+              ),
+            if (!widget.textOnly && widget.onRecordVoice != null)
+              AppButton(
+                key: const ValueKey('composer-voice'),
+                label: context.tr('Voice'),
+                icon: Icons.mic_none_rounded,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.small,
+                onPressed: picking ? null : widget.onRecordVoice,
               ),
           ],
         ),

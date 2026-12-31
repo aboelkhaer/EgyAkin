@@ -30,6 +30,8 @@ _$CreateCommentOnPostInCommunityDataModelResponseFromJson(
   comment: json['comment'] as String?,
   doctorId: (json['doctor_id'] as num?)?.toInt(),
   mentions: Mention.listFromJson(json['mentions']),
+  voiceNote: VoiceNote.fromJson(json['voice_note']),
+  images: CommentPicture.listFromJson(json['images']),
 );
 
 Map<String, dynamic> _$CreateCommentOnPostInCommunityDataModelResponseToJson(
@@ -39,4 +41,6 @@ Map<String, dynamic> _$CreateCommentOnPostInCommunityDataModelResponseToJson(
   'comment': instance.comment,
   'doctor_id': instance.doctorId,
   'mentions': Mention.listToJson(instance.mentions),
+  'voice_note': VoiceNote.toJson(instance.voiceNote),
+  'images': CommentPicture.listToJson(instance.images),
 };

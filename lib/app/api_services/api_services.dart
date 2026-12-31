@@ -379,6 +379,14 @@ abstract class ApiServices {
     @Part(name: 'visibility') String visibility,
     @Part(name: 'group_id') String? groupId,
     @Part(name: 'media_path[]') List<MultipartFile> images,
+    @SendProgress() ProgressCallback? onSendProgress,
+  );
+
+  /// A post with a voice note, whatever else it has.
+  @POST(ApiEndPoint.createPostInCommunity)
+  Future<CreatePostInCommunityModelResponse> createPostWithVoiceInCommunity(
+    @Body() FormData form,
+    @SendProgress() ProgressCallback? onSendProgress,
   );
 
   @POST(ApiEndPoint.createPostInCommunity)
@@ -411,6 +419,15 @@ abstract class ApiServices {
     @Field('parent_id') int? parentId,
   );
 
+  /// A comment or a reply with pictures or a voice note.
+  @POST('${ApiEndPoint.createCommentOnPostInCommunity}/{postId}/comment')
+  Future<CreateCommentOnPostInCommunityModelResponse>
+      createCommentWithFilesInCommunity(
+    @Path('postId') String postId,
+    @Body() FormData form,
+    @SendProgress() ProgressCallback? onSendProgress,
+  );
+
   @DELETE('${ApiEndPoint.deleteCommentOnPostInCommunity}/{commentId}')
   Future<DeleteCommentOnPostInCommunityModelResponse>
       deleteCommentOnPostInCommunity(
@@ -437,6 +454,15 @@ abstract class ApiServices {
     @Part(name: 'group_id') String? groupId,
     @Part(name: 'media_path[]') List<MultipartFile> images,
     @Part(name: 'existing_media_path[]') List<String> existingMediaPath,
+    @SendProgress() ProgressCallback? onSendProgress,
+  );
+
+  /// An edit that brings another voice note or takes the old one away.
+  @POST('${ApiEndPoint.editPostInCommunity}/{postId}')
+  Future<EditPostInCommunityModelResponse> editPostWithVoiceInCommunity(
+    @Path('postId') String postId,
+    @Body() FormData form,
+    @SendProgress() ProgressCallback? onSendProgress,
   );
 
   // @POST('${ApiEndPoint.editPostInCommunity}/{postId}')

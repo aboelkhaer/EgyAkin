@@ -314,7 +314,9 @@ $CreateCommentOnPostInCommunityDataModelResponseCopyWith<$Res>? get data {
 mixin _$CreateCommentOnPostInCommunityDataModelResponse {
 
  int? get id; String? get comment;@JsonKey(name: 'doctor_id') int? get doctorId;/// Doctors named in [comment] (v4 only).
-@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? get mentions;
+@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? get mentions;/// v4 only.
+@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) VoiceNote? get voiceNote;/// v4 only.
+@JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson) List<CommentPicture>? get images;
 /// Create a copy of CreateCommentOnPostInCommunityDataModelResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -328,20 +330,20 @@ $CreateCommentOnPostInCommunityDataModelResponseCopyWith<CreateCommentOnPostInCo
 @override
 bool operator ==(Object other) {
   final _this = this as CreateCommentOnPostInCommunityDataModelResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateCommentOnPostInCommunityDataModelResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.doctorId, _this.doctorId) || other.doctorId == _this.doctorId)&&const DeepCollectionEquality().equals(other.mentions, _this.mentions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateCommentOnPostInCommunityDataModelResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.doctorId, _this.doctorId) || other.doctorId == _this.doctorId)&&const DeepCollectionEquality().equals(other.mentions, _this.mentions)&&(identical(other.voiceNote, _this.voiceNote) || other.voiceNote == _this.voiceNote)&&const DeepCollectionEquality().equals(other.images, _this.images));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CreateCommentOnPostInCommunityDataModelResponse;
-  return Object.hash(runtimeType,_this.id,_this.comment,_this.doctorId,const DeepCollectionEquality().hash(_this.mentions));
+  return Object.hash(runtimeType,_this.id,_this.comment,_this.doctorId,const DeepCollectionEquality().hash(_this.mentions),_this.voiceNote,const DeepCollectionEquality().hash(_this.images));
 }
 
 @override
 String toString() {
   final _this = this as CreateCommentOnPostInCommunityDataModelResponse;
-  return 'CreateCommentOnPostInCommunityDataModelResponse(id: ${_this.id}, comment: ${_this.comment}, doctorId: ${_this.doctorId}, mentions: ${_this.mentions})';
+  return 'CreateCommentOnPostInCommunityDataModelResponse(id: ${_this.id}, comment: ${_this.comment}, doctorId: ${_this.doctorId}, mentions: ${_this.mentions}, voiceNote: ${_this.voiceNote}, images: ${_this.images})';
 }
 
 
@@ -352,7 +354,7 @@ abstract mixin class $CreateCommentOnPostInCommunityDataModelResponseCopyWith<$R
   factory $CreateCommentOnPostInCommunityDataModelResponseCopyWith(CreateCommentOnPostInCommunityDataModelResponse value, $Res Function(CreateCommentOnPostInCommunityDataModelResponse) _then) = _$CreateCommentOnPostInCommunityDataModelResponseCopyWithImpl;
 @useResult
 $Res call({
- int? id, String? comment,@JsonKey(name: 'doctor_id') int? doctorId,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions
+ int? id, String? comment,@JsonKey(name: 'doctor_id') int? doctorId,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions,@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) VoiceNote? voiceNote,@JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson) List<CommentPicture>? images
 });
 
 
@@ -369,13 +371,15 @@ class _$CreateCommentOnPostInCommunityDataModelResponseCopyWithImpl<$Res>
 
 /// Create a copy of CreateCommentOnPostInCommunityDataModelResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? comment = freezed,Object? doctorId = freezed,Object? mentions = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? comment = freezed,Object? doctorId = freezed,Object? mentions = freezed,Object? voiceNote = freezed,Object? images = freezed,}) {
   return _then(CreateCommentOnPostInCommunityDataModelResponse(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,comment: freezed == comment ? _self.comment : comment // ignore: cast_nullable_to_non_nullable
 as String?,doctorId: freezed == doctorId ? _self.doctorId : doctorId // ignore: cast_nullable_to_non_nullable
 as int?,mentions: freezed == mentions ? _self.mentions : mentions // ignore: cast_nullable_to_non_nullable
-as List<Mention>?,
+as List<Mention>?,voiceNote: freezed == voiceNote ? _self.voiceNote : voiceNote // ignore: cast_nullable_to_non_nullable
+as VoiceNote?,images: freezed == images ? _self.images : images // ignore: cast_nullable_to_non_nullable
+as List<CommentPicture>?,
   ));
 }
 
@@ -460,10 +464,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? comment, @JsonKey(name: 'doctor_id')  int? doctorId, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? comment, @JsonKey(name: 'doctor_id')  int? doctorId, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson)  VoiceNote? voiceNote, @JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson)  List<CommentPicture>? images)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateCommentOnPostInCommunityDataModelResponse() when $default != null:
-return $default(_that.id,_that.comment,_that.doctorId,_that.mentions);case _:
+return $default(_that.id,_that.comment,_that.doctorId,_that.mentions,_that.voiceNote,_that.images);case _:
   return orElse();
 
 }
@@ -481,10 +485,10 @@ return $default(_that.id,_that.comment,_that.doctorId,_that.mentions);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? comment, @JsonKey(name: 'doctor_id')  int? doctorId, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? comment, @JsonKey(name: 'doctor_id')  int? doctorId, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson)  VoiceNote? voiceNote, @JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson)  List<CommentPicture>? images)  $default,) {final _that = this;
 switch (_that) {
 case _CreateCommentOnPostInCommunityDataModelResponse():
-return $default(_that.id,_that.comment,_that.doctorId,_that.mentions);case _:
+return $default(_that.id,_that.comment,_that.doctorId,_that.mentions,_that.voiceNote,_that.images);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -501,10 +505,10 @@ return $default(_that.id,_that.comment,_that.doctorId,_that.mentions);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? comment, @JsonKey(name: 'doctor_id')  int? doctorId, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? comment, @JsonKey(name: 'doctor_id')  int? doctorId, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson)  VoiceNote? voiceNote, @JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson)  List<CommentPicture>? images)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateCommentOnPostInCommunityDataModelResponse() when $default != null:
-return $default(_that.id,_that.comment,_that.doctorId,_that.mentions);case _:
+return $default(_that.id,_that.comment,_that.doctorId,_that.mentions,_that.voiceNote,_that.images);case _:
   return null;
 
 }
@@ -516,7 +520,7 @@ return $default(_that.id,_that.comment,_that.doctorId,_that.mentions);case _:
 @JsonSerializable()
 
 class _CreateCommentOnPostInCommunityDataModelResponse implements CreateCommentOnPostInCommunityDataModelResponse {
-  const _CreateCommentOnPostInCommunityDataModelResponse({this.id, this.comment, @JsonKey(name: 'doctor_id') this.doctorId, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions}): _mentions = mentions;
+  const _CreateCommentOnPostInCommunityDataModelResponse({this.id, this.comment, @JsonKey(name: 'doctor_id') this.doctorId, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) this.voiceNote, @JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson)  List<CommentPicture>? images}): _mentions = mentions,_images = images;
   factory _CreateCommentOnPostInCommunityDataModelResponse.fromJson(Map<String, dynamic> json) => _$CreateCommentOnPostInCommunityDataModelResponseFromJson(json);
 
 @override final  int? id;
@@ -529,6 +533,19 @@ class _CreateCommentOnPostInCommunityDataModelResponse implements CreateCommentO
   final value = _mentions;
   if (value == null) return null;
   if (_mentions is EqualUnmodifiableListView) return _mentions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// v4 only.
+@override@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) final  VoiceNote? voiceNote;
+/// v4 only.
+ final  List<CommentPicture>? _images;
+/// v4 only.
+@override@JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson) List<CommentPicture>? get images {
+  final value = _images;
+  if (value == null) return null;
+  if (_images is EqualUnmodifiableListView) return _images;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(value);
 }
@@ -547,18 +564,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateCommentOnPostInCommunityDataModelResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.doctorId, doctorId) || other.doctorId == doctorId)&&const DeepCollectionEquality().equals(other.mentions, _mentions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateCommentOnPostInCommunityDataModelResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.doctorId, doctorId) || other.doctorId == doctorId)&&const DeepCollectionEquality().equals(other.mentions, _mentions)&&(identical(other.voiceNote, voiceNote) || other.voiceNote == voiceNote)&&const DeepCollectionEquality().equals(other.images, _images));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,comment,doctorId,const DeepCollectionEquality().hash(_mentions));
+    return Object.hash(runtimeType,id,comment,doctorId,const DeepCollectionEquality().hash(_mentions),voiceNote,const DeepCollectionEquality().hash(_images));
 }
 
 @override
 String toString() {
-    return 'CreateCommentOnPostInCommunityDataModelResponse(id: $id, comment: $comment, doctorId: $doctorId, mentions: $mentions)';
+    return 'CreateCommentOnPostInCommunityDataModelResponse(id: $id, comment: $comment, doctorId: $doctorId, mentions: $mentions, voiceNote: $voiceNote, images: $images)';
 }
 
 
@@ -569,7 +586,7 @@ abstract mixin class _$CreateCommentOnPostInCommunityDataModelResponseCopyWith<$
   factory _$CreateCommentOnPostInCommunityDataModelResponseCopyWith(_CreateCommentOnPostInCommunityDataModelResponse value, $Res Function(_CreateCommentOnPostInCommunityDataModelResponse) _then) = __$CreateCommentOnPostInCommunityDataModelResponseCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, String? comment,@JsonKey(name: 'doctor_id') int? doctorId,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions
+ int? id, String? comment,@JsonKey(name: 'doctor_id') int? doctorId,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions,@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) VoiceNote? voiceNote,@JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson) List<CommentPicture>? images
 });
 
 
@@ -586,13 +603,15 @@ class __$CreateCommentOnPostInCommunityDataModelResponseCopyWithImpl<$Res>
 
 /// Create a copy of CreateCommentOnPostInCommunityDataModelResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? comment = freezed,Object? doctorId = freezed,Object? mentions = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? comment = freezed,Object? doctorId = freezed,Object? mentions = freezed,Object? voiceNote = freezed,Object? images = freezed,}) {
   return _then(_CreateCommentOnPostInCommunityDataModelResponse(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,comment: freezed == comment ? _self.comment : comment // ignore: cast_nullable_to_non_nullable
 as String?,doctorId: freezed == doctorId ? _self.doctorId : doctorId // ignore: cast_nullable_to_non_nullable
 as int?,mentions: freezed == mentions ? _self._mentions : mentions // ignore: cast_nullable_to_non_nullable
-as List<Mention>?,
+as List<Mention>?,voiceNote: freezed == voiceNote ? _self.voiceNote : voiceNote // ignore: cast_nullable_to_non_nullable
+as VoiceNote?,images: freezed == images ? _self._images : images // ignore: cast_nullable_to_non_nullable
+as List<CommentPicture>?,
   ));
 }
 

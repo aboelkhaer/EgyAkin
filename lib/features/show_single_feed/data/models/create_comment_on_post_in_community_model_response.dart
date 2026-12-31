@@ -1,4 +1,5 @@
 // ignore_for_file: invalid_annotation_target
+import 'package:egy_akin/features/community/data/models/community_media.dart';
 import 'package:egy_akin/features/v4_mentions/data/mention.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -29,6 +30,21 @@ abstract class CreateCommentOnPostInCommunityDataModelResponse
     /// Doctors named in [comment] (v4 only).
     @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
     List<Mention>? mentions,
+
+    /// v4 only.
+    @JsonKey(
+      name: 'voice_note',
+      fromJson: VoiceNote.fromJson,
+      toJson: VoiceNote.toJson,
+    )
+    VoiceNote? voiceNote,
+
+    /// v4 only.
+    @JsonKey(
+      fromJson: CommentPicture.listFromJson,
+      toJson: CommentPicture.listToJson,
+    )
+    List<CommentPicture>? images,
   }) = _CreateCommentOnPostInCommunityDataModelResponse;
 
   factory CreateCommentOnPostInCommunityDataModelResponse.fromJson(

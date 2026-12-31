@@ -623,7 +623,8 @@ mixin _$PostCommunityModel {
 
 @JsonKey(fromJson: _parseInt) int? get id; String? get content;@JsonKey(name: 'media_type') String? get mediaType;@JsonKey(name: 'media_path') List<String>? get mediaPath; String? get visibility;@JsonKey(name: 'created_at') String? get createdAt;@JsonKey(name: 'updated_at') String? get updatedAt;@JsonKey(name: 'likes_count', fromJson: _parseInt) int? get likesCount;@JsonKey(name: 'comments_count', fromJson: _parseInt) int? get commentsCount;@JsonKey(name: 'isSaved') bool? get isSaved;@JsonKey(name: 'isLiked') bool? get isLiked;@JsonKey(name: 'existing_media_path') List<String>? get existingMediaPath; GroupDetails? get group; DoctorModel? get doctor; PollModelResponse? get poll;/// A discussed case or a case of the week (v4 only).
 @JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson) CasePost? get casePost;/// Doctors named in [content] (v4 only).
-@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? get mentions;
+@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? get mentions;/// v4 only.
+@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) VoiceNote? get voiceNote;
 /// Create a copy of PostCommunityModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -637,20 +638,20 @@ $PostCommunityModelCopyWith<PostCommunityModel> get copyWith => _$PostCommunityM
 @override
 bool operator ==(Object other) {
   final _this = this as PostCommunityModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostCommunityModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.mediaType, _this.mediaType) || other.mediaType == _this.mediaType)&&const DeepCollectionEquality().equals(other.mediaPath, _this.mediaPath)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.likesCount, _this.likesCount) || other.likesCount == _this.likesCount)&&(identical(other.commentsCount, _this.commentsCount) || other.commentsCount == _this.commentsCount)&&(identical(other.isSaved, _this.isSaved) || other.isSaved == _this.isSaved)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&const DeepCollectionEquality().equals(other.existingMediaPath, _this.existingMediaPath)&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.doctor, _this.doctor) || other.doctor == _this.doctor)&&(identical(other.poll, _this.poll) || other.poll == _this.poll)&&(identical(other.casePost, _this.casePost) || other.casePost == _this.casePost)&&const DeepCollectionEquality().equals(other.mentions, _this.mentions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostCommunityModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.mediaType, _this.mediaType) || other.mediaType == _this.mediaType)&&const DeepCollectionEquality().equals(other.mediaPath, _this.mediaPath)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.likesCount, _this.likesCount) || other.likesCount == _this.likesCount)&&(identical(other.commentsCount, _this.commentsCount) || other.commentsCount == _this.commentsCount)&&(identical(other.isSaved, _this.isSaved) || other.isSaved == _this.isSaved)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&const DeepCollectionEquality().equals(other.existingMediaPath, _this.existingMediaPath)&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.doctor, _this.doctor) || other.doctor == _this.doctor)&&(identical(other.poll, _this.poll) || other.poll == _this.poll)&&(identical(other.casePost, _this.casePost) || other.casePost == _this.casePost)&&const DeepCollectionEquality().equals(other.mentions, _this.mentions)&&(identical(other.voiceNote, _this.voiceNote) || other.voiceNote == _this.voiceNote));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PostCommunityModel;
-  return Object.hash(runtimeType,_this.id,_this.content,_this.mediaType,const DeepCollectionEquality().hash(_this.mediaPath),_this.visibility,_this.createdAt,_this.updatedAt,_this.likesCount,_this.commentsCount,_this.isSaved,_this.isLiked,const DeepCollectionEquality().hash(_this.existingMediaPath),_this.group,_this.doctor,_this.poll,_this.casePost,const DeepCollectionEquality().hash(_this.mentions));
+  return Object.hash(runtimeType,_this.id,_this.content,_this.mediaType,const DeepCollectionEquality().hash(_this.mediaPath),_this.visibility,_this.createdAt,_this.updatedAt,_this.likesCount,_this.commentsCount,_this.isSaved,_this.isLiked,const DeepCollectionEquality().hash(_this.existingMediaPath),_this.group,_this.doctor,_this.poll,_this.casePost,const DeepCollectionEquality().hash(_this.mentions),_this.voiceNote);
 }
 
 @override
 String toString() {
   final _this = this as PostCommunityModel;
-  return 'PostCommunityModel(id: ${_this.id}, content: ${_this.content}, mediaType: ${_this.mediaType}, mediaPath: ${_this.mediaPath}, visibility: ${_this.visibility}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, likesCount: ${_this.likesCount}, commentsCount: ${_this.commentsCount}, isSaved: ${_this.isSaved}, isLiked: ${_this.isLiked}, existingMediaPath: ${_this.existingMediaPath}, group: ${_this.group}, doctor: ${_this.doctor}, poll: ${_this.poll}, casePost: ${_this.casePost}, mentions: ${_this.mentions})';
+  return 'PostCommunityModel(id: ${_this.id}, content: ${_this.content}, mediaType: ${_this.mediaType}, mediaPath: ${_this.mediaPath}, visibility: ${_this.visibility}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, likesCount: ${_this.likesCount}, commentsCount: ${_this.commentsCount}, isSaved: ${_this.isSaved}, isLiked: ${_this.isLiked}, existingMediaPath: ${_this.existingMediaPath}, group: ${_this.group}, doctor: ${_this.doctor}, poll: ${_this.poll}, casePost: ${_this.casePost}, mentions: ${_this.mentions}, voiceNote: ${_this.voiceNote})';
 }
 
 
@@ -661,7 +662,7 @@ abstract mixin class $PostCommunityModelCopyWith<$Res>  {
   factory $PostCommunityModelCopyWith(PostCommunityModel value, $Res Function(PostCommunityModel) _then) = _$PostCommunityModelCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(fromJson: _parseInt) int? id, String? content,@JsonKey(name: 'media_type') String? mediaType,@JsonKey(name: 'media_path') List<String>? mediaPath, String? visibility,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'likes_count', fromJson: _parseInt) int? likesCount,@JsonKey(name: 'comments_count', fromJson: _parseInt) int? commentsCount,@JsonKey(name: 'isSaved') bool? isSaved,@JsonKey(name: 'isLiked') bool? isLiked,@JsonKey(name: 'existing_media_path') List<String>? existingMediaPath, GroupDetails? group, DoctorModel? doctor, PollModelResponse? poll,@JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson) CasePost? casePost,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions
+@JsonKey(fromJson: _parseInt) int? id, String? content,@JsonKey(name: 'media_type') String? mediaType,@JsonKey(name: 'media_path') List<String>? mediaPath, String? visibility,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'likes_count', fromJson: _parseInt) int? likesCount,@JsonKey(name: 'comments_count', fromJson: _parseInt) int? commentsCount,@JsonKey(name: 'isSaved') bool? isSaved,@JsonKey(name: 'isLiked') bool? isLiked,@JsonKey(name: 'existing_media_path') List<String>? existingMediaPath, GroupDetails? group, DoctorModel? doctor, PollModelResponse? poll,@JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson) CasePost? casePost,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions,@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) VoiceNote? voiceNote
 });
 
 
@@ -678,7 +679,7 @@ class _$PostCommunityModelCopyWithImpl<$Res>
 
 /// Create a copy of PostCommunityModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? content = freezed,Object? mediaType = freezed,Object? mediaPath = freezed,Object? visibility = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? likesCount = freezed,Object? commentsCount = freezed,Object? isSaved = freezed,Object? isLiked = freezed,Object? existingMediaPath = freezed,Object? group = freezed,Object? doctor = freezed,Object? poll = freezed,Object? casePost = freezed,Object? mentions = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? content = freezed,Object? mediaType = freezed,Object? mediaPath = freezed,Object? visibility = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? likesCount = freezed,Object? commentsCount = freezed,Object? isSaved = freezed,Object? isLiked = freezed,Object? existingMediaPath = freezed,Object? group = freezed,Object? doctor = freezed,Object? poll = freezed,Object? casePost = freezed,Object? mentions = freezed,Object? voiceNote = freezed,}) {
   return _then(PostCommunityModel(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,content: freezed == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
@@ -697,7 +698,8 @@ as GroupDetails?,doctor: freezed == doctor ? _self.doctor : doctor // ignore: ca
 as DoctorModel?,poll: freezed == poll ? _self.poll : poll // ignore: cast_nullable_to_non_nullable
 as PollModelResponse?,casePost: freezed == casePost ? _self.casePost : casePost // ignore: cast_nullable_to_non_nullable
 as CasePost?,mentions: freezed == mentions ? _self.mentions : mentions // ignore: cast_nullable_to_non_nullable
-as List<Mention>?,
+as List<Mention>?,voiceNote: freezed == voiceNote ? _self.voiceNote : voiceNote // ignore: cast_nullable_to_non_nullable
+as VoiceNote?,
   ));
 }
 /// Create a copy of PostCommunityModel
@@ -818,10 +820,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _parseInt)  int? id,  String? content, @JsonKey(name: 'media_type')  String? mediaType, @JsonKey(name: 'media_path')  List<String>? mediaPath,  String? visibility, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'likes_count', fromJson: _parseInt)  int? likesCount, @JsonKey(name: 'comments_count', fromJson: _parseInt)  int? commentsCount, @JsonKey(name: 'isSaved')  bool? isSaved, @JsonKey(name: 'isLiked')  bool? isLiked, @JsonKey(name: 'existing_media_path')  List<String>? existingMediaPath,  GroupDetails? group,  DoctorModel? doctor,  PollModelResponse? poll, @JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson)  CasePost? casePost, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _parseInt)  int? id,  String? content, @JsonKey(name: 'media_type')  String? mediaType, @JsonKey(name: 'media_path')  List<String>? mediaPath,  String? visibility, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'likes_count', fromJson: _parseInt)  int? likesCount, @JsonKey(name: 'comments_count', fromJson: _parseInt)  int? commentsCount, @JsonKey(name: 'isSaved')  bool? isSaved, @JsonKey(name: 'isLiked')  bool? isLiked, @JsonKey(name: 'existing_media_path')  List<String>? existingMediaPath,  GroupDetails? group,  DoctorModel? doctor,  PollModelResponse? poll, @JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson)  CasePost? casePost, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson)  VoiceNote? voiceNote)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PostCommunityModel() when $default != null:
-return $default(_that.id,_that.content,_that.mediaType,_that.mediaPath,_that.visibility,_that.createdAt,_that.updatedAt,_that.likesCount,_that.commentsCount,_that.isSaved,_that.isLiked,_that.existingMediaPath,_that.group,_that.doctor,_that.poll,_that.casePost,_that.mentions);case _:
+return $default(_that.id,_that.content,_that.mediaType,_that.mediaPath,_that.visibility,_that.createdAt,_that.updatedAt,_that.likesCount,_that.commentsCount,_that.isSaved,_that.isLiked,_that.existingMediaPath,_that.group,_that.doctor,_that.poll,_that.casePost,_that.mentions,_that.voiceNote);case _:
   return orElse();
 
 }
@@ -839,10 +841,10 @@ return $default(_that.id,_that.content,_that.mediaType,_that.mediaPath,_that.vis
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _parseInt)  int? id,  String? content, @JsonKey(name: 'media_type')  String? mediaType, @JsonKey(name: 'media_path')  List<String>? mediaPath,  String? visibility, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'likes_count', fromJson: _parseInt)  int? likesCount, @JsonKey(name: 'comments_count', fromJson: _parseInt)  int? commentsCount, @JsonKey(name: 'isSaved')  bool? isSaved, @JsonKey(name: 'isLiked')  bool? isLiked, @JsonKey(name: 'existing_media_path')  List<String>? existingMediaPath,  GroupDetails? group,  DoctorModel? doctor,  PollModelResponse? poll, @JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson)  CasePost? casePost, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _parseInt)  int? id,  String? content, @JsonKey(name: 'media_type')  String? mediaType, @JsonKey(name: 'media_path')  List<String>? mediaPath,  String? visibility, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'likes_count', fromJson: _parseInt)  int? likesCount, @JsonKey(name: 'comments_count', fromJson: _parseInt)  int? commentsCount, @JsonKey(name: 'isSaved')  bool? isSaved, @JsonKey(name: 'isLiked')  bool? isLiked, @JsonKey(name: 'existing_media_path')  List<String>? existingMediaPath,  GroupDetails? group,  DoctorModel? doctor,  PollModelResponse? poll, @JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson)  CasePost? casePost, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson)  VoiceNote? voiceNote)  $default,) {final _that = this;
 switch (_that) {
 case _PostCommunityModel():
-return $default(_that.id,_that.content,_that.mediaType,_that.mediaPath,_that.visibility,_that.createdAt,_that.updatedAt,_that.likesCount,_that.commentsCount,_that.isSaved,_that.isLiked,_that.existingMediaPath,_that.group,_that.doctor,_that.poll,_that.casePost,_that.mentions);case _:
+return $default(_that.id,_that.content,_that.mediaType,_that.mediaPath,_that.visibility,_that.createdAt,_that.updatedAt,_that.likesCount,_that.commentsCount,_that.isSaved,_that.isLiked,_that.existingMediaPath,_that.group,_that.doctor,_that.poll,_that.casePost,_that.mentions,_that.voiceNote);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -859,10 +861,10 @@ return $default(_that.id,_that.content,_that.mediaType,_that.mediaPath,_that.vis
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _parseInt)  int? id,  String? content, @JsonKey(name: 'media_type')  String? mediaType, @JsonKey(name: 'media_path')  List<String>? mediaPath,  String? visibility, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'likes_count', fromJson: _parseInt)  int? likesCount, @JsonKey(name: 'comments_count', fromJson: _parseInt)  int? commentsCount, @JsonKey(name: 'isSaved')  bool? isSaved, @JsonKey(name: 'isLiked')  bool? isLiked, @JsonKey(name: 'existing_media_path')  List<String>? existingMediaPath,  GroupDetails? group,  DoctorModel? doctor,  PollModelResponse? poll, @JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson)  CasePost? casePost, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _parseInt)  int? id,  String? content, @JsonKey(name: 'media_type')  String? mediaType, @JsonKey(name: 'media_path')  List<String>? mediaPath,  String? visibility, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'likes_count', fromJson: _parseInt)  int? likesCount, @JsonKey(name: 'comments_count', fromJson: _parseInt)  int? commentsCount, @JsonKey(name: 'isSaved')  bool? isSaved, @JsonKey(name: 'isLiked')  bool? isLiked, @JsonKey(name: 'existing_media_path')  List<String>? existingMediaPath,  GroupDetails? group,  DoctorModel? doctor,  PollModelResponse? poll, @JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson)  CasePost? casePost, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson)  VoiceNote? voiceNote)?  $default,) {final _that = this;
 switch (_that) {
 case _PostCommunityModel() when $default != null:
-return $default(_that.id,_that.content,_that.mediaType,_that.mediaPath,_that.visibility,_that.createdAt,_that.updatedAt,_that.likesCount,_that.commentsCount,_that.isSaved,_that.isLiked,_that.existingMediaPath,_that.group,_that.doctor,_that.poll,_that.casePost,_that.mentions);case _:
+return $default(_that.id,_that.content,_that.mediaType,_that.mediaPath,_that.visibility,_that.createdAt,_that.updatedAt,_that.likesCount,_that.commentsCount,_that.isSaved,_that.isLiked,_that.existingMediaPath,_that.group,_that.doctor,_that.poll,_that.casePost,_that.mentions,_that.voiceNote);case _:
   return null;
 
 }
@@ -874,7 +876,7 @@ return $default(_that.id,_that.content,_that.mediaType,_that.mediaPath,_that.vis
 @JsonSerializable()
 
 class _PostCommunityModel implements PostCommunityModel {
-  const _PostCommunityModel({@JsonKey(fromJson: _parseInt) this.id, this.content, @JsonKey(name: 'media_type') this.mediaType, @JsonKey(name: 'media_path')  List<String>? mediaPath, this.visibility, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt, @JsonKey(name: 'likes_count', fromJson: _parseInt) this.likesCount, @JsonKey(name: 'comments_count', fromJson: _parseInt) this.commentsCount, @JsonKey(name: 'isSaved') this.isSaved, @JsonKey(name: 'isLiked') this.isLiked, @JsonKey(name: 'existing_media_path')  List<String>? existingMediaPath, this.group, this.doctor, this.poll, @JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson) this.casePost, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions}): _mediaPath = mediaPath,_existingMediaPath = existingMediaPath,_mentions = mentions;
+  const _PostCommunityModel({@JsonKey(fromJson: _parseInt) this.id, this.content, @JsonKey(name: 'media_type') this.mediaType, @JsonKey(name: 'media_path')  List<String>? mediaPath, this.visibility, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt, @JsonKey(name: 'likes_count', fromJson: _parseInt) this.likesCount, @JsonKey(name: 'comments_count', fromJson: _parseInt) this.commentsCount, @JsonKey(name: 'isSaved') this.isSaved, @JsonKey(name: 'isLiked') this.isLiked, @JsonKey(name: 'existing_media_path')  List<String>? existingMediaPath, this.group, this.doctor, this.poll, @JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson) this.casePost, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) this.voiceNote}): _mediaPath = mediaPath,_existingMediaPath = existingMediaPath,_mentions = mentions;
   factory _PostCommunityModel.fromJson(Map<String, dynamic> json) => _$PostCommunityModelFromJson(json);
 
 @override@JsonKey(fromJson: _parseInt) final  int? id;
@@ -921,6 +923,8 @@ class _PostCommunityModel implements PostCommunityModel {
   return EqualUnmodifiableListView(value);
 }
 
+/// v4 only.
+@override@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) final  VoiceNote? voiceNote;
 
 /// Create a copy of PostCommunityModel
 /// with the given fields replaced by the non-null parameter values.
@@ -935,18 +939,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostCommunityModel&&(identical(other.id, id) || other.id == id)&&(identical(other.content, content) || other.content == content)&&(identical(other.mediaType, mediaType) || other.mediaType == mediaType)&&const DeepCollectionEquality().equals(other.mediaPath, _mediaPath)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.likesCount, likesCount) || other.likesCount == likesCount)&&(identical(other.commentsCount, commentsCount) || other.commentsCount == commentsCount)&&(identical(other.isSaved, isSaved) || other.isSaved == isSaved)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&const DeepCollectionEquality().equals(other.existingMediaPath, _existingMediaPath)&&(identical(other.group, group) || other.group == group)&&(identical(other.doctor, doctor) || other.doctor == doctor)&&(identical(other.poll, poll) || other.poll == poll)&&(identical(other.casePost, casePost) || other.casePost == casePost)&&const DeepCollectionEquality().equals(other.mentions, _mentions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostCommunityModel&&(identical(other.id, id) || other.id == id)&&(identical(other.content, content) || other.content == content)&&(identical(other.mediaType, mediaType) || other.mediaType == mediaType)&&const DeepCollectionEquality().equals(other.mediaPath, _mediaPath)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.likesCount, likesCount) || other.likesCount == likesCount)&&(identical(other.commentsCount, commentsCount) || other.commentsCount == commentsCount)&&(identical(other.isSaved, isSaved) || other.isSaved == isSaved)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&const DeepCollectionEquality().equals(other.existingMediaPath, _existingMediaPath)&&(identical(other.group, group) || other.group == group)&&(identical(other.doctor, doctor) || other.doctor == doctor)&&(identical(other.poll, poll) || other.poll == poll)&&(identical(other.casePost, casePost) || other.casePost == casePost)&&const DeepCollectionEquality().equals(other.mentions, _mentions)&&(identical(other.voiceNote, voiceNote) || other.voiceNote == voiceNote));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,content,mediaType,const DeepCollectionEquality().hash(_mediaPath),visibility,createdAt,updatedAt,likesCount,commentsCount,isSaved,isLiked,const DeepCollectionEquality().hash(_existingMediaPath),group,doctor,poll,casePost,const DeepCollectionEquality().hash(_mentions));
+    return Object.hash(runtimeType,id,content,mediaType,const DeepCollectionEquality().hash(_mediaPath),visibility,createdAt,updatedAt,likesCount,commentsCount,isSaved,isLiked,const DeepCollectionEquality().hash(_existingMediaPath),group,doctor,poll,casePost,const DeepCollectionEquality().hash(_mentions),voiceNote);
 }
 
 @override
 String toString() {
-    return 'PostCommunityModel(id: $id, content: $content, mediaType: $mediaType, mediaPath: $mediaPath, visibility: $visibility, createdAt: $createdAt, updatedAt: $updatedAt, likesCount: $likesCount, commentsCount: $commentsCount, isSaved: $isSaved, isLiked: $isLiked, existingMediaPath: $existingMediaPath, group: $group, doctor: $doctor, poll: $poll, casePost: $casePost, mentions: $mentions)';
+    return 'PostCommunityModel(id: $id, content: $content, mediaType: $mediaType, mediaPath: $mediaPath, visibility: $visibility, createdAt: $createdAt, updatedAt: $updatedAt, likesCount: $likesCount, commentsCount: $commentsCount, isSaved: $isSaved, isLiked: $isLiked, existingMediaPath: $existingMediaPath, group: $group, doctor: $doctor, poll: $poll, casePost: $casePost, mentions: $mentions, voiceNote: $voiceNote)';
 }
 
 
@@ -957,7 +961,7 @@ abstract mixin class _$PostCommunityModelCopyWith<$Res> implements $PostCommunit
   factory _$PostCommunityModelCopyWith(_PostCommunityModel value, $Res Function(_PostCommunityModel) _then) = __$PostCommunityModelCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(fromJson: _parseInt) int? id, String? content,@JsonKey(name: 'media_type') String? mediaType,@JsonKey(name: 'media_path') List<String>? mediaPath, String? visibility,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'likes_count', fromJson: _parseInt) int? likesCount,@JsonKey(name: 'comments_count', fromJson: _parseInt) int? commentsCount,@JsonKey(name: 'isSaved') bool? isSaved,@JsonKey(name: 'isLiked') bool? isLiked,@JsonKey(name: 'existing_media_path') List<String>? existingMediaPath, GroupDetails? group, DoctorModel? doctor, PollModelResponse? poll,@JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson) CasePost? casePost,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions
+@JsonKey(fromJson: _parseInt) int? id, String? content,@JsonKey(name: 'media_type') String? mediaType,@JsonKey(name: 'media_path') List<String>? mediaPath, String? visibility,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'likes_count', fromJson: _parseInt) int? likesCount,@JsonKey(name: 'comments_count', fromJson: _parseInt) int? commentsCount,@JsonKey(name: 'isSaved') bool? isSaved,@JsonKey(name: 'isLiked') bool? isLiked,@JsonKey(name: 'existing_media_path') List<String>? existingMediaPath, GroupDetails? group, DoctorModel? doctor, PollModelResponse? poll,@JsonKey(name: 'case_post', readValue: CasePost.readFrom, fromJson: CasePost.fromJson, toJson: CasePost.toJson) CasePost? casePost,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions,@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) VoiceNote? voiceNote
 });
 
 
@@ -974,7 +978,7 @@ class __$PostCommunityModelCopyWithImpl<$Res>
 
 /// Create a copy of PostCommunityModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? content = freezed,Object? mediaType = freezed,Object? mediaPath = freezed,Object? visibility = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? likesCount = freezed,Object? commentsCount = freezed,Object? isSaved = freezed,Object? isLiked = freezed,Object? existingMediaPath = freezed,Object? group = freezed,Object? doctor = freezed,Object? poll = freezed,Object? casePost = freezed,Object? mentions = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? content = freezed,Object? mediaType = freezed,Object? mediaPath = freezed,Object? visibility = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? likesCount = freezed,Object? commentsCount = freezed,Object? isSaved = freezed,Object? isLiked = freezed,Object? existingMediaPath = freezed,Object? group = freezed,Object? doctor = freezed,Object? poll = freezed,Object? casePost = freezed,Object? mentions = freezed,Object? voiceNote = freezed,}) {
   return _then(_PostCommunityModel(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,content: freezed == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
@@ -993,7 +997,8 @@ as GroupDetails?,doctor: freezed == doctor ? _self.doctor : doctor // ignore: ca
 as DoctorModel?,poll: freezed == poll ? _self.poll : poll // ignore: cast_nullable_to_non_nullable
 as PollModelResponse?,casePost: freezed == casePost ? _self.casePost : casePost // ignore: cast_nullable_to_non_nullable
 as CasePost?,mentions: freezed == mentions ? _self._mentions : mentions // ignore: cast_nullable_to_non_nullable
-as List<Mention>?,
+as List<Mention>?,voiceNote: freezed == voiceNote ? _self.voiceNote : voiceNote // ignore: cast_nullable_to_non_nullable
+as VoiceNote?,
   ));
 }
 

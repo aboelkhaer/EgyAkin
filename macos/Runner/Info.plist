@@ -29,6 +29,6 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>EgyAkin needs microphone access to record your answers and fill form fields.</string>
+	<string>EgyAkin needs microphone access to record your answers and fill form fields, and to record voice messages and voice notes.</string>
 </dict>
 </plist>

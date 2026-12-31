@@ -2306,6 +2306,7 @@ class _ApiServices implements ApiServices {
     String visibility,
     String? groupId,
     List<MultipartFile> images,
+    ProgressCallback? onSendProgress,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -2344,6 +2345,44 @@ class _ApiServices implements ApiServices {
           'https://api.egyakin.com/api/v4/feed/posts',
           queryParameters: queryParameters,
           data: _data,
+          onSendProgress: onSendProgress,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late CreatePostInCommunityModelResponse _value;
+    try {
+      _value = CreatePostInCommunityModelResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<CreatePostInCommunityModelResponse> createPostWithVoiceInCommunity(
+    FormData form,
+    ProgressCallback? onSendProgress,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _options = _setStreamType<CreatePostInCommunityModelResponse>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+      contentType: 'multipart/form-data',
+    )
+        .compose(
+          _dio.options,
+          'https://api.egyakin.com/api/v4/feed/posts',
+          queryParameters: queryParameters,
+          data: form,
+          onSendProgress: onSendProgress,
         )
         .copyWith(
             baseUrl: _combineBaseUrls(
@@ -2531,6 +2570,44 @@ class _ApiServices implements ApiServices {
   }
 
   @override
+  Future<CreateCommentOnPostInCommunityModelResponse> createCommentWithFilesInCommunity(
+    String postId,
+    FormData form,
+    ProgressCallback? onSendProgress,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _options = _setStreamType<CreateCommentOnPostInCommunityModelResponse>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+      contentType: 'multipart/form-data',
+    )
+        .compose(
+          _dio.options,
+          'https://api.egyakin.com/api/v4/feed/posts/${postId}/comment',
+          queryParameters: queryParameters,
+          data: form,
+          onSendProgress: onSendProgress,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late CreateCommentOnPostInCommunityModelResponse _value;
+    try {
+      _value = CreateCommentOnPostInCommunityModelResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<DeleteCommentOnPostInCommunityModelResponse>
       deleteCommentOnPostInCommunity(String commentId) async {
     final _extra = <String, dynamic>{};
@@ -2623,6 +2700,7 @@ class _ApiServices implements ApiServices {
     String? groupId,
     List<MultipartFile> images,
     List<String> existingMediaPath,
+    ProgressCallback? onSendProgress,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -2664,6 +2742,45 @@ class _ApiServices implements ApiServices {
           'https://api.egyakin.com/api/v4/feed/posts/${postId}',
           queryParameters: queryParameters,
           data: _data,
+          onSendProgress: onSendProgress,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late EditPostInCommunityModelResponse _value;
+    try {
+      _value = EditPostInCommunityModelResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<EditPostInCommunityModelResponse> editPostWithVoiceInCommunity(
+    String postId,
+    FormData form,
+    ProgressCallback? onSendProgress,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _options = _setStreamType<EditPostInCommunityModelResponse>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+      contentType: 'multipart/form-data',
+    )
+        .compose(
+          _dio.options,
+          'https://api.egyakin.com/api/v4/feed/posts/${postId}',
+          queryParameters: queryParameters,
+          data: form,
+          onSendProgress: onSendProgress,
         )
         .copyWith(
             baseUrl: _combineBaseUrls(

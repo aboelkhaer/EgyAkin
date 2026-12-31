@@ -5,6 +5,7 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_exit_animator.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_media.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_comment_dialog.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/edit_comment_sheet.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/reply_widget_in_community.dart';
@@ -120,7 +121,11 @@ class CommentWidgetInCommunity extends StatelessWidget {
   }
 
   Future<void> _onEdit(BuildContext context, ShowSingleFeedCubit cubit) async {
-    final saved = await showEditCommentSheet(context, commentModel);
+    final saved = await showEditCommentSheet(
+      context,
+      commentModel,
+      takesFiles: !(updatedFeed.casePost?.isCase ?? false),
+    );
     if (saved != null && !cubit.isClosed) cubit.showEdited(saved);
   }
 
@@ -412,6 +417,8 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
+                                    // Only a voice note may come without words.
+                                    if (commentText.isNotEmpty)
                                     Container(
                                       width: double.infinity,
                                       padding: EdgeInsets.symmetric(
@@ -456,6 +463,10 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                               : AppColors.accent,
                                         ),
                                       ),
+                                    ),
+                                    CommentMedia(
+                                      pictures: commentModel.images,
+                                      voice: commentModel.voiceNote,
                                     ),
                                     SizedBox(height: 8.h),
                                     Row(

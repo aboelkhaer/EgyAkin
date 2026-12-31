@@ -2,6 +2,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import '../../../../exports.dart';
+import '../../../community/data/community_media_files.dart';
 
 class CreatePostInCommunityRepositoryImpl
     extends CreatePostInCommunityRepository {
@@ -18,7 +19,8 @@ class CreatePostInCommunityRepositoryImpl
           required String? postContent,
           required String mediaType,
           required String visibility,
-          required String? groupId}) async {
+          required String? groupId,
+          CommunityUpload upload = CommunityUpload.none}) async {
     if (await networkInfo.isConnected) {
       try {
         await Future.delayed(const Duration(
@@ -30,6 +32,7 @@ class CreatePostInCommunityRepositoryImpl
           mediaType: mediaType,
           visibility: visibility,
           groupId: groupId,
+          upload: upload,
         );
         return Right(response);
       } catch (error) {
@@ -48,6 +51,7 @@ class CreatePostInCommunityRepositoryImpl
     required String visibility,
     required String? groupId,
     required PollModel? pollModel,
+    CommunityUpload upload = CommunityUpload.none,
   }) async {
     if (await networkInfo.isConnected) {
       try {
@@ -60,6 +64,7 @@ class CreatePostInCommunityRepositoryImpl
           visibility: visibility,
           groupId: groupId,
           pollModel: pollModel,
+          upload: upload,
         );
         return Right(response);
       } catch (error) {
@@ -80,6 +85,7 @@ class CreatePostInCommunityRepositoryImpl
     required String? groupId,
     required String postId,
     required List<String> existingMediaPath,
+    CommunityUpload upload = CommunityUpload.none,
   }) async {
     if (await networkInfo.isConnected) {
       try {
@@ -96,6 +102,7 @@ class CreatePostInCommunityRepositoryImpl
           postId: postId,
           existingMediaPath:
               existingMediaPath, // Let the datasource handle encoding
+          upload: upload,
         );
         return Right(response);
       } catch (error) {
@@ -119,6 +126,7 @@ class CreatePostInCommunityRepositoryImpl
     required String? groupId,
     required String postId,
     required PollModel? pollModel,
+    CommunityUpload upload = CommunityUpload.none,
   }) async {
     if (await networkInfo.isConnected) {
       try {
@@ -132,6 +140,7 @@ class CreatePostInCommunityRepositoryImpl
           groupId: groupId,
           postId: postId,
           pollModel: pollModel,
+          upload: upload,
         );
         return Right(response);
       } catch (error) {

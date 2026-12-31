@@ -42,7 +42,7 @@
 		<key>NSPhotoLibraryAddUsageDescription</key>
 		<string>EgyAkin saves a picture to your photos when you tap Save, for example a photo a colleague sent you in a chat.</string>
 		<key>NSMicrophoneUsageDescription</key>
-		<string>EgyAkin records your voice when you tap Record, for example to dictate a patient’s history into the form or to send a voice message in a chat.</string>
+		<string>EgyAkin records your voice when you tap Record, for example to dictate a patient’s history into the form, to send a voice message in a chat, or to add a voice note to a community post or comment.</string>
 		<key>GIDClientID</key>
 		<string>520481338319-h83lk4s9rlcn1pp19nd1dj7rgr2n5g3d.apps.googleusercontent.com</string>
 		<key>NSUserActivityTypes</key>

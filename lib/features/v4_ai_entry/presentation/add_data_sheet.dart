@@ -361,7 +361,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
       _Step.record => RecordingPanel(
         key: const ValueKey('add-data-record'),
         recorder: widget.recorder,
-        onDone: (file) => _send(_input(audio: file)),
+        onDone: (file, _) => _send(_input(audio: file)),
         onPasteInstead: () => setState(() => _step = _Step.paste),
         price: AiPriceLine(next: _next),
       ),

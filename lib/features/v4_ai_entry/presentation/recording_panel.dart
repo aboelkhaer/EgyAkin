@@ -10,7 +10,7 @@ import 'recording_playback.dart';
 
 /// Timer, level bars, Pause and Stop (spec 4.1 Record, 4.3). Starts on open.
 /// After Stop the doctor can listen, record again or send: [onDone] gets the
-/// recording on Send, and leaving before that asks first.
+/// recording and its length on Send, and leaving before that asks first.
 class RecordingPanel extends StatefulWidget {
   const RecordingPanel({
     super.key,
@@ -20,10 +20,14 @@ class RecordingPanel extends StatefulWidget {
     this.onPasteInstead,
     this.price,
     this.bar = false,
+    this.limit,
+    this.pauseInBackground = false,
+    this.doneLabel = 'Send',
+    this.doneIcon = Icons.send_rounded,
   });
 
   final AiRecorder Function() recorder;
-  final ValueChanged<File> onDone;
+  final void Function(File file, Duration length) onDone;
   final VoidCallback? onStarted;
 
   /// The way on where the microphone is refused; null hides it.
@@ -35,11 +39,22 @@ class RecordingPanel extends StatefulWidget {
   /// One row that stays at the foot of a page: time, level and Stop.
   final bool bar;
 
+  /// The recording stops by itself here; null has no end.
+  final Duration? limit;
+
+  /// The phone hears nothing while the app is behind another, so the
+  /// recording waits for the doctor.
+  final bool pauseInBackground;
+
+  /// The button that hands the recording over.
+  final String doneLabel;
+  final IconData doneIcon;
+
   @override
   State<RecordingPanel> createState() => _RecordingPanelState();
 }
 
-enum _Rec { starting, recording, paused, recorded, denied, empty }
+enum _Rec { starting, recording, paused, recorded, denied, broken, empty }
 
 class _RecordingPanelState extends State<RecordingPanel> {
   late final AiRecorder _recorder = widget.recorder();
@@ -47,6 +62,9 @@ class _RecordingPanelState extends State<RecordingPanel> {
   final _watch = Stopwatch();
   Timer? _tick;
   StreamSubscription<double>? _levelSub;
+  StreamSubscription<bool>? _pausedSub;
+  Timer? _end;
+  AppLifecycleListener? _lifecycle;
   final List<double> _levels = List.filled(24, 0.05, growable: true);
   bool _stopping = false;
 
@@ -62,21 +80,28 @@ class _RecordingPanelState extends State<RecordingPanel> {
   @override
   void initState() {
     super.initState();
+    if (widget.pauseInBackground && !kIsWeb) {
+      _lifecycle = AppLifecycleListener(
+        onHide: () {
+          if (_state == _Rec.recording) unawaited(_togglePause());
+        },
+      );
+    }
     _start();
   }
 
   Future<void> _start() async {
     _dropRecording();
     setState(() => _state = _Rec.starting);
-    bool ok;
+    _Rec? problem;
     try {
-      ok = await _recorder.start();
+      if (!await _recorder.start()) problem = _Rec.denied;
     } catch (_) {
-      ok = false;
+      problem = _Rec.broken;
     }
     if (!mounted) return;
-    if (!ok) {
-      setState(() => _state = _Rec.denied);
+    if (problem != null) {
+      setState(() => _state = problem!);
       return;
     }
     _watch
@@ -93,7 +118,16 @@ class _RecordingPanelState extends State<RecordingPanel> {
           ..add(v < 0.05 ? 0.05 : v);
       });
     });
+    unawaited(_pausedSub?.cancel());
+    _pausedSub = _recorder.paused.listen((paused) {
+      final wasPaused = _state == _Rec.paused;
+      final live = wasPaused || _state == _Rec.recording;
+      if (mounted && live && !_stopping && paused != wasPaused) {
+        _showPaused(paused);
+      }
+    });
     setState(() => _state = _Rec.recording);
+    _countDown();
     widget.onStarted?.call();
   }
 
@@ -105,11 +139,24 @@ class _RecordingPanelState extends State<RecordingPanel> {
       return;
     }
     if (!mounted || _stopping) return;
-    pausing ? _watch.stop() : _watch.start();
+    _showPaused(pausing);
+  }
+
+  void _showPaused(bool paused) {
+    paused ? _watch.stop() : _watch.start();
     setState(() {
-      _state = pausing ? _Rec.paused : _Rec.recording;
-      if (pausing) _levels.fillRange(0, _levels.length, 0.05);
+      _state = paused ? _Rec.paused : _Rec.recording;
+      if (paused) _levels.fillRange(0, _levels.length, 0.05);
     });
+    _countDown();
+  }
+
+  /// Stops at [RecordingPanel.limit], counting only what was recorded.
+  void _countDown() {
+    _end?.cancel();
+    final limit = widget.limit;
+    if (limit == null || _state != _Rec.recording) return;
+    _end = Timer(limit - _watch.elapsed, () => unawaited(_stop()));
   }
 
   void _dropRecording() {
@@ -122,7 +169,7 @@ class _RecordingPanelState extends State<RecordingPanel> {
     final file = _file;
     if (file == null) return;
     _file = null;
-    widget.onDone(file);
+    widget.onDone(file, _watch.elapsed);
   }
 
   Future<void> _stop() async {
@@ -130,6 +177,9 @@ class _RecordingPanelState extends State<RecordingPanel> {
     _stopping = true;
     _watch.stop();
     _tick?.cancel();
+    _end?.cancel();
+    unawaited(_pausedSub?.cancel());
+    _pausedSub = null;
     unawaited(_levelSub?.cancel());
     _levelSub = null;
     File? file;
@@ -158,16 +208,21 @@ class _RecordingPanelState extends State<RecordingPanel> {
   void dispose() {
     _dropRecording();
     _tick?.cancel();
+    _end?.cancel();
+    _lifecycle?.dispose();
+    _pausedSub?.cancel();
     _levelSub?.cancel();
     unawaited(_recorder.dispose());
     super.dispose();
   }
 
-  String get _time {
-    final s = _watch.elapsed.inSeconds;
+  static String _clock(Duration length) {
+    final s = length.inSeconds;
     return '${(s ~/ 60).toString().padLeft(2, '0')}:'
         '${(s % 60).toString().padLeft(2, '0')}';
   }
+
+  String get _time => _clock(_watch.elapsed);
 
   @override
   Widget build(BuildContext context) => LeaveGuard(
@@ -179,7 +234,9 @@ class _RecordingPanelState extends State<RecordingPanel> {
   Widget _panel(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    if (_state == _Rec.denied || _state == _Rec.empty) {
+    if (_state == _Rec.denied ||
+        _state == _Rec.broken ||
+        _state == _Rec.empty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -192,7 +249,11 @@ class _RecordingPanelState extends State<RecordingPanel> {
                         ? 'The microphone is closed for this site. Press the lock beside the address, allow the microphone, then try again.'
                         : 'The microphone is closed for this app. Open the phone settings, then EGYAKIN, allow the microphone, then try again.',
                   )
-                : context.tr('Nothing was recorded. Try again.'),
+                : context.tr(
+                    _state == _Rec.broken
+                        ? 'The recording could not start. Close other apps that use the microphone, then try again.'
+                        : 'Nothing was recorded. Try again.',
+                  ),
           ),
           const SizedBox(height: 12),
           NLSecondaryButton(
@@ -229,6 +290,13 @@ class _RecordingPanelState extends State<RecordingPanel> {
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
+        if (widget.limit case final limit?)
+          Text(
+            context
+                .tr('Up to {time}')
+                .replaceAll('{time}', _clock(limit)),
+            style: type.small.copyWith(color: c.muted),
+          ),
         const SizedBox(height: 12),
         _bars(context, _levels),
         const SizedBox(height: 12),
@@ -275,9 +343,9 @@ class _RecordingPanelState extends State<RecordingPanel> {
     );
     final send = NLPrimaryButton(
       key: const ValueKey('recording-send'),
-      icon: Icons.send_rounded,
+      icon: widget.doneIcon,
       arrow: false,
-      label: context.tr('Send'),
+      label: context.tr(widget.doneLabel),
       onPressed: _send,
     );
     return Column(

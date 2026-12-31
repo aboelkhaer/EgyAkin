@@ -2,6 +2,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../../exports.dart';
+import '../../../community/data/community_media_files.dart';
 import 'package:dartz/dartz.dart';
 
 abstract class CreatePostInCommunityRepository {
@@ -12,6 +13,7 @@ abstract class CreatePostInCommunityRepository {
     required String mediaType,
     required String visibility,
     required String? groupId,
+    CommunityUpload upload = CommunityUpload.none,
   });
 
   Future<Either<Failure, CreatePostInCommunityModelResponse>>
@@ -21,6 +23,7 @@ abstract class CreatePostInCommunityRepository {
     required String visibility,
     required String? groupId,
     required PollModel? pollModel,
+    CommunityUpload upload = CommunityUpload.none,
   });
   Future<Either<Failure, EditPostInCommunityModelResponse>>
       editPostWithImageInCommunity({
@@ -31,6 +34,7 @@ abstract class CreatePostInCommunityRepository {
     required String? groupId,
     required String postId,
     required List<String> existingMediaPath,
+    CommunityUpload upload = CommunityUpload.none,
   });
   Future<Either<Failure, EditPostInCommunityModelResponse>>
       editPostWithTextInCommunity({
@@ -40,5 +44,6 @@ abstract class CreatePostInCommunityRepository {
     required String? groupId,
     required String postId,
     required PollModel? pollModel,
+    CommunityUpload upload = CommunityUpload.none,
   });
 }

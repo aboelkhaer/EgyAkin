@@ -1,8 +1,18 @@
+import 'dart:io';
+
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/community/data/community_api.dart';
+import 'package:egy_akin/features/community/data/community_media_files.dart';
+import 'package:egy_akin/features/community/data/models/community_media.dart';
+import 'package:egy_akin/features/community/presentation/voice/voice_note_player.dart';
+import 'package:egy_akin/features/community/presentation/voice/voice_note_recorder.dart';
+import 'package:egy_akin/features/create_post_in_community/presentation/post_limits.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_media.dart';
+import 'package:egy_akin/features/v4_ai_entry/data/ai_inputs.dart';
 import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dart';
 import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/profile_parts.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
@@ -15,17 +25,35 @@ Future<CommentModelInCommunity?> showEditCommentSheet(
   BuildContext context,
   CommentModelInCommunity comment, {
   CommunityApi? api,
+  bool takesFiles = true,
 }) => showCentersSheet<CommentModelInCommunity>(
   context,
-  builder: (_) =>
-      EditCommentSheet(comment: comment, api: api ?? sl<CommunityApi>()),
+  builder: (_) => EditCommentSheet(
+    comment: comment,
+    api: api ?? sl<CommunityApi>(),
+    takesFiles: takesFiles,
+  ),
 );
 
 class EditCommentSheet extends StatefulWidget {
-  const EditCommentSheet({super.key, required this.comment, required this.api});
+  const EditCommentSheet({
+    super.key,
+    required this.comment,
+    required this.api,
+    this.takesFiles = true,
+    this.picker = const PluginAiFilePicker(),
+    this.record = recordVoiceNote,
+    this.open = openCommunityFile,
+  });
 
   final CommentModelInCommunity comment;
   final CommunityApi api;
+
+  /// False under a discussed case, which takes words only.
+  final bool takesFiles;
+  final AiFilePicker picker;
+  final Future<VoiceNoteDraft?> Function(BuildContext context) record;
+  final CommunityFileOpener open;
 
   @override
   State<EditCommentSheet> createState() => _EditCommentSheetState();
@@ -43,13 +71,107 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
   bool _saving = false;
   Object? _problem;
 
-  bool get _changed {
-    final now = _text.text.trim();
-    return now.isNotEmpty && now != (widget.comment.comment ?? '').trim();
+  /// The saved pictures that go away, by their ids.
+  final Set<int> _removed = {};
+  List<File> _added = const [];
+  VoiceNoteDraft? _voice;
+  bool _voiceRemoved = false;
+  bool _picking = false;
+  double? _sent;
+
+  List<CommentPicture> get _kept => [
+    for (final picture in widget.comment.images ?? const <CommentPicture>[])
+      if (!_removed.contains(picture.id)) picture,
+  ];
+
+  VoiceNote? get _keptVoice =>
+      _voice != null || _voiceRemoved ? null : widget.comment.voiceNote;
+
+  int get _pictureCount => _kept.length + _added.length;
+
+  bool get _filesChanged =>
+      _removed.isNotEmpty ||
+      _added.isNotEmpty ||
+      _voice != null ||
+      _voiceRemoved;
+
+  bool get _changed =>
+      _filesChanged ||
+      _text.text.trim() != (widget.comment.comment ?? '').trim();
+
+  /// Words, or a voice note in their place.
+  bool get _complete =>
+      _text.text.trim().isNotEmpty || _voice != null || _keptVoice != null;
+
+  Future<void> _addPictures() async {
+    if (_picking) return;
+    _picking = true;
+    try {
+      final picked = await widget.picker.photos();
+      if (picked.isEmpty) return;
+      final room = CommentLimits.pictures - _pictureCount;
+      final added = picked.take(room).toList();
+      final tooLarge = await PostLimits.tooLarge(added);
+      unawaited(
+        deleteTempCopies([
+          ...picked.skip(room),
+          if (tooLarge != null) ...added,
+        ]),
+      );
+      if (!mounted) return;
+      if (tooLarge == null) setState(() => _added = [..._added, ...added]);
+      if (tooLarge != null || picked.length > room) {
+        customSnackBar(
+          context: context,
+          message: tooLarge ?? CommentLimits.tooManyPictures(context),
+        );
+      }
+    } catch (error) {
+      debugPrint('Comment pictures: $error');
+      if (!mounted) return;
+      customSnackBar(
+        context: context,
+        message: context.tr('The picture could not be opened. Try again.'),
+      );
+    } finally {
+      _picking = false;
+    }
+  }
+
+  Future<void> _addVoice() async {
+    if (_picking) return;
+    _picking = true;
+    dismissKeyboard();
+    try {
+      final voice = await widget.record(context);
+      if (voice == null) return;
+      if (!mounted) return unawaited(voice.discard());
+      unawaited(_voice?.discard());
+      setState(() => _voice = voice);
+    } finally {
+      _picking = false;
+    }
+  }
+
+  void _removeVoice() {
+    final draft = _voice;
+    setState(() {
+      _voice = null;
+      if (draft == null) _voiceRemoved = true;
+    });
+    unawaited(draft?.discard());
+  }
+
+  void _removeAdded(int index) {
+    final gone = _added[index];
+    setState(() => _added = [..._added]..removeAt(index));
+    unawaited(deleteTempCopies([gone]));
   }
 
   @override
   void dispose() {
+    unawaited(deleteTempCopies(_added));
+    unawaited(_voice?.discard());
     _picker?.dispose();
     _text.dispose();
     _focus.dispose();
@@ -57,7 +179,7 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
   }
 
   Future<void> _save() async {
-    if (_saving || !_changed) return;
+    if (_saving || !_changed || !_complete) return;
     setState(() {
       _saving = true;
       _problem = null;
@@ -66,13 +188,29 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
       final saved = await widget.api.editComment(
         widget.comment.id!,
         _text.written.sent,
+        upload: _filesChanged
+            ? await CommunityUpload.of(
+                pictures: _added,
+                voice: _voice,
+                removeVoice: _voiceRemoved,
+                removeImages: _removed.toList(),
+                onProgress: (sent, total) {
+                  if (mounted && total > 0) {
+                    setState(() => _sent = sent / total);
+                  }
+                },
+              )
+            : CommunityUpload.none,
       );
       if (mounted) Navigator.of(context).pop(saved);
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _problem = e;
+        _sent = null;
+        _problem = e is FileSystemException
+            ? context.tr('The files could not be read. Add them again.')
+            : e;
       });
     }
   }
@@ -137,14 +275,46 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
                         margin: const EdgeInsets.only(bottom: 8),
                       ),
                     _editor(context),
+                    // A small phone with its keyboard up shows the words only.
+                    if (!_tight) _files(context),
                   ],
                 ),
               ),
             ),
             if (_problem case final problem?) ...[
               const SizedBox(height: 10),
-              NLFieldMessage(text: centersErrorText(context, problem)),
+              NLFieldMessage(
+                text: problem is String
+                    ? problem
+                    : centersErrorText(context, problem),
+              ),
             ],
+            if (_sent case final sent? when _saving) ...[
+              const SizedBox(height: 14),
+              LinearProgressIndicator(
+                key: const ValueKey('edit-comment-progress'),
+                value: sent >= 1 ? null : sent,
+                color: c.accent,
+                backgroundColor: c.segmentTrack,
+              ),
+            ],
+            ListenableBuilder(
+              listenable: _text,
+              builder: (context, _) => _changed && !_complete && !_tight
+                  ? Padding(
+                      key: const ValueKey('edit-comment-needs-words'),
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(
+                        context.tr(
+                          _pictureCount > 0
+                              ? 'Write something, or record a voice note, to send the pictures.'
+                              : 'Write something, or record a voice note.',
+                        ),
+                        style: context.nlType.small.copyWith(color: c.muted),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
             const SizedBox(height: 14),
             ListenableBuilder(
               listenable: _text,
@@ -157,11 +327,99 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
                 fontSize: 16,
                 radius: 16,
                 loading: _saving,
-                onPressed: _changed && !_saving ? _save : null,
+                onPressed: _changed && _complete && !_saving ? _save : null,
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// The files the comment keeps and gets, and the buttons for more.
+  Widget _files(BuildContext context) {
+    final kept = _kept;
+    final saved = _keptVoice;
+    if (!widget.takesFiles && kept.isEmpty && saved == null) {
+      return const SizedBox.shrink();
+    }
+    return IgnorePointer(
+      ignoring: _saving,
+      child: Column(
+        key: const ValueKey('edit-comment-files'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_pictureCount > 0) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final picture in kept)
+                  PrivatePicture(
+                    key: ValueKey('edit-picture-${picture.id}'),
+                    picture: picture,
+                    size: 64,
+                    open: widget.open,
+                    onRemove: () => setState(() => _removed.add(picture.id)),
+                  ),
+                for (final (index, file) in _added.indexed)
+                  PictureTile(
+                    key: ValueKey('edit-added-${file.path}'),
+                    size: 64,
+                    onRemove: () => _removeAdded(index),
+                    child: LocalFiles.image(
+                      file,
+                      fit: BoxFit.cover,
+                      cacheWidth: 200,
+                      errorBuilder: (context, _, _) => Icon(
+                        Icons.broken_image_outlined,
+                        color: context.nl.muted,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          if (_voice != null || saved != null) ...[
+            const SizedBox(height: 12),
+            VoiceNotePlayer(
+              key: ValueKey('edit-voice-${_voice?.file.path ?? saved!.id}'),
+              draft: _voice,
+              note: saved,
+              open: widget.open,
+              onRemove: _removeVoice,
+            ),
+          ],
+          if (widget.takesFiles) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 4,
+              children: [
+                TextButton.icon(
+                  key: const ValueKey('edit-add-picture'),
+                  onPressed: _pictureCount >= CommentLimits.pictures
+                      ? null
+                      : _addPictures,
+                  icon: const Icon(Icons.image_outlined, size: 18),
+                  label: Text(context.tr('Add pictures')),
+                ),
+                TextButton.icon(
+                  key: const ValueKey('edit-add-voice'),
+                  onPressed: _addVoice,
+                  icon: const Icon(Icons.mic_none_rounded, size: 18),
+                  label: Text(
+                    context.tr(
+                      _voice != null || saved != null
+                          ? 'Record it again'
+                          : 'Record a voice note',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

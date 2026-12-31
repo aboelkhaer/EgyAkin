@@ -6,7 +6,10 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
+import 'package:egy_akin/features/community/data/community_media_files.dart';
 import 'package:egy_akin/features/community/presentation/poll_rules.dart';
+import 'package:egy_akin/features/community/presentation/voice/voice_note_player.dart';
+import 'package:egy_akin/features/community/presentation/voice/voice_note_recorder.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/post_limits.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/pages/create_poll_screen.dart';
@@ -27,6 +30,7 @@ class CreatePostInCommunityScreen extends StatefulWidget {
   final String? groupId;
   final String? groupName;
   final VoidCallback? onPostUploaded;
+  final Future<VoiceNoteDraft?> Function(BuildContext context) record;
 
   const CreatePostInCommunityScreen({
     super.key,
@@ -36,6 +40,7 @@ class CreatePostInCommunityScreen extends StatefulWidget {
     this.groupId,
     this.groupName,
     this.onPostUploaded,
+    this.record = recordVoiceNote,
   });
 
   @override
@@ -109,6 +114,22 @@ class _CreatePostInCommunityScreenState
       await cubit.submitPost(context, widget.groupId, _poll);
     } finally {
       _submitting = false;
+    }
+  }
+
+  bool _recording = false;
+
+  Future<void> _recordVoice() async {
+    if (_recording) return;
+    _recording = true;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final cubit = context.read<CreatePostInCommunityCubit>();
+    try {
+      final voice = await widget.record(context);
+      if (voice == null) return;
+      cubit.isClosed ? unawaited(voice.discard()) : cubit.setVoice(voice);
+    } finally {
+      _recording = false;
     }
   }
 
@@ -257,6 +278,7 @@ class _CreatePostInCommunityScreenState
             onTextChanged: (value) => _onTextChanged(cubit, value),
             onCreatePoll: _createPoll,
             onDeletePoll: _deletePoll,
+            onRecordVoice: _recordVoice,
             onSubmit: () => _submit(cubit),
             onCancel: () => Navigator.of(context).maybePop(),
           ),
@@ -265,9 +287,14 @@ class _CreatePostInCommunityScreenState
     );
   }
 
-  /// Words, a picture or a poll that no post holds yet.
+  /// Words, a picture, a voice note or a poll that no post holds yet.
   bool _isUnsaved(CreatePostInCommunityCubit cubit) {
-    if (cubit.imagesPicked.isNotEmpty || _poll != null) return true;
+    if (cubit.imagesPicked.isNotEmpty ||
+        _poll != null ||
+        cubit.voice != null ||
+        cubit.voiceRemoved) {
+      return true;
+    }
     final feed = widget.feed;
     if (feed == null) return cubit.postContent.trim().isNotEmpty;
     final edited = cubit.editableFeed;
@@ -474,6 +501,14 @@ class _CreatePostInCommunityScreenState
                                   ],
                                   BlocBuilder<CreatePostInCommunityCubit,
                                       CreatePostInCommunityState>(
+                                    builder: (context, _) =>
+                                        ComposerVoiceNote(
+                                      cubit: cubit,
+                                      padding: EdgeInsets.only(top: 16.h),
+                                    ),
+                                  ),
+                                  BlocBuilder<CreatePostInCommunityCubit,
+                                      CreatePostInCommunityState>(
                                     builder: (context, state) {
                                       final c = CreatePostInCommunityCubit.get(
                                           context);
@@ -546,6 +581,7 @@ class _CreatePostInCommunityScreenState
                           poll: _poll,
                           feed: widget.feed,
                           onCreatePoll: _createPoll,
+                          onRecordVoice: _recordVoice,
                           onPickGallery: () =>
                               cubit.pickImageAndShowIt(false, context),
                           onPickCamera: () =>
@@ -613,6 +649,8 @@ class _CreatePostInCommunityScreenState
                               isEdit: isEdit,
                               isFastMode:
                                   c.uploadMode == PostImageUploadMode.fast,
+                              hasVoice: c.voice != null,
+                              progress: c.uploadProgress,
                             );
                           },
                         );
@@ -625,6 +663,37 @@ class _CreatePostInCommunityScreenState
               ),
         );
       },
+    );
+  }
+}
+
+/// The voice note on the post being written, new or already saved.
+class ComposerVoiceNote extends StatelessWidget {
+  const ComposerVoiceNote({
+    super.key,
+    required this.cubit,
+    required this.padding,
+  });
+
+  final CreatePostInCommunityCubit cubit;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final draft = cubit.voice;
+    final saved = cubit.savedVoice;
+    if (draft == null && saved == null) return const SizedBox.shrink();
+    return Padding(
+      padding: padding,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: VoiceNotePlayer(
+          key: ValueKey('composer-voice-${draft?.file.path ?? saved!.id}'),
+          draft: draft,
+          note: saved,
+          onRemove: cubit.removeVoice,
+        ),
+      ),
     );
   }
 }
@@ -751,6 +820,8 @@ class _PostBusyOverlay extends StatelessWidget {
   final int imageCount;
   final bool isEdit;
   final bool isFastMode;
+  final bool hasVoice;
+  final ValueListenable<double?> progress;
 
   const _PostBusyOverlay({
     required this.palette,
@@ -759,6 +830,8 @@ class _PostBusyOverlay extends StatelessWidget {
     required this.imageCount,
     required this.isEdit,
     required this.isFastMode,
+    required this.hasVoice,
+    required this.progress,
   });
 
   @override
@@ -777,7 +850,11 @@ class _PostBusyOverlay extends StatelessWidget {
             ? (isFastMode
                 ? '${context.tr(AppStrings.optimizingAndUploading)} $imageCount $photoLabel…'
                 : '${context.tr(AppStrings.uploading)} $imageCount $photoLabel ${context.tr(AppStrings.inFullQualityEllipsis)}')
-            : context.tr(AppStrings.sendingYourPost));
+            : context.tr(
+                hasVoice
+                    ? 'Sending your voice note'
+                    : AppStrings.sendingYourPost,
+              ));
 
     return PopScope(
       canPop: false,
@@ -818,11 +895,22 @@ class _PostBusyOverlay extends StatelessWidget {
                             SizedBox(
                               width: 54.r,
                               height: 54.r,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 3,
-                                color: palette.accent,
-                                backgroundColor:
-                                    palette.accent.withOpacity(0.16),
+                              child: ValueListenableBuilder<double?>(
+                                valueListenable: progress,
+                                builder: (context, sent, _) =>
+                                    CircularProgressIndicator(
+                                  strokeWidth: 3,
+                                  // Turns while the server works on it.
+                                  value: isPicking ||
+                                          sent == null ||
+                                          sent <= 0 ||
+                                          sent >= 1
+                                      ? null
+                                      : sent,
+                                  color: palette.accent,
+                                  backgroundColor:
+                                      palette.accent.withOpacity(0.16),
+                                ),
                               ),
                             ),
                             Icon(
@@ -1705,6 +1793,7 @@ class _StudioDock extends StatelessWidget {
   final PollModel? poll;
   final PostCommunityModel? feed;
   final VoidCallback onCreatePoll;
+  final VoidCallback onRecordVoice;
   final VoidCallback onPickGallery;
   final VoidCallback onPickCamera;
   final VoidCallback onSubmit;
@@ -1718,6 +1807,7 @@ class _StudioDock extends StatelessWidget {
     required this.poll,
     required this.feed,
     required this.onCreatePoll,
+    required this.onRecordVoice,
     required this.onPickGallery,
     required this.onPickCamera,
     required this.onSubmit,
@@ -1865,8 +1955,9 @@ class _StudioDock extends StatelessWidget {
                             )
                           : Column(
                               children: [
-                                if (!isCase && !isPublishedPoll) Row(
+                                if (!isCase) Row(
                                   children: [
+                                    if (!isPublishedPoll) ...[
                                     _ToolChip(
                                       palette: palette,
                                       icon: Icons.image_outlined,
@@ -1887,9 +1978,19 @@ class _StudioDock extends StatelessWidget {
                                       label: context.tr(AppStrings.poll),
                                       onTap: hasImages ? null : onCreatePoll,
                                     ),
+                                    SizedBox(width: 8.w),
+                                    ],
+                                    _ToolChip(
+                                      key: const ValueKey('composer-voice'),
+                                      palette: palette,
+                                      icon: Icons.mic_none_rounded,
+                                      label: context.tr('Voice'),
+                                      onTap: onRecordVoice,
+                                    ),
                                   ],
                                 ),
-                                if (!isPublishedPoll) SizedBox(height: 12.h),
+                                if (!isCase || !isPublishedPoll)
+                                  SizedBox(height: 12.h),
                                 if (!cubit.hasSomethingToPost(poll) &&
                                     !isUploadPostLoading)
                                   Align(
@@ -2013,6 +2114,7 @@ class _ToolChip extends StatelessWidget {
   final VoidCallback? onTap;
 
   const _ToolChip({
+    super.key,
     required this.palette,
     required this.icon,
     required this.label,

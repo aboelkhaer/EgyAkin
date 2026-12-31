@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../exports.dart';
 import '../../v4_doctor_profile/data/doctor_profile_models.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
+import 'community_media_files.dart';
 
 /// The community calls only API v4 has. Throws [PatientApiException].
 abstract class CommunityApi {
@@ -28,11 +29,13 @@ abstract class CommunityApi {
 
   Future<String?> removePostFromGroup(String groupId, String postId);
 
-  /// The comment as it was saved, with `edited_at`.
+  /// The comment as it was saved, with `edited_at`. Its files stay as they
+  /// are unless [upload] says otherwise.
   Future<CommentModelInCommunity> editComment(
     int commentId,
-    String text,
-  );
+    String text, {
+    CommunityUpload upload = CommunityUpload.none,
+  });
 }
 
 class DioCommunityApi implements CommunityApi {
@@ -45,6 +48,7 @@ class DioCommunityApi implements CommunityApi {
     String path, {
     Object? body,
     Map<String, dynamic>? query,
+    ProgressCallback? onSendProgress,
   }) async {
     final dio = await _dioFactory.getDio();
     try {
@@ -53,6 +57,7 @@ class DioCommunityApi implements CommunityApi {
         data: body,
         queryParameters: query,
         options: Options(method: method),
+        onSendProgress: onSendProgress,
       );
       return response.data;
     } on DioException catch (e) {
@@ -132,11 +137,23 @@ class DioCommunityApi implements CommunityApi {
       _message(await _send('DELETE', '/groups/$groupId/posts/$postId'));
 
   @override
-  Future<CommentModelInCommunity> editComment(int commentId, String text) async {
+  Future<CommentModelInCommunity> editComment(
+    int commentId,
+    String text, {
+    CommunityUpload upload = CommunityUpload.none,
+  }) async {
+    // Words may only go away beside a voice note, which the plain edit does
+    // not know.
+    final form = upload.isEmpty && text.isNotEmpty ? null : FormData();
+    if (form != null) {
+      form.fields.add(MapEntry('comment', text));
+      upload.addTo(form);
+    }
     final body = await _send(
-      'PUT',
+      form == null ? 'PUT' : 'POST',
       '/feed/comments/$commentId',
-      body: {'comment': text},
+      body: form ?? {'comment': text},
+      onSendProgress: upload.onProgress,
     );
     final data = body is Map ? body['data'] : null;
     if (data is! Map) throw const PatientApiException(PatientApiFailure.failed);

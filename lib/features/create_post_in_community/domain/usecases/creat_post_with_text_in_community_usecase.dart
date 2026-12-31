@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../../exports.dart';
+import '../../../community/data/community_media_files.dart';
 
 class CreatePostWithTextInCommunityUsecase
     implements
@@ -20,11 +21,13 @@ class CreatePostWithTextInCommunityUsecase
       visibility: input.visibility,
       groupId: input.groupId,
       pollModel: input.pollModel,
+      upload: input.upload,
     );
   }
 }
 
 class CreatePostWithTextInCommunityUsecaseInput {
+  final CommunityUpload upload;
   final String postContent;
   final String? mediaType;
   final String visibility;
@@ -37,5 +40,6 @@ class CreatePostWithTextInCommunityUsecaseInput {
     required this.visibility,
     required this.groupId,
     required this.pollModel,
+    this.upload = CommunityUpload.none,
   });
 }

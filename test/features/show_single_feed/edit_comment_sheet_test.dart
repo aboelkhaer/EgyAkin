@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/community/data/community_api.dart';
+import 'package:egy_akin/features/community/data/community_media_files.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/edit_comment_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,8 +12,9 @@ class _Api implements CommunityApi {
   @override
   Future<CommentModelInCommunity> editComment(
     int commentId,
-    String text,
-  ) async {
+    String text, {
+    CommunityUpload upload = CommunityUpload.none,
+  }) async {
     calls.add('$commentId $text');
     return CommentModelInCommunity(id: commentId, comment: text);
   }

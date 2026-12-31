@@ -15,6 +15,7 @@ const _ownPrefixes = [
   'chat_doc_',
   'chat_gallery_doc_',
   'chat_voice_',
+  'community_',
   'record_',
   'ai_case_',
   'ai_read_',

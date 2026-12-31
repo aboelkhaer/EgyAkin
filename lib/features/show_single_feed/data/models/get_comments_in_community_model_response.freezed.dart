@@ -640,7 +640,9 @@ mixin _$CommentModelInCommunity {
 
  int? get id;@JsonKey(name: 'feed_post_id') int? get feedPostId;@JsonKey(name: 'doctor_id') int? get doctorId; String? get comment;@JsonKey(name: 'parent_id') int? get parentId;@JsonKey(name: 'created_at') String? get createdAt;@JsonKey(name: 'updated_at') String? get updatedAt;/// When the author last corrected it (v4 only).
 @JsonKey(name: 'edited_at') String? get editedAt;@JsonKey(name: 'likes_count') int? get likesCount;@JsonKey(name: 'replies_count') int? get repliesCount; bool? get isLiked; DoctorModel? get doctor; List<CommentModelInCommunity>? get replies;/// Doctors named in [comment] (v4 only).
-@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? get mentions;
+@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? get mentions;/// v4 only.
+@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) VoiceNote? get voiceNote;/// v4 only.
+@JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson) List<CommentPicture>? get images;
 /// Create a copy of CommentModelInCommunity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -654,20 +656,20 @@ $CommentModelInCommunityCopyWith<CommentModelInCommunity> get copyWith => _$Comm
 @override
 bool operator ==(Object other) {
   final _this = this as CommentModelInCommunity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentModelInCommunity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.feedPostId, _this.feedPostId) || other.feedPostId == _this.feedPostId)&&(identical(other.doctorId, _this.doctorId) || other.doctorId == _this.doctorId)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.editedAt, _this.editedAt) || other.editedAt == _this.editedAt)&&(identical(other.likesCount, _this.likesCount) || other.likesCount == _this.likesCount)&&(identical(other.repliesCount, _this.repliesCount) || other.repliesCount == _this.repliesCount)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&(identical(other.doctor, _this.doctor) || other.doctor == _this.doctor)&&const DeepCollectionEquality().equals(other.replies, _this.replies)&&const DeepCollectionEquality().equals(other.mentions, _this.mentions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentModelInCommunity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.feedPostId, _this.feedPostId) || other.feedPostId == _this.feedPostId)&&(identical(other.doctorId, _this.doctorId) || other.doctorId == _this.doctorId)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.editedAt, _this.editedAt) || other.editedAt == _this.editedAt)&&(identical(other.likesCount, _this.likesCount) || other.likesCount == _this.likesCount)&&(identical(other.repliesCount, _this.repliesCount) || other.repliesCount == _this.repliesCount)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&(identical(other.doctor, _this.doctor) || other.doctor == _this.doctor)&&const DeepCollectionEquality().equals(other.replies, _this.replies)&&const DeepCollectionEquality().equals(other.mentions, _this.mentions)&&(identical(other.voiceNote, _this.voiceNote) || other.voiceNote == _this.voiceNote)&&const DeepCollectionEquality().equals(other.images, _this.images));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CommentModelInCommunity;
-  return Object.hash(runtimeType,_this.id,_this.feedPostId,_this.doctorId,_this.comment,_this.parentId,_this.createdAt,_this.updatedAt,_this.editedAt,_this.likesCount,_this.repliesCount,_this.isLiked,_this.doctor,const DeepCollectionEquality().hash(_this.replies),const DeepCollectionEquality().hash(_this.mentions));
+  return Object.hash(runtimeType,_this.id,_this.feedPostId,_this.doctorId,_this.comment,_this.parentId,_this.createdAt,_this.updatedAt,_this.editedAt,_this.likesCount,_this.repliesCount,_this.isLiked,_this.doctor,const DeepCollectionEquality().hash(_this.replies),const DeepCollectionEquality().hash(_this.mentions),_this.voiceNote,const DeepCollectionEquality().hash(_this.images));
 }
 
 @override
 String toString() {
   final _this = this as CommentModelInCommunity;
-  return 'CommentModelInCommunity(id: ${_this.id}, feedPostId: ${_this.feedPostId}, doctorId: ${_this.doctorId}, comment: ${_this.comment}, parentId: ${_this.parentId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, editedAt: ${_this.editedAt}, likesCount: ${_this.likesCount}, repliesCount: ${_this.repliesCount}, isLiked: ${_this.isLiked}, doctor: ${_this.doctor}, replies: ${_this.replies}, mentions: ${_this.mentions})';
+  return 'CommentModelInCommunity(id: ${_this.id}, feedPostId: ${_this.feedPostId}, doctorId: ${_this.doctorId}, comment: ${_this.comment}, parentId: ${_this.parentId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, editedAt: ${_this.editedAt}, likesCount: ${_this.likesCount}, repliesCount: ${_this.repliesCount}, isLiked: ${_this.isLiked}, doctor: ${_this.doctor}, replies: ${_this.replies}, mentions: ${_this.mentions}, voiceNote: ${_this.voiceNote}, images: ${_this.images})';
 }
 
 
@@ -678,7 +680,7 @@ abstract mixin class $CommentModelInCommunityCopyWith<$Res>  {
   factory $CommentModelInCommunityCopyWith(CommentModelInCommunity value, $Res Function(CommentModelInCommunity) _then) = _$CommentModelInCommunityCopyWithImpl;
 @useResult
 $Res call({
- int? id,@JsonKey(name: 'feed_post_id') int? feedPostId,@JsonKey(name: 'doctor_id') int? doctorId, String? comment,@JsonKey(name: 'parent_id') int? parentId,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'edited_at') String? editedAt,@JsonKey(name: 'likes_count') int? likesCount,@JsonKey(name: 'replies_count') int? repliesCount, bool? isLiked, DoctorModel? doctor, List<CommentModelInCommunity>? replies,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions
+ int? id,@JsonKey(name: 'feed_post_id') int? feedPostId,@JsonKey(name: 'doctor_id') int? doctorId, String? comment,@JsonKey(name: 'parent_id') int? parentId,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'edited_at') String? editedAt,@JsonKey(name: 'likes_count') int? likesCount,@JsonKey(name: 'replies_count') int? repliesCount, bool? isLiked, DoctorModel? doctor, List<CommentModelInCommunity>? replies,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions,@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) VoiceNote? voiceNote,@JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson) List<CommentPicture>? images
 });
 
 
@@ -695,7 +697,7 @@ class _$CommentModelInCommunityCopyWithImpl<$Res>
 
 /// Create a copy of CommentModelInCommunity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? feedPostId = freezed,Object? doctorId = freezed,Object? comment = freezed,Object? parentId = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? editedAt = freezed,Object? likesCount = freezed,Object? repliesCount = freezed,Object? isLiked = freezed,Object? doctor = freezed,Object? replies = freezed,Object? mentions = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? feedPostId = freezed,Object? doctorId = freezed,Object? comment = freezed,Object? parentId = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? editedAt = freezed,Object? likesCount = freezed,Object? repliesCount = freezed,Object? isLiked = freezed,Object? doctor = freezed,Object? replies = freezed,Object? mentions = freezed,Object? voiceNote = freezed,Object? images = freezed,}) {
   return _then(CommentModelInCommunity(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,feedPostId: freezed == feedPostId ? _self.feedPostId : feedPostId // ignore: cast_nullable_to_non_nullable
@@ -711,7 +713,9 @@ as int?,isLiked: freezed == isLiked ? _self.isLiked : isLiked // ignore: cast_nu
 as bool?,doctor: freezed == doctor ? _self.doctor : doctor // ignore: cast_nullable_to_non_nullable
 as DoctorModel?,replies: freezed == replies ? _self.replies : replies // ignore: cast_nullable_to_non_nullable
 as List<CommentModelInCommunity>?,mentions: freezed == mentions ? _self.mentions : mentions // ignore: cast_nullable_to_non_nullable
-as List<Mention>?,
+as List<Mention>?,voiceNote: freezed == voiceNote ? _self.voiceNote : voiceNote // ignore: cast_nullable_to_non_nullable
+as VoiceNote?,images: freezed == images ? _self.images : images // ignore: cast_nullable_to_non_nullable
+as List<CommentPicture>?,
   ));
 }
 /// Create a copy of CommentModelInCommunity
@@ -808,10 +812,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id, @JsonKey(name: 'feed_post_id')  int? feedPostId, @JsonKey(name: 'doctor_id')  int? doctorId,  String? comment, @JsonKey(name: 'parent_id')  int? parentId, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'edited_at')  String? editedAt, @JsonKey(name: 'likes_count')  int? likesCount, @JsonKey(name: 'replies_count')  int? repliesCount,  bool? isLiked,  DoctorModel? doctor,  List<CommentModelInCommunity>? replies, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id, @JsonKey(name: 'feed_post_id')  int? feedPostId, @JsonKey(name: 'doctor_id')  int? doctorId,  String? comment, @JsonKey(name: 'parent_id')  int? parentId, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'edited_at')  String? editedAt, @JsonKey(name: 'likes_count')  int? likesCount, @JsonKey(name: 'replies_count')  int? repliesCount,  bool? isLiked,  DoctorModel? doctor,  List<CommentModelInCommunity>? replies, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson)  VoiceNote? voiceNote, @JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson)  List<CommentPicture>? images)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CommentModelInCommunity() when $default != null:
-return $default(_that.id,_that.feedPostId,_that.doctorId,_that.comment,_that.parentId,_that.createdAt,_that.updatedAt,_that.editedAt,_that.likesCount,_that.repliesCount,_that.isLiked,_that.doctor,_that.replies,_that.mentions);case _:
+return $default(_that.id,_that.feedPostId,_that.doctorId,_that.comment,_that.parentId,_that.createdAt,_that.updatedAt,_that.editedAt,_that.likesCount,_that.repliesCount,_that.isLiked,_that.doctor,_that.replies,_that.mentions,_that.voiceNote,_that.images);case _:
   return orElse();
 
 }
@@ -829,10 +833,10 @@ return $default(_that.id,_that.feedPostId,_that.doctorId,_that.comment,_that.par
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id, @JsonKey(name: 'feed_post_id')  int? feedPostId, @JsonKey(name: 'doctor_id')  int? doctorId,  String? comment, @JsonKey(name: 'parent_id')  int? parentId, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'edited_at')  String? editedAt, @JsonKey(name: 'likes_count')  int? likesCount, @JsonKey(name: 'replies_count')  int? repliesCount,  bool? isLiked,  DoctorModel? doctor,  List<CommentModelInCommunity>? replies, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id, @JsonKey(name: 'feed_post_id')  int? feedPostId, @JsonKey(name: 'doctor_id')  int? doctorId,  String? comment, @JsonKey(name: 'parent_id')  int? parentId, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'edited_at')  String? editedAt, @JsonKey(name: 'likes_count')  int? likesCount, @JsonKey(name: 'replies_count')  int? repliesCount,  bool? isLiked,  DoctorModel? doctor,  List<CommentModelInCommunity>? replies, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson)  VoiceNote? voiceNote, @JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson)  List<CommentPicture>? images)  $default,) {final _that = this;
 switch (_that) {
 case _CommentModelInCommunity():
-return $default(_that.id,_that.feedPostId,_that.doctorId,_that.comment,_that.parentId,_that.createdAt,_that.updatedAt,_that.editedAt,_that.likesCount,_that.repliesCount,_that.isLiked,_that.doctor,_that.replies,_that.mentions);case _:
+return $default(_that.id,_that.feedPostId,_that.doctorId,_that.comment,_that.parentId,_that.createdAt,_that.updatedAt,_that.editedAt,_that.likesCount,_that.repliesCount,_that.isLiked,_that.doctor,_that.replies,_that.mentions,_that.voiceNote,_that.images);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -849,10 +853,10 @@ return $default(_that.id,_that.feedPostId,_that.doctorId,_that.comment,_that.par
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id, @JsonKey(name: 'feed_post_id')  int? feedPostId, @JsonKey(name: 'doctor_id')  int? doctorId,  String? comment, @JsonKey(name: 'parent_id')  int? parentId, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'edited_at')  String? editedAt, @JsonKey(name: 'likes_count')  int? likesCount, @JsonKey(name: 'replies_count')  int? repliesCount,  bool? isLiked,  DoctorModel? doctor,  List<CommentModelInCommunity>? replies, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id, @JsonKey(name: 'feed_post_id')  int? feedPostId, @JsonKey(name: 'doctor_id')  int? doctorId,  String? comment, @JsonKey(name: 'parent_id')  int? parentId, @JsonKey(name: 'created_at')  String? createdAt, @JsonKey(name: 'updated_at')  String? updatedAt, @JsonKey(name: 'edited_at')  String? editedAt, @JsonKey(name: 'likes_count')  int? likesCount, @JsonKey(name: 'replies_count')  int? repliesCount,  bool? isLiked,  DoctorModel? doctor,  List<CommentModelInCommunity>? replies, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson)  VoiceNote? voiceNote, @JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson)  List<CommentPicture>? images)?  $default,) {final _that = this;
 switch (_that) {
 case _CommentModelInCommunity() when $default != null:
-return $default(_that.id,_that.feedPostId,_that.doctorId,_that.comment,_that.parentId,_that.createdAt,_that.updatedAt,_that.editedAt,_that.likesCount,_that.repliesCount,_that.isLiked,_that.doctor,_that.replies,_that.mentions);case _:
+return $default(_that.id,_that.feedPostId,_that.doctorId,_that.comment,_that.parentId,_that.createdAt,_that.updatedAt,_that.editedAt,_that.likesCount,_that.repliesCount,_that.isLiked,_that.doctor,_that.replies,_that.mentions,_that.voiceNote,_that.images);case _:
   return null;
 
 }
@@ -864,7 +868,7 @@ return $default(_that.id,_that.feedPostId,_that.doctorId,_that.comment,_that.par
 @JsonSerializable()
 
 class _CommentModelInCommunity implements CommentModelInCommunity {
-  const _CommentModelInCommunity({this.id, @JsonKey(name: 'feed_post_id') this.feedPostId, @JsonKey(name: 'doctor_id') this.doctorId, this.comment, @JsonKey(name: 'parent_id') this.parentId, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt, @JsonKey(name: 'edited_at') this.editedAt, @JsonKey(name: 'likes_count') this.likesCount, @JsonKey(name: 'replies_count') this.repliesCount, this.isLiked, this.doctor,  List<CommentModelInCommunity>? replies, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions}): _replies = replies,_mentions = mentions;
+  const _CommentModelInCommunity({this.id, @JsonKey(name: 'feed_post_id') this.feedPostId, @JsonKey(name: 'doctor_id') this.doctorId, this.comment, @JsonKey(name: 'parent_id') this.parentId, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt, @JsonKey(name: 'edited_at') this.editedAt, @JsonKey(name: 'likes_count') this.likesCount, @JsonKey(name: 'replies_count') this.repliesCount, this.isLiked, this.doctor,  List<CommentModelInCommunity>? replies, @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)  List<Mention>? mentions, @JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) this.voiceNote, @JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson)  List<CommentPicture>? images}): _replies = replies,_mentions = mentions,_images = images;
   factory _CommentModelInCommunity.fromJson(Map<String, dynamic> json) => _$CommentModelInCommunityFromJson(json);
 
 @override final  int? id;
@@ -900,6 +904,19 @@ class _CommentModelInCommunity implements CommentModelInCommunity {
   return EqualUnmodifiableListView(value);
 }
 
+/// v4 only.
+@override@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) final  VoiceNote? voiceNote;
+/// v4 only.
+ final  List<CommentPicture>? _images;
+/// v4 only.
+@override@JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson) List<CommentPicture>? get images {
+  final value = _images;
+  if (value == null) return null;
+  if (_images is EqualUnmodifiableListView) return _images;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of CommentModelInCommunity
 /// with the given fields replaced by the non-null parameter values.
@@ -914,18 +931,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentModelInCommunity&&(identical(other.id, id) || other.id == id)&&(identical(other.feedPostId, feedPostId) || other.feedPostId == feedPostId)&&(identical(other.doctorId, doctorId) || other.doctorId == doctorId)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.editedAt, editedAt) || other.editedAt == editedAt)&&(identical(other.likesCount, likesCount) || other.likesCount == likesCount)&&(identical(other.repliesCount, repliesCount) || other.repliesCount == repliesCount)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&(identical(other.doctor, doctor) || other.doctor == doctor)&&const DeepCollectionEquality().equals(other.replies, _replies)&&const DeepCollectionEquality().equals(other.mentions, _mentions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentModelInCommunity&&(identical(other.id, id) || other.id == id)&&(identical(other.feedPostId, feedPostId) || other.feedPostId == feedPostId)&&(identical(other.doctorId, doctorId) || other.doctorId == doctorId)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.editedAt, editedAt) || other.editedAt == editedAt)&&(identical(other.likesCount, likesCount) || other.likesCount == likesCount)&&(identical(other.repliesCount, repliesCount) || other.repliesCount == repliesCount)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&(identical(other.doctor, doctor) || other.doctor == doctor)&&const DeepCollectionEquality().equals(other.replies, _replies)&&const DeepCollectionEquality().equals(other.mentions, _mentions)&&(identical(other.voiceNote, voiceNote) || other.voiceNote == voiceNote)&&const DeepCollectionEquality().equals(other.images, _images));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,feedPostId,doctorId,comment,parentId,createdAt,updatedAt,editedAt,likesCount,repliesCount,isLiked,doctor,const DeepCollectionEquality().hash(_replies),const DeepCollectionEquality().hash(_mentions));
+    return Object.hash(runtimeType,id,feedPostId,doctorId,comment,parentId,createdAt,updatedAt,editedAt,likesCount,repliesCount,isLiked,doctor,const DeepCollectionEquality().hash(_replies),const DeepCollectionEquality().hash(_mentions),voiceNote,const DeepCollectionEquality().hash(_images));
 }
 
 @override
 String toString() {
-    return 'CommentModelInCommunity(id: $id, feedPostId: $feedPostId, doctorId: $doctorId, comment: $comment, parentId: $parentId, createdAt: $createdAt, updatedAt: $updatedAt, editedAt: $editedAt, likesCount: $likesCount, repliesCount: $repliesCount, isLiked: $isLiked, doctor: $doctor, replies: $replies, mentions: $mentions)';
+    return 'CommentModelInCommunity(id: $id, feedPostId: $feedPostId, doctorId: $doctorId, comment: $comment, parentId: $parentId, createdAt: $createdAt, updatedAt: $updatedAt, editedAt: $editedAt, likesCount: $likesCount, repliesCount: $repliesCount, isLiked: $isLiked, doctor: $doctor, replies: $replies, mentions: $mentions, voiceNote: $voiceNote, images: $images)';
 }
 
 
@@ -936,7 +953,7 @@ abstract mixin class _$CommentModelInCommunityCopyWith<$Res> implements $Comment
   factory _$CommentModelInCommunityCopyWith(_CommentModelInCommunity value, $Res Function(_CommentModelInCommunity) _then) = __$CommentModelInCommunityCopyWithImpl;
 @override @useResult
 $Res call({
- int? id,@JsonKey(name: 'feed_post_id') int? feedPostId,@JsonKey(name: 'doctor_id') int? doctorId, String? comment,@JsonKey(name: 'parent_id') int? parentId,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'edited_at') String? editedAt,@JsonKey(name: 'likes_count') int? likesCount,@JsonKey(name: 'replies_count') int? repliesCount, bool? isLiked, DoctorModel? doctor, List<CommentModelInCommunity>? replies,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions
+ int? id,@JsonKey(name: 'feed_post_id') int? feedPostId,@JsonKey(name: 'doctor_id') int? doctorId, String? comment,@JsonKey(name: 'parent_id') int? parentId,@JsonKey(name: 'created_at') String? createdAt,@JsonKey(name: 'updated_at') String? updatedAt,@JsonKey(name: 'edited_at') String? editedAt,@JsonKey(name: 'likes_count') int? likesCount,@JsonKey(name: 'replies_count') int? repliesCount, bool? isLiked, DoctorModel? doctor, List<CommentModelInCommunity>? replies,@JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson) List<Mention>? mentions,@JsonKey(name: 'voice_note', fromJson: VoiceNote.fromJson, toJson: VoiceNote.toJson) VoiceNote? voiceNote,@JsonKey(fromJson: CommentPicture.listFromJson, toJson: CommentPicture.listToJson) List<CommentPicture>? images
 });
 
 
@@ -953,7 +970,7 @@ class __$CommentModelInCommunityCopyWithImpl<$Res>
 
 /// Create a copy of CommentModelInCommunity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? feedPostId = freezed,Object? doctorId = freezed,Object? comment = freezed,Object? parentId = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? editedAt = freezed,Object? likesCount = freezed,Object? repliesCount = freezed,Object? isLiked = freezed,Object? doctor = freezed,Object? replies = freezed,Object? mentions = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? feedPostId = freezed,Object? doctorId = freezed,Object? comment = freezed,Object? parentId = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? editedAt = freezed,Object? likesCount = freezed,Object? repliesCount = freezed,Object? isLiked = freezed,Object? doctor = freezed,Object? replies = freezed,Object? mentions = freezed,Object? voiceNote = freezed,Object? images = freezed,}) {
   return _then(_CommentModelInCommunity(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,feedPostId: freezed == feedPostId ? _self.feedPostId : feedPostId // ignore: cast_nullable_to_non_nullable
@@ -969,7 +986,9 @@ as int?,isLiked: freezed == isLiked ? _self.isLiked : isLiked // ignore: cast_nu
 as bool?,doctor: freezed == doctor ? _self.doctor : doctor // ignore: cast_nullable_to_non_nullable
 as DoctorModel?,replies: freezed == replies ? _self._replies : replies // ignore: cast_nullable_to_non_nullable
 as List<CommentModelInCommunity>?,mentions: freezed == mentions ? _self._mentions : mentions // ignore: cast_nullable_to_non_nullable
-as List<Mention>?,
+as List<Mention>?,voiceNote: freezed == voiceNote ? _self.voiceNote : voiceNote // ignore: cast_nullable_to_non_nullable
+as VoiceNote?,images: freezed == images ? _self._images : images // ignore: cast_nullable_to_non_nullable
+as List<CommentPicture>?,
   ));
 }
 

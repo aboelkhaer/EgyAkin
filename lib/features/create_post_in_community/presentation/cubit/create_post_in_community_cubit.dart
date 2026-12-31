@@ -1,12 +1,17 @@
 import 'package:egy_akin/app/shared/safe_cubit.dart';
+import 'dart:async';
 import 'dart:io';
 
+import 'package:dartz/dartz.dart' show Either, Left;
 import 'package:dio/dio.dart';
 import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
+import 'package:egy_akin/app/network/failure.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/utilities/custom_snack_bar.dart';
 import 'package:egy_akin/app/utilities/local_files.dart';
+import 'package:egy_akin/features/community/data/community_media_files.dart';
+import 'package:egy_akin/features/community/data/models/community_media.dart';
 import 'package:egy_akin/features/community/data/models/get_posts_community_model_response.dart';
 import 'package:egy_akin/features/create_post_in_community/data/models/poll_model.dart';
 import 'package:egy_akin/features/create_post_in_community/domain/usecases/creat_post_with_text_in_community_usecase.dart';
@@ -64,6 +69,90 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
 
   List<File> imagesPicked = [];
   PostImageUploadMode uploadMode = PostImageUploadMode.fast;
+
+  /// Recorded for this post and not sent yet.
+  VoiceNoteDraft? voice;
+
+  /// The saved voice note of the edited post goes away when it is saved.
+  bool voiceRemoved = false;
+
+  /// The voice note the edited post keeps, null when a new one replaces it.
+  VoiceNote? get savedVoice =>
+      voice != null || voiceRemoved ? null : editableFeed?.voiceNote;
+
+  /// How much of the files is sent, 0..1. Null while none go out.
+  final ValueNotifier<double?> uploadProgress = ValueNotifier(null);
+
+  /// Puts [recorded] on the post, in place of the one before it.
+  void setVoice(VoiceNoteDraft recorded) {
+    unawaited(voice?.discard());
+    voice = recorded;
+    _voiceChanged();
+  }
+
+  /// Takes away the voice note that is shown: the new one first, then the one
+  /// the post was saved with.
+  void removeVoice() {
+    if (voice case final draft?) {
+      unawaited(draft.discard());
+      voice = null;
+    } else {
+      voiceRemoved = true;
+    }
+    _voiceChanged();
+  }
+
+  void _voiceChanged() => emit(
+    state.maybeMap(
+      orElse: () => state,
+      loaded: (value) => CreatePostInCommunityState.loaded(
+        value.postLength,
+        value.changeCounter + 1,
+        false,
+        false,
+        false,
+        '',
+      ),
+    ),
+  );
+
+  /// Sends the post with its voice note, and shows how far the files are.
+  Future<Either<Failure, T>> _send<T>(
+    Future<Either<Failure, T>> Function(CommunityUpload upload) send,
+  ) async {
+    final sentVoice = voice;
+    uploadProgress.value = null;
+    final CommunityUpload upload;
+    try {
+      upload = await CommunityUpload.of(
+        voice: sentVoice,
+        removeVoice: voiceRemoved,
+        onProgress: (sent, total) {
+          if (!isClosed && total > 0) uploadProgress.value = sent / total;
+        },
+      );
+    } catch (error) {
+      debugPrint('Voice note not read: $error');
+      return Left(Failure(0, 'The files could not be read. Add them again.'));
+    }
+    try {
+      final result = await send(upload);
+      if (result.isRight()) {
+        unawaited(sentVoice?.discard());
+        voice = null;
+      }
+      return result;
+    } finally {
+      if (!isClosed) uploadProgress.value = null;
+    }
+  }
+
+  @override
+  Future<void> close() {
+    unawaited(voice?.discard());
+    uploadProgress.dispose();
+    return super.close();
+  }
 
   void setUploadMode(PostImageUploadMode mode) {
     if (uploadMode == mode) return;
@@ -427,13 +516,16 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
         return;
       }
       final multipartFiles = await convertFilesToMultipart(files);
-      final result = await _createPostInCommunityUsecase.execute(
-        CreatePostWithImageInCommunityUsecaseInput(
-          postContent: _sent(postContent).trim(),
-          images: multipartFiles,
-          mediaType: 'image',
-          visibility: 'Public',
-          groupId: groupId,
+      final result = await _send(
+        (upload) => _createPostInCommunityUsecase.execute(
+          CreatePostWithImageInCommunityUsecaseInput(
+            postContent: _sent(postContent).trim(),
+            images: multipartFiles,
+            mediaType: 'image',
+            visibility: 'Public',
+            groupId: groupId,
+            upload: upload,
+          ),
         ),
       );
 
@@ -532,15 +624,18 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
       }
       final multipartFiles = await convertFilesToMultipart(files);
 
-      final result = await _editPostWithImageInCommunityUsecase.execute(
-        EditPostWithImageInCommunityUsecaseInput(
-          postId: editableFeed!.id.toString(),
-          postContent: _sent(editableFeed!.content ?? ''),
-          images: multipartFiles,
-          mediaType: 'image',
-          visibility: 'Public',
-          groupId: groupId,
-          existingMediaPath: editableFeed!.existingMediaPath!,
+      final result = await _send(
+        (upload) => _editPostWithImageInCommunityUsecase.execute(
+          EditPostWithImageInCommunityUsecaseInput(
+            postId: editableFeed!.id.toString(),
+            postContent: _sent(editableFeed!.content ?? ''),
+            images: multipartFiles,
+            mediaType: 'image',
+            visibility: 'Public',
+            groupId: groupId,
+            existingMediaPath: editableFeed!.existingMediaPath!,
+            upload: upload,
+          ),
         ),
       );
 
@@ -614,14 +709,17 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
       ),
     );
 
-    final result = await _editPostWithTextInCommunityUsecase.execute(
-      EditPostWithTextInCommunityUsecaseInput(
-        postId: editableFeed!.id.toString(),
-        postContent: _sent(editableFeed!.content!).trim(),
-        mediaType: mediaType,
-        visibility: 'Public',
-        groupId: groupId,
-        pollModel: pollModel,
+    final result = await _send(
+      (upload) => _editPostWithTextInCommunityUsecase.execute(
+        EditPostWithTextInCommunityUsecaseInput(
+          postId: editableFeed!.id.toString(),
+          postContent: _sent(editableFeed!.content!).trim(),
+          mediaType: mediaType,
+          visibility: 'Public',
+          groupId: groupId,
+          pollModel: pollModel,
+          upload: upload,
+        ),
       ),
     );
     result.fold(
@@ -676,13 +774,16 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
         ),
       ),
     );
-    final result = await _createPostWithTextInCommunityUsecase.execute(
-      CreatePostWithTextInCommunityUsecaseInput(
-        postContent: _sent(postContent),
-        mediaType: null,
-        visibility: 'Public',
-        groupId: groupId,
-        pollModel: pollModel,
+    final result = await _send(
+      (upload) => _createPostWithTextInCommunityUsecase.execute(
+        CreatePostWithTextInCommunityUsecaseInput(
+          postContent: _sent(postContent),
+          mediaType: null,
+          visibility: 'Public',
+          groupId: groupId,
+          pollModel: pollModel,
+          upload: upload,
+        ),
       ),
     );
     result.fold(

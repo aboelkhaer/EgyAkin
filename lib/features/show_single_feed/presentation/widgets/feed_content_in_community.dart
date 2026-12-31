@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/community/presentation/widgets/share_button.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_actions.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_like_action.dart';
+import 'package:egy_akin/features/community/presentation/voice/voice_note_player.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/images_in_single_post.dart';
 import 'package:egy_akin/features/v4_cases/presentation/widgets/case_post_extras.dart';
 import '../../../../exports.dart';
@@ -84,6 +85,14 @@ class FeedContentInCommunity extends StatelessWidget {
                 mediaPaths: feed.mediaPath!,
                 heroTag: feed.id.toString(),
               ),
+        if (feed.voiceNote case final voice?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: VoiceNotePlayer(
+              key: ValueKey('post-voice-${voice.id}'),
+              note: voice,
+            ),
+          ),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),

@@ -399,7 +399,7 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
       child: switch (_state) {
         _G.recording => RecordingPanel(
           recorder: widget.recorder,
-          onDone: _send,
+          onDone: (file, _) => _send(file),
           bar: true,
         ),
         _G.sending => Column(

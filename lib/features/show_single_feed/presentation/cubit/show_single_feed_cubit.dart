@@ -1,5 +1,8 @@
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:dartz/dartz.dart' show Either, Left;
+import 'package:egy_akin/features/community/data/community_media_files.dart';
 import 'package:egy_akin/features/community_moderation/presentation/blocked_doctor_listener.dart';
 import 'package:egy_akin/features/show_single_feed/domain/usecases/get_post_by_id_usecase.dart';
 
@@ -60,6 +63,36 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
   final GlobalKey composerKey = GlobalKey(debugLabel: 'feed-comment-composer');
   final Map<String, GlobalKey> _commentKeys = {};
   int changeCounter = 0;
+
+  /// How much of a comment's files is sent, 0..1. Null while none go out.
+  final ValueNotifier<double?> uploadProgress = ValueNotifier(null);
+
+  /// Sends a comment with its files, and shows how far they are.
+  Future<Either<Failure, T>> _sendWithFiles<T>(
+    List<File> pictures,
+    VoiceNoteDraft? voice,
+    Future<Either<Failure, T>> Function(CommunityUpload upload) send,
+  ) async {
+    if (pictures.isEmpty && voice == null) return send(CommunityUpload.none);
+    uploadProgress.value = 0;
+    try {
+      return await send(
+        await CommunityUpload.of(
+          pictures: pictures,
+          voice: voice,
+          onProgress: (sent, total) {
+            if (!isClosed && total > 0) uploadProgress.value = sent / total;
+          },
+        ),
+      );
+    } catch (error) {
+      debugPrint('Comment files failed: $error');
+      return Left(Failure(0, 'The files could not be read. Add them again.'));
+    } finally {
+      if (!isClosed) uploadProgress.value = null;
+    }
+  }
+
   final GlobalKey<AnimatedListState> listKeyForComments =
       GlobalKey<AnimatedListState>();
 
@@ -241,6 +274,8 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
         old.copyWith(
           comment: saved.comment ?? old.comment,
           mentions: saved.mentions,
+          voiceNote: saved.voiceNote,
+          images: saved.images,
           editedAt: saved.editedAt ?? DateTime.now().toIso8601String(),
         );
     emit(
@@ -486,6 +521,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
   @override
   Future<void> close() {
     commentFocusNode.dispose();
+    uploadProgress.dispose();
     return super.close();
   }
 
@@ -1183,13 +1219,16 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     debugPrint('Finished addLikeOrUnlikeOnReplyInCommunity.');
   }
 
-  createCommentOnPostInCommunity(
+  /// True when the server took it.
+  Future<bool> createCommentOnPostInCommunity(
     String postId,
     String comment,
     PostCommunityModel feed,
     List<CommentModelInCommunity> commentsList,
     DoctorModel currentDoctorModel, {
     String? sentText,
+    List<File> pictures = const [],
+    VoiceNoteDraft? voice,
   }) async {
     commentContent.clear();
     commentFocusNode.unfocus();
@@ -1221,10 +1260,15 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
       ),
     );
 
-    final result = await _createCommentOnPostInCommunityUsecase.execute(
-      CreateCommentOnPostInCommunityUsecaseInput(
-        postId: postId,
-        comment: sentText ?? comment,
+    final result = await _sendWithFiles(
+      pictures,
+      voice,
+      (upload) => _createCommentOnPostInCommunityUsecase.execute(
+        CreateCommentOnPostInCommunityUsecaseInput(
+          postId: postId,
+          comment: sentText ?? comment,
+          upload: upload,
+        ),
       ),
     );
 
@@ -1276,6 +1320,8 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
               ? comment
               : r.data!.comment ?? comment,
           mentions: r.data!.mentions,
+          voiceNote: r.data!.voiceNote,
+          images: r.data!.images,
           createdAt: DateTime.now().toIso8601String(),
           updatedAt: DateTime.now().toIso8601String(),
           likesCount: 0,
@@ -1322,6 +1368,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
         await _clearHighlightSoon();
       },
     );
+    return result.isRight();
   }
 
   // handleAfterCreateComment(){
@@ -1535,13 +1582,16 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
   //! create reply
 
-  Future<void> createReplyOnComment(
+  /// True when the server took it.
+  Future<bool> createReplyOnComment(
     String postId,
     String commentId,
     CommentModelInCommunity parentComment,
     DoctorModel currentDoctorModel, {
     String? commentText,
     String? sentText,
+    List<File> pictures = const [],
+    VoiceNoteDraft? voice,
   }) async {
     final replyText = (commentText ?? commentContent.text).trim();
     commentContent.clear();
@@ -1570,11 +1620,16 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     );
 
     // Execute the use case for creating a reply
-    final result = await _createReplyOnCommentInCommunityUsecase.execute(
-      CreateReplyOnCommentInCommunityUsecaseInput(
-        postId: postId,
-        comment: sentText ?? replyText,
-        parentId: int.parse(commentId),
+    final result = await _sendWithFiles(
+      pictures,
+      voice,
+      (upload) => _createReplyOnCommentInCommunityUsecase.execute(
+        CreateReplyOnCommentInCommunityUsecaseInput(
+          postId: postId,
+          comment: sentText ?? replyText,
+          parentId: int.parse(commentId),
+          upload: upload,
+        ),
       ),
     );
 
@@ -1639,6 +1694,8 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
               ? replyText
               : success.data!.comment ?? replyText,
           mentions: success.data!.mentions,
+          voiceNote: success.data!.voiceNote,
+          images: success.data!.images,
           createdAt: DateTime.now().toIso8601String(),
           updatedAt: DateTime.now().toIso8601String(),
           likesCount: 0,
@@ -1697,5 +1754,6 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
         commentContent.clear();
       },
     );
+    return result.isRight();
   }
 }

@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../exports.dart';
+import '../../../community/data/community_media_files.dart';
 
 class CreatePostWithImageInCommunityUsecase
     implements
@@ -22,11 +23,13 @@ class CreatePostWithImageInCommunityUsecase
       mediaType: input.mediaType,
       visibility: input.visibility,
       groupId: input.groupId,
+      upload: input.upload,
     );
   }
 }
 
 class CreatePostWithImageInCommunityUsecaseInput {
+  final CommunityUpload upload;
   final String? postContent;
   final List<MultipartFile> images;
   final String mediaType;
@@ -38,5 +41,6 @@ class CreatePostWithImageInCommunityUsecaseInput {
       required this.images,
       required this.mediaType,
       required this.visibility,
-      required this.groupId});
+      required this.groupId,
+      this.upload = CommunityUpload.none});
 }

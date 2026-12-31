@@ -5,6 +5,7 @@ import 'package:egy_akin/features/community_moderation/presentation/community_mo
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_media.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_comment_dialog.dart';
 
 import '../../../../exports.dart';
@@ -255,6 +256,9 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                             await showEditCommentSheet(
                                           context,
                                           replyModel,
+                                          takesFiles:
+                                              !(updatedFeed.casePost?.isCase ??
+                                                  false),
                                         );
                                         if (saved != null && !cubit.isClosed) {
                                           cubit.showEdited(saved);
@@ -340,6 +344,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            if (replyText.isNotEmpty)
                             Container(
                               width: double.infinity,
                               alignment:
@@ -371,6 +376,10 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                       : AppColors.accent,
                                 ),
                               ),
+                            ),
+                            CommentMedia(
+                              pictures: replyModel.images,
+                              voice: replyModel.voiceNote,
                             ),
                             SizedBox(height: 6.h),
                             Row(

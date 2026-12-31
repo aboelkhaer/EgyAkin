@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community/presentation/voice/voice_note_player.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_actions.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
@@ -662,6 +663,15 @@ class PostCard extends StatelessWidget {
                 currentDoctorModel: currentDoctorModel,
                 showPostFrom: showPostFrom,
               ),
+
+              if (feed.voiceNote case final voice?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                  child: VoiceNotePlayer(
+                    key: ValueKey('post-voice-${voice.id}'),
+                    note: voice,
+                  ),
+                ),
 
               InkWell(
                 onTap: () {

@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:egy_akin/features/show_single_feed/data/models/get_post_by_id_model_response.dart';
 
 import '../../../../exports.dart';
+import '../../../community/data/community_media_files.dart';
 
 class ShowSingleFeedRepositoryImpl extends ShowSingleFeedRepository {
   final ShowSingleFeedDatasource showSingleFeedDatasource;
@@ -58,6 +59,7 @@ class ShowSingleFeedRepositoryImpl extends ShowSingleFeedRepository {
     required String postId,
     required String comment,
     required int? parentId,
+    CommunityUpload upload = CommunityUpload.none,
   }) async {
     if (await networkInfo.isConnected) {
       try {
@@ -68,6 +70,7 @@ class ShowSingleFeedRepositoryImpl extends ShowSingleFeedRepository {
           postId: postId,
           comment: comment,
           parentId: parentId,
+          upload: upload,
         );
         return Right(response);
       } catch (error) {
@@ -101,14 +104,15 @@ class ShowSingleFeedRepositoryImpl extends ShowSingleFeedRepository {
       createReplyOnCommentInCommunity(
           {required String postId,
           required String comment,
-          required int? parentId}) async {
+          required int? parentId,
+          CommunityUpload upload = CommunityUpload.none}) async {
     if (await networkInfo.isConnected) {
       try {
         await Future.delayed(const Duration(
             milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
         final response =
             await showSingleFeedDatasource.createReplyOnCommentInCommunity(
-                postId: postId, comment: comment, parentId: parentId);
+                postId: postId, comment: comment, parentId: parentId, upload: upload);
         return Right(response);
       } catch (error) {
         debugPrint(error.toString());

@@ -85,6 +85,8 @@ _CommentModelInCommunity _$CommentModelInCommunityFromJson(
       ?.map((e) => CommentModelInCommunity.fromJson(e as Map<String, dynamic>))
       .toList(),
   mentions: Mention.listFromJson(json['mentions']),
+  voiceNote: VoiceNote.fromJson(json['voice_note']),
+  images: CommentPicture.listFromJson(json['images']),
 );
 
 Map<String, dynamic> _$CommentModelInCommunityToJson(
@@ -104,4 +106,6 @@ Map<String, dynamic> _$CommentModelInCommunityToJson(
   'doctor': instance.doctor,
   'replies': instance.replies,
   'mentions': Mention.listToJson(instance.mentions),
+  'voice_note': VoiceNote.toJson(instance.voiceNote),
+  'images': CommentPicture.listToJson(instance.images),
 };
