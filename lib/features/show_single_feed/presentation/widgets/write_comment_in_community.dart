@@ -6,7 +6,7 @@ import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/features/community/data/community_media_files.dart';
-import 'package:egy_akin/features/community/presentation/voice/voice_note_recorder.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_recording_bar.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/post_limits.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_media.dart';
@@ -25,7 +25,7 @@ class WriteCommentInCommunity extends StatefulWidget {
   final PostCommunityModel feed;
   final DoctorModel currentDoctorModel;
   final AiFilePicker picker;
-  final Future<VoiceNoteDraft?> Function(BuildContext context) record;
+  final AiRecorder Function() recorder;
 
   const WriteCommentInCommunity({
     super.key,
@@ -34,7 +34,7 @@ class WriteCommentInCommunity extends StatefulWidget {
     required this.feed,
     required this.currentDoctorModel,
     this.picker = const PluginAiFilePicker(),
-    this.record = recordVoiceNote,
+    this.recorder = PluginAiRecorder.new,
   });
 
   @override
@@ -53,9 +53,17 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
   /// them, so a comment that fails can be sent again.
   List<File> _pictures = const [];
   VoiceNoteDraft? _voice;
+  VoiceNoteDraft? _preview;
   bool _picking = false;
+  bool _recording = false;
+  String? _micProblem;
+  final _recordingBar = GlobalKey<CommentRecordingBarState>();
 
-  bool get _hasFiles => _pictures.isNotEmpty || _voice != null;
+  bool get _hasFiles =>
+      _pictures.isNotEmpty || _voice != null || _preview != null || _recording;
+
+  bool get _hasSomething =>
+      _hasText || _pictures.isNotEmpty || _voice != null || _preview != null;
 
   /// A case is discussed in words.
   bool get _takesFiles => !(widget.feed.casePost?.isCase ?? false);
@@ -66,16 +74,14 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
   TextDirection _appTextDirection() =>
       context.isRTL ? TextDirection.rtl : TextDirection.ltr;
 
-  TextDirection _directionFor(String text) => ChatTextDirection.resolve(
-        text,
-        fallback: _appTextDirection(),
-      );
+  TextDirection _directionFor(String text) =>
+      ChatTextDirection.resolve(text, fallback: _appTextDirection());
 
   TextStyle _hashtagStyle(Color primary) => TextStyle(
-        color: primary,
-        fontWeight: FontWeight.w700,
-        fontFamily: 'IBMPlexSansArabic',
-      );
+    color: primary,
+    fontWeight: FontWeight.w700,
+    fontFamily: 'IBMPlexSansArabic',
+  );
 
   @override
   void initState() {
@@ -92,8 +98,9 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     _cubit = cubit;
     cubit.writeName = _writeName;
     _hasText = _controller.text.trim().isNotEmpty;
-    _textDirection =
-        _hasText ? _directionFor(_controller.text) : _appTextDirection();
+    _textDirection = _hasText
+        ? _directionFor(_controller.text)
+        : _appTextDirection();
     _controller.addListener(() {
       cubit.commentContent.text = _controller.text;
       _keep();
@@ -176,19 +183,13 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     unawaited(deleteTempCopies([gone]));
   }
 
-  /// A new voice note takes the place of the one before it.
   Future<void> _addVoice() async {
-    if (_picking) return;
-    _picking = true;
+    if (_picking || _recording || _voice != null || _preview != null) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    try {
-      final voice = await widget.record(context);
-      if (voice == null) return;
-      if (!mounted) return unawaited(voice.discard());
-      _setVoice(voice);
-    } finally {
-      _picking = false;
-    }
+    setState(() {
+      _recording = true;
+      _micProblem = null;
+    });
   }
 
   void _setVoice(VoiceNoteDraft? voice) {
@@ -206,7 +207,10 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
   void dispose() {
     openMessageBoxes--;
     // While they are sent, [_submit] clears them.
-    if (!_sending) _discard(_pictures, _voice);
+    if (!_sending) {
+      _discard(_pictures, _voice);
+      unawaited(_preview?.discard());
+    }
     if (_cubit.writeName == _writeName) _cubit.writeName = null;
     _picker?.dispose();
     unawaited(_kept.flush());
@@ -227,9 +231,21 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     if (!mounted) return;
     final reason = cubit.state.maybeWhen(
       orElse: () => '',
-      loaded: (_, __, ___, ____, _____, message, ______, _______, ________,
-              _________, __________, ___________) =>
-          message,
+      loaded:
+          (
+            _,
+            __,
+            ___,
+            ____,
+            _____,
+            message,
+            ______,
+            _______,
+            ________,
+            _________,
+            __________,
+            ___________,
+          ) => message,
     );
     if (reason.isEmpty) return;
     if (_controller.text.isEmpty && text.isNotEmpty) {
@@ -242,14 +258,19 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     });
   }
 
-  Future<void> _submit(
-    ShowSingleFeedCubit cubit,
-    dynamic commentsData,
-  ) async {
+  Future<void> _submit(ShowSingleFeedCubit cubit, dynamic commentsData) async {
+    if (_sending) return;
+    if (_recording) {
+      final draft = await _recordingBar.currentState?.finish();
+      if (!mounted) return;
+      if (draft != null) _preview = draft;
+      setState(() => _recording = false);
+    }
     final written = _controller.written;
     final mentions = _controller.mentions;
     final text = written.shown;
-    if (_sending || (text.isEmpty && _voice == null)) return;
+    final voice = _voice ?? _preview;
+    if (text.isEmpty && voice == null && _pictures.isEmpty) return;
     if (!await Agreements.ensure(context, Agreement.communityRules) ||
         !mounted) {
       return;
@@ -258,52 +279,56 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     if (_sending) return;
     _sending = true;
     final pictures = _pictures;
-    final voice = _voice;
-
-    // Clear the field + dismiss keyboard immediately for a calm handoff.
-    _controller.clear();
-    cubit.commentContent.clear();
     FocusManager.instance.primaryFocus?.unfocus();
-    if (mounted) {
-      setState(() {
-        _hasText = false;
-        _textDirection = _appTextDirection();
-      });
-    }
 
     var sent = false;
     try {
-    if (cubit.commentToReply != null) {
-      sent = await cubit.createReplyOnComment(
-        widget.feed.id.toString(),
-        cubit.commentToReply!.id.toString(),
-        cubit.commentToReply!,
-        widget.currentDoctorModel,
-        commentText: text,
-        sentText: written.sent,
-        pictures: pictures,
-        voice: voice,
-      );
-    } else {
-      sent = await cubit.createCommentOnPostInCommunity(
-        widget.feed.id.toString(),
-        text,
-        widget.feed,
-        commentsData ?? [],
-        widget.currentDoctorModel,
-        sentText: written.sent,
-        pictures: pictures,
-        voice: voice,
-      );
-    }
+      if (cubit.commentToReply != null) {
+        sent = await cubit.createReplyOnComment(
+          widget.feed.id.toString(),
+          cubit.commentToReply!.id.toString(),
+          cubit.commentToReply!,
+          widget.currentDoctorModel,
+          commentText: text,
+          sentText: written.sent,
+          pictures: pictures,
+          voice: voice,
+        );
+      } else {
+        sent = await cubit.createCommentOnPostInCommunity(
+          widget.feed.id.toString(),
+          text,
+          widget.feed,
+          commentsData ?? [],
+          widget.currentDoctorModel,
+          sentText: written.sent,
+          pictures: pictures,
+          voice: voice,
+        );
+      }
     } finally {
       _sending = false;
-      if (sent || !mounted) _discard(pictures, voice);
+      if (!mounted) {
+        _discard(pictures, voice);
+      }
     }
     if (sent && mounted) {
+      _controller.clear();
+      cubit.commentContent.clear();
+      _discard(pictures, voice);
       setState(() {
+        _hasText = false;
+        _textDirection = _appTextDirection();
         _pictures = const [];
         _voice = null;
+        _preview = null;
+      });
+      unawaited(_kept.flush());
+    } else if (!sent && mounted) {
+      // The words, pictures and recording stay, so the comment can go again.
+      setState(() {
+        _voice = voice;
+        _preview = null;
       });
     }
     _giveBackRefused(cubit, text, mentions);
@@ -319,146 +344,186 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
         unsaved: _hasFiles,
         message: context.tr('The files you added to the comment are not sent.'),
         child: CommentKeyboard(
-        focusNode: cubit.commentFocusNode,
-        // Hidden only while another field owns the keyboard (e.g. a poll
-        // option). Always mounted, so the bar does not flash.
-        builder: (context, _, elsewhere, child) => IgnorePointer(
-          ignoring: elsewhere,
-          child: Opacity(opacity: elsewhere ? 0 : 1, child: child),
-        ),
-        child: ListenableBuilder(
-        listenable: cubit.commentFocusNode,
-        builder: (context, _) {
-          return BlocBuilder<ThemeBloc, ThemeState>(
-            builder: (context, themeState) {
-              final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-              final primary = HomeDashboardColors.primary(isDark);
-              // Hashtags in the brand red so they stand out from the text.
-              _controller.updateHashtagStyle(_hashtagStyle(
-                  isDark ? AppColors.darkAccent : AppColors.accent));
+          focusNode: cubit.commentFocusNode,
+          // Hidden only while another field owns the keyboard (e.g. a poll
+          // option). Always mounted, so the bar does not flash.
+          builder: (context, _, elsewhere, child) => IgnorePointer(
+            ignoring: elsewhere,
+            child: Opacity(opacity: elsewhere ? 0 : 1, child: child),
+          ),
+          child: ListenableBuilder(
+            listenable: cubit.commentFocusNode,
+            builder: (context, _) {
+              return BlocBuilder<ThemeBloc, ThemeState>(
+                builder: (context, themeState) {
+                  final isDark =
+                      themeState is ThemeLoaded && themeState.isDarkMode;
+                  final primary = HomeDashboardColors.primary(isDark);
+                  // Hashtags in the brand red so they stand out from the text.
+                  _controller.updateHashtagStyle(
+                    _hashtagStyle(
+                      isDark ? AppColors.darkAccent : AppColors.accent,
+                    ),
+                  );
 
-              return BlocBuilder<ShowSingleFeedCubit, ShowSingleFeedState>(
-                buildWhen: (previous, current) {
-                  bool sendingOf(ShowSingleFeedState s) => s.maybeWhen(
-                        loaded: (_,
-                                __,
-                                ___,
-                                isSendCommentLoading,
-                                ____,
-                                _____,
-                                ______,
-                                _______,
-                                ________,
-                                isSendReplyLoading,
-                                _________,
-                                __________) =>
-                            isSendCommentLoading || isSendReplyLoading,
+                  return BlocBuilder<ShowSingleFeedCubit, ShowSingleFeedState>(
+                    buildWhen: (previous, current) {
+                      bool sendingOf(ShowSingleFeedState s) => s.maybeWhen(
+                        loaded:
+                            (
+                              _,
+                              __,
+                              ___,
+                              isSendCommentLoading,
+                              ____,
+                              _____,
+                              ______,
+                              _______,
+                              ________,
+                              isSendReplyLoading,
+                              _________,
+                              __________,
+                            ) => isSendCommentLoading || isSendReplyLoading,
                         orElse: () => false,
                       );
-                  List? commentsOf(ShowSingleFeedState s) => s.maybeWhen(
-                        loaded: (commentsResponse,
-                                _,
-                                __,
-                                ___,
-                                ____,
-                                _____,
-                                ______,
-                                _______,
-                                ________,
-                                _________,
-                                __________,
-                                ___________) =>
-                            commentsResponse.data?.data,
+                      List? commentsOf(ShowSingleFeedState s) => s.maybeWhen(
+                        loaded:
+                            (
+                              commentsResponse,
+                              _,
+                              __,
+                              ___,
+                              ____,
+                              _____,
+                              ______,
+                              _______,
+                              ________,
+                              _________,
+                              __________,
+                              ___________,
+                            ) => commentsResponse.data?.data,
                         orElse: () => null,
                       );
-                  return sendingOf(previous) != sendingOf(current) ||
-                      !identical(commentsOf(previous), commentsOf(current));
-                },
-                builder: (context, state) {
-                  final isSending = state.maybeWhen(
-                    loaded: (
-                      _,
-                      __,
-                      ___,
-                      isSendCommentLoading,
-                      ____,
-                      _____,
-                      ______,
-                      _______,
-                      ________,
-                      isSendReplyLoading,
-                      _________,
-                      __________,
-                    ) =>
-                        isSendCommentLoading || isSendReplyLoading,
-                    orElse: () => false,
-                  );
-
-                  final commentsData = state.maybeWhen(
-                    loaded: (commentsResponse,
-                            _,
-                            __,
-                            ___,
-                            ____,
-                            _____,
-                            ______,
-                            _______,
-                            ________,
-                            _________,
-                            __________,
-                            ___________) =>
-                        commentsResponse.data?.data,
-                    orElse: () => null,
-                  );
-
-                  final canSend =
-                      (_hasText || _voice != null) && !isSending;
-
-                  return _ComposerShell(
-                    isDark: isDark,
-                    primary: primary,
-                    replyingTo:
-                        cubit.replyToAnswer ?? cubit.commentToReply,
-                    hasText: _hasText,
-                    canSend: canSend,
-                    isSending: isSending,
-                    controller: _controller,
-                    picker: _picker,
-                    textDirection: _textDirection,
-                    focusNode: cubit.commentFocusNode,
-                    onClearReply: () {
-                      cubit.clearReplyTarget();
-                      setState(() {});
+                      return sendingOf(previous) != sendingOf(current) ||
+                          !identical(commentsOf(previous), commentsOf(current));
                     },
-                    onSend: () => _submit(cubit, commentsData),
-                    uploadProgress: cubit.uploadProgress,
-                    files: _hasFiles
-                        ? CommentDraftFiles(
-                            pictures: _pictures,
-                            voice: _voice,
-                            onRemovePicture: isSending ? null : _removePicture,
-                            onRemoveVoice:
-                                isSending ? null : () => _setVoice(null),
-                          )
-                        : null,
-                    needsWords: _pictures.isNotEmpty &&
-                        _voice == null &&
-                        !_hasText &&
-                        !isSending,
-                    takesFiles: _takesFiles,
-                    onAddPicture: isSending ||
-                            _pictures.length >= CommentLimits.pictures
-                        ? null
-                        : _addPictures,
-                    onAddVoice: isSending ? null : _addVoice,
+                    builder: (context, state) {
+                      final isSending = state.maybeWhen(
+                        loaded:
+                            (
+                              _,
+                              __,
+                              ___,
+                              isSendCommentLoading,
+                              ____,
+                              _____,
+                              ______,
+                              _______,
+                              ________,
+                              isSendReplyLoading,
+                              _________,
+                              __________,
+                            ) => isSendCommentLoading || isSendReplyLoading,
+                        orElse: () => false,
+                      );
+
+                      final commentsData = state.maybeWhen(
+                        loaded:
+                            (
+                              commentsResponse,
+                              _,
+                              __,
+                              ___,
+                              ____,
+                              _____,
+                              ______,
+                              _______,
+                              ________,
+                              _________,
+                              __________,
+                              ___________,
+                            ) => commentsResponse.data?.data,
+                        orElse: () => null,
+                      );
+
+                      final canSend =
+                          !isSending && (_hasSomething || _recording);
+
+                      return _ComposerShell(
+                        isDark: isDark,
+                        primary: primary,
+                        replyingTo: cubit.replyToAnswer ?? cubit.commentToReply,
+                        hasText: _hasText,
+                        canSend: canSend,
+                        isSending: isSending,
+                        controller: _controller,
+                        picker: _picker,
+                        textDirection: _textDirection,
+                        focusNode: cubit.commentFocusNode,
+                        onClearReply: () {
+                          cubit.clearReplyTarget();
+                          setState(() {});
+                        },
+                        onSend: () => _submit(cubit, commentsData),
+                        uploadProgress: cubit.uploadProgress,
+                        files: _pictures.isNotEmpty || _voice != null
+                            ? CommentDraftFiles(
+                                pictures: _pictures,
+                                voice: _voice,
+                                onRemovePicture: isSending
+                                    ? null
+                                    : _removePicture,
+                                onRemoveVoice: isSending
+                                    ? null
+                                    : () => _setVoice(null),
+                              )
+                            : null,
+                        takesFiles: _takesFiles,
+                        showMic:
+                            _takesFiles &&
+                            _voice == null &&
+                            _preview == null &&
+                            !_recording,
+                        trailingMic:
+                            _takesFiles &&
+                            !_hasSomething &&
+                            !_recording &&
+                            _preview == null,
+                        recording: _recording,
+                        preview: _preview,
+                        recordingBar: _recordingBar,
+                        recorder: widget.recorder,
+                        micProblem: _micProblem,
+                        onAddPicture:
+                            isSending ||
+                                _recording ||
+                                _pictures.length >= CommentLimits.pictures
+                            ? null
+                            : _addPictures,
+                        onAddVoice: isSending ? null : _addVoice,
+                        onRecordReady: (draft) => setState(() {
+                          _recording = false;
+                          _preview = draft;
+                        }),
+                        onRecordCancel: () =>
+                            setState(() => _recording = false),
+                        onRecordProblem: (problem) => setState(() {
+                          _recording = false;
+                          _micProblem = problem;
+                        }),
+                        onPreviewDiscard: () {
+                          final draft = _preview;
+                          setState(() => _preview = null);
+                          unawaited(draft?.discard());
+                        },
+                      );
+                    },
                   );
                 },
               );
             },
-          );
-        },
-      ),
-      ),
+          ),
+        ),
       ),
     );
   }
@@ -481,10 +546,20 @@ class _ComposerShell extends StatelessWidget {
 
   /// What goes with the words, null when there is nothing.
   final Widget? files;
-  final bool needsWords;
   final bool takesFiles;
+  final bool showMic;
+  final bool trailingMic;
+  final bool recording;
+  final VoiceNoteDraft? preview;
+  final GlobalKey<CommentRecordingBarState> recordingBar;
+  final AiRecorder Function() recorder;
+  final String? micProblem;
   final VoidCallback? onAddPicture;
   final VoidCallback? onAddVoice;
+  final ValueChanged<VoiceNoteDraft> onRecordReady;
+  final VoidCallback onRecordCancel;
+  final ValueChanged<String> onRecordProblem;
+  final VoidCallback onPreviewDiscard;
 
   const _ComposerShell({
     required this.isDark,
@@ -501,29 +576,40 @@ class _ComposerShell extends StatelessWidget {
     required this.onSend,
     required this.uploadProgress,
     required this.files,
-    required this.needsWords,
     required this.takesFiles,
+    required this.showMic,
+    required this.trailingMic,
+    required this.recording,
+    required this.preview,
+    required this.recordingBar,
+    required this.recorder,
+    required this.micProblem,
     required this.onAddPicture,
     required this.onAddVoice,
+    required this.onRecordReady,
+    required this.onRecordCancel,
+    required this.onRecordProblem,
+    required this.onPreviewDiscard,
   });
 
   @override
   Widget build(BuildContext context) {
-    final replyName =
-        replyingTo == null ? null : doctorDisplayName(replyingTo.doctor);
+    final replyName = replyingTo == null
+        ? null
+        : doctorDisplayName(replyingTo.doctor);
 
     return RepaintBoundary(
       child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF211B1E) : Colors.white,
-            border: Border(
-              top: BorderSide(
-                color: HomeDashboardColors.border(isDark).withValues(alpha: 0.85),
-              ),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF211B1E) : Colors.white,
+          border: Border(
+            top: BorderSide(
+              color: HomeDashboardColors.border(isDark).withValues(alpha: 0.85),
             ),
           ),
-          child: CommentKeyboard(
+        ),
+        child: CommentKeyboard(
           focusNode: focusNode,
           builder: (context, inset, _, child) => Padding(
             padding: EdgeInsets.fromLTRB(12.w, 10, 12.w, 10 + inset),
@@ -567,36 +653,23 @@ class _ComposerShell extends StatelessWidget {
                         button: true,
                         label: context.tr('Close'),
                         child: GestureDetector(
-                        onTap: onClearReply,
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 16.sp,
-                          color: HomeDashboardColors.danger,
+                          onTap: onClearReply,
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 16.sp,
+                            color: HomeDashboardColors.danger,
+                          ),
                         ),
-                      ),
                       ),
                     ],
                   ),
                 ),
               ],
-              if (files case final files?)
-                Container(
-                  width: double.infinity,
-                  // A small phone with its keyboard up keeps room for words.
-                  constraints: BoxConstraints(
-                    maxHeight: (MediaQuery.sizeOf(context).height -
-                            MediaQuery.viewInsetsOf(context).bottom) *
-                        .3,
-                  ),
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: SingleChildScrollView(child: files),
-                ),
-              if (needsWords)
+              if (micProblem case final problem?)
                 Padding(
-                  key: const ValueKey('comment-needs-words'),
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    context.tr('Write something, or record a voice note, to send the pictures.'),
+                    context.tr(problem),
                     style: TextStyle(
                       fontSize: 12.sp,
                       height: 1.35,
@@ -605,151 +678,190 @@ class _ComposerShell extends StatelessWidget {
                   ),
                 ),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (takesFiles) ...[
-                    _AddFileButton(
-                      key: const ValueKey('comment-add-picture'),
-                      icon: Icons.image_outlined,
-                      label: context.tr('Add pictures'),
-                      color: primary,
-                      onPressed: onAddPicture,
-                    ),
-                    _AddFileButton(
-                      key: const ValueKey('comment-add-voice'),
-                      icon: Icons.mic_none_rounded,
-                      label: context.tr('Record a voice note'),
-                      color: primary,
-                      onPressed: onAddVoice,
-                    ),
-                    SizedBox(width: 4.w),
-                  ],
-                  Expanded(
-                    child: Builder(
-                      builder: (context) {
-                        final fieldColor = isDark
-                            ? AppColors.darkSurface
-                            : const Color(0xFFEFE9DE);
-                        const barHeight = 44.0;
-                        const maxLines = 5;
-                        final borderColor =
-                            HomeDashboardColors.border(isDark).withValues(alpha: 0.8);
-
-                        // Same growth + hint centering model as chat composer.
-                        return ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: barHeight,
-                            maxHeight: (barHeight * maxLines) + 12,
-                          ),
-                          child: Stack(
-                            alignment: AlignmentDirectional.topStart,
-                            children: [
-                              MentionKeys(
-                                picker: picker,
-                                child: SendWithKeys(
-                                onSend: canSend ? onSend : null,
-                                child: TextField(
-                                controller: controller,
-                                focusNode: focusNode,
-                                enabled: !isSending,
-                                cursorColor: primary,
-                                minLines: 1,
-                                maxLines: maxLines,
-                                keyboardType: TextInputType.multiline,
-                                textInputAction: TextInputAction.newline,
-                                textDirection: textDirection,
-                                textAlign: TextAlign.start,
-                                textAlignVertical: TextAlignVertical.center,
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  height: 1.2,
-                                  fontWeight: FontWeight.w400,
-                                  fontFamily: 'IBMPlexSansArabic',
-                                  color: HomeDashboardColors.title(isDark),
-                                ),
-                                decoration: InputDecoration(
-                                  isDense: true,
-                                  filled: true,
-                                  fillColor: fieldColor,
-                                  hintText: null,
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 16.w,
-                                    vertical: 10.h,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(22.r),
-                                    borderSide: BorderSide(color: borderColor),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(22.r),
-                                    borderSide: BorderSide(color: borderColor),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(22.r),
-                                    borderSide: BorderSide(color: primary),
-                                  ),
-                                  disabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(22.r),
-                                    borderSide: BorderSide(color: borderColor),
-                                  ),
-                                ),
-                                ),
-                                ),
-                              ),
-                              if (!hasText)
-                                IgnorePointer(
-                                  child: Padding(
-                                    padding: EdgeInsets.fromLTRB(
-                                      16.w,
-                                      10.h,
-                                      16.w,
-                                      0,
-                                    ),
-                                    child: SizedBox(
-                                      width: double.infinity,
-                                      child: Text(
-                                        context.isDesktopLayout
-                                            ? '${context.tr(AppStrings.writeComment)} (${context.tr('Ctrl+Enter sends')})'
-                                            : context
-                                                .tr(AppStrings.writeComment),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        textAlign: TextAlign.start,
-                                        textDirection: textDirection,
-                                        style: TextStyle(
-                                          fontSize: 14.sp,
-                                          height: 1.2,
-                                          fontWeight: FontWeight.w500,
-                                          fontFamily: 'IBMPlexSansArabic',
-                                          color: HomeDashboardColors.subtitle(
-                                            isDark,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                  Expanded(child: _inputBar(context)),
                   SizedBox(width: 8.w),
-                  _SendCommentButton(
-                    isDark: isDark,
-                    primary: primary,
-                    canSend: canSend,
-                    isSending: isSending,
-                    onSend: onSend,
-                    progress: uploadProgress,
-                  ),
+                  if (trailingMic)
+                    _TrailingMic(onPressed: isSending ? null : onAddVoice)
+                  else
+                    _SendCommentButton(
+                      isDark: isDark,
+                      primary: primary,
+                      canSend: canSend,
+                      isSending: isSending,
+                      onSend: onSend,
+                      progress: uploadProgress,
+                    ),
                 ],
               ),
             ],
           ),
-          ),
         ),
+      ),
+    );
+  }
+
+  Widget _inputBar(BuildContext context) {
+    final fieldColor = isDark ? AppColors.darkSurface : const Color(0xFFEFE9DE);
+    final borderColor = HomeDashboardColors.border(
+      isDark,
+    ).withValues(alpha: 0.8);
+    return Container(
+      decoration: BoxDecoration(
+        color: fieldColor,
+        borderRadius: BorderRadius.circular(22.r),
+        border: Border.all(color: borderColor),
+      ),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (files case final files?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight:
+                      (MediaQuery.sizeOf(context).height -
+                          MediaQuery.viewInsetsOf(context).bottom) *
+                      .3,
+                ),
+                child: SingleChildScrollView(child: files),
+              ),
+            ),
+          if (recording)
+            CommentRecordingBar(
+              key: recordingBar,
+              recorder: recorder,
+              isDark: isDark,
+              onReady: onRecordReady,
+              onCancel: onRecordCancel,
+              onProblem: onRecordProblem,
+            )
+          else if (preview case final draft?)
+            CommentVoicePreview(draft: draft, onDiscard: onPreviewDiscard)
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (takesFiles)
+                  _AddFileButton(
+                    key: const ValueKey('comment-add-picture'),
+                    icon: Icons.image_outlined,
+                    label: context.tr('Add pictures'),
+                    color: primary,
+                    onPressed: onAddPicture,
+                  ),
+                if (showMic && !trailingMic)
+                  _AddFileButton(
+                    key: const ValueKey('comment-add-voice'),
+                    icon: Icons.mic_none_rounded,
+                    label: context.tr('Record a voice note'),
+                    color: primary,
+                    onPressed: onAddVoice,
+                  ),
+                Expanded(child: _textField(context)),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _textField(BuildContext context) {
+    const barHeight = 44.0;
+    const maxLines = 5;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: barHeight,
+        maxHeight: (barHeight * maxLines) + 12,
+      ),
+      child: Stack(
+        alignment: AlignmentDirectional.topStart,
+        children: [
+          MentionKeys(
+            picker: picker,
+            child: SendWithKeys(
+              onSend: canSend ? onSend : null,
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                enabled: !isSending,
+                cursorColor: primary,
+                minLines: 1,
+                maxLines: maxLines,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                textDirection: textDirection,
+                textAlign: TextAlign.start,
+                textAlignVertical: TextAlignVertical.center,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  height: 1.2,
+                  fontWeight: FontWeight.w400,
+                  fontFamily: 'IBMPlexSansArabic',
+                  color: HomeDashboardColors.title(isDark),
+                ),
+                decoration: const InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 10,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (!hasText)
+            IgnorePointer(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+                child: Text(
+                  context.isDesktopLayout
+                      ? '${context.tr(AppStrings.writeComment)} (${context.tr('Ctrl+Enter sends')})'
+                      : context.tr(AppStrings.writeComment),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.start,
+                  textDirection: textDirection,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    height: 1.2,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: 'IBMPlexSansArabic',
+                    color: HomeDashboardColors.subtitle(isDark),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrailingMic extends StatelessWidget {
+  const _TrailingMic({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = HomeDashboardColors.primary(isDark);
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: primary),
+      child: IconButton(
+        key: const ValueKey('comment-add-voice'),
+        tooltip: context.tr('Record a voice note'),
+        onPressed: onPressed,
+        icon: const Icon(Icons.mic_none_rounded, color: Colors.white),
+      ),
     );
   }
 }
@@ -838,39 +950,40 @@ class _SendCommentButton extends StatelessWidget {
               button: true,
               label: context.tr('Send'),
               child: InkWell(
-              onTap: canSend ? onSend : null,
-              child: Center(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  child: isSending
-                      ? SizedBox(
-                          key: const ValueKey('sending'),
-                          width: 16,
-                          height: 16,
-                          child: ValueListenableBuilder<double?>(
-                            valueListenable: progress,
-                            builder: (context, sent, _) =>
-                                CircularProgressIndicator(
-                              strokeWidth: 2,
-                              // Turns when the server is at work on it.
-                              value: sent == null || sent <= 0 || sent >= 1
-                                  ? null
-                                  : sent,
-                              color: Colors.white,
+                onTap: canSend ? onSend : null,
+                child: Center(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: isSending
+                        ? SizedBox(
+                            key: const ValueKey('sending'),
+                            width: 16,
+                            height: 16,
+                            child: ValueListenableBuilder<double?>(
+                              valueListenable: progress,
+                              builder: (context, sent, _) =>
+                                  CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    // Turns when the server is at work on it.
+                                    value:
+                                        sent == null || sent <= 0 || sent >= 1
+                                        ? null
+                                        : sent,
+                                    color: Colors.white,
+                                  ),
                             ),
+                          )
+                        : Icon(
+                            Icons.send_rounded,
+                            key: const ValueKey('idle'),
+                            size: 18.sp,
+                            color: iconColor,
                           ),
-                        )
-                      : Icon(
-                          Icons.send_rounded,
-                          key: const ValueKey('idle'),
-                          size: 18.sp,
-                          color: iconColor,
-                        ),
+                  ),
                 ),
               ),
-            ),
             ),
           ),
         );

@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/exports.dart';
-import 'package:egy_akin/features/community/data/community_media_files.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../v4_cases/cases_harness.dart';
@@ -21,15 +20,14 @@ void main() {
   late ReplyStub replies;
   late ShowSingleFeedCubit cubit;
   late FakePicker picker;
+  late FakeRecorder recorder;
   late TempFiles files;
-  VoiceNoteDraft? recorded;
 
   setUp(() {
     PermissionHelper.setGrantedForTest(AppPermissions.values.toSet());
     comments = CommentStub();
     replies = ReplyStub();
     picker = FakePicker(const []);
-    recorded = null;
     cubit = ShowSingleFeedCubit(
       CommentsStub(),
       LikeStub(),
@@ -51,6 +49,7 @@ void main() {
     bool rtl = false,
   }) async {
     files = TempFiles();
+    recorder = FakeRecorder(file: files.file('voice.m4a'));
     await cubit.getCommentsInCommunity('512', feed, false);
     await pumpCases(
       tester,
@@ -63,7 +62,7 @@ void main() {
             feed: feed,
             currentDoctorModel: doctor,
             picker: picker,
-            record: (_) async => recorded,
+            recorder: () => recorder,
           ),
         ),
       ),
@@ -80,6 +79,13 @@ void main() {
     await settleFiles(tester);
   }
 
+  Future<void> record(WidgetTester tester) async {
+    await press(tester, 'comment-add-voice');
+    expect(byKey('comment-recording'), findsOneWidget);
+    await press(tester, 'comment-record-stop');
+    expect(byKey('comment-voice-preview'), findsOneWidget);
+  }
+
   Future<void> send(WidgetTester tester) async {
     await tester.tap(find.byIcon(Icons.send_rounded));
     await settleFiles(tester);
@@ -87,19 +93,18 @@ void main() {
 
   testWidgets('a voice note alone is a comment', (tester) async {
     await pump(tester);
-    recorded = files.draft();
-    await press(tester, 'comment-add-voice');
+    expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.send_rounded), findsNothing);
+    await record(tester);
     expect(byKey('voice-note'), findsOneWidget);
-    expect(tester.takeException(), isNull);
 
     await send(tester);
     final input = comments.sent.single;
     expect(input.comment, '');
     expect(fieldsOf(input.upload), {
-      'voice_duration': '9',
+      'voice_duration': '0',
       'voice': 'voice.m4a',
     });
-    // The recording is gone from the box and from the phone.
     expect(byKey('voice-note'), findsNothing);
     final shown = cubit.state.maybeMap(
       loaded: (s) => s.commentsResponse.data!.data!.first,
@@ -109,25 +114,41 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('pictures wait for words', (tester) async {
+  testWidgets('pictures alone can be sent', (tester) async {
     await pump(tester);
     picker.pictures = [files.file('a.jpg'), files.file('b.jpg')];
     await press(tester, 'comment-add-picture');
     expect(byKey('remove-picture'), findsNWidgets(2));
-    expect(byKey('comment-needs-words'), findsOneWidget);
-    await send(tester);
-    expect(comments.sent, isEmpty);
-
-    await tester.enterText(find.byType(TextField), 'Look at these');
-    await tester.pump();
     expect(byKey('comment-needs-words'), findsNothing);
-    await tester.tap(byKey('remove-picture').first);
-    await tester.pump();
+    expect(byKey('comment-add-voice'), findsOneWidget);
     await send(tester);
     final input = comments.sent.single;
-    expect(input.comment, 'Look at these');
-    expect(input.upload.images.map((f) => f.filename), ['b.jpg']);
-    expect(input.upload.voice, isNull);
+    expect(input.comment, '');
+    expect(input.upload.images.map((f) => f.filename), ['a.jpg', 'b.jpg']);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('the mic stays after words or pictures, until a recording', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), 'Look');
+    await tester.pump();
+    expect(find.byIcon(Icons.send_rounded), findsOneWidget);
+    expect(byKey('comment-add-voice'), findsOneWidget);
+    await record(tester);
+    expect(byKey('comment-add-voice'), findsNothing);
+  });
+
+  testWidgets('send during recording posts the voice note', (tester) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), 'Listen');
+    await tester.pump();
+    await press(tester, 'comment-add-voice');
+    expect(byKey('comment-record-stop'), findsOneWidget);
+    await send(tester);
+    expect(comments.sent.single.comment, 'Listen');
+    expect(comments.sent.single.upload.voice, isNotNull);
     await tester.pump(const Duration(seconds: 2));
   });
 
@@ -154,10 +175,10 @@ void main() {
   testWidgets('a reply takes its files too', (tester) async {
     await pump(tester);
     cubit.commentToReply = const CommentModelInCommunity(id: 9, comment: 'Q');
-    recorded = files.draft();
-    await press(tester, 'comment-add-voice');
+    await tester.pump();
     await tester.enterText(find.byType(TextField), 'My answer');
     await tester.pump();
+    await record(tester);
     await send(tester);
     expect(replies.sent.single.parentId, 9);
     expect(replies.sent.single.comment, 'My answer');
@@ -170,18 +191,17 @@ void main() {
       ..failure = Failure(0, 'No internet connection')
       ..hold = Completer();
     await pump(tester, rtl: true);
-    // Messages right after each other are left out: one of an earlier test.
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(seconds: 2)),
     );
-    final draft = recorded = files.draft();
-    await press(tester, 'comment-add-voice');
     await tester.enterText(find.byType(TextField), 'Listen');
     await tester.pump();
+    picker.pictures = [files.file('a.jpg')];
+    await press(tester, 'comment-add-picture');
+    await record(tester);
     await tester.tap(find.byIcon(Icons.send_rounded));
     await settleFiles(tester);
 
-    // While it goes out, the ring follows the upload and nothing changes.
     comments.sent.single.upload.onProgress!(40, 100);
     await tester.pump();
     expect(
@@ -195,7 +215,6 @@ void main() {
           .value,
       .4,
     );
-    expect(byKey('voice-note-remove'), findsNothing);
 
     comments.hold!.complete();
     await settleFiles(tester);
@@ -204,9 +223,9 @@ void main() {
       'Listen',
     );
     expect(byKey('voice-note'), findsOneWidget);
-    expect(draft.file.existsSync(), isTrue);
+    expect(byKey('remove-picture'), findsOneWidget);
+    expect(recorder.file!.existsSync(), isTrue);
 
-    // The message leaves the send button free.
     expect(find.byType(SnackBar), findsOneWidget);
     comments.failure = null;
     await send(tester);
@@ -227,7 +246,6 @@ void main() {
 
   testWidgets('leaving with files asks first', (tester) async {
     await pump(tester);
-    recorded = files.draft();
     PopScope<Object?> guard() => tester.widget(
       find
           .descendant(
@@ -237,7 +255,7 @@ void main() {
           .first,
     );
     expect(guard().canPop, isTrue);
-    await press(tester, 'comment-add-voice');
+    await record(tester);
     expect(guard().canPop, isFalse);
   });
 
@@ -251,13 +269,12 @@ void main() {
 
   testWidgets('a small phone with its keyboard up still fits', (tester) async {
     await pump(tester, size: const Size(320, 568));
-    recorded = files.draft();
     picker.pictures = [for (var i = 0; i < 4; i++) files.file('$i.jpg')];
-    await press(tester, 'comment-add-voice');
     await press(tester, 'comment-add-picture');
     tester.view.viewInsets = const FakeViewPadding(bottom: 260);
     await tester.enterText(find.byType(TextField), 'one\ntwo\nthree\nfour');
     await tester.pump(const Duration(milliseconds: 300));
+    await record(tester);
     expect(tester.takeException(), isNull);
   });
 }

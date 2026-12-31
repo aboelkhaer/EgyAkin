@@ -130,15 +130,29 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('pictures need words or a voice note', (tester) async {
+  testWidgets('pictures alone may stay, and an empty comment may not', (
+    tester,
+  ) async {
     await open(tester, voice: false);
     await tester.enterText(byKey('edit-comment-text'), '');
     await tester.pump();
-    expect(canSave(tester), isFalse);
-    expect(byKey('edit-comment-needs-words'), findsOneWidget);
-    recorded = files.draft();
-    await press(tester, byKey('edit-add-voice'));
     expect(canSave(tester), isTrue);
+    expect(byKey('edit-comment-needs-words'), findsNothing);
+    await press(
+      tester,
+      find.descendant(
+        of: byKey('edit-picture-41'),
+        matching: byKey('remove-picture'),
+      ),
+    );
+    await press(
+      tester,
+      find.descendant(
+        of: byKey('edit-picture-42'),
+        matching: byKey('remove-picture'),
+      ),
+    );
+    expect(canSave(tester), isFalse);
   });
 
   testWidgets('a voice note alone may gain words, not lose itself', (

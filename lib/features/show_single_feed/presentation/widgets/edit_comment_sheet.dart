@@ -99,9 +99,12 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
       _filesChanged ||
       _text.text.trim() != (widget.comment.comment ?? '').trim();
 
-  /// Words, or a voice note in their place.
+  /// Words, pictures, or a voice note. Only an empty comment is refused.
   bool get _complete =>
-      _text.text.trim().isNotEmpty || _voice != null || _keptVoice != null;
+      _text.text.trim().isNotEmpty ||
+      _pictureCount > 0 ||
+      _voice != null ||
+      _keptVoice != null;
 
   Future<void> _addPictures() async {
     if (_picking) return;
@@ -298,23 +301,6 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
                 backgroundColor: c.segmentTrack,
               ),
             ],
-            ListenableBuilder(
-              listenable: _text,
-              builder: (context, _) => _changed && !_complete && !_tight
-                  ? Padding(
-                      key: const ValueKey('edit-comment-needs-words'),
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        context.tr(
-                          _pictureCount > 0
-                              ? 'Write something, or record a voice note, to send the pictures.'
-                              : 'Write something, or record a voice note.',
-                        ),
-                        style: context.nlType.small.copyWith(color: c.muted),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
             const SizedBox(height: 14),
             ListenableBuilder(
               listenable: _text,
