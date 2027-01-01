@@ -806,11 +806,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
   bool _isLikingOrUnlikingPost = false; // Add this private flag
   String showPostFrom = '';
-  void addOrRemoveLike() {
+  Future<void> addOrRemoveLike() async {
     // Prevent multiple simultaneous actions
     if (_isLikingOrUnlikingPost) return;
 
     _isLikingOrUnlikingPost = true; // Set the flag to true
+    Future<bool>? answer;
 
     emit(
       state.maybeMap(
@@ -828,9 +829,9 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
           if (showPostFrom == ShowPostFromEnum.feedsTab.name) {
             // Call the like/unlike API
-            sl<CommunityCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<CommunityCubit>().addLikeOrUnlikeOnPost(
               currentFeed.id.toString(),
-              likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like',
+              likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like',
             );
 
             // Update the post state with the new like status and likes count
@@ -842,33 +843,33 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
             );
           }
           if (showPostFrom == ShowPostFromEnum.groupsTab.name) {
-            sl<GroupsCubit>().addLikeOrUnlikeOnPost(currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+            answer = sl<GroupsCubit>().addLikeOrUnlikeOnPost(currentFeed.id.toString(),
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.groupDetails.name) {
-            sl<GroupDetailsInCommunityCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<GroupDetailsInCommunityCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.searchTab.name) {
-            sl<CommunitySearchCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<CommunitySearchCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.allDoctorPosts.name) {
-            sl<AllDoctorPostsCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<AllDoctorPostsCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.savedPosts.name) {
-            sl<SavedPostsCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<SavedPostsCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.notification.name) {
-            sl<CommunityCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<CommunityCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
 
           // Emit the new state with updated data
@@ -892,7 +893,29 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
         },
       ),
     );
+    final taken = await (answer ?? Future.value(true));
+    if (!taken) _takeBackLike();
     _isLikingOrUnlikingPost = false;
+  }
+
+  /// The server did not take the like: the post shows what it showed before.
+  void _takeBackLike() {
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) {
+          final liked = value.feed.isLiked ?? false;
+          final feed = value.feed.copyWith(
+            isLiked: !liked,
+            likesCount: (value.feed.likesCount ?? 0) + (liked ? -1 : 1),
+          );
+          if (showPostFrom == ShowPostFromEnum.feedsTab.name) {
+            sl<CommunityCubit>().updatePost(feed);
+          }
+          return value.copyWith(feed: feed, message: '');
+        },
+      ),
+    );
   }
 
   bool _isSavingOrUnsavingPost = false; // Add this as a private flag

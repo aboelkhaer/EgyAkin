@@ -236,11 +236,12 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
 
   bool _isUpdatingPostLikeStatus = false;
 
-  Future<void> addLikeOrUnlikeOnPost(
+  /// False when the like was not taken: refused, or one is still on its way.
+  Future<bool> addLikeOrUnlikeOnPost(
     String postId, {
     required String likeOrUnlike, // 'like' or 'unlike' (required)
   }) async {
-    if (_isUpdatingPostLikeStatus) return;
+    if (_isUpdatingPostLikeStatus) return false;
     _isUpdatingPostLikeStatus = true;
 
     bool isCurrentlyLiked = false;
@@ -347,6 +348,7 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
     );
 
     _isUpdatingPostLikeStatus = false;
+    return result.isRight();
   }
 
   bool _isUpdatingPostSaveStatus =

@@ -383,12 +383,13 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
   bool _isUpdatingPostLikeStatus =
       false; // Private flag to prevent multiple simultaneous actions
 
-  void addLikeOrUnlikeOnPost(
+  /// False when the like was not taken: refused, or one is still on its way.
+  Future<bool> addLikeOrUnlikeOnPost(
     String postId, {
     required String likeOrUnlike, // 'like' or 'unlike'
   }) async {
     // Prevent multiple simultaneous actions
-    if (_isUpdatingPostLikeStatus) return;
+    if (_isUpdatingPostLikeStatus) return false;
     _isUpdatingPostLikeStatus = true;
 
     // Store the current like status for rollback in case of failure
@@ -499,6 +500,7 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
     );
 
     _isUpdatingPostLikeStatus = false;
+    return result.isRight();
   }
 
   bool _isUpdatingPostSaveStatus =

@@ -304,12 +304,13 @@ class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
 
   bool _isUpdatingPostLikeStatus = false;
 
-  Future<void> addLikeOrUnlikeOnPost(
+  /// False when the like was not taken: refused, or one is still on its way.
+  Future<bool> addLikeOrUnlikeOnPost(
     String postId, {
     required String likeOrUnlike, // 'like' or 'unlike' (required)
   }) async {
     // Prevent multiple simultaneous actions
-    if (_isUpdatingPostLikeStatus) return;
+    if (_isUpdatingPostLikeStatus) return false;
     _isUpdatingPostLikeStatus = true;
 
     // Store the current like status for rollback in case of failure
@@ -417,6 +418,7 @@ class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
     );
 
     _isUpdatingPostLikeStatus = false;
+    return result.isRight();
   }
 
   bool _isUpdatingPostSaveStatus =

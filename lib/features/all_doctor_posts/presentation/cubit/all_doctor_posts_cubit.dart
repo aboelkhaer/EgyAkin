@@ -145,11 +145,12 @@ class AllDoctorPostsCubit extends SafeCubit<AllDoctorPostsState>
 
   bool _isUpdatingPostLikeStatus = false;
 
-  Future<void> addLikeOrUnlikeOnPost(
+  /// False when the like was not taken: refused, or one is still on its way.
+  Future<bool> addLikeOrUnlikeOnPost(
     String postId, {
     required String likeOrUnlike, // 'like' or 'unlike' (required)
   }) async {
-    if (_isUpdatingPostLikeStatus) return;
+    if (_isUpdatingPostLikeStatus) return false;
     _isUpdatingPostLikeStatus = true;
 
     // Store the original state for potential rollback
@@ -239,6 +240,7 @@ class AllDoctorPostsCubit extends SafeCubit<AllDoctorPostsState>
     );
 
     _isUpdatingPostLikeStatus = false;
+    return result.isRight();
   }
 
   bool _isUpdatingPostSaveStatus =
