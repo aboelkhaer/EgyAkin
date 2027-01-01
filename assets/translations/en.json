@@ -3336,6 +3336,7 @@
   "You can choose up to {count} at a time.": "You can choose up to {count} at a time.",
   "Sent to {count} chats.": "Sent to {count} chats.",
   "Not sent to {names}.": "Not sent to {names}.",
+  "Messages sent to {name}: {sent} of {count}.": "Messages sent to {name}: {sent} of {count}.",
   "Search chats and doctors": "Search chats and doctors",
   "This message is about a patient. Send it only to a doctor who takes part in the care.": "This message is about a patient. Send it only to a doctor who takes part in the care.",
   "Search for a doctor by name.": "Search for a doctor by name.",

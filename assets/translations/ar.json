@@ -3350,6 +3350,7 @@
   "You can choose up to {count} at a time.": "يمكنك اختيار {count} كحد أقصى في المرة الواحدة.",
   "Sent to {count} chats.": "تم الإرسال إلى {count} محادثة.",
   "Not sent to {names}.": "لم تُرسل إلى {names}.",
+  "Messages sent to {name}: {sent} of {count}.": "الرسائل التي أُرسلت إلى {name}: {sent} من {count}.",
   "Search chats and doctors": "ابحث في المحادثات والأطباء",
   "This message is about a patient. Send it only to a doctor who takes part in the care.": "هذه الرسالة عن مريض. أرسلها فقط إلى طبيب يشارك في رعايته.",
   "Search for a doctor by name.": "ابحث عن طبيب بالاسم.",
