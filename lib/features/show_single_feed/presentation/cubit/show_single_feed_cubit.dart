@@ -1485,9 +1485,10 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
       },
       (r) async {
         final deletedRepliesCount = !isReply
-            ? (deletedComment.replies?.length ??
-                deletedComment.repliesCount ??
-                0)
+            ? math.max(
+                deletedComment.replies?.length ?? 0,
+                deletedComment.repliesCount ?? 0,
+              )
             : 0;
         final totalDeleted = 1 + deletedRepliesCount;
 
