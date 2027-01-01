@@ -3654,5 +3654,6 @@
   "Average of {n} registries (one)": "Average of 1 registry",
   "Average of {n} registries (two)": "Average of {n} registries",
   "Average of {n} registries (few)": "Average of {n} registries",
-  "{n} open": "{n} open"
+  "{n} open": "{n} open",
+  "Missing in more than one registry": "Missing in more than one registry"
 }

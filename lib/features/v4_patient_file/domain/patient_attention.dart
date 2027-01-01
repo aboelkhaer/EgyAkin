@@ -97,6 +97,30 @@ class PatientAttention {
     for (final r in registries) ...r.missing,
   ];
 
+  /// The answers missing in more than one registry, once each. One with a
+  /// rule about it stays with its registry, which says why.
+  List<AttentionMissing> get shared {
+    final count = <String, int>{};
+    final noted = <String>{};
+    for (final r in registries) {
+      for (final id in {for (final m in r.missing) m.questionId}) {
+        count[id] = (count[id] ?? 0) + 1;
+      }
+      noted.addAll([
+        for (final m in r.missing)
+          if (m.note != null) m.questionId,
+      ]);
+    }
+    final seen = <String>{};
+    return [
+      for (final m in missing)
+        if (count[m.questionId]! > 1 &&
+            !noted.contains(m.questionId) &&
+            seen.add(m.questionId))
+          m,
+    ];
+  }
+
   int get missingCount => registries.fold(0, (sum, r) => sum + r.count);
 
   int get criticalCount => alerts.where((a) => a.finding.isCritical).length;

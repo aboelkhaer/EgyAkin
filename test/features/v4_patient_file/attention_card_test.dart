@@ -237,6 +237,52 @@ void main() {
       expect(running.data!.missingCount, 2);
     });
 
+    test('an answer several registries miss is shared, unless a rule speaks '
+        'about it', () {
+      CompletenessReport report(
+        List<String> ids, {
+        List<ReviewWarning> insights = const [],
+      }) => CompletenessReport(
+        percent: 10,
+        missingCount: ids.length,
+        insights: insights,
+        sections: [
+          SectionMissing(
+            sectionId: '6',
+            name: 'Labs',
+            missing: [
+              for (final id in ids) MissingQuestion(questionId: id, question: id),
+            ],
+          ),
+        ],
+      );
+      final a = PatientAttention.fromReports([
+        (
+          episodeId: '7',
+          report: report(
+            ['1', '2', '3'],
+            insights: [
+              _rule(
+                'why',
+                kind: 'missing_data',
+                severity: 'info',
+                questions: ['2'],
+              ),
+            ],
+          ),
+        ),
+        (episodeId: '8', report: report(['1', '2', '4'])),
+      ]);
+      expect(a.shared.map((m) => m.questionId), ['1']);
+      // The first registry's question opens; the counts stay the server's.
+      expect(a.shared.single.episodeId, '7');
+      expect(a.registries.map((r) => r.count), [3, 3]);
+      final one = PatientAttention.fromReports([
+        (episodeId: '7', report: report(['1', '2'])),
+      ]);
+      expect(one.shared, isEmpty);
+    });
+
     test('an older answer never replaces a newer one', () async {
       final calls = <Completer<CompletenessReport>>[];
       final cubit = AttentionCubit((_) {
@@ -376,6 +422,57 @@ void main() {
           first.left,
           greaterThan(tester.getRect(find.text('Rule r0')).right),
         );
+      }
+    }, variant: desktopWidths);
+
+    testWidgets('what two registries miss shows once, then what each misses', (
+      tester,
+    ) async {
+      CompletenessReport report(List<String> names) => CompletenessReport(
+        percent: 10,
+        missingCount: 20,
+        sections: [
+          SectionMissing(
+            sectionId: '6',
+            name: 'Labs',
+            missing: [
+              for (final n in names) MissingQuestion(questionId: n, question: n),
+            ],
+          ),
+        ],
+      );
+      for (final rtl in [false, true]) {
+        await pump(
+          tester,
+          AttentionState(
+            data: PatientAttention.fromReports([
+              (episodeId: '7', report: report(['Country', 'Donor type'])),
+              (episodeId: '8', report: report(['Country', 'CKD stage'])),
+            ]),
+          ),
+          overview: const PatientOverview(
+            id: '45',
+            isOwner: true,
+            canEdit: true,
+            episodes: [
+              PatientEpisode(id: '7', name: 'AKI'),
+              PatientEpisode(id: '8', name: 'CKD'),
+            ],
+          ),
+          rtl: rtl,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('Country'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('attention-missing-shared')),
+            matching: find.text('Country'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Donor type'), findsOneWidget);
+        expect(find.text('CKD stage'), findsOneWidget);
+        expect(find.text('Fill missing'), findsNWidgets(2));
       }
     }, variant: desktopWidths);
 

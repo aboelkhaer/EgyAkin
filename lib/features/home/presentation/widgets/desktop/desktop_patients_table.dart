@@ -70,6 +70,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
     super.didUpdateWidget(old);
     if (!identical(old.myPatients, widget.myPatients) ||
         !identical(old.allPatients, widget.allPatients) ||
+        old.maxRows != widget.maxRows ||
         old.showAllTab != widget.showAllTab) {
       _shown = _pick();
     }

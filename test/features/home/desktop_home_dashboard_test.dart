@@ -80,6 +80,7 @@ Future<_Log> _pump(
   WidgetTester tester, {
   double width = 1440,
   Widget? ownHome,
+  HomeModelResponse home = _home,
 }) async {
   tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
@@ -92,7 +93,7 @@ Future<_Log> _pump(
         home: Scaffold(
           body: SingleChildScrollView(
             child: DesktopHomeDashboard(
-              homeData: _home,
+              homeData: home,
               doctor: const DoctorModel(firstName: 'Mona'),
               drafts: const [_draft],
               hasUnreadNotifications: true,
@@ -251,6 +252,28 @@ void main() {
     expect(table.top - attention.bottom, lessThan(40));
     expect(table.left, attention.left);
     expect(table.right, lessThan(week.left));
+  });
+
+  testWidgets('beside the side cards five patients, in one column eight', (
+    tester,
+  ) async {
+    final home = _home.copyWith(
+      data: _home.data!.copyWith(
+        currentPatients: [
+          for (var i = 0; i < 9; i++)
+            _draft.copyWith(id: 50 + i, name: 'Row $i'),
+        ],
+      ),
+    );
+    Finder rows() => find.descendant(
+      of: find.byType(DesktopPatientsTable),
+      matching: find.textContaining(RegExp(r'^Row \d')),
+    );
+    await _pump(tester, home: home);
+    expect(rows(), findsNWidgets(5));
+    // The window gets narrower: the same page, now one column.
+    await _pump(tester, width: 1000, home: home);
+    expect(rows(), findsNWidgets(8));
   });
 
   test('eGFR colours', () {

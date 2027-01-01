@@ -3656,5 +3656,6 @@
   "Average of {n} registries (one)": "متوسط سجل واحد",
   "Average of {n} registries (two)": "متوسط سجلين",
   "Average of {n} registries (few)": "متوسط {n} سجلات",
-  "{n} open": "المفتوح منها {n}"
+  "{n} open": "المفتوح منها {n}",
+  "Missing in more than one registry": "ناقص في أكثر من سجل"
 }

@@ -20,6 +20,9 @@ const EdgeInsets _pagePadding = EdgeInsets.fromLTRB(28, 24, 28, 32);
 const double _twoColumnWidth = 1040;
 const double _sideWidth = 300;
 
+/// Patients shown beside the side cards; "See all patients" has the rest.
+const int _besideRows = 5;
+
 /// Desktop home (windows ≥ 900px): header, KPI tiles, then "Needs your
 /// attention" with the patients table right under it, beside This week,
 /// Network insights and Consultations waiting.
@@ -89,7 +92,8 @@ class DesktopHomeDashboard extends StatelessWidget {
 
     // Under the attention list, so a short list leaves no empty space beside
     // the side cards.
-    final patients = DesktopPatientsTable(
+    DesktopPatientsTable patients({int? rows}) => DesktopPatientsTable(
+      maxRows: rows ?? 8,
       myPatients: data?.currentPatients ?? const [],
       allPatients: data?.allPatients ?? const [],
       myCount: _parseInt(homeData.doctorPatientCount),
@@ -169,7 +173,10 @@ class DesktopHomeDashboard extends StatelessWidget {
                             children: [
                               ...main,
                               const SizedBox(height: AppSpace.xl),
-                              patients,
+                              // Ends about where the side cards do.
+                              patients(
+                                rows: sideColumn.isEmpty ? null : _besideRows,
+                              ),
                             ],
                           ),
                         ),
@@ -194,7 +201,7 @@ class DesktopHomeDashboard extends StatelessWidget {
                     ],
                     ...main,
                     const SizedBox(height: AppSpace.xl),
-                    patients,
+                    patients(),
                     if (rest.isNotEmpty) ...[
                       const SizedBox(height: AppSpace.xl),
                       ...spaced(rest),
