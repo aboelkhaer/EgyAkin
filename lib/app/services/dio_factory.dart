@@ -5,6 +5,7 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
 import '../../exports.dart';
 import '../network/identity_question.dart';
+import '../network/missing_consultation.dart';
 import '../network/no_photo.dart';
 
 const String applicationJson = 'application/json';
@@ -156,6 +157,8 @@ class DioFactory {
         } else if (e.statusCode == 401) {
           unawaited(_askWhetherSignedIn(dio, e.requestOptions));
         }
+        final missing = MissingConsultation.of(e);
+        if (missing != null) return handler.reject(missing);
         return handler.next(e);
       },
     ));
