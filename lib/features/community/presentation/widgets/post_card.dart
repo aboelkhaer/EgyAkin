@@ -190,6 +190,7 @@ class PostCard extends StatelessWidget {
                                 },
                                 child: GestureDetector(
                                   onTap: () {
+                                    if (feed.doctor?.id == null) return;
                                     navigatorKey.currentState?.pushNamed(
                                       AppRoutes.doctorInfoView,
                                       arguments:
@@ -243,6 +244,7 @@ class PostCard extends StatelessWidget {
                                           Flexible(
                                             child: GestureDetector(
                                               onTap: () {
+                                                if (feed.doctor?.id == null) return;
                                                 navigatorKey.currentState
                                                     ?.pushNamed(
                                                   AppRoutes.doctorInfoView,
@@ -306,8 +308,8 @@ class PostCard extends StatelessWidget {
                                         [
                                           capitalizeFirstText(
                                                 [
-                                                  feed.doctor!.workingplace,
-                                                  feed.doctor!.specialty,
+                                                  feed.doctor?.workingplace,
+                                                  feed.doctor?.specialty,
                                                   context.tr(AppStrings.memberOfGroup),
                                                 ]
                                                     .map(

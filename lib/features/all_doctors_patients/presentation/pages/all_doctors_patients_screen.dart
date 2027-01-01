@@ -317,18 +317,15 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                                 itemCount: response.data!.data!.length,
                                 itemBuilder: (BuildContext context, int index) {
                                   var patient = response.data!.data![index];
-                                  // A case can come without its doctor, and
-                                  // the card draws the first letter of the
-                                  // name when there is no picture.
+                                  // A case can come without its doctor.
                                   final doctor = patient.doctor;
-                                  final drFirstName =
-                                      doctor?.firstName ?? AppStrings.empty;
                                   final outcomeStatus =
                                       patient.sections?.outcomeStatus ?? false;
                                   return PatientCard(
                                     patientName:
                                         patient.name ?? AppStrings.empty,
-                                    drFirstName: drFirstName,
+                                    drFirstName:
+                                        doctor?.firstName ?? AppStrings.empty,
                                     isAllDataOpen: false,
                                     width: double.infinity,
                                     homeDataModel: widget.homeDataModel,
@@ -348,10 +345,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                                     isSyndicateCardRequired:
                                         doctor?.isSyndicateCardRequired ??
                                             AppStrings.empty,
-                                    doctorImage: doctor?.image ??
-                                        (drFirstName.isEmpty
-                                            ? AppStrings.empty
-                                            : null),
+                                    doctorImage: doctor?.image,
                                     isOutcomeStatus: outcomeStatus,
                                     submitStatus: patient.sections == null
                                         ? false
