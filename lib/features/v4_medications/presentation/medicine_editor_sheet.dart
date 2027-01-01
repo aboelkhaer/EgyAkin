@@ -40,6 +40,7 @@ Future<bool?> showMedicineEditor(
   Set<String> registries = const {},
   List<({String id, String name})> episodes = const [],
   Future<bool> Function()? remove,
+  bool dischargeClosed = false,
   bool forTemplate = false,
 }) => showCentersSheet<bool>(
   context,
@@ -54,6 +55,7 @@ Future<bool?> showMedicineEditor(
     registries: registries,
     episodes: episodes,
     remove: remove,
+    dischargeClosed: dischargeClosed,
     forTemplate: forTemplate,
   ),
 );
@@ -71,6 +73,7 @@ class MedicineEditor extends StatefulWidget {
     this.registries = const {},
     this.episodes = const [],
     this.remove,
+    this.dischargeClosed = false,
     this.forTemplate = false,
   });
 
@@ -92,6 +95,9 @@ class MedicineEditor extends StatefulWidget {
 
   /// True once it is taken off.
   final Future<bool> Function()? remove;
+
+  /// The discharge list of a submitted case takes nothing new.
+  final bool dischargeClosed;
   final bool forTemplate;
 
   @override
@@ -647,7 +653,13 @@ class _MedicineEditorState extends State<MedicineEditor> {
       ),
     );
 
-    const settings = MedicationSetting.values;
+    final settings = [
+      for (final s in MedicationSetting.values)
+        if (s != MedicationSetting.discharge ||
+            !widget.dischargeClosed ||
+            _setting == s)
+          s,
+    ];
     Widget settingTile(MedicationSetting s) => Expanded(
       child: MedicineSettingTile(
         key: ValueKey('med-setting-${s.value}'),

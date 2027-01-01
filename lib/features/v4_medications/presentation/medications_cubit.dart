@@ -13,6 +13,7 @@ class MedicationsState {
     this.items = const [],
     this.removed = const [],
     this.canRemove = false,
+    this.dischargeClosed = false,
     this.options = MedicationOptions.empty,
     this.loading = true,
     this.failed = false,
@@ -28,6 +29,9 @@ class MedicationsState {
 
   /// This doctor may take one off.
   final bool canRemove;
+
+  /// Nothing can be added to the discharge list.
+  final bool dischargeClosed;
   final MedicationOptions options;
   final bool loading;
   final bool failed;
@@ -72,6 +76,7 @@ class MedicationsState {
     List<Medication>? items,
     List<RemovedMedicine>? removed,
     bool? canRemove,
+    bool? dischargeClosed,
     MedicationOptions? options,
     bool? loading,
     bool? failed,
@@ -82,6 +87,7 @@ class MedicationsState {
     items: items ?? this.items,
     removed: removed ?? this.removed,
     canRemove: canRemove ?? this.canRemove,
+    dischargeClosed: dischargeClosed ?? this.dischargeClosed,
     options: options ?? this.options,
     loading: loading ?? this.loading,
     failed: failed ?? this.failed,
@@ -124,6 +130,7 @@ class MedicationsCubit extends Cubit<MedicationsState> {
     items: list.items,
     removed: list.removed,
     canRemove: list.canRemove,
+    dischargeClosed: list.dischargeClosed,
     alerts: list.alerts,
   );
 

@@ -111,9 +111,14 @@ final _cardBody = {
 };
 
 class _Api implements MedicationsApi {
-  _Api({this.fail = false, this.canRemove = false});
+  _Api({
+    this.fail = false,
+    this.canRemove = false,
+    this.dischargeClosed = false,
+  });
 
   final bool canRemove;
+  final bool dischargeClosed;
   final List<RemovedMedicine> removed = [];
 
   bool fail;
@@ -141,6 +146,7 @@ class _Api implements MedicationsApi {
       List.of(store),
       removed: List.of(removed),
       canRemove: canRemove,
+      dischargeClosed: dischargeClosed,
       alerts: listAlerts,
     );
   }
@@ -618,6 +624,45 @@ void main() {
         expect(find.byKey(const ValueKey('med-row-1')), findsNothing);
         expect(find.byKey(const ValueKey('meds-removed')), findsOneWidget);
         expect(find.textContaining('Dr Busy'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await cubit.close();
+      });
+
+      testWidgets('$on: the discharge list of a submitted case is closed, the '
+          'others are not', (tester) async {
+        final api = _Api(canRemove: true, dischargeClosed: true);
+        api.store.add(
+          Medication.fromJson({
+            ..._med('3', setting: 'discharge', name: 'Ramipril'),
+            'locked': true,
+          })!,
+        );
+        final cubit = await pumpTab(tester, api, wide: wide);
+        for (final key in [
+          'meds-add-discharge',
+          'med-menu-3',
+          'med-stop-3',
+          'meds-copy-all',
+          'meds-apply-template',
+        ]) {
+          expect(find.byKey(ValueKey(key)), findsNothing, reason: key);
+        }
+        expect(find.textContaining('Ramipril'), findsOneWidget);
+        expect(find.byKey(const ValueKey('meds-add-current')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('med-menu-1')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('med-edit-1')), findsOneWidget);
+        expect(find.byKey(const ValueKey('med-to-discharge-1')), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('med-edit-1')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('med-setting-current')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('med-setting-discharge')),
+          findsNothing,
+        );
         expect(tester.takeException(), isNull);
         await cubit.close();
       });
