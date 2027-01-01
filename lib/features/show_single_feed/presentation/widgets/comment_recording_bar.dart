@@ -83,7 +83,7 @@ class CommentRecordingBarState extends State<CommentRecordingBar> {
     _pausedSub = _recorder.paused.listen((paused) {
       if (mounted && !_stopping && paused != _paused) _showPaused(paused);
     });
-    _end = Timer(VoiceNoteLimits.length, () => unawaited(finish()));
+    _countDown();
     setState(() {});
   }
 
@@ -100,6 +100,17 @@ class CommentRecordingBarState extends State<CommentRecordingBar> {
   void _showPaused(bool paused) {
     paused ? _watch.stop() : _watch.start();
     setState(() => _paused = paused);
+    _countDown();
+  }
+
+  /// Stops at the limit, counting only what was recorded.
+  void _countDown() {
+    _end?.cancel();
+    if (_paused) return;
+    _end = Timer(
+      VoiceNoteLimits.length - _watch.elapsed,
+      () => unawaited(finish()),
+    );
   }
 
   /// Stops and returns the recording, or null when nothing usable was kept.
