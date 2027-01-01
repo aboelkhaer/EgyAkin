@@ -365,7 +365,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
     return File(outPath)..writeAsBytesSync(bytes);
   }
 
-  Future<File> _optimizeImage(File imageFile) async {
+  static Future<File> _optimizeImage(File imageFile) async {
     final tempDir = await getTemporaryDirectory();
     final uniqueSuffix = DateTime.now().microsecondsSinceEpoch.toString();
     final optimizedImagePath =
@@ -383,6 +383,20 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
     );
   }
 
+  /// [pictures] as small as a post sends them, for the pictures of a comment.
+  /// A moving picture, and one that can't be made smaller, goes as it is.
+  static Future<List<File>> smallerForUpload(List<File> pictures) =>
+      Future.wait(
+        pictures.map((picture) async {
+          if (kIsWeb || LocalFiles.extension(picture) == 'gif') return picture;
+          try {
+            return await _optimizeImage(picture);
+          } catch (_) {
+            return picture;
+          }
+        }),
+      );
+
   @visibleForTesting
   static File processImageForTest(File image, String outPath) => _processImage({
         'imageFile': image,
@@ -394,7 +408,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
 
   /// Deletes the copies made for an upload, whether it went through or not:
   /// another try makes its own. The [picked] pictures stay.
-  Future<void> _deletePrepared(List<File> files, List<File> picked) {
+  static Future<void> deletePrepared(List<File> files, List<File> picked) {
     final keep = {for (final file in picked) file.path};
     return deleteTempCopies(files.where((file) => !keep.contains(file.path)));
   }
@@ -601,7 +615,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
         ),
       );
     } finally {
-      unawaited(_deletePrepared(files, picked));
+      unawaited(deletePrepared(files, picked));
     }
   }
 
@@ -714,7 +728,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
         ),
       );
     } finally {
-      unawaited(_deletePrepared(files, picked));
+      unawaited(deletePrepared(files, picked));
     }
   }
 

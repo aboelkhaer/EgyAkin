@@ -187,13 +187,16 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
       _saving = true;
       _problem = null;
     });
+    final added = _added;
+    var smaller = const <File>[];
     try {
+      smaller = await CreatePostInCommunityCubit.smallerForUpload(added);
       final saved = await widget.api.editComment(
         widget.comment.id!,
         _text.written.sent,
         upload: _filesChanged
             ? await CommunityUpload.of(
-                pictures: _added,
+                pictures: smaller,
                 voice: _voice,
                 removeVoice: _voiceRemoved,
                 removeImages: _removed.toList(),
@@ -215,6 +218,8 @@ class _EditCommentSheetState extends State<EditCommentSheet> {
             ? context.tr('The files could not be read. Add them again.')
             : e;
       });
+    } finally {
+      unawaited(CreatePostInCommunityCubit.deletePrepared(smaller, added));
     }
   }
 

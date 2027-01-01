@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/utilities/trim_oldest.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
@@ -97,7 +98,9 @@ const _maxWebChatFiles = 50;
 
 void _keepWebChatFile(String key, File file) {
   _webChatFiles[key] = file;
-  trimOldest(_webChatFiles, _maxWebChatFiles).forEach(LocalFiles.releaseBytes);
+  final gone = trimOldest(_webChatFiles, _maxWebChatFiles)
+    ..forEach(LocalFiles.releaseBytes);
+  unawaited(deleteTempCopies(gone));
 }
 
 /// Forgets the previous doctor's chat downloads and session on sign-out.
@@ -122,8 +125,9 @@ Future<File> downloadChatProtectedFile({
   final webKey = '${filePrefix}_$cacheId';
   final Directory? dir;
   if (kIsWeb) {
-    final cached = _webChatFiles[webKey];
-    if (cached != null) return cached;
+    // Put last again: what is still looked at is not the first to go.
+    final cached = _webChatFiles.remove(webKey);
+    if (cached != null) return _webChatFiles[webKey] = cached;
     dir = null;
   } else {
     dir = await getTemporaryDirectory();

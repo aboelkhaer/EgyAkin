@@ -75,10 +75,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
   ) async {
     if (pictures.isEmpty && voice == null) return send(CommunityUpload.none);
     uploadProgress.value = 0;
+    var smaller = const <File>[];
     try {
+      smaller = await CreatePostInCommunityCubit.smallerForUpload(pictures);
       return await send(
         await CommunityUpload.of(
-          pictures: pictures,
+          pictures: smaller,
           voice: voice,
           onProgress: (sent, total) {
             if (!isClosed && total > 0) uploadProgress.value = sent / total;
@@ -89,6 +91,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
       debugPrint('Comment files failed: $error');
       return Left(Failure(0, 'The files could not be read. Add them again.'));
     } finally {
+      unawaited(CreatePostInCommunityCubit.deletePrepared(smaller, pictures));
       if (!isClosed) uploadProgress.value = null;
     }
   }
