@@ -179,7 +179,13 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
   final KeptForm Function(String draftId)? keepAs;
   KeptForm? _kept;
   Timer? _poll;
+  int _polls = 0;
   String? _requested;
+
+  /// Asked this often at first, then seldom, then no more: a draft that
+  /// sticks is not asked for as long as the page is open.
+  static const _quickPolls = 60;
+  static const _maxPolls = 120;
 
   /// Shows [draft] (just created) or loads [draftId].
   Future<void> open({AiDraft? draft, String? draftId}) async {
@@ -214,8 +220,17 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
   Future<void> _show(AiDraft d) async {
     _poll?.cancel();
     if (d.status == AiDraftStatus.processing) {
+      if (++_polls > _maxPolls) {
+        _requested = d.id;
+        // No draft in it: the page then offers Try again.
+        emit(const AiReviewState(phase: AiReviewPhase.failed));
+        return;
+      }
       emit(state.copyWith(phase: AiReviewPhase.working, draft: d));
-      _poll = Timer(pollEvery, () => _fetch(d.id));
+      _poll = Timer(
+        _polls > _quickPolls ? pollEvery * 5 : pollEvery,
+        () => _fetch(d.id),
+      );
       return;
     }
     if (d.status == AiDraftStatus.failed) {
@@ -304,6 +319,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
   Future<void> retry() async {
     final id = state.draft?.id ?? _requested ?? await _store.read(patientId);
     if (id == null) return;
+    _polls = 0;
     emit(state.copyWith(phase: AiReviewPhase.loading));
     await _fetch(id);
   }
@@ -499,7 +515,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
       keepRest: keepRest && state.restCount > 0,
     );
     try {
-      final result = await _api.apply(patientId, d.id, decision);
+      final result = await _apply(d.id, decision);
       final notSaved = result.notSaved(d, decision);
       if (decision.keepRest) {
         final rest = state.copyWith(accepted: const {}, medications: const {});
@@ -533,6 +549,10 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
       }
       return true;
     } on PatientApiException catch (e) {
+      _mayBeApplied |= switch (e.failure) {
+        PatientApiFailure.offline || PatientApiFailure.failed => true,
+        _ => false,
+      };
       if (isClosed) return false;
       // 404 gone, 409 draft_closed (applied, discarded or expired).
       if (e.failure == PatientApiFailure.notFound ||
@@ -560,6 +580,27 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
         );
       }
       return false;
+    }
+  }
+
+  /// An Apply went out and its answer never came.
+  bool _mayBeApplied = false;
+
+  /// A draft that is closed after a lost answer was applied by the first
+  /// press: what that one wrote is read from the draft.
+  Future<AiApplyResult> _apply(String draftId, AiDraftDecision decision) async {
+    try {
+      return await _api.apply(patientId, draftId, decision);
+    } on PatientApiException catch (e) {
+      if (!_mayBeApplied || e.failure != PatientApiFailure.duplicate) rethrow;
+      final AiDraft draft;
+      try {
+        draft = await _api.draft(patientId, draftId);
+      } catch (_) {
+        throw e;
+      }
+      if (draft.status != AiDraftStatus.applied) rethrow;
+      return draft.applied;
     }
   }
 

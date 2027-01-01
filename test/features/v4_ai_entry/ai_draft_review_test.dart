@@ -453,6 +453,44 @@ void main() {
       await cubit.close();
     });
 
+    test('an Apply whose answer was lost went through after all', () async {
+      final api = _Api()..applyError = _http(500);
+      final cubit = AiDraftReviewCubit(api, '45');
+      await cubit.open(draft: AiDraft.fromResponse(api.body));
+      cubit.toggle('71.0', true);
+      expect(await cubit.apply(), isFalse);
+
+      api.applyError = _http(409);
+      (api.body['data'] as Map)
+        ..['status'] = 'applied'
+        ..['applied'] = {
+          'answers': ['71'],
+        };
+      expect(await cubit.apply(), isTrue);
+      expect(
+        cubit.state.phase,
+        anyOf(AiReviewPhase.applied, AiReviewPhase.partlyApplied),
+      );
+      await cubit.close();
+    });
+
+    test('a draft that sticks is not asked for without end', () async {
+      final api = _Api();
+      (api.body['data'] as Map)['status'] = 'processing';
+      final cubit = AiDraftReviewCubit(api, '45', pollEvery: Duration.zero);
+      await cubit.open(draft: AiDraft.fromResponse(api.body));
+      await cubit.stream.firstWhere((s) => s.phase == AiReviewPhase.failed);
+      final asked = api.calls.length;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(api.calls, hasLength(asked));
+      // No draft in the state: the page offers Try again.
+      expect(cubit.state.draft, isNull);
+      (api.body['data'] as Map)['status'] = 'ready';
+      await cubit.retry();
+      expect(cubit.state.phase, AiReviewPhase.ready);
+      await cubit.close();
+    });
+
     test('reopened by id; 404 or past expires_at means expired', () async {
       final api = _Api();
       final cubit = AiDraftReviewCubit(api, '45');
