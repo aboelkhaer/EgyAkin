@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
 import '../../exports.dart';
+import '../network/age_question.dart';
 import '../network/identity_question.dart';
 import '../network/missing_consultation.dart';
 import '../network/no_photo.dart';
@@ -148,6 +149,19 @@ class DioFactory {
               dio,
               e,
               asks,
+              handler,
+              navigatorKey.currentContext,
+            ),
+          );
+          return;
+        }
+        final askedAge = AgeQuestion.of(e);
+        if (askedAge != null) {
+          unawaited(
+            AgeQuestion.handle(
+              dio,
+              e,
+              askedAge,
               handler,
               navigatorKey.currentContext,
             ),

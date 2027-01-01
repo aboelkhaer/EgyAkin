@@ -2359,7 +2359,6 @@
   "Write a whole number.": "Write a whole number.",
   "Did you mean {unit}?": "Did you mean {unit}?",
   "Write what it is.": "Write what it is.",
-  "Age is worked out from this date: {age} years.": "Age is worked out from this date: {age} years.",
   "Write the day, the month, then the year: 24/12/2026.": "Write the day, the month, then the year: 24/12/2026.",
   "This date can't be used here.": "This date can't be used here.",
   "Very different from the nearby readings. Check the number.": "Very different from the nearby readings. Check the number.",
@@ -3671,5 +3670,14 @@
   "Remove {n} files from this question? (two)": "Remove {n} files from this question?",
   "Remove {n} files from this question? (few)": "Remove {n} files from this question?",
   "Which admission is this medicine for?": "Which admission is this medicine for?",
-  "You had typed: {answers}": "You had typed: {answers}"
+  "You had typed: {answers}": "You had typed: {answers}",
+  "Is this date of birth right?": "Is this date of birth right?",
+  "Yes, the date is right": "Yes, the date is right",
+  "Age is worked out from this date: {age}.": "Age is worked out from this date: {age}.",
+  "This date of birth gives an age of {new}, but the age you wrote is {typed}. Check the date.": "This date of birth gives an age of {new}, but the age you wrote is {typed}. Check the date.",
+  "less than a month": "less than a month",
+  "{n} months": "{n} months",
+  "{n} months (one)": "1 month",
+  "{n} months (two)": "{n} months",
+  "{n} months (few)": "{n} months"
 }

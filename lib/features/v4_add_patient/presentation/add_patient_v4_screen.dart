@@ -1,5 +1,7 @@
+import 'package:egy_akin/app/network/age_question.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
 import '../../../exports.dart';
@@ -14,6 +16,7 @@ import '../../v4_patient_api/patient_api_models.dart' as v4;
 import '../../v4_patient_file/presentation/consent_photo_sheet.dart'
     show ConsentPhotoField;
 import 'add_patient_look.dart';
+import 'age_words.dart';
 import 'add_patient_v4_cubit.dart';
 
 /// v4 add patient (specs 2.2, 2.20): on the phone three steps (who,
@@ -979,7 +982,27 @@ class _IdentityStep extends StatelessWidget {
       label: context.tr('Date of birth'),
       value: s.born,
       birthDate: true,
-      onPicked: cubit.setBorn,
+      onPicked: (day) async {
+        if (cubit.isFarFromTypedAge(day)) {
+          final sure = await AgeQuestion.ask(
+            context,
+            context
+                .tr(
+                  'This date of birth gives an age of {new}, but the age you wrote is {typed}. Check the date.',
+                )
+                .replaceAll('{new}', ageFromBirthDate(context, day))
+                .replaceAll(
+                  '{typed}',
+                  context.trCount(
+                    s.ageInMonths ? '{n} months' : '{n} years',
+                    s.ageTyped!,
+                  ),
+                ),
+          );
+          if (!sure) return;
+        }
+        cubit.setBorn(day);
+      },
     );
     final ageProblem =
         s.errors['age'] ??

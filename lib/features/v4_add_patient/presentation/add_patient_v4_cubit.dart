@@ -768,13 +768,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State>
   static String _ageText(DateTime born) {
     final now = DateTime.now();
     final years = NationalIdPerson.fullYears(born, now);
-    if (years >= 2) return '$years';
-    final months =
-        (now.year - born.year) * 12 +
-        now.month -
-        born.month -
-        (now.day < born.day ? 1 : 0);
-    return '$months';
+    return years >= 2 ? '$years' : '${NationalIdPerson.fullMonths(born, now)}';
   }
 
   Future<void> _lookupId(IdentifierType type, String value) async {
@@ -876,6 +870,17 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State>
         errors: _without('age'),
       ),
     );
+  }
+
+  /// The age the doctor typed, when a date of birth of [day] gives one more
+  /// than a year away: asked about before the date replaces it. What the ID or
+  /// an earlier date filled is not typed.
+  bool isFarFromTypedAge(DateTime day) {
+    final s = state;
+    final typed = s.ageYears;
+    if (typed == null || !s.ageValid || s.born != null) return false;
+    if (s.fromId.contains('age')) return false;
+    return (NationalIdPerson.fullYears(day, DateTime.now()) - typed).abs() > 1;
   }
 
   /// The date of birth gives the age.

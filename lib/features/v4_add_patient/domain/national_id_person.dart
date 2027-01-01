@@ -46,6 +46,13 @@ class NationalIdPerson {
     );
   }
 
+  /// Completed months, for an age under two years.
+  static int fullMonths(DateTime born, DateTime on) =>
+      (on.year - born.year) * 12 +
+      on.month -
+      born.month -
+      (on.day < born.day ? 1 : 0);
+
   static int fullYears(DateTime born, DateTime on) {
     final hadBirthday =
         on.month > born.month || (on.month == born.month && on.day >= born.day);
