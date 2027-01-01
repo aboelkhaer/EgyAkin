@@ -1695,8 +1695,10 @@ class ChatRealtimeService with WidgetsBindingObserver {
   }
 
   int? _userIdFromPresence(ably.PresenceMessage msg) {
-    // Prefer explicit user_id in presence data — Ably clientId may differ
-    // from the app user id.
+    // The connection's own id first: our server gives it with the token and it
+    // is the user's id. The data beside it is written by the sending app.
+    final connected = int.tryParse(msg.clientId ?? '');
+    if (connected != null) return connected;
     final map = _presenceDataMap(msg);
     if (map != null) {
       final raw = map['user_id'] ?? map['userId'];
@@ -1705,7 +1707,7 @@ class ChatRealtimeService with WidgetsBindingObserver {
       final parsed = int.tryParse(raw?.toString() ?? '');
       if (parsed != null) return parsed;
     }
-    return int.tryParse(msg.clientId ?? '');
+    return null;
   }
 
   Future<void> _startPresenceListening({

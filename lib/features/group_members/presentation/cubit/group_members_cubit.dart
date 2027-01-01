@@ -308,9 +308,23 @@ class GroupMembersCubit extends SafeCubit<GroupMembersState> {
           loaded: (value) {
             // Find the doctor in pending invitations
             final pendingDoctor = value.response.data?.pendingInvitations
-                ?.firstWhere((doc) => doc.id.toString() == doctorId);
+                ?.where((doc) => doc.id.toString() == doctorId)
+                .firstOrNull;
 
-            if (pendingDoctor == null) return value;
+            // Already answered, by a second press or a reload.
+            if (pendingDoctor == null) {
+              return GroupMembersState.loaded(
+                success.message.toString(),
+                '',
+                value.response,
+                value.isSeeMore,
+                value.isRemoveMemberFromGroupLoading,
+                value.isRemoveMemberFromGroupLoaded,
+                false,
+                false,
+                value.postLikesResponse,
+              );
+            }
 
             // Create updated lists
             final updatedPending = List<DoctorModel>.from(
@@ -334,8 +348,8 @@ class GroupMembersCubit extends SafeCubit<GroupMembersState> {
             }
 
             // Create updated response
-            final updatedResponse = GetGroupMembersModelResponse(
-              data: GetGroupMembersDataModelResponse(
+            final updatedResponse = value.response.copyWith(
+              data: value.response.data?.copyWith(
                 members: value.response.data?.members?.copyWith(
                   data: updatedMembers,
                 ),

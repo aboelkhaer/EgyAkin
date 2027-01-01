@@ -1003,6 +1003,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     final files = <File>[];
     final tooLargeTemplate = context.tr(AppStrings.chatFileTooLarge);
     final notAllowedTemplate = context.tr(AppStrings.chatFileTypeNotAllowed);
+    final unreadableTemplate =
+        context.tr("{name} can't be read. Choose it again.");
     String? rejection;
 
     // One unsupported or oversized file would fail the whole message
@@ -1030,6 +1032,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       try {
         bytes = await LocalFiles.length(file);
       } catch (_) {
+        rejection ??= unreadableTemplate.replaceAll('{name}', name);
         continue;
       }
       if (bytes > maxMb * 1024 * 1024) {
