@@ -42,7 +42,7 @@ class GroupDetailsInCommunityScreen extends StatefulWidget {
 }
 
 class _GroupDetailsInCommunityScreenState
-    extends State<GroupDetailsInCommunityScreen> {
+    extends State<GroupDetailsInCommunityScreen> with RouteAware {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _newPostKey = GlobalKey();
   late final GroupDetailsInCommunityCubit _cubit;
@@ -61,7 +61,21 @@ class _GroupDetailsInCommunityScreenState
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) appRouteObserver.subscribe(this, route);
+  }
+
+  /// Back from another group's page, which took this one's place in the cubit.
+  @override
+  void didPopNext() {
+    if (!_cubit.isClosed && _cubit.openGroupId != widget.groupId) _reload();
+  }
+
+  @override
   void dispose() {
+    appRouteObserver.unsubscribe(this);
     _scrollController.dispose();
     super.dispose();
   }

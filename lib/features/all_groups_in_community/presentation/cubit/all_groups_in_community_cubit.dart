@@ -104,6 +104,12 @@ class AllGroupsInCommunityCubit extends SafeCubit<AllGroupsInCommunityState> {
   }
 
   void joinGroup(String groupId) async {
+    final before = state.maybeMap(
+      orElse: () => null,
+      loaded: (value) => value.response.data?.data
+          ?.where((group) => group.id.toString() == groupId)
+          .firstOrNull,
+    );
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) {
@@ -162,12 +168,14 @@ class AllGroupsInCommunityCubit extends SafeCubit<AllGroupsInCommunityState> {
     final result = await _joinGroupInCommunityUsecase.execute(groupId);
     result.fold(
       (failure) {
+        // The server refused: the group shows again what it showed.
+        if (before != null) CommunityGroupsLocalSync.syncGroup(before);
         emit(state.maybeMap(
           orElse: () => state,
           loaded: (value) => AllGroupsInCommunityState.loaded(
             value.response,
-            '',
             failure.message,
+            '',
             false,
           ),
         ));
