@@ -51,6 +51,7 @@ enum ShowPostFromEnum {
   searchTab,
   groupsTab,
   groupDetails,
+  homeSlider,
   allDoctorPosts,
   notification,
   savedPosts,
