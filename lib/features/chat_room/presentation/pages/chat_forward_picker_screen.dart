@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
@@ -98,6 +99,10 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
   bool _searching = false;
   bool _searchFailed = false;
   bool _sending = false;
+
+  /// The same for every press in this sheet: what went although its answer was
+  /// lost is not sent a second time.
+  final String _forwardId = ChatOutbox.newId();
 
   bool get _fromCase => widget.excludeChatType == ChatApiType.caseGroup;
 
@@ -244,6 +249,7 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
         messageId: id,
         chatType: target.chatType,
         contextId: target.contextId,
+        clientId: '${_forwardId}_$id',
       );
       final failed = result.fold(
         (f) => f.message,
