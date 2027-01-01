@@ -1,8 +1,10 @@
 import 'package:egy_akin/app/shared/safe_cubit.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:egy_akin/app/constants/app_strings.dart';
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/select_question_has_displayable_answer.dart';
@@ -1039,9 +1041,10 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
       try {
         for (final pickedFile in pickedFiles) {
           final fileName = pickedFile.name;
-          final bytes = await LocalFiles.readBytes(
-            LocalFiles.fromPlatformFile(pickedFile)!,
-          );
+          final picked = LocalFiles.fromPlatformFile(pickedFile)!;
+          final bytes = await LocalFiles.readBytes(picked);
+          // What is sent from here on is in the list.
+          unawaited(deleteTempCopies([picked]));
           const pictures = [
             '.jpg',
             '.jpeg',

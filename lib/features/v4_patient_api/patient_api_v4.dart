@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io' show File;
 
 import 'package:dio/dio.dart';
 
 import '../../app/constants/api_end_point.dart';
 import '../../app/services/dio_factory.dart';
+import '../../app/shared/functions/clean_old_temp_files.dart';
 import '../../app/utilities/local_files.dart';
 import '../v4_completeness/domain/completeness.dart';
 import '../v4_events/domain/event_record.dart';
@@ -411,16 +413,19 @@ class PatientApiV4 {
     String patientId, {
     required Map<String, dynamic> fields,
     required String filePath,
-  }) async => ConsentRecord.fromResponse(
-    await _send(
+  }) async {
+    final photo = File(filePath);
+    final saved = await _send(
       'POST',
       '/patients/$patientId/consent',
       body: FormData.fromMap({
         ...fields,
-        'file': await LocalFiles.toMultipart(File(filePath)),
+        'file': await LocalFiles.toMultipart(photo),
       }),
-    ),
-  );
+    );
+    unawaited(deleteTempCopies([photo]));
+    return ConsentRecord.fromResponse(saved);
+  }
 
   /// The printable consent form (AR + EN), opened in the system viewer.
   static String get consentFormUrl => '$_base/consent-form.pdf';
