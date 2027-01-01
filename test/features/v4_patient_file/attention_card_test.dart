@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_insights/data/insights_api.dart';
@@ -138,19 +139,19 @@ void main() {
 
     test('each open registry has its own missing answers', () {
       final a = PatientAttention.fromReports([
-        (
-          episodeId: '7',
-          report: const CompletenessReport(percent: 100),
-        ),
+        (episodeId: '7', report: const CompletenessReport(percent: 100)),
         (
           episodeId: '9',
           report: CompletenessReport(
             percent: 50,
             sections: const [_missing],
             insights: [
-              _rule('acr', kind: 'missing_data', severity: 'info', questions: [
-                '11',
-              ]),
+              _rule(
+                'acr',
+                kind: 'missing_data',
+                severity: 'info',
+                questions: ['11'],
+              ),
             ],
           ),
         ),
@@ -221,7 +222,10 @@ void main() {
         return cubit.state;
       }
 
-      final closed = await read(EpisodeStatus.submitted, (_) async => {'11', '20'});
+      final closed = await read(
+        EpisodeStatus.submitted,
+        (_) async => {'11', '20'},
+      );
       expect(closed.data!.missing.single.questionId, '11');
       expect(closed.data!.missingCount, 1);
       // Which ones are locked could not be read: none is offered.
@@ -251,7 +255,8 @@ void main() {
             sectionId: '6',
             name: 'Labs',
             missing: [
-              for (final id in ids) MissingQuestion(questionId: id, question: id),
+              for (final id in ids)
+                MissingQuestion(questionId: id, question: id),
             ],
           ),
         ],
@@ -436,7 +441,8 @@ void main() {
             sectionId: '6',
             name: 'Labs',
             missing: [
-              for (final n in names) MissingQuestion(questionId: n, question: n),
+              for (final n in names)
+                MissingQuestion(questionId: n, question: n),
             ],
           ),
         ],
@@ -475,6 +481,66 @@ void main() {
         expect(find.text('Fill missing'), findsNWidgets(2));
       }
     }, variant: desktopWidths);
+
+    testWidgets('an info alert is marked Note, on the warning fill', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        AttentionState(
+          data: _attention(
+            CompletenessReport(
+              percent: 50,
+              insights: [
+                _rule('lipids', severity: 'info'),
+                _rule('rise', severity: 'warning'),
+              ],
+              warnings: const [
+                ReviewWarning(message: '22 is unusual', questionIds: ['71']),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Note'), findsOneWidget);
+      expect(find.text('Rule lipids'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('attention-alert-lipids')),
+          matching: find.byIcon(Icons.notifications_active_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('attention-alert-lipids')),
+          matching: find.byIcon(Icons.info_outline_rounded),
+        ),
+        findsNothing,
+      );
+      final fill = tester
+          .widget<Material>(
+            find
+                .descendant(
+                  of: find.byKey(const ValueKey('attention-alert-lipids')),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color;
+      expect(fill, NewLookColors.light.warningFill);
+      expect(fill, isNot(NewLookColors.light.infoFill));
+
+      final check = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('attention-check-0')),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(check.color, isNot(NewLookColors.light.warningFill));
+    });
 
     testWidgets('two alerts about one reading say what differs', (
       tester,

@@ -189,7 +189,7 @@ class _AttentionCardState extends State<AttentionCard> {
       onMore: () => setState(() => _allAlerts = !_allAlerts),
       children: [
         for (final f in shown)
-          _FindingRow(
+          _AlertRow(
             key: ValueKey('attention-alert-${f.rule ?? f.finding.message}'),
             finding: f,
             sharesTitle:
@@ -515,9 +515,13 @@ class _AttentionCardState extends State<AttentionCard> {
         ? !s.loading && fallback.isNotEmpty
         : data.missingCount > 0;
     double rows(int count) => _Group.titleHeight + count * 54;
+    double alertRows(int count) => _Group.titleHeight + count * 68;
     final parts = <({Widget child, double height})>[
       if (alerts != null)
-        (child: alerts, height: rows(_alertsCut(data!, data.alerts.length))),
+        (
+          child: alerts,
+          height: alertRows(_alertsCut(data!, data.alerts.length)),
+        ),
       if (data != null && data.checks.isNotEmpty)
         (
           child: _checks(data),
@@ -738,10 +742,52 @@ class _Group extends StatelessWidget {
         );
 }
 
-/// A critical finding is a filled red row with the word "Critical"; the
-/// rest are plain rows.
-class _FindingRow extends StatelessWidget {
-  const _FindingRow({
+/// How an alert reads on this card: red for critical, amber for a note or a
+/// warning, grey for a finding about the entered data. Notes use the warning
+/// colour so they ask for a look without the blue info style.
+({Color color, Color fill, IconData icon}) _cardAlertLook(
+  BuildContext context,
+  ReviewWarning alert,
+) {
+  final c = context.nl;
+  if (alert.isCritical) {
+    return (
+      color: c.danger,
+      fill: c.dangerFill,
+      icon: Icons.error_outline_rounded,
+    );
+  }
+  if (alert.isDataQuality) {
+    return (
+      color: c.muted,
+      fill: c.segmentTrack,
+      icon: Icons.fact_check_outlined,
+    );
+  }
+  if (alert.isInfo) {
+    return (
+      color: c.warning,
+      fill: c.warningFill,
+      icon: Icons.notifications_active_outlined,
+    );
+  }
+  return (
+    color: c.warning,
+    fill: c.warningFill,
+    icon: Icons.warning_amber_rounded,
+  );
+}
+
+String? _alertLevel(BuildContext context, ReviewWarning alert) {
+  if (alert.isCritical) return context.tr('Critical');
+  if (alert.isDataQuality) return context.tr('Data quality');
+  if (alert.isInfo) return context.tr('Note');
+  return null;
+}
+
+/// One alert: a tinted row, a severity rail, and the level in words.
+class _AlertRow extends StatelessWidget {
+  const _AlertRow({
     super.key,
     required this.finding,
     this.sharesTitle = false,
@@ -758,13 +804,124 @@ class _FindingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = finding.finding;
+    final look = _cardAlertLook(context, w);
+    final level = _alertLevel(context, w);
+    final type = context.nlType;
+    final radius = BorderRadius.circular(14);
+    final detail =
+        w.notes.firstOrNull ??
+        (sharesTitle && w.title != null ? w.message : null);
+    return Material(
+      color: look.fill,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: look.color.withValues(alpha: .22)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(width: 4, color: look.color),
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      10,
+                      10,
+                      6,
+                      10,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: look.color.withValues(alpha: .14),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Icon(look.icon, size: 18, color: look.color),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (level != null)
+                                Text(
+                                  level,
+                                  style: type.small.copyWith(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: .2,
+                                    color: look.color,
+                                  ),
+                                ),
+                              NLOwnText(
+                                w.headline,
+                                maxLines: w.title == null ? 8 : 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: type.small.copyWith(
+                                  fontSize: 14,
+                                  height: 1.3,
+                                  color: context.nl.text,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (detail != null)
+                                NLOwnText(
+                                  detail,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.small.copyWith(
+                                    fontSize: 12,
+                                    color: context.nl.muted,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (onTap != null)
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                            color: look.color.withValues(alpha: .75),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A value to check: a plain row. A critical one is filled red with the word
+/// "Critical".
+class _FindingRow extends StatelessWidget {
+  const _FindingRow({super.key, required this.finding, this.onTap});
+
+  final AttentionFinding finding;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = finding.finding;
     final look = alertLook(context, w);
     // The whole text is a tap away; without a short title it is all shown.
     return _Line(
       text: w.headline,
-      detail:
-          w.notes.firstOrNull ??
-          (sharesTitle && w.title != null ? w.message : null),
+      detail: w.notes.firstOrNull,
       level: w.isCritical ? context.tr('Critical') : null,
       fill: w.isCritical ? look.fill : null,
       maxLines: w.title == null ? 8 : 3,
@@ -1042,7 +1199,7 @@ class _AlertDetails extends StatelessWidget {
     final insight = finding.finding;
     final c = context.nl;
     final type = context.nlType;
-    final look = alertLook(context, insight);
+    final look = _cardAlertLook(context, insight);
     final lines = <String>[
       ...insight.notes,
       if (insight.title != null && insight.title != insight.message)
