@@ -177,7 +177,8 @@ class _PostsTabState extends State<PostsTab> {
                   final headerCount = header != null ? 1 : 0;
                   final emptyFollowing =
                       cubit.followingOnly ? widget.emptyFollowing : null;
-                  final feeds = feedsResponse.data!.data!;
+                  final feeds =
+                      feedsResponse.data?.data ?? const <PostCommunityModel>[];
 
                   return Column(
                     mainAxisAlignment: MainAxisAlignment.start,

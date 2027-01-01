@@ -120,9 +120,16 @@ class CommunityCubit extends SafeCubit<CommunityState>
     result.fold(
       (l) {
         _currentPage--;
-        emit(CommunityState.error(l.message));
+        isLoadingMoreForScroll = false;
+        // The posts already read stay. The next scroll asks again.
+        emit(state.maybeMap(
+          orElse: () => state,
+          loaded: (value) =>
+              value.copyWith(message: l.message, isSeeMore: false),
+        ));
       },
       (loadMoreFeeds) async {
+        isLoadingMoreForScroll = false;
         final currentState = state;
         currentState.when(
           initial: () {},
@@ -136,19 +143,15 @@ class CommunityCubit extends SafeCubit<CommunityState>
             changeCounter,
           ) {
             final updatedData = feedsResponse.copyWith(
-              data: feedsResponse.data!.copyWith(
+              data: feedsResponse.data?.copyWith(
                 data: [
-                  ...feedsResponse.data!.data!,
-                  ...loadMoreFeeds.data!.data!
+                  ...?feedsResponse.data?.data,
+                  ...?loadMoreFeeds.data?.data,
                 ],
               ),
             );
-            if (_currentPage >= feedsResponse.data!.lastPage!) {
-              isLastPage = true;
-            } else {
-              isLastPage = false;
-            }
-            isLoadingMoreForScroll = false;
+            final lastPage = feedsResponse.data?.lastPage;
+            isLastPage = lastPage == null || _currentPage >= lastPage;
             emit(CommunityState.loaded(
               updatedData,
               false,

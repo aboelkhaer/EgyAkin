@@ -26,6 +26,8 @@ class GroupMembersCubit extends SafeCubit<GroupMembersState> {
 
   getGroupMembers(String groupId) async {
     _currentPage = 1;
+    isLastPage = false;
+    isLoadingMoreForScroll = false;
     emit(const GroupMembersState.loading());
     final result = await _getGroupMembersUsecase.execute(
         GetGroupMembersUsecaseInput(
@@ -72,7 +74,7 @@ class GroupMembersCubit extends SafeCubit<GroupMembersState> {
   }
 
   void loadMoreMembers(String groupId) async {
-    _currentPage++;
+    final page = ++_currentPage;
 
     // Show loading more state
     emit(state.maybeMap(
@@ -91,13 +93,24 @@ class GroupMembersCubit extends SafeCubit<GroupMembersState> {
     ));
 
     final result = await _getGroupMembersUsecase.execute(
-      GetGroupMembersUsecaseInput(groupId: groupId, pageNumber: _currentPage),
+      GetGroupMembersUsecaseInput(groupId: groupId, pageNumber: page),
     );
+    // The list was read again from its start meanwhile.
+    if (page != _currentPage || isClosed) return;
+    isLoadingMoreForScroll = false;
 
     result.fold(
       (l) {
         _currentPage--;
-        emit(GroupMembersState.error(l.message));
+        // The members already read stay. The next scroll asks again.
+        emit(state.maybeMap(
+          orElse: () => state,
+          loaded: (value) => value.copyWith(
+            snackBarMessage: l.message,
+            dialogMessage: '',
+            isSeeMore: false,
+          ),
+        ));
       },
       (loadMoreMembers) {
         final currentState = state;
@@ -116,25 +129,24 @@ class GroupMembersCubit extends SafeCubit<GroupMembersState> {
             isDeclineLoading,
             postLikesResponse,
           ) {
-            final oldMembers = response.data!.members!;
-            final newMembers = loadMoreMembers.data!.members!;
+            final oldMembers = response.data?.members;
+            final newMembers = loadMoreMembers.data?.members;
 
-            final mergedMembers = oldMembers.copyWith(
-              data: [...?oldMembers.data, ...?newMembers.data],
-              currentPage: newMembers.currentPage,
-              lastPage: newMembers.lastPage,
-              nextPageUrl: newMembers.nextPageUrl,
+            final mergedMembers = oldMembers?.copyWith(
+              data: [...?oldMembers.data, ...?newMembers?.data],
+              currentPage: newMembers?.currentPage ?? _currentPage,
+              lastPage: newMembers?.lastPage ?? oldMembers.lastPage,
+              nextPageUrl: newMembers?.nextPageUrl,
             );
 
             final updatedResponse = response.copyWith(
-              data: response.data!.copyWith(
+              data: response.data?.copyWith(
                 members: mergedMembers,
               ),
             );
 
             isLastPage =
-                _currentPage >= (mergedMembers.lastPage ?? _currentPage);
-            isLoadingMoreForScroll = false;
+                _currentPage >= (mergedMembers?.lastPage ?? _currentPage);
 
             emit(
               GroupMembersState.loaded(

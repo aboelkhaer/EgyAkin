@@ -22,6 +22,8 @@ class AllGroupsInCommunityCubit extends SafeCubit<AllGroupsInCommunityState> {
 
   getAllGroups() async {
     _currentPageForAllGroups = 1;
+    isLastPageForAllGroups = false;
+    isLoadingMoreForScrollForAllGroups = false;
     emit(const AllGroupsInCommunityState.loading());
 
     final result = await _getAllGroupsUsecase.execute(_currentPageForAllGroups);
@@ -43,7 +45,7 @@ class AllGroupsInCommunityCubit extends SafeCubit<AllGroupsInCommunityState> {
   }
 
   void loadMoreGroups() async {
-    _currentPageForAllGroups++;
+    final page = ++_currentPageForAllGroups;
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) => AllGroupsInCommunityState.loaded(
@@ -53,11 +55,19 @@ class AllGroupsInCommunityCubit extends SafeCubit<AllGroupsInCommunityState> {
         true,
       ),
     ));
-    final result = await _getAllGroupsUsecase.execute(_currentPageForAllGroups);
+    final result = await _getAllGroupsUsecase.execute(page);
+    // The list was read again from its start meanwhile.
+    if (page != _currentPageForAllGroups || isClosed) return;
+    isLoadingMoreForScrollForAllGroups = false;
     result.fold(
       (l) {
         _currentPageForAllGroups--;
-        emit(AllGroupsInCommunityState.error(l.message));
+        // The groups already read stay. The next scroll asks again.
+        emit(state.maybeMap(
+          orElse: () => state,
+          loaded: (value) =>
+              value.copyWith(snackBarMessage: l.message, isSeeMore: false),
+        ));
       },
       (loadMoreGroups) async {
         final currentState = state;
@@ -71,19 +81,15 @@ class AllGroupsInCommunityCubit extends SafeCubit<AllGroupsInCommunityState> {
             isSeeMore,
           ) {
             final updatedData = response.copyWith(
-              data: response.data!.copyWith(
+              data: response.data?.copyWith(
                 data: [
-                  ...response.data!.data!,
-                  ...loadMoreGroups.data!.data!,
+                  ...?response.data?.data,
+                  ...?loadMoreGroups.data?.data,
                 ],
               ),
             );
-            if (_currentPageForAllGroups >= response.data!.lastPage!) {
-              isLastPageForAllGroups = true;
-            } else {
-              isLastPageForAllGroups = false;
-            }
-            isLoadingMoreForScrollForAllGroups = false;
+            final lastPage = response.data?.lastPage;
+            isLastPageForAllGroups = lastPage == null || page >= lastPage;
             emit(AllGroupsInCommunityState.loaded(
               updatedData,
               '',

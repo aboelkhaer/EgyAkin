@@ -98,6 +98,11 @@ class _TrendingTabState extends State<TrendingTab>
                     customSnackBar(context: context, message: message);
                   }
                 },
+                loaded: (message, _, __, ___) {
+                  if (message.isNotEmpty) {
+                    customSnackBar(context: context, message: message);
+                  }
+                },
               );
             },
             builder: (context, state) {

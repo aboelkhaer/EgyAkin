@@ -138,7 +138,14 @@ class TrendingCubit extends SafeCubit<TrendingState> {
       (failure) {
         _currentPage--; // Rollback page increment on failure
         isLoadingMoreForScroll = false;
-        emit(TrendingState.error(failure.message));
+        // The list already read stays. The next scroll asks again.
+        emit(state.maybeMap(
+          orElse: () => state,
+          loaded: (value) => value.copyWith(
+            snackBarMessage: failure.message,
+            isSeeMore: false,
+          ),
+        ));
       },
       (newData) {
         final currentState = state;

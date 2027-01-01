@@ -21,6 +21,7 @@ class MyGroupsInCommunityCubit extends SafeCubit<MyGroupsInCommunityState> {
   Future<void> getMyGroups({bool showLoading = true}) async {
     _currentPageForMyGroups = 1;
     isLastPageForMyGroups = false;
+    isLoadingMoreForScrollForMyGroups = false;
     if (showLoading) {
       emit(const MyGroupsInCommunityState.loading());
     }
@@ -44,7 +45,7 @@ class MyGroupsInCommunityCubit extends SafeCubit<MyGroupsInCommunityState> {
   }
 
   void loadMoreGroups() async {
-    _currentPageForMyGroups++;
+    final page = ++_currentPageForMyGroups;
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) => MyGroupsInCommunityState.loaded(
@@ -54,11 +55,19 @@ class MyGroupsInCommunityCubit extends SafeCubit<MyGroupsInCommunityState> {
         true,
       ),
     ));
-    final result = await _getMyGroupsUsecase.execute(_currentPageForMyGroups);
+    final result = await _getMyGroupsUsecase.execute(page);
+    // The list was read again from its start meanwhile.
+    if (page != _currentPageForMyGroups || isClosed) return;
+    isLoadingMoreForScrollForMyGroups = false;
     result.fold(
       (l) {
         _currentPageForMyGroups--;
-        emit(MyGroupsInCommunityState.error(l.message));
+        // The groups already read stay. The next scroll asks again.
+        emit(state.maybeMap(
+          orElse: () => state,
+          loaded: (value) =>
+              value.copyWith(snackBarMessage: l.message, isSeeMore: false),
+        ));
       },
       (loadMoreGroups) async {
         final currentState = state;
@@ -72,19 +81,15 @@ class MyGroupsInCommunityCubit extends SafeCubit<MyGroupsInCommunityState> {
             isSeeMore,
           ) {
             final updatedData = response.copyWith(
-              data: response.data!.copyWith(
+              data: response.data?.copyWith(
                 data: [
-                  ...response.data!.data!,
-                  ...loadMoreGroups.data!.data!,
+                  ...?response.data?.data,
+                  ...?loadMoreGroups.data?.data,
                 ],
               ),
             );
-            if (_currentPageForMyGroups >= response.data!.lastPage!) {
-              isLastPageForMyGroups = true;
-            } else {
-              isLastPageForMyGroups = false;
-            }
-            isLoadingMoreForScrollForMyGroups = false;
+            final lastPage = response.data?.lastPage;
+            isLastPageForMyGroups = lastPage == null || page >= lastPage;
             emit(MyGroupsInCommunityState.loaded(
               updatedData,
               '',
