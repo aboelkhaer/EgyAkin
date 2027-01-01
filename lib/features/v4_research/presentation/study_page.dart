@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -64,7 +65,7 @@ class StudyPage extends StatefulWidget {
   State<StudyPage> createState() => _StudyPageState();
 }
 
-class _StudyPageState extends State<StudyPage> {
+class _StudyPageState extends State<StudyPage> with StopsPageReads<StudyPage> {
   StudyDetails? _study;
   String? _failed;
   bool _leaving = false;
@@ -83,7 +84,7 @@ class _StudyPageState extends State<StudyPage> {
   Future<void> _load() async {
     if (_failed != null) setState(() => _failed = null);
     try {
-      final study = await widget.api.study(widget.studyId);
+      final study = await reading(() => widget.api.study(widget.studyId));
       if (mounted) setState(() => _study = study);
     } catch (e) {
       if (!mounted || _study != null) return;

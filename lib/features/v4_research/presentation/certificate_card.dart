@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -32,7 +33,8 @@ class CertificateCard extends StatefulWidget {
   State<CertificateCard> createState() => _CertificateCardState();
 }
 
-class _CertificateCardState extends State<CertificateCard> {
+class _CertificateCardState extends State<CertificateCard>
+    with StopsPageReads<CertificateCard> {
   CertificateStatus? _status;
   bool _requesting = false;
   bool _failed = false;
@@ -45,7 +47,7 @@ class _CertificateCardState extends State<CertificateCard> {
 
   Future<void> _load() async {
     try {
-      final s = await widget.api.certificates();
+      final s = await reading(widget.api.certificates);
       if (mounted) setState(() => _status = s);
     } catch (_) {
       // Hidden when the server has no certificates yet.

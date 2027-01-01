@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/network/page_reads.dart';
 import '../../../v4_patient_api/patient_api_exception.dart';
 import '../../data/doctor_profile_api.dart';
 import '../../data/doctor_profile_models.dart';
@@ -24,7 +25,8 @@ class DoctorProfileState {
 }
 
 /// One doctor's profile, or my own when [doctorId] is null.
-class DoctorProfileCubit extends Cubit<DoctorProfileState> {
+class DoctorProfileCubit extends Cubit<DoctorProfileState>
+    with StopsReads<DoctorProfileState> {
   DoctorProfileCubit(this._api, {this.doctorId})
     : super(const DoctorProfileState()) {
     _follows = FollowChanges.stream.listen(_onFollowChange);
@@ -44,7 +46,9 @@ class DoctorProfileCubit extends Cubit<DoctorProfileState> {
     if (state.profile == null) emit(const DoctorProfileState());
     try {
       final id = doctorId;
-      final profile = await (id == null ? _api.myProfile() : _api.profile(id));
+      final profile = await reading(
+        () => id == null ? _api.myProfile() : _api.profile(id),
+      );
       if (isClosed || request != _request) return;
       emit(DoctorProfileState(profile: profile));
     } catch (e) {

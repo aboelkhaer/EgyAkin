@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
@@ -53,7 +54,8 @@ class ProfileTemplatesCard extends StatefulWidget {
   State<ProfileTemplatesCard> createState() => _ProfileTemplatesCardState();
 }
 
-class _ProfileTemplatesCardState extends State<ProfileTemplatesCard> {
+class _ProfileTemplatesCardState extends State<ProfileTemplatesCard>
+    with StopsPageReads<ProfileTemplatesCard> {
   int? _mine;
   bool _failed = false;
 
@@ -65,7 +67,7 @@ class _ProfileTemplatesCardState extends State<ProfileTemplatesCard> {
 
   Future<void> _load() async {
     try {
-      final list = await widget.api.templates();
+      final list = await reading(widget.api.templates);
       if (mounted) setState(() => _mine = list.where((t) => !t.shared).length);
     } catch (_) {
       // Hidden when the list cannot load.
@@ -119,7 +121,8 @@ class MyTemplatesPage extends StatefulWidget {
   State<MyTemplatesPage> createState() => _MyTemplatesPageState();
 }
 
-class _MyTemplatesPageState extends State<MyTemplatesPage> {
+class _MyTemplatesPageState extends State<MyTemplatesPage>
+    with StopsPageReads<MyTemplatesPage> {
   List<TreatmentTemplate>? _templates;
   MedicationOptions _options = MedicationOptions.empty;
   bool _failed = false;
@@ -139,7 +142,7 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
   Future<void> _load() async {
     setState(() => _failed = false);
     try {
-      final list = await widget.api.templates();
+      final list = await reading(widget.api.templates);
       if (!mounted) return;
       setState(() => _templates = list.where((t) => !t.shared).toList());
     } catch (_) {

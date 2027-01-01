@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -25,7 +26,8 @@ class SuggestionsState {
 
 /// Registry suggestions of one patient (spec 3.6). Suggestions are never
 /// applied by the server; the doctor accepts or dismisses them.
-class SuggestionsCubit extends Cubit<SuggestionsState> {
+class SuggestionsCubit extends Cubit<SuggestionsState>
+    with StopsReads<SuggestionsState> {
   SuggestionsCubit(
     this._api,
     this.patientId, {
@@ -43,7 +45,7 @@ class SuggestionsCubit extends Cubit<SuggestionsState> {
 
   Future<void> load() async {
     try {
-      final items = await _api.suggestions(patientId);
+      final items = await reading(() => _api.suggestions(patientId));
       if (!isClosed) emit(SuggestionsState(items: items, loading: false));
     } catch (_) {
       if (!isClosed) {

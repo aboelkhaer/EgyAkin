@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -84,7 +85,8 @@ class ReviewScreen extends StatefulWidget {
   State<ReviewScreen> createState() => _ReviewScreenState();
 }
 
-class _ReviewScreenState extends State<ReviewScreen> {
+class _ReviewScreenState extends State<ReviewScreen>
+    with StopsPageReads<ReviewScreen> {
   late Future<CompletenessReport> _report = _load();
   bool _submitting = false;
   String? _submitError;
@@ -125,7 +127,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   Future<CompletenessReport> _load() async {
     unawaited(_loadUnlinked());
-    final report = await widget.load();
+    final report = await reading(widget.load);
     _dismissed.clear();
     for (final i in report.insights) {
       widget.onInsightShown?.call(i);

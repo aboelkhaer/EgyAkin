@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_form/domain/form_models.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/event_record.dart';
@@ -62,7 +63,8 @@ const _keep = Object();
 
 /// Records of one repeating section in one episode (spec 3.2): list, add,
 /// edit (date + answers), delete with a 5 s Undo.
-class EventRecordsCubit extends Cubit<EventRecordsState> {
+class EventRecordsCubit extends Cubit<EventRecordsState>
+    with StopsReads<EventRecordsState> {
   EventRecordsCubit({
     required this.api,
     required this.episodeId,
@@ -101,7 +103,7 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
   Future<void> load() async {
     emit(state.copyWith(load: RecordsLoad.loading));
     try {
-      final list = await api.records(episodeId, section.id);
+      final list = await reading(() => api.records(episodeId, section.id));
       if (isClosed) return;
       emit(state.copyWith(load: RecordsLoad.ready, records: _sorted(list)));
     } catch (_) {

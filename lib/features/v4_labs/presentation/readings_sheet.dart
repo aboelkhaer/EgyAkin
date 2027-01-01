@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -60,7 +61,8 @@ class _Reading {
   bool isSame(Observation o) => LabTable.isSameReading(shown, o);
 }
 
-class _ReadingsSheetState extends State<ReadingsSheet> {
+class _ReadingsSheetState extends State<ReadingsSheet>
+    with StopsPageReads<ReadingsSheet> {
   List<_Reading>? _readings;
   bool _failed = false;
   bool _busy = false;
@@ -89,7 +91,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
     try {
       final rows = id == null
           ? const <Observation>[]
-          : await widget.api.readings(id);
+          : await reading(() => widget.api.readings(id));
       if (!mounted) return;
       final out = <_Reading>[];
       for (final o in rows) {

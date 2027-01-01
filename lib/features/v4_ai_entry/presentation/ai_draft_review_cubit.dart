@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../../app/services/kept_form.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/ai_draft_api.dart';
@@ -154,7 +155,8 @@ class AiReviewState {
 
 /// Review of one AI draft (spec 4.2). Nothing is written before [apply]:
 /// accepting, editing and dating only change this state.
-class AiDraftReviewCubit extends Cubit<AiReviewState> {
+class AiDraftReviewCubit extends Cubit<AiReviewState>
+    with StopsReads<AiReviewState> {
   AiDraftReviewCubit(
     this._api,
     this.patientId, {
@@ -202,7 +204,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
 
   Future<void> _fetch(String id) async {
     try {
-      final d = await _api.draft(patientId, id);
+      final d = await reading(() => _api.draft(patientId, id));
       if (!isClosed) await _show(d);
     } on PatientApiException catch (e) {
       if (isClosed) return;

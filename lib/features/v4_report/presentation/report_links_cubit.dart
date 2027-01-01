@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/report_links_api.dart';
 import '../domain/report_link.dart';
@@ -27,7 +28,8 @@ class ReportLinksState {
 }
 
 /// The links already made to a patient's report, and stopping one.
-class ReportLinksCubit extends Cubit<ReportLinksState> {
+class ReportLinksCubit extends Cubit<ReportLinksState>
+    with StopsReads<ReportLinksState> {
   ReportLinksCubit(this._api, this.patientId) : super(const ReportLinksState());
 
   final ReportLinksApi _api;
@@ -37,7 +39,7 @@ class ReportLinksCubit extends Cubit<ReportLinksState> {
   Future<void> load() async {
     final load = ++_loads;
     try {
-      final links = await _api.links(patientId);
+      final links = await reading(() => _api.links(patientId));
       if (isClosed || load != _loads) return;
       emit(ReportLinksState(links: _ordered(links), stopping: state.stopping));
     } on PatientApiException catch (e) {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_form/domain/form_models.dart' show FormQuestion, PatientForm;
 import '../../v4_form/domain/reading_moment.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
@@ -28,7 +29,9 @@ class LabsTableState {
 }
 
 /// The lab × date table of one patient (spec 2.8).
-class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
+class LabsTableCubit extends Cubit<LabsTableState>
+    with StopsReads<LabsTableState>
+    implements ReadingsApi {
   LabsTableCubit(
     this._api,
     this.patientId, {
@@ -70,8 +73,8 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
     emit(LabsTableState(table: state.table));
     try {
       final (forms, obs, egfr) = await (
-        _forms(),
-        _api.observations(patientId),
+        reading(_forms),
+        reading(() => _api.observations(patientId)),
         _egfrOrNone(),
       ).wait;
       if (isClosed || turn != _turn) return;
@@ -138,7 +141,9 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
       for (final id in ids)
         () async {
           try {
-            return await _api.form(patientId, episodeId: id);
+            return await reading(
+              () => _api.form(patientId, episodeId: id),
+            );
           } catch (_) {
             return null;
           }
@@ -150,7 +155,8 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
   /// The table stands without the eGFR when it can't be read.
   Future<LabSeries?> _egfrOrNone() async {
     try {
-      return await _egfr?.call();
+      final egfr = _egfr;
+      return egfr == null ? null : await reading(egfr);
     } catch (_) {
       return null;
     }

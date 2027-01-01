@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart'
     show HomeSurface;
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart'
@@ -59,7 +60,8 @@ class StudiesTile extends StatefulWidget {
   State<StudiesTile> createState() => _StudiesTileState();
 }
 
-class _StudiesTileState extends State<StudiesTile> {
+class _StudiesTileState extends State<StudiesTile>
+    with StopsPageReads<StudiesTile> {
   List<StudyEnrolment>? _items;
   List<MemberStudy> _member = const [];
 
@@ -82,9 +84,9 @@ class _StudiesTileState extends State<StudiesTile> {
 
   Future<void> _load() async {
     try {
-      final items = await widget.api.enrolments(widget.patientId).catchError((
-        Object e,
-      ) {
+      final items = await reading(
+        () => widget.api.enrolments(widget.patientId),
+      ).catchError((Object e) {
         if (widget.fallback.isEmpty) throw e;
         return [
           for (final (id, name) in widget.fallback)
@@ -92,7 +94,7 @@ class _StudiesTileState extends State<StudiesTile> {
         ];
       });
       final member = widget.canEdit && widget.onAdd == null
-          ? await widget.api.memberStudies().catchError(
+          ? await reading(widget.api.memberStudies).catchError(
               (Object _) => <MemberStudy>[],
             )
           : const <MemberStudy>[];

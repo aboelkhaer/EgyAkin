@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -58,7 +59,8 @@ class CareTeamMembers extends StatefulWidget {
   State<CareTeamMembers> createState() => _CareTeamMembersState();
 }
 
-class _CareTeamMembersState extends State<CareTeamMembers> {
+class _CareTeamMembersState extends State<CareTeamMembers>
+    with StopsPageReads<CareTeamMembers> {
   List<TeamRequest> _waiting = const [];
   bool _busy = false;
 
@@ -73,7 +75,7 @@ class _CareTeamMembersState extends State<CareTeamMembers> {
   Future<void> _loadWaiting() async {
     if (!_file.canManageTeam) return;
     try {
-      final waiting = await widget.api.about(_file.id);
+      final waiting = await reading(() => widget.api.about(_file.id));
       if (mounted) setState(() => _waiting = waiting);
     } catch (_) {
       // Only an extra line of the card.

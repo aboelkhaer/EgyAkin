@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,8 @@ class PastCasesPage extends StatefulWidget {
   State<PastCasesPage> createState() => _PastCasesPageState();
 }
 
-class _PastCasesPageState extends State<PastCasesPage> {
+class _PastCasesPageState extends State<PastCasesPage>
+    with StopsPageReads<PastCasesPage> {
   List<WeekCase> _cases = const [];
   PageMeta _meta = const PageMeta();
   bool _loading = true;
@@ -46,7 +48,7 @@ class _PastCasesPageState extends State<PastCasesPage> {
       _problem = null;
     });
     try {
-      final result = await widget.api.pastCases(page);
+      final result = await reading(() => widget.api.pastCases(page));
       if (!mounted) return;
       final known = {for (final c in _cases) c.week.id};
       setState(() {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../data/medications_api.dart';
 import '../domain/medication_models.dart';
 
@@ -35,7 +36,8 @@ class DrugPickerState {
 
 /// Drug search (spec 4.5): 2 letters at least, debounced; "Not found? Add
 /// it" sends a pending drug.
-class DrugPickerCubit extends Cubit<DrugPickerState> {
+class DrugPickerCubit extends Cubit<DrugPickerState>
+    with StopsReads<DrugPickerState> {
   DrugPickerCubit(
     this._api, {
     this.debounce = const Duration(milliseconds: 350),
@@ -68,7 +70,7 @@ class DrugPickerCubit extends Cubit<DrugPickerState> {
     final seq = ++_seq;
     emit(state.copyWith(status: DrugSearchStatus.searching));
     try {
-      final result = await _api.searchDrugs(q);
+      final result = await reading(() => _api.searchDrugs(q));
       if (isClosed || seq != _seq) return;
       emit(state.copyWith(status: DrugSearchStatus.done, result: result));
       _track('drug_search', {'has_result': !result.isEmpty});

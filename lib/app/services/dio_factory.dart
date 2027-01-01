@@ -7,6 +7,7 @@ import '../../exports.dart';
 import '../network/identity_question.dart';
 import '../network/missing_consultation.dart';
 import '../network/no_photo.dart';
+import '../network/page_reads.dart';
 
 const String applicationJson = 'application/json';
 const String contentType = 'content-type';
@@ -92,6 +93,11 @@ class DioFactory {
         final token =
             await appPreferences.getString(AppLocalStrings.keyToken) ?? '';
         _useOneHost(options);
+        // A read stops with the page that asked for it; nothing that saves,
+        // uploads or sends ever does, nor the check of the session.
+        if (options.method.toUpperCase() == 'GET' && !_isUserMePath(options)) {
+          options.cancelToken ??= PageReads.current;
+        }
         // The browser counts this limit until the whole answer is in.
         if (!kIsWeb) options.connectTimeout ??= _connectTimeout;
         options.headers[accept] = applicationJson;

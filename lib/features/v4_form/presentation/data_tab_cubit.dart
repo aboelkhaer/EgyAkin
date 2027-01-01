@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart' show BuildContext, ValueNotifier;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_events/domain/event_record.dart';
 import '../../v4_files/presentation/report_files_controller.dart';
 import '../../v4_lookup/dictionary_lookup.dart' show rememberDictionaryItem;
@@ -249,7 +250,7 @@ typedef DataTrack = void Function(String event, Map<String, Object> props);
 
 /// Loads every episode's form for the Data tab (spec 2.6) and keeps the
 /// doctor's edits until they are saved (save: P2-F4).
-class DataTabCubit extends Cubit<DataTabState> {
+class DataTabCubit extends Cubit<DataTabState> with StopsReads<DataTabState> {
   DataTabCubit({
     required FormLoader loadForm,
     required List<DataEpisode> episodes,
@@ -486,7 +487,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     final turn = ++_formTurn;
     EpisodeFormLoad result;
     try {
-      result = EpisodeFormReady(await _loadForm(episodeId));
+      result = EpisodeFormReady(await reading(() => _loadForm(episodeId)));
     } catch (e) {
       result = EpisodeFormFailed(PatientRefusal.of(e));
     }

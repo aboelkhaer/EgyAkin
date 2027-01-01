@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/report_api.dart';
 import '../domain/patient_report.dart';
@@ -79,7 +80,7 @@ class ReportState {
 /// and email. The
 /// report always covers the whole file; [episodeId] is the episode its note
 /// belongs to.
-class ReportCubit extends Cubit<ReportState> {
+class ReportCubit extends Cubit<ReportState> with StopsReads<ReportState> {
   ReportCubit(
     this._api,
     this.patientId, {
@@ -117,13 +118,15 @@ class ReportCubit extends Cubit<ReportState> {
         consultations != state.withConsultations;
     emit(state.copyWith(loading: true, failed: false, forbidden: false));
     try {
-      final report = await _api.report(
-        patientId,
-        episodeId: episodeId,
-        scope: _scope,
-        lang: lang,
-        audience: audience,
-        consultations: consultations,
+      final report = await reading(
+        () => _api.report(
+          patientId,
+          episodeId: episodeId,
+          scope: _scope,
+          lang: lang,
+          audience: audience,
+          consultations: consultations,
+        ),
       );
       // An answer to the choice made before is not this preview.
       if (isClosed || moved()) return;

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/consultation/data/datasources/patient_consultations_api.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
@@ -34,7 +35,8 @@ class PatientConsultationsCard extends StatefulWidget {
       _PatientConsultationsCardState();
 }
 
-class _PatientConsultationsCardState extends State<PatientConsultationsCard> {
+class _PatientConsultationsCardState extends State<PatientConsultationsCard>
+    with StopsPageReads<PatientConsultationsCard> {
   List<PatientConsultation> _items = const [];
   bool _all = false;
 
@@ -46,7 +48,9 @@ class _PatientConsultationsCardState extends State<PatientConsultationsCard> {
 
   Future<void> _load() async {
     try {
-      final items = await widget.api.ofPatient(widget.patientId);
+      final items = await reading(
+        () => widget.api.ofPatient(widget.patientId),
+      );
       if (mounted) setState(() => _items = items);
     } catch (_) {
       // The file works without the card.

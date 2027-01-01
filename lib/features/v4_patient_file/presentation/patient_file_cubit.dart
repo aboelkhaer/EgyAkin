@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/patient_file_repository.dart';
 import '../domain/patient_overview.dart';
@@ -38,7 +39,8 @@ class PatientFileFailed extends PatientFileState {
   final PatientRefusal? refusal;
 }
 
-class PatientFileCubit extends Cubit<PatientFileState> {
+class PatientFileCubit extends Cubit<PatientFileState>
+    with StopsReads<PatientFileState> {
   PatientFileCubit(this._repository, this.patientId)
     : super(const PatientFileLoading());
 
@@ -86,7 +88,7 @@ class PatientFileCubit extends Cubit<PatientFileState> {
   /// The overview decides; journey, summary and files are side cards: the
   /// file opens without them.
   Future<PatientFileReady> _fetch(int turn, {bool files = true}) async {
-    final overview = _repository.overview(patientId);
+    final overview = reading(() => _repository.overview(patientId));
     final journey = _side(
       () => _repository.journey(patientId),
       const <JourneyItem>[],
@@ -117,9 +119,9 @@ class PatientFileCubit extends Cubit<PatientFileState> {
     );
   }
 
-  static Future<T> _side<T>(Future<T> Function() call, T fallback) async {
+  Future<T> _side<T>(Future<T> Function() call, T fallback) async {
     try {
-      return await call();
+      return await reading(call);
     } catch (_) {
       return fallback;
     }

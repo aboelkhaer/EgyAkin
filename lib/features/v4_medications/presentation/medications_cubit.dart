@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
 import '../data/medications_api.dart';
 import '../domain/medication_models.dart';
@@ -98,7 +99,8 @@ class MedicationsState {
 }
 
 /// The Medications tab of one patient (spec 4.4).
-class MedicationsCubit extends Cubit<MedicationsState> {
+class MedicationsCubit extends Cubit<MedicationsState>
+    with StopsReads<MedicationsState> {
   MedicationsCubit(
     this._api,
     this.patientId, {
@@ -113,11 +115,11 @@ class MedicationsCubit extends Cubit<MedicationsState> {
   Future<void> load() async {
     emit(state.copyWith(loading: true, failed: false));
     // The lists are a helper: the tab opens without them.
-    final options = _api.options().catchError(
+    final options = reading(_api.options).catchError(
       (Object _) => MedicationOptions.empty,
     );
     try {
-      final list = await _api.medications(patientId);
+      final list = await reading(() => _api.medications(patientId));
       final opts = await options;
       if (isClosed) return;
       emit(_with(list).copyWith(options: opts, loading: false));
