@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_attention_list.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_dashboard.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_week_card.dart';
@@ -237,6 +238,19 @@ void main() {
     final week = tester.getTopLeft(find.byType(DesktopWeekCard));
     final table = tester.getTopLeft(find.byType(DesktopPatientsTable));
     expect(week.dx, greaterThan(table.dx));
+  });
+
+  testWidgets('two columns: the patients follow the attention list, beside '
+      'the side column', (tester) async {
+    await _pump(tester);
+    expect(tester.takeException(), isNull);
+    final attention = tester.getRect(find.byType(DesktopAttentionList));
+    final table = tester.getRect(find.byType(DesktopPatientsTable));
+    final week = tester.getRect(find.byType(DesktopWeekCard));
+    expect(table.top, greaterThanOrEqualTo(attention.bottom));
+    expect(table.top - attention.bottom, lessThan(40));
+    expect(table.left, attention.left);
+    expect(table.right, lessThan(week.left));
   });
 
   test('eGFR colours', () {

@@ -50,6 +50,10 @@ class DesktopPatientsTable extends StatefulWidget {
 class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
   static const double _compactWidth = 840;
 
+  /// Under this the hospital goes below the patient's name, so both keep
+  /// their words.
+  static const double _stackedWidth = 960;
+
   int _tab = 0;
 
   bool get _isAll => widget.showAllTab && _tab == 1;
@@ -131,6 +135,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
               // scrolling sideways.
               builder: (context, constraints) {
                 final compact = constraints.maxWidth < _compactWidth;
+                final stacked = constraints.maxWidth < _stackedWidth;
                 return AppDataTable(
                   semanticLabel: context.tr(AppStrings.patients),
                   columns: [
@@ -139,11 +144,12 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
                       flex: 3,
                       minWidth: 130,
                     ),
-                    AppTableColumn(
-                      context.tr(AppStrings.sortByHospital),
-                      flex: 2,
-                      minWidth: 100,
-                    ),
+                    if (!stacked)
+                      AppTableColumn(
+                        context.tr(AppStrings.sortByHospital),
+                        flex: 2,
+                        minWidth: 100,
+                      ),
                     AppTableColumn(context.tr(AppStrings.egfrLabel), width: 100),
                     AppTableColumn(context.tr(AppStrings.bmiUpper), width: 48),
                     AppTableColumn(
@@ -163,7 +169,14 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
                   ),
                   rows: [
                     for (final patient in patients)
-                      _row(context, t, patient, compact: compact, v4: v4),
+                      _row(
+                        context,
+                        t,
+                        patient,
+                        compact: compact,
+                        stacked: stacked,
+                        v4: v4,
+                      ),
                   ],
                 );
               },
@@ -176,6 +189,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
     AppPalette t,
     PatientHomeDataModel patient, {
     required bool compact,
+    required bool stacked,
     required bool v4,
   }) {
     final hospital = patient.hospital?.trim() ?? '';
@@ -183,6 +197,10 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
     final outcomeDone = patient.sections?.outcomeStatus == true;
     final age = patient.age;
     final bmi = patient.bmi;
+    final details = [
+      if (age != null) '${context.tr(AppStrings.age)} ${age.round()}',
+      if (stacked && hospital.isNotEmpty) hospital,
+    ].join(' · ');
     return [
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,18 +215,21 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          if (age != null)
+          if (details.isNotEmpty)
             Text(
-              '${context.tr(AppStrings.age)} ${age.round()}',
+              details,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppText.caption.copyWith(color: t.muted),
             ),
         ],
       ),
-      Text(
-        hospital.isEmpty ? '—' : hospital,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      if (!stacked)
+        Text(
+          hospital.isEmpty ? '—' : hospital,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       DesktopEgfrCell(
         egfr: patient.egfr,
         delta: patient.egfrDelta,

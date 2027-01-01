@@ -16,12 +16,13 @@ int _parseInt(String? raw) => num.tryParse(raw?.trim() ?? '')?.toInt() ?? 0;
 const EdgeInsets _pagePadding = EdgeInsets.fromLTRB(28, 24, 28, 32);
 
 /// Content wider than this gets the side column; narrower stacks it below.
-const double _twoColumnWidth = 980;
+/// Beside it the patients table still has room for its columns.
+const double _twoColumnWidth = 1040;
 const double _sideWidth = 300;
 
 /// Desktop home (windows ≥ 900px): header, KPI tiles, then "Needs your
-/// attention" and the patients table beside This week, Network insights and
-/// Consultations waiting.
+/// attention" with the patients table right under it, beside This week,
+/// Network insights and Consultations waiting.
 class DesktopHomeDashboard extends StatelessWidget {
   const DesktopHomeDashboard({
     super.key,
@@ -86,7 +87,8 @@ class DesktopHomeDashboard extends StatelessWidget {
       ),
     ];
 
-    // Over the whole page: under the two columns it has room for every column.
+    // Under the attention list, so a short list leaves no empty space beside
+    // the side cards.
     final patients = DesktopPatientsTable(
       myPatients: data?.currentPatients ?? const [],
       allPatients: data?.allPatients ?? const [],
@@ -164,7 +166,11 @@ class DesktopHomeDashboard extends StatelessWidget {
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: main,
+                            children: [
+                              ...main,
+                              const SizedBox(height: AppSpace.xl),
+                              patients,
+                            ],
                           ),
                         ),
                         if (sideColumn.isNotEmpty) ...[
@@ -178,11 +184,8 @@ class DesktopHomeDashboard extends StatelessWidget {
                           ),
                         ],
                       ],
-                    ),
-                  if (twoColumn) ...[
-                    const SizedBox(height: AppSpace.xl),
-                    patients,
-                  ] else ...[
+                    )
+                  else ...[
                     // One column: This week stays in view under the KPIs;
                     // the other side cards follow the patients table.
                     if (week != null) ...[
