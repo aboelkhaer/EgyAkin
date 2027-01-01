@@ -33,6 +33,7 @@ abstract class ChatRoomDataSource {
     required int messageId,
     required String chatType,
     required int contextId,
+    String? clientId,
   });
 
   Future<ChatReactionsEnvelopeModelResponse> toggleReaction({
@@ -208,11 +209,13 @@ class ChatRoomDataSourceImpl implements ChatRoomDataSource {
     required int messageId,
     required String chatType,
     required int contextId,
+    String? clientId,
   }) {
     return _apiServices.forwardChatMessage(
       conversationId,
       messageId,
       {
+        if (clientId != null) 'client_id': clientId,
         'targets': [
           {
             'id': contextId,

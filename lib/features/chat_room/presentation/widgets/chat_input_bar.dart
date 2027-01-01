@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -474,6 +475,7 @@ class _ChatInputBarState extends State<ChatInputBar>
         try {
           if (!kIsWeb && await file.exists()) await file.delete();
         } catch (_) {}
+        if (kIsWeb) unawaited(deleteTempCopies([file]));
         if (send && mounted && elapsed < _minDuration) {
           customSnackBar(
             context: context,
@@ -505,6 +507,8 @@ class _ChatInputBarState extends State<ChatInputBar>
               mimeType: 'audio/wav',
             );
           }
+          // The message keeps its own copy.
+          unawaited(deleteTempCopies([File(path)]));
         } catch (e) {
           debugPrint('Chat voice web snapshot failed: $e');
           return;

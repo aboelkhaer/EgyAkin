@@ -113,23 +113,10 @@ HomeCubit resolveHomeCubit() {
   return sl<HomeCubit>();
 }
 
-/// App-wide ShowSingleFeedCubit. Recreates if a route used `BlocProvider(create:)`
-/// and incorrectly closed the lazy singleton on dispose.
-ShowSingleFeedCubit resolveShowSingleFeedCubit() {
-  if (!sl.isRegistered<ShowSingleFeedCubit>()) {
-    sl.registerLazySingleton(
-      () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl()),
-    );
-  }
-  final current = sl<ShowSingleFeedCubit>();
-  if (!current.isClosed) return current;
-
-  sl.unregister<ShowSingleFeedCubit>();
-  sl.registerLazySingleton(
-    () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl()),
-  );
-  return sl<ShowSingleFeedCubit>();
-}
+/// The cubit of one post page. Two open posts must not share one, or the second
+/// replaces the comments of the first.
+ShowSingleFeedCubit newShowSingleFeedCubit() =>
+    ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl());
 
 /// Shared consultation lists so lock/unlock updates My/Received tabs in place.
 ConsultationCubit resolveConsultationCubit() {

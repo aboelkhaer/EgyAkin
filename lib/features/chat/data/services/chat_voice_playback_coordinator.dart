@@ -35,10 +35,11 @@ class ChatVoicePlaybackCoordinator {
   }
 
   /// Call when this bubble pauses, completes, or is disposed.
-  void release(Object owner) {
-    if (identical(_activeOwner, owner)) {
-      _activeOwner = null;
-      _activePlayer = null;
-    }
+  /// False when it was not the active one.
+  bool release(Object owner) {
+    if (!identical(_activeOwner, owner)) return false;
+    _activeOwner = null;
+    _activePlayer = null;
+    return true;
   }
 }

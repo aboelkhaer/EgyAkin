@@ -1185,8 +1185,8 @@ class RouteGenerator {
               builder: (context) {
                 return MultiBlocProvider(
                   providers: [
-                    BlocProvider<ShowSingleFeedCubit>.value(
-                      value: di.resolveShowSingleFeedCubit(),
+                    BlocProvider<ShowSingleFeedCubit>(
+                      create: (_) => di.newShowSingleFeedCubit(),
                     ),
                     BlocProvider<CommunityCubit>(
                       create: (context) => di.sl<CommunityCubit>(),

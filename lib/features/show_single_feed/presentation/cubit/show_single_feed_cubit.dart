@@ -75,10 +75,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
   ) async {
     if (pictures.isEmpty && voice == null) return send(CommunityUpload.none);
     uploadProgress.value = 0;
+    var smaller = const <File>[];
     try {
+      smaller = await CreatePostInCommunityCubit.smallerForUpload(pictures);
       return await send(
         await CommunityUpload.of(
-          pictures: pictures,
+          pictures: smaller,
           voice: voice,
           onProgress: (sent, total) {
             if (!isClosed && total > 0) uploadProgress.value = sent / total;
@@ -89,6 +91,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
       debugPrint('Comment files failed: $error');
       return Left(Failure(0, 'The files could not be read. Add them again.'));
     } finally {
+      unawaited(CreatePostInCommunityCubit.deletePrepared(smaller, pictures));
       if (!isClosed) uploadProgress.value = null;
     }
   }
@@ -806,11 +809,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
   bool _isLikingOrUnlikingPost = false; // Add this private flag
   String showPostFrom = '';
-  void addOrRemoveLike() {
+  Future<void> addOrRemoveLike() async {
     // Prevent multiple simultaneous actions
     if (_isLikingOrUnlikingPost) return;
 
     _isLikingOrUnlikingPost = true; // Set the flag to true
+    Future<bool>? answer;
 
     emit(
       state.maybeMap(
@@ -828,9 +832,9 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
           if (showPostFrom == ShowPostFromEnum.feedsTab.name) {
             // Call the like/unlike API
-            sl<CommunityCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<CommunityCubit>().addLikeOrUnlikeOnPost(
               currentFeed.id.toString(),
-              likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like',
+              likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like',
             );
 
             // Update the post state with the new like status and likes count
@@ -842,33 +846,33 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
             );
           }
           if (showPostFrom == ShowPostFromEnum.groupsTab.name) {
-            sl<GroupsCubit>().addLikeOrUnlikeOnPost(currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+            answer = sl<GroupsCubit>().addLikeOrUnlikeOnPost(currentFeed.id.toString(),
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.groupDetails.name) {
-            sl<GroupDetailsInCommunityCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<GroupDetailsInCommunityCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.searchTab.name) {
-            sl<CommunitySearchCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<CommunitySearchCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.allDoctorPosts.name) {
-            sl<AllDoctorPostsCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<AllDoctorPostsCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.savedPosts.name) {
-            sl<SavedPostsCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<SavedPostsCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
           if (showPostFrom == ShowPostFromEnum.notification.name) {
-            sl<CommunityCubit>().addLikeOrUnlikeOnPost(
+            answer = sl<CommunityCubit>().addLikeOrUnlikeOnPost(
                 currentFeed.id.toString(),
-                likeOrUnlike: currentFeed.isLiked! ? 'unlike' : 'like');
+                likeOrUnlike: isCurrentlyLiked ? 'unlike' : 'like');
           }
 
           // Emit the new state with updated data
@@ -892,16 +896,39 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
         },
       ),
     );
+    final taken = await (answer ?? Future.value(true));
+    if (!taken) _takeBackLike();
     _isLikingOrUnlikingPost = false;
+  }
+
+  /// The server did not take the like: the post shows what it showed before.
+  void _takeBackLike() {
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) {
+          final liked = value.feed.isLiked ?? false;
+          final feed = value.feed.copyWith(
+            isLiked: !liked,
+            likesCount: (value.feed.likesCount ?? 0) + (liked ? -1 : 1),
+          );
+          if (showPostFrom == ShowPostFromEnum.feedsTab.name) {
+            sl<CommunityCubit>().updatePost(feed);
+          }
+          return value.copyWith(feed: feed, message: '');
+        },
+      ),
+    );
   }
 
   bool _isSavingOrUnsavingPost = false; // Add this as a private flag
 
-  void addOrRemoveSave() {
+  Future<void> addOrRemoveSave() async {
     // Prevent multiple simultaneous actions
     if (_isSavingOrUnsavingPost) return;
 
     _isSavingOrUnsavingPost = true; // Set the flag to true
+    Future<bool>? answer;
 
     emit(
       state.maybeMap(
@@ -918,7 +945,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           //! feedsTab
           if (showPostFrom == ShowPostFromEnum.feedsTab.name) {
             // Call the save or unsave API
-            sl<CommunityCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<CommunityCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
@@ -932,35 +959,35 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           }
           //! groupsTab
           if (showPostFrom == ShowPostFromEnum.groupsTab.name) {
-            sl<GroupsCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<GroupsCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
           }
           //! groupDetails
           if (showPostFrom == ShowPostFromEnum.groupDetails.name) {
-            sl<GroupDetailsInCommunityCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<GroupDetailsInCommunityCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
           }
           //! searchTab
           if (showPostFrom == ShowPostFromEnum.searchTab.name) {
-            sl<CommunitySearchCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<CommunitySearchCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
           }
           //! allDoctorPosts
           if (showPostFrom == ShowPostFromEnum.allDoctorPosts.name) {
-            sl<AllDoctorPostsCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<AllDoctorPostsCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
           }
           //! savedPosts
           if (showPostFrom == ShowPostFromEnum.savedPosts.name) {
-            sl<SavedPostsCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<SavedPostsCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
               post: currentFeed,
@@ -968,7 +995,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           }
           //! notification
           if (showPostFrom == ShowPostFromEnum.notification.name) {
-            sl<SavedPostsCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<SavedPostsCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
               post: currentFeed,
@@ -996,13 +1023,20 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
       ),
     );
 
-    // Reset the flag after the operation is complete (assuming the API call is async)
-    Future.delayed(
-      const Duration(milliseconds: 500),
-      () {
-        _isSavingOrUnsavingPost = false;
-      },
-    );
+    final taken = await (answer ?? Future.value(true));
+    if (!taken) {
+      // The server did not take it: the post shows what it showed before.
+      emit(
+        state.maybeMap(
+          orElse: () => state,
+          loaded: (value) => value.copyWith(
+            feed: value.feed.copyWith(isSaved: !(value.feed.isSaved ?? false)),
+            message: '',
+          ),
+        ),
+      );
+    }
+    _isSavingOrUnsavingPost = false;
   }
 
   bool _isUpdatingLikeStatus = false; // Add this as a private flag
@@ -1031,8 +1065,8 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
                 if (comment.id.toString() == commentId) {
                   isCurrentlyLiked = comment.isLiked ?? false;
                   final updatedLikesCount = isCurrentlyLiked
-                      ? comment.likesCount! - 1
-                      : comment.likesCount! + 1;
+                      ? (comment.likesCount ?? 0) - 1
+                      : (comment.likesCount ?? 0) + 1;
 
                   return comment.copyWith(
                     isLiked: !isCurrentlyLiked,
@@ -1082,8 +1116,8 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
                   data: commentsResponse.data!.data!.map((comment) {
                     if (comment.id.toString() == commentId) {
                       final revertedLikesCount = !isCurrentlyLiked
-                          ? comment.likesCount! - 1
-                          : comment.likesCount! + 1;
+                          ? (comment.likesCount ?? 0) - 1
+                          : (comment.likesCount ?? 0) + 1;
 
                       return comment.copyWith(
                         isLiked: isCurrentlyLiked,
@@ -1142,10 +1176,10 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
                   // Found a matching parent comment
                   debugPrint(
                       'Found matching parent comment. Updating likes...');
-                  isCurrentlyLiked = comment.isLiked;
+                  isCurrentlyLiked = comment.isLiked ?? false;
                   final updatedLikesCount = isCurrentlyLiked == true
-                      ? comment.likesCount! - 1
-                      : comment.likesCount! + 1;
+                      ? (comment.likesCount ?? 0) - 1
+                      : (comment.likesCount ?? 0) + 1;
 
                   found = true; // Mark as found
                   return comment.copyWith(
@@ -1158,10 +1192,10 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
                 final updatedReplies = comment.replies?.map((reply) {
                   if (reply.id.toString() == commentId) {
                     debugPrint('Found matching reply. Updating likes...');
-                    isCurrentlyLiked = reply.isLiked;
+                    isCurrentlyLiked = reply.isLiked ?? false;
                     final updatedLikesCount = isCurrentlyLiked == true
-                        ? reply.likesCount! - 1
-                        : reply.likesCount! + 1;
+                        ? (reply.likesCount ?? 0) - 1
+                        : (reply.likesCount ?? 0) + 1;
 
                     found = true; // Mark as found
                     return reply.copyWith(
@@ -1208,7 +1242,38 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     result.fold(
       (failure) {
         debugPrint('API call failed: $failure');
-        // Rollback UI changes on failure
+        CommentModelInCommunity back(CommentModelInCommunity liked) =>
+            liked.copyWith(
+              isLiked: isCurrentlyLiked,
+              likesCount:
+                  (liked.likesCount ?? 0) + (isCurrentlyLiked! ? 1 : -1),
+            );
+        emit(
+          state.maybeMap(
+            orElse: () => state,
+            loaded: (value) => value.copyWith(
+              commentsResponse: value.commentsResponse.copyWith(
+                data: value.commentsResponse.data?.copyWith(
+                  data: [
+                    for (final comment in value.commentsResponse.data?.data ??
+                        const <CommentModelInCommunity>[])
+                      comment.id.toString() == commentId
+                          ? back(comment)
+                          : comment.copyWith(
+                              replies: [
+                                for (final reply in comment.replies ??
+                                    const <CommentModelInCommunity>[])
+                                  reply.id.toString() == commentId
+                                      ? back(reply)
+                                      : reply,
+                              ],
+                            ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
       },
       (success) {
         debugPrint('API call succeeded.');
@@ -1232,13 +1297,6 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
   }) async {
     commentContent.clear();
     commentFocusNode.unfocus();
-
-    final baseFeed = state.maybeWhen(
-      loaded: (_, __, stateFeed, ___, ____, _____, ______, _______, ________,
-              _________, __________, ___________) =>
-          stateFeed,
-      orElse: () => feed,
-    );
 
     emit(
       state.maybeMap(
@@ -1297,6 +1355,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
       },
       // Handle success case
       (r) async {
+        // As it is now: a like, or comments read while this one was sent,
+        // are in it.
+        final baseFeed = state.maybeMap(
+          loaded: (value) => value.feed,
+          orElse: () => feed,
+        );
         final updatedFeed = baseFeed.copyWith(
           commentsCount: (baseFeed.commentsCount ?? 0) + 1,
         );
@@ -1330,10 +1394,6 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           replies: [],
         );
 
-        final mutableCommentsList =
-            List<CommentModelInCommunity>.from(commentsList);
-        mutableCommentsList.insert(0, newComment);
-
         emit(
           state.maybeMap(
             orElse: () => state,
@@ -1343,7 +1403,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
               return ShowSingleFeedState.loaded(
                 value.commentsResponse.copyWith(
                   data: value.commentsResponse.data?.copyWith(
-                    data: mutableCommentsList,
+                    data: [
+                      newComment,
+                      for (final old in value.commentsResponse.data?.data ??
+                          const <CommentModelInCommunity>[])
+                        if (old.id != newComment.id) old,
+                    ],
                     total: previousTotal + 1,
                   ),
                 ),
@@ -1428,13 +1493,19 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     final result =
         await _deleteCommentOnPostInCommunityUsecase.execute(commentId);
 
+    // As it is now: comments read or sent meanwhile are in it.
+    final latest = state.maybeMap(
+      orElse: () => currentState,
+      loaded: (value) => value,
+    );
+
     result.fold(
       (l) {
         deleteCommentId = '';
         emit(ShowSingleFeedState.loaded(
-          currentState.commentsResponse,
+          latest.commentsResponse,
           changeCounter,
-          currentState.feed,
+          latest.feed,
           false,
           false,
           l.message,
@@ -1443,21 +1514,22 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           false,
           false,
           false,
-          currentState.isSeeMore,
+          latest.isSeeMore,
         ));
       },
       (r) async {
         final deletedRepliesCount = !isReply
-            ? (deletedComment.replies?.length ??
-                deletedComment.repliesCount ??
-                0)
+            ? math.max(
+                deletedComment.replies?.length ?? 0,
+                deletedComment.repliesCount ?? 0,
+              )
             : 0;
         final totalDeleted = 1 + deletedRepliesCount;
 
-        final updatedFeed = feed.copyWith(
-          commentsCount: ((feed.commentsCount ?? 0) - totalDeleted) < 0
+        final updatedFeed = latest.feed.copyWith(
+          commentsCount: ((latest.feed.commentsCount ?? 0) - totalDeleted) < 0
               ? 0
-              : (feed.commentsCount ?? 0) - totalDeleted,
+              : (latest.feed.commentsCount ?? 0) - totalDeleted,
         );
 
         try {
@@ -1466,7 +1538,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
         // Keep the item mounted so the exit animation can play.
         emit(ShowSingleFeedState.loaded(
-          currentState.commentsResponse,
+          latest.commentsResponse,
           changeCounter + 1,
           updatedFeed,
           false,
@@ -1477,7 +1549,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           true,
           false,
           false,
-          currentState.isSeeMore,
+          latest.isSeeMore,
         ));
 
         _beginExitAnimation(commentId);
@@ -1526,14 +1598,20 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     final result =
         await _deleteCommentOnPostInCommunityUsecase.execute(replyId);
 
+    // As it is now: comments read or sent meanwhile are in it.
+    final latest = state.maybeMap(
+      orElse: () => currentState,
+      loaded: (value) => value,
+    );
+
     result.fold(
       (failure) {
         deleteCommentId = '';
         emit(
           ShowSingleFeedState.loaded(
-            currentState.commentsResponse,
+            latest.commentsResponse,
             changeCounter,
-            currentState.feed,
+            latest.feed,
             false,
             false,
             failure.message,
@@ -1542,15 +1620,15 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
             false,
             false,
             false,
-            currentState.isSeeMore,
+            latest.isSeeMore,
           ),
         );
       },
       (success) async {
-        final updatedFeed = feed.copyWith(
-          commentsCount: ((feed.commentsCount ?? 0) - 1) < 0
+        final updatedFeed = latest.feed.copyWith(
+          commentsCount: ((latest.feed.commentsCount ?? 0) - 1) < 0
               ? 0
-              : (feed.commentsCount ?? 0) - 1,
+              : (latest.feed.commentsCount ?? 0) - 1,
         );
 
         try {
@@ -1560,7 +1638,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
         // Keep the reply mounted so the exit animation can play.
         emit(
           ShowSingleFeedState.loaded(
-            currentState.commentsResponse,
+            latest.commentsResponse,
             changeCounter + 1,
             updatedFeed,
             false,
@@ -1571,7 +1649,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
             true,
             false,
             false,
-            currentState.isSeeMore,
+            latest.isSeeMore,
           ),
         );
 
@@ -1704,16 +1782,15 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           replies: [],
         );
 
-        // Update the parent comment with new reply and incremented count
-        final updatedParentComment = parentComment.copyWith(
-          replies: [...(parentComment.replies ?? []), newReply],
-          repliesCount: (parentComment.repliesCount ?? 0) + 1,
-        );
-
-        // Update the list of comments
+        // Under the parent comment as it is now, with the replies and likes
+        // that came while this one was sent.
         final updatedComments = (currentState.commentsResponse.data?.data ?? [])
-            .map((comment) =>
-                comment.id == parentComment.id ? updatedParentComment : comment)
+            .map((comment) => comment.id == parentComment.id
+                ? comment.copyWith(
+                    replies: [...(comment.replies ?? []), newReply],
+                    repliesCount: (comment.repliesCount ?? 0) + 1,
+                  )
+                : comment)
             .toList();
 
         // Create updated comments response

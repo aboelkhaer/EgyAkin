@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
@@ -98,6 +99,10 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
   bool _searching = false;
   bool _searchFailed = false;
   bool _sending = false;
+
+  /// The same for every press in this sheet: what went although its answer was
+  /// lost is not sent a second time.
+  final String _forwardId = ChatOutbox.newId();
 
   bool get _fromCase => widget.excludeChatType == ChatApiType.caseGroup;
 
@@ -223,9 +228,9 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
     return _conversationId(widget.excludeChatType!, widget.excludeContextId!);
   }
 
-  /// Sends every message to [target]. Returns why it stopped, or null when
-  /// all of them went.
-  Future<String?> _sendTo(
+  /// Sends every message to [target]. Tells how many went, and why it stopped
+  /// when none did.
+  Future<({int sent, String? failure})> _sendTo(
     _ForwardTarget target,
     int source,
     String cannotForward,
@@ -244,6 +249,7 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
         messageId: id,
         chatType: target.chatType,
         contextId: target.contextId,
+        clientId: '${_forwardId}_$id',
       );
       final failed = result.fold(
         (f) => f.message,
@@ -252,7 +258,7 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
       failed == null ? sent++ : failure = failed;
     }
     // Some went: sending the whole lot again would repeat them.
-    return sent > 0 ? null : failure ?? cannotForward;
+    return (sent: sent, failure: sent > 0 ? null : failure ?? cannotForward);
   }
 
   Future<void> _send() async {
@@ -270,11 +276,22 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
     }
 
     final sent = <_ForwardTarget>[];
+    final inPart = <String>[];
     String? failure;
     for (final target in targets) {
-      final failed = await _sendTo(target, source, cannotForward);
+      final (sent: count, failure: failed) =
+          await _sendTo(target, source, cannotForward);
       if (failed == null) {
         sent.add(target);
+        if (count < widget.messages.length && mounted) {
+          inPart.add(
+            context
+                .tr('Messages sent to {name}: {sent} of {count}.')
+                .replaceAll('{sent}', '$count')
+                .replaceAll('{count}', '${widget.messages.length}')
+                .replaceAll('{name}', target.title),
+          );
+        }
         _showInList(target);
       } else {
         failure = failed;
@@ -302,19 +319,23 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
       final left = [for (final t in _chosen.values) t.title].join(', ');
       customSnackBar(
         context: context,
-        message: targets.length == 1
-            ? failure
-            : '${context.tr('Not sent to {names}.').replaceAll('{names}', left)}'
-                ' $failure',
+        message: [
+          ...inPart,
+          if (targets.length > 1)
+            context.tr('Not sent to {names}.').replaceAll('{names}', left),
+          failure,
+        ].join(' '),
       );
       return;
     }
 
     final arguments = only == null ? null : _roomArguments(only, openId);
-    if (arguments == null) {
+    if (inPart.isNotEmpty || arguments == null) {
       customSnackBar(
         context: context,
-        message: context.trCount('Sent to {count} chats.', sent.length),
+        message: inPart.isNotEmpty
+            ? inPart.join(' ')
+            : context.trCount('Sent to {count} chats.', sent.length),
       );
     }
     final navigator = navigatorKey.currentState ?? Navigator.of(context);

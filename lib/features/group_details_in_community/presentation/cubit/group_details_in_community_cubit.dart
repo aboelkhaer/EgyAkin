@@ -61,6 +61,9 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
   int _currentPage = 1;
   String? _groupId;
 
+  /// The group whose page was opened last: two open pages share this cubit.
+  String? get openGroupId => _groupId;
+
   void _resetPagination() {
     _currentPage = 1;
     isLastPage = false;
@@ -109,6 +112,8 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
         page: _currentPage,
       ),
     );
+    // Another group was opened meanwhile.
+    if (_groupId != groupId) return;
 
     result.fold((l) {
       emit(GroupDetailsInCommunityState.error(l.message));
@@ -161,6 +166,8 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
         page: _currentPage,
       ),
     );
+    // Another group was opened meanwhile.
+    if (_groupId != groupId) return;
 
     result.fold(
       (l) {
@@ -235,7 +242,41 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
     );
   }
 
+  GroupModel? _openGroup(String groupId) => state.maybeMap(
+        orElse: () => null,
+        loaded: (value) {
+          final group = value.groupDetails.data?.group;
+          return group?.id.toString() == groupId ? group : null;
+        },
+      );
+
+  /// A join or a leave the server refused: the page and the lists show again
+  /// what they showed [before].
+  void _putStatusBack(GroupModel? before) {
+    if (before == null) return;
+    CommunityGroupsLocalSync.syncGroup(before);
+    emit(state.maybeMap(
+      orElse: () => state,
+      loaded: (value) {
+        final data = value.groupDetails.data;
+        final group = data?.group;
+        if (group == null || group.id != before.id) return value;
+        return value.copyWith(
+          groupDetails: value.groupDetails.copyWith(
+            data: data!.copyWith(
+              group: group.copyWith(
+                userStatus: before.userStatus,
+                memberCount: before.memberCount,
+              ),
+            ),
+          ),
+        );
+      },
+    ));
+  }
+
   void leaveGroup(String groupId) async {
+    final before = _openGroup(groupId);
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) {
@@ -280,6 +321,7 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
 
     result.fold(
       (l) {
+        _putStatusBack(before);
         emit(
           state.maybeMap(
             orElse: () => state,
@@ -304,6 +346,7 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
   }
 
   joinGroup(String groupId) async {
+    final before = _openGroup(groupId);
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) {
@@ -352,12 +395,13 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
     final result = await _joinGroupInCommunityUsecase.execute(groupId);
     result.fold(
       (failure) {
+        _putStatusBack(before);
         emit(state.maybeMap(
           orElse: () => state,
           loaded: (value) => GroupDetailsInCommunityState.loaded(
             value.groupDetails,
-            '',
             failure.message,
+            '',
             false,
             false,
             changeCounter,
@@ -383,12 +427,13 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
   bool _isUpdatingPostLikeStatus =
       false; // Private flag to prevent multiple simultaneous actions
 
-  void addLikeOrUnlikeOnPost(
+  /// False when the like was not taken: refused, or one is still on its way.
+  Future<bool> addLikeOrUnlikeOnPost(
     String postId, {
     required String likeOrUnlike, // 'like' or 'unlike'
   }) async {
     // Prevent multiple simultaneous actions
-    if (_isUpdatingPostLikeStatus) return;
+    if (_isUpdatingPostLikeStatus) return false;
     _isUpdatingPostLikeStatus = true;
 
     // Store the current like status for rollback in case of failure
@@ -499,16 +544,18 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
     );
 
     _isUpdatingPostLikeStatus = false;
+    return result.isRight();
   }
 
   bool _isUpdatingPostSaveStatus =
       false; // Private flag to prevent multiple simultaneous actions
 
-  Future<void> addSaveOrUnsaveOnPost(
+  /// False when it was not taken: refused, or one is still on its way.
+  Future<bool> addSaveOrUnsaveOnPost(
     String postId, {
     required String saveOrUnsave, // 'save' or 'unsave' (required)
   }) async {
-    if (_isUpdatingPostSaveStatus) return;
+    if (_isUpdatingPostSaveStatus) return false;
     _isUpdatingPostSaveStatus = true;
 
     bool isCurrentlySaved = false;
@@ -618,6 +665,7 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
     );
 
     _isUpdatingPostSaveStatus = false;
+    return result.isRight();
   }
 
   /// The owner takes a member's post out of the group.

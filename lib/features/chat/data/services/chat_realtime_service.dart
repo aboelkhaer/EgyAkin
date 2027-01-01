@@ -14,7 +14,10 @@ sealed class ChatRealtimeEvent {
 
 class ChatMessageSentEvent extends ChatRealtimeEvent {
   final ChatMessageModel message;
-  const ChatMessageSentEvent(this.message);
+
+  /// The id the sending app gave the message, when the server tells it.
+  final String? clientId;
+  const ChatMessageSentEvent(this.message, {this.clientId});
 }
 
 /// Peer (or this device on another session) edited a message's content.
@@ -1692,8 +1695,10 @@ class ChatRealtimeService with WidgetsBindingObserver {
   }
 
   int? _userIdFromPresence(ably.PresenceMessage msg) {
-    // Prefer explicit user_id in presence data — Ably clientId may differ
-    // from the app user id.
+    // The connection's own id first: our server gives it with the token and it
+    // is the user's id. The data beside it is written by the sending app.
+    final connected = int.tryParse(msg.clientId ?? '');
+    if (connected != null) return connected;
     final map = _presenceDataMap(msg);
     if (map != null) {
       final raw = map['user_id'] ?? map['userId'];
@@ -1702,7 +1707,7 @@ class ChatRealtimeService with WidgetsBindingObserver {
       final parsed = int.tryParse(raw?.toString() ?? '');
       if (parsed != null) return parsed;
     }
-    return int.tryParse(msg.clientId ?? '');
+    return null;
   }
 
   Future<void> _startPresenceListening({
@@ -2294,7 +2299,10 @@ class ChatRealtimeService with WidgetsBindingObserver {
           if (map != null) {
             map.putIfAbsent('conversation_id', () => conversationId);
             _eventsController.add(
-              ChatMessageSentEvent(ChatMessageModel.fromJson(map)),
+              ChatMessageSentEvent(
+                ChatMessageModel.fromJson(map),
+                clientId: (map['client_id'] ?? data['client_id'])?.toString(),
+              ),
             );
           } else {
             debugPrint('Ably message.sent missing payload: $data');

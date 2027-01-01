@@ -95,6 +95,7 @@ class ChatRoomRepositoryImpl extends ChatRoomRepository {
     required int messageId,
     required String chatType,
     required int contextId,
+    String? clientId,
   }) {
     return _guard(
       () => chatRoomRemoteDataSource.forwardMessage(
@@ -102,6 +103,7 @@ class ChatRoomRepositoryImpl extends ChatRoomRepository {
         messageId: messageId,
         chatType: chatType,
         contextId: contextId,
+        clientId: clientId,
       ),
     );
   }

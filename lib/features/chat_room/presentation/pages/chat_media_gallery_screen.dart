@@ -708,7 +708,8 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
       if (resolved.isEmpty) return;
       final file = await downloadChatProtectedFile(
         url: resolved,
-        cacheId: '${a.id ?? doc.messageId}_${a.originalName ?? 'doc'}',
+        cacheId: a.id?.toString() ??
+            resolved.hashCode.toUnsigned(32).toRadixString(16),
         filePrefix: 'chat_gallery_doc',
         mimeType: a.mimeType,
         originalName: a.originalName,

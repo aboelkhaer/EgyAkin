@@ -22,6 +22,7 @@ import '../desktop_harness.dart';
 
 class _Rooms extends Fake implements ChatRoomRepository {
   final calls = <String>[];
+  final clientIds = <String?>[];
   String? refusedType;
 
   @override
@@ -30,7 +31,9 @@ class _Rooms extends Fake implements ChatRoomRepository {
     required int messageId,
     required String chatType,
     required int contextId,
+    String? clientId,
   }) async {
+    clientIds.add(clientId);
     calls.add('$messageId > $chatType $contextId');
     return chatType == refusedType
         ? Left(Failure(403, 'Refused'))
@@ -259,6 +262,14 @@ void main() {
     await tester.tap(_key('forward-send'));
     await tester.pumpAndSettle();
     expect(find.text('Send to Night shift'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+
+    // Pressed again: the server knows it is the same message.
+    await tester.tap(_key('forward-send'));
+    await tester.pumpAndSettle();
+    expect(rooms.clientIds, hasLength(3));
+    expect(rooms.clientIds.first, isNotNull);
+    expect(rooms.clientIds.toSet(), hasLength(1));
     await tester.pump(const Duration(seconds: 5));
   }, variant: desktopWidths);
 

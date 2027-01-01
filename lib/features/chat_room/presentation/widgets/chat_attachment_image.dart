@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/utilities/trim_oldest.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
@@ -97,7 +98,9 @@ const _maxWebChatFiles = 50;
 
 void _keepWebChatFile(String key, File file) {
   _webChatFiles[key] = file;
-  trimOldest(_webChatFiles, _maxWebChatFiles).forEach(LocalFiles.releaseBytes);
+  final gone = trimOldest(_webChatFiles, _maxWebChatFiles)
+    ..forEach(LocalFiles.releaseBytes);
+  unawaited(deleteTempCopies(gone));
 }
 
 /// Forgets the previous doctor's chat downloads and session on sign-out.
@@ -122,12 +125,13 @@ Future<File> downloadChatProtectedFile({
   final webKey = '${filePrefix}_$cacheId';
   final Directory? dir;
   if (kIsWeb) {
-    final cached = _webChatFiles[webKey];
-    if (cached != null) return cached;
+    // Put last again: what is still looked at is not the first to go.
+    final cached = _webChatFiles.remove(webKey);
+    if (cached != null) return _webChatFiles[webKey] = cached;
     dir = null;
   } else {
     dir = await getTemporaryDirectory();
-    final existing = await _findCachedChatFile(
+    final existing = await findCachedChatFile(
       dirPath: dir.path,
       filePrefix: filePrefix,
       cacheId: cacheId,
@@ -195,7 +199,10 @@ Future<File> downloadChatProtectedFile({
   return out;
 }
 
-Future<File?> _findCachedChatFile({
+/// The download of this very file, if it is still on the phone. The whole name
+/// must fit: an id is a bare number, and 12 is also a part of 112 and of a date.
+@visibleForTesting
+Future<File?> findCachedChatFile({
   required String dirPath,
   required String filePrefix,
   required String cacheId,
@@ -203,16 +210,18 @@ Future<File?> _findCachedChatFile({
 }) async {
   final dir = Directory(dirPath);
   if (!await dir.exists()) return null;
-  final safeName = _safeFileBaseName(originalName);
+  final safeName = _safeFileBaseName(originalName) ?? cacheId;
+  final savedAs = '${filePrefix}_${safeName}_$cacheId';
   await for (final entity in dir.list()) {
     if (entity is! File) continue;
     final name = entity.uri.pathSegments.isNotEmpty
         ? entity.uri.pathSegments.last
         : entity.path.split(Platform.pathSeparator).last;
-    final matchesId = name.contains('${filePrefix}_') && name.contains(cacheId);
-    final matchesNamed = safeName != null &&
-        name.startsWith('${filePrefix}_${safeName}_$cacheId');
-    if ((matchesNamed || matchesId) && await entity.length() > 64) {
+    if (!name.startsWith(savedAs)) continue;
+    final ending = name.substring(savedAs.length);
+    final isThisFile =
+        ending.isEmpty || RegExp(r'^\.[a-zA-Z0-9]+$').hasMatch(ending);
+    if (isThisFile && await entity.length() > 64) {
       return entity;
     }
   }

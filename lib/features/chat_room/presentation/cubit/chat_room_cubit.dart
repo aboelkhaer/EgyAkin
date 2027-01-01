@@ -30,13 +30,27 @@ class _CancelledSendWatch {
   final int fileCount;
   final int? replyToId;
 
+  /// Another message with files went out since: how many files a message has
+  /// no longer says which of the two it is, only its id does.
+  final bool byIdOnly;
+
   const _CancelledSendWatch({
     required this.until,
     required this.imageCount,
     required this.voiceCount,
     required this.fileCount,
     this.replyToId,
+    this.byIdOnly = false,
   });
+
+  _CancelledSendWatch onlyById() => _CancelledSendWatch(
+        until: until,
+        imageCount: imageCount,
+        voiceCount: voiceCount,
+        fileCount: fileCount,
+        replyToId: replyToId,
+        byIdOnly: true,
+      );
 
   bool get isExpired => DateTime.now().isAfter(until);
 }
@@ -94,6 +108,10 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   int _loadGeneration = 0;
   Future<void>? _loadOlderFuture;
   Future<void>? _loadMessagesFuture;
+
+  /// Goes up when the loaded messages give way to the newest page alone: an
+  /// older page asked for before that has no place to go to.
+  int _listStart = 0;
 
   /// messageId → last local reaction we applied (survives soft-reload / echoes).
   final Map<int, _LocalReactionHold> _localReactionHolds = {};
@@ -183,7 +201,8 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     return ChatPendingSendStore.instance.entry(chatType, contextId, tempId);
   }
 
-  /// Temp ids cancelled while upload may still complete on the server.
+  /// Messages cancelled while their upload may still complete on the server,
+  /// by the id they were sent with.
   final Map<String, _CancelledSendWatch> _cancelledSendWatches = {};
 
   /// Typing / recording / uploading activity we broadcast to peers.
@@ -1123,7 +1142,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   void _onRealtimeEvent(ChatRealtimeEvent event) {
     if (_isDisposing) return;
     switch (event) {
-      case ChatMessageSentEvent(:final message):
+      case ChatMessageSentEvent(:final message, :final clientId):
         if (!_isEventForThisChat(message.conversationId)) return;
         final isMine =
             message.sender?.id != null && message.sender!.id == _currentUserId;
@@ -1135,7 +1154,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
         if (isMine &&
             !isSystem &&
             message.id != null &&
-            _claimCancelledSendWatchForMessage(message)) {
+            _claimCancelledSendWatchForMessage(message, clientId)) {
           unawaited(
             _deleteServerMessageForCancelledSend(
               messageId: message.id!,
@@ -1653,6 +1672,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     if (refresh) {
       emit(const ChatRoomState.loading());
     }
+    final known = {for (final m in _rawMessages) m.id};
 
     const maxAttempts = 3;
     Either<Failure, ChatMessagesListModelResponse>? result;
@@ -1688,11 +1708,23 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
       },
       (response) async {
         _conversationId = response.conversationId ?? _conversationId;
-        _hasMore = response.hasMore ?? false;
+        final page = response.data ?? const <ChatMessageModel>[];
+        final hasMore = response.hasMore ?? false;
+        final older = refresh || !hasMore
+            ? const <ChatMessageModel>[]
+            : _olderThan(page);
+        if (older.isEmpty) {
+          _hasMore = hasMore;
+          _listStart++;
+        }
         // Soft-reload (resume / media viewer pop) must keep local reactions —
         // GET messages often omits or lags the reactions array.
         _rawMessages = _seedDeliveryOnList(
-          _mergeIncomingRawMessages(response.data ?? const []),
+          [
+            ...older,
+            ..._mergeIncomingRawMessages(page),
+            if (!refresh) ..._arrivedAfter(page, known: known),
+          ],
         );
         _rebuildMessageItems();
         await ChatPendingSendStore.instance.ensureLoaded();
@@ -1715,6 +1747,28 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
         unawaited(_loadConversationDetails());
       },
     );
+  }
+
+  /// The loaded messages above the newest [page]. None when the two do not
+  /// touch: messages between them would be missing without a word.
+  List<ChatMessageModel> _olderThan(List<ChatMessageModel> page) {
+    final ids = {for (final m in page) m.id};
+    final at = _rawMessages.indexWhere(
+      (m) => m.id != null && ids.contains(m.id),
+    );
+    return at <= 0 ? const [] : _rawMessages.sublist(0, at);
+  }
+
+  /// What came in, or was sent, while [page] was on its way.
+  List<ChatMessageModel> _arrivedAfter(
+    List<ChatMessageModel> page, {
+    required Set<int?> known,
+  }) {
+    final newest = page.fold(0, (id, m) => (m.id ?? 0) > id ? m.id! : id);
+    return [
+      for (final m in _rawMessages)
+        if ((m.id ?? 0) > newest && !known.contains(m.id)) m,
+    ];
   }
 
   Future<void> refreshConversationDetails() =>
@@ -1851,6 +1905,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
 
     _emitLoaded(isLoadingMore: true);
 
+    final listStart = _listStart;
     final result = await _repository.getMessages(
       contextId: contextId,
       chatType: chatType,
@@ -1858,6 +1913,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     );
 
     if (_isDisposing || isClosed) return;
+    if (listStart != _listStart) return _emitLoaded();
 
     result.fold(
       (failure) => _emitLoaded(),
@@ -1898,12 +1954,17 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
       final oldestId = _rawMessages.first.id;
       if (oldestId == null) break;
 
+      final listStart = _listStart;
       final result = await _repository.getMessages(
         contextId: contextId,
         chatType: chatType,
         before: oldestId,
       );
       if (_isDisposing || isClosed) return false;
+      if (listStart != _listStart) {
+        if (_rawMessages.isEmpty) break;
+        continue;
+      }
 
       var grew = false;
       result.fold(
@@ -2050,12 +2111,23 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
         debugPrint('Edit message failed: $failure');
         _messages = [
           for (final m in _messages)
-            if (m.id == previousUi.id) previousUi else m,
+            if (m.id == previousUi.id)
+              m.copyWith(text: previousUi.text, isEdited: previousUi.isEdited)
+            else
+              m,
         ];
-        if (previousRaw != null && rawIdx >= 0) {
+        // By its id: the list may have been read again in the meantime.
+        if (previousRaw != null) {
           _rawMessages = [
-            for (var i = 0; i < _rawMessages.length; i++)
-              if (i == rawIdx) previousRaw else _rawMessages[i],
+            for (final m in _rawMessages)
+              if (m.id == messageId && m.isDeleted != true)
+                m.copyWith(
+                  content: previousRaw.content,
+                  isEdited: previousRaw.isEdited,
+                  updatedAt: previousRaw.updatedAt,
+                )
+              else
+                m,
           ];
         }
         _emitLoaded();
@@ -2375,20 +2447,37 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   /// Only a try that is running can still reach the server.
   void _armCancelledSendWatch(ChatPendingSendEntry entry) {
     if (!entry.hasFiles || !_outbox.isSending(entry.tempId)) return;
-    _cancelledSendWatches[entry.tempId] = _CancelledSendWatch(
+    final another = ChatPendingSendStore.instance
+        .entriesFor(chatType: _chatType!, contextId: _contextId!)
+        .any(
+          (e) =>
+              e.tempId != entry.tempId &&
+              e.hasFiles &&
+              _outbox.isSending(e.tempId),
+        );
+    _cancelledSendWatches[entry.clientId] = _CancelledSendWatch(
       until: DateTime.now().add(const Duration(seconds: 25)),
       imageCount: entry.images.length,
       voiceCount: entry.voices.length,
       fileCount: entry.files.length,
       replyToId: entry.replyToId,
+      byIdOnly: another,
     );
   }
 
   /// Returns true when [message] matches a cancelled upload we still need to
   /// delete on the server (and claims that watch so we only delete once).
-  bool _claimCancelledSendWatchForMessage(ChatMessageModel message) {
+  bool _claimCancelledSendWatchForMessage(
+    ChatMessageModel message,
+    String? clientId,
+  ) {
     _cancelledSendWatches.removeWhere((_, watch) => watch.isExpired);
     if (_cancelledSendWatches.isEmpty) return false;
+    if (clientId != null && clientId.isNotEmpty) {
+      return _cancelledSendWatches.remove(clientId) != null;
+    }
+    // Its send was answered, or the list was read: not the cancelled copy.
+    if (_rawMessages.any((m) => m.id == message.id)) return false;
 
     final attachments = message.attachments ?? const <ChatAttachmentModel>[];
     var imageCount = 0;
@@ -2407,19 +2496,20 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     if (imageCount == 0 && voiceCount == 0 && fileCount == 0) return false;
 
     final replyId = message.replyTo?.id;
-    String? matchedTempId;
+    String? matchedId;
     for (final entry in _cancelledSendWatches.entries) {
       final watch = entry.value;
+      if (watch.byIdOnly) continue;
       if (watch.imageCount != imageCount) continue;
       if (watch.voiceCount != voiceCount) continue;
       if (watch.fileCount != fileCount) continue;
       // reply_to is often omitted on media payloads — only enforce when set.
       if (watch.replyToId != null && watch.replyToId != replyId) continue;
-      matchedTempId = entry.key;
+      matchedId = entry.key;
       break;
     }
-    if (matchedTempId == null) return false;
-    _cancelledSendWatches.remove(matchedTempId);
+    if (matchedId == null) return false;
+    _cancelledSendWatches.remove(matchedId);
     return true;
   }
 
@@ -2482,7 +2572,9 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
             : ChatComposerActivity.none;
 
     if (event.step == ChatSendStep.sending) {
-      _cancelledSendWatches.remove(tempId);
+      if (entry.hasFiles) {
+        _cancelledSendWatches.updateAll((_, watch) => watch.onlyById());
+      }
       if (uploadActivity.isActive) {
         // One-shot presence — do NOT heartbeat, or peers keep seeing
         // "sending images" after the message already arrived.
@@ -2518,7 +2610,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
         // id; otherwise realtime tells of the orphan ([_cancelledSendWatches]).
         final copy = event.response?.data;
         if (event.response?.value == false || copy?.id == null) return;
-        _cancelledSendWatches.remove(tempId);
+        _cancelledSendWatches.remove(entry.clientId);
         _conversationId ??= copy!.conversationId;
         unawaited(
           _deleteServerMessageForCancelledSend(
@@ -3817,14 +3909,77 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   /// Throttled — OpenAPI: links expire in ~30 minutes; re-read the message.
   DateTime? _lastSignedUrlRefresh;
 
-  Future<void> refreshSignedAttachmentUrls() async {
+  /// Attachments whose link ran out, until their page is read again.
+  final Set<int> _expiredAttachments = {};
+
+  /// A file that is gone fails under a new link too: it is not asked again
+  /// at once.
+  final Map<int, DateTime> _linkRenewedAt = {};
+  Future<void>? _renewingLinks;
+
+  /// Renews the links of the page that holds [attachmentId], however far up
+  /// the chat it is.
+  Future<void> refreshSignedAttachmentUrls([int? attachmentId]) async {
     final now = DateTime.now();
+    if (attachmentId != null) {
+      final renewed = _linkRenewedAt[attachmentId];
+      if (renewed != null &&
+          now.difference(renewed) < const Duration(minutes: 5)) {
+        return;
+      }
+      _expiredAttachments.add(attachmentId);
+      // Pictures of one screen run out together: one request for them.
+      return _renewingLinks ??= Future<void>.delayed(
+        const Duration(milliseconds: 200),
+        _renewExpiredLinks,
+      ).whenComplete(() => _renewingLinks = null);
+    }
     if (_lastSignedUrlRefresh != null &&
         now.difference(_lastSignedUrlRefresh!) < const Duration(seconds: 8)) {
       return;
     }
     _lastSignedUrlRefresh = now;
     await loadMessages(refresh: false);
+  }
+
+  Future<void> _renewExpiredLinks() async {
+    while (_expiredAttachments.isNotEmpty) {
+      final contextId = _contextId;
+      final chatType = _chatType;
+      if (_isDisposing || isClosed || contextId == null || chatType == null) {
+        return;
+      }
+      final at = _rawMessages.lastIndexWhere(
+        (m) => (m.attachments ?? const <ChatAttachmentModel>[]).any(
+          (a) => _expiredAttachments.contains(a.id),
+        ),
+      );
+      if (at < 0) return _expiredAttachments.clear();
+      final holder = _rawMessages[at];
+      final result = await _repository.getMessages(
+        contextId: contextId,
+        chatType: chatType,
+        // The page that ends with this message; without an id, the newest.
+        before: at + 1 < _rawMessages.length ? _rawMessages[at + 1].id : null,
+      );
+      if (_isDisposing || isClosed) return;
+      final page = result.fold((_) => null, (response) => response.data);
+      if (page == null) return _expiredAttachments.clear();
+
+      final now = DateTime.now();
+      for (final m in [holder, ...page]) {
+        for (final a in m.attachments ?? const <ChatAttachmentModel>[]) {
+          _expiredAttachments.remove(a.id);
+          if (a.id != null) _linkRenewedAt[a.id!] = now;
+        }
+      }
+      final byId = {for (final m in _mergeIncomingRawMessages(page)) m.id: m};
+      _rawMessages = _seedDeliveryOnList([
+        for (final m in _rawMessages) m.id == null ? m : byId[m.id] ?? m,
+      ]);
+      _rebuildMessageItems();
+      _emitLoaded();
+    }
   }
 
   /// Backend clears unread / advances to seen when messages are fetched.

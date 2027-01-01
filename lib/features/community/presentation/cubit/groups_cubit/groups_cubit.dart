@@ -110,6 +110,12 @@ class GroupsCubit extends SafeCubit<GroupsState> {
   }
 
   void joinGroup(String groupId) async {
+    final before = state.maybeMap(
+      orElse: () => null,
+      loaded: (value) => value.response.data?.latestGroups
+          ?.where((group) => group.id.toString() == groupId)
+          .firstOrNull,
+    );
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) {
@@ -169,6 +175,8 @@ class GroupsCubit extends SafeCubit<GroupsState> {
     final result = await _joinGroupInCommunityUsecase.execute(groupId);
     result.fold(
       (failure) {
+        // The server refused: the group shows again what it showed.
+        if (before != null) CommunityGroupsLocalSync.syncGroup(before);
         emit(state.maybeMap(
           orElse: () => state,
           loaded: (value) => GroupsState.loaded(
@@ -187,12 +195,13 @@ class GroupsCubit extends SafeCubit<GroupsState> {
   }
 
   bool _isUpdatingPostLikeStatus = false; // Add this as a private flag
-  void addLikeOrUnlikeOnPost(
+  /// False when the like was not taken: refused, or one is still on its way.
+  Future<bool> addLikeOrUnlikeOnPost(
     String postId, {
     required String likeOrUnlike, // 'like' or 'unlike'
   }) async {
     // Prevent multiple simultaneous actions
-    if (_isUpdatingPostLikeStatus) return;
+    if (_isUpdatingPostLikeStatus) return false;
     _isUpdatingPostLikeStatus = true;
 
     // Store the current like status for rollback in case of failure
@@ -304,15 +313,17 @@ class GroupsCubit extends SafeCubit<GroupsState> {
     );
 
     _isUpdatingPostLikeStatus = false;
+    return result.isRight();
   }
 
   bool _isUpdatingPostSaveStatus = false; // Add this as a private flag
 
-  Future<void> addSaveOrUnsaveOnPost(
+  /// False when it was not taken: refused, or one is still on its way.
+  Future<bool> addSaveOrUnsaveOnPost(
     String postId, {
     required String saveOrUnsave, // 'save' or 'unsave' (required)
   }) async {
-    if (_isUpdatingPostSaveStatus) return;
+    if (_isUpdatingPostSaveStatus) return false;
     _isUpdatingPostSaveStatus = true;
 
     bool isCurrentlySaved = false;
@@ -424,6 +435,7 @@ class GroupsCubit extends SafeCubit<GroupsState> {
     );
 
     _isUpdatingPostSaveStatus = false;
+    return result.isRight();
   }
 
   Future<void> deletePost(String postId) async {
