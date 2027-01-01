@@ -48,13 +48,15 @@ class ResetPasswordRepositoryImpl extends ResetPasswordRepository {
       changePasswordForResetPassword({
     required String email,
     required String password,
+    String? resetToken,
   }) async {
     if (await networkInfo.isConnected) {
       try {
         await Future.delayed(const Duration(
             milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
         final response = await resetPasswordDataSource
-            .changePasswordForResetPassword(email: email, password: password);
+            .changePasswordForResetPassword(
+                email: email, password: password, resetToken: resetToken);
         return Right(response);
       } catch (error) {
         debugPrint(error.toString());

@@ -1186,6 +1186,7 @@ class _ApiServices implements ApiServices {
   Future<ResetPasswordModelResponse> changePassword(
     String email,
     String newPassword,
+    String? resetToken,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -1193,7 +1194,9 @@ class _ApiServices implements ApiServices {
     final _data = {
       'email': email,
       'password': newPassword,
+      'reset_token': resetToken,
     };
+    _data.removeWhere((k, v) => v == null);
     final _options = _setStreamType<ResetPasswordModelResponse>(Options(
       method: 'POST',
       headers: _headers,
