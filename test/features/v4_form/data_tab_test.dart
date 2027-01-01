@@ -197,6 +197,37 @@ Finder _line(String text) => find.byWidgetPredicate(
 );
 
 void main() {
+  testWidgets('each registry has its own progress, kept fresh without '
+      'reading the forms again', (tester) async {
+    final cubit = await _pump(
+      tester,
+      episodes: const [
+        DataEpisode(id: '7', name: 'AKI', percent: 9),
+        DataEpisode(id: '8', name: 'CKD', percent: 62),
+        DataEpisode(id: '9', name: 'Dialysis'),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    Finder inCard(String id, Finder what) => find.descendant(
+      of: find.byKey(ValueKey('data-episode-$id')),
+      matching: what,
+    );
+    final progress = find.byKey(const ValueKey('data-episode-progress'));
+    expect(inCard('7', find.text('9%')), findsOneWidget);
+    expect(inCard('8', find.text('62%')), findsOneWidget);
+    expect(progress, findsNWidgets(2));
+
+    final forms = cubit.state.forms;
+    await cubit.updateEpisodes(const [
+      DataEpisode(id: '7', name: 'AKI', percent: 12),
+      DataEpisode(id: '8', name: 'CKD', percent: 62),
+      DataEpisode(id: '9', name: 'Dialysis'),
+    ], activeClassifications: const {'aki'});
+    await tester.pumpAndSettle();
+    expect(inCard('7', find.text('12%')), findsOneWidget);
+    expect(cubit.state.forms, same(forms));
+  }, variant: _looks);
+
   testWidgets('sections once, episodes, counts and filters', (tester) async {
     final cubit = await _pump(tester);
     expect(tester.takeException(), isNull);

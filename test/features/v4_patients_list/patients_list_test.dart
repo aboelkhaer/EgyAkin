@@ -135,6 +135,34 @@ void main() {
     expect(calls, 2);
   }, variant: _looks);
 
+  testWidgets('a phone card names two registries, then how many more', (
+    tester,
+  ) async {
+    final body = _c('patients-list.json') as Map;
+    final patient = (body['data'] as List).first as Map;
+    final episode = (patient['episodes'] as List).first as Map;
+    patient['episodes'] = [
+      for (final (i, name) in ['AKI', 'CKD', 'Dialysis', 'GN'].indexed)
+        {...episode, 'id': 90 + i, 'name': name},
+    ];
+    final cubit = PatientsListCubit(
+      (_, __) async => PatientListPage.fromResponse(body),
+    )..load();
+    await _pump(tester, cubit);
+    expect(tester.takeException(), isNull);
+    final more = find.byKey(ValueKey('patient-more-${patient['id']}'));
+    if (_looks.currentValue!.width >= 900) {
+      expect(more, findsNothing);
+      return;
+    }
+    expect(more, findsOneWidget);
+    expect(
+      find.descendant(of: more, matching: find.textContaining('+2')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Dialysis'), findsNothing);
+  }, variant: _looks);
+
   testWidgets('desktop: one table across the page; phone: a card per patient', (
     tester,
   ) async {

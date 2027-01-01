@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart' show BuildContext, ValueNotifier;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,6 +22,7 @@ class DataEpisode {
     required this.id,
     required this.name,
     this.isOpen = true,
+    this.percent,
     this.classificationKey,
     this.canRequestReopen = false,
     this.reopenRequestedAt,
@@ -29,6 +31,9 @@ class DataEpisode {
   final String id;
   final String name;
   final bool isOpen;
+
+  /// How complete its data is, 0 to 100; null when the server did not say.
+  final int? percent;
   final String? classificationKey;
 
   /// After the final submit: the doctor may ask the administrator to open it
@@ -365,7 +370,16 @@ class DataTabCubit extends Cubit<DataTabState> {
     final sameKeys =
         activeClassifications.length == _activeClassifications.length &&
         activeClassifications.containsAll(_activeClassifications);
-    if (sameKeys && signature(next) == signature(state.episodes)) return;
+    if (sameKeys && signature(next) == signature(state.episodes)) {
+      // Only how complete they are: the forms stay as they are.
+      if (!listEquals(
+        [for (final e in next) e.percent],
+        [for (final e in state.episodes) e.percent],
+      )) {
+        emit(state.copyWith(episodes: next));
+      }
+      return;
+    }
     _activeClassifications = activeClassifications;
 
     final ids = {for (final e in next) e.id};

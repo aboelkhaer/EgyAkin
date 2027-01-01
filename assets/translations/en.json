@@ -3645,5 +3645,14 @@
   "The picture could not be opened. Try again.": "The picture could not be opened. Try again.",
   "A comment takes up to {count} pictures": "A comment takes up to {count} pictures",
   "Write something, or record a voice note, to send the pictures.": "Write something, or record a voice note, to send the pictures.",
-  "Write something, or record a voice note.": "Write something, or record a voice note."
+  "Write something, or record a voice note.": "Write something, or record a voice note.",
+  "{n} registries": "{n} registries",
+  "{n} registries (one)": "1 registry",
+  "{n} registries (two)": "{n} registries",
+  "{n} registries (few)": "{n} registries",
+  "Average of {n} registries": "Average of {n} registries",
+  "Average of {n} registries (one)": "Average of 1 registry",
+  "Average of {n} registries (two)": "Average of {n} registries",
+  "Average of {n} registries (few)": "Average of {n} registries",
+  "{n} open": "{n} open"
 }

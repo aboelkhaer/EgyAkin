@@ -224,7 +224,7 @@ void main() {
   }, variant: _widths);
 
   testWidgets('many open registries with long names: each has its name and '
-      'number, nothing is squeezed out', (tester) async {
+      'number on a wide page, the phone has one summary', (tester) async {
     PatientOverview patient({required bool owner}) => _overview((d) {
       const names = [
         'AKI',
@@ -254,8 +254,28 @@ void main() {
         rtl: rtl,
       );
       expect(tester.takeException(), isNull);
-      expect(_key('summary-completeness'), findsNothing);
       final box = tester.getRect(_key('patient-file-header'));
+      if (!_wide) {
+        // The names in two lines, and the average of 11 to 15.
+        final names = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: _key('summary-registry-names'),
+            matching: find.textContaining('AKI'),
+          ),
+        );
+        expect(names.size.height, lessThan(60));
+        expect(_inside('summary-registry-names', '5 registries'), findsOne);
+        expect(_inside('summary-completeness', '13%'), findsOne);
+        expect(
+          _inside('summary-completeness', 'Average of 5 registries'),
+          findsOne,
+        );
+        expect(find.text('11%'), findsNothing);
+        await _scrollDown(tester);
+        expect(tester.takeException(), isNull);
+        continue;
+      }
+      expect(_key('summary-completeness'), findsNothing);
       for (var i = 0; i < 5; i++) {
         final number = tester.getRect(
           _inside('summary-registries', '${11 + i}%'),
@@ -269,11 +289,36 @@ void main() {
         );
         expect(text.didExceedMaxLines, isFalse, reason: name);
       }
-      if (_wide) expect(box.height, lessThan(420));
+      expect(box.height, lessThan(420));
 
       await _scrollDown(tester);
       expect(tester.takeException(), isNull);
     }
+  }, variant: _widths);
+
+  testWidgets('the phone summary counts the open registries only', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _overview(
+        (d) => d['episodes'] = [
+          for (final (i, status) in ['open', 'open', 'submitted'].indexed)
+            {
+              'id': i + 1,
+              'name': 'Registry $i',
+              'status': status,
+              'completeness': {'percent': 20 + i * 30, 'missing_count': 4},
+            },
+        ],
+      ),
+    );
+    if (_wide) return;
+    expect(
+      _inside('summary-registry-names', '3 registries · 2 open'),
+      findsOne,
+    );
+    expect(_inside('summary-completeness', '35%'), findsOne);
   }, variant: _widths);
 
   testWidgets('one registry says since when it is open', (tester) async {

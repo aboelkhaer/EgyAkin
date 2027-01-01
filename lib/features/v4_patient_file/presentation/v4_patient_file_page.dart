@@ -779,6 +779,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           id: e.id,
           name: registryName(context, o.episodes, e),
           isOpen: e.isOpen,
+          percent: e.completeness?.percent,
           classificationKey: e.classificationKey,
           canRequestReopen: o.canEdit && e.canRequestReopen,
           reopenRequestedAt: e.reopenRequestedAt,

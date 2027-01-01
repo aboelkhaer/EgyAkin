@@ -3647,5 +3647,14 @@
   "The picture could not be opened. Try again.": "تعذّر فتح الصورة. حاول مرة أخرى.",
   "A comment takes up to {count} pictures": "يمكن إضافة {count} صور إلى التعليق على الأكثر",
   "Write something, or record a voice note, to send the pictures.": "اكتب شيئًا أو سجّل رسالة صوتية لإرسال الصور.",
-  "Write something, or record a voice note.": "اكتب شيئًا أو سجّل رسالة صوتية."
+  "Write something, or record a voice note.": "اكتب شيئًا أو سجّل رسالة صوتية.",
+  "{n} registries": "{n} سجلًا",
+  "{n} registries (one)": "سجل واحد",
+  "{n} registries (two)": "سجلان",
+  "{n} registries (few)": "{n} سجلات",
+  "Average of {n} registries": "متوسط {n} سجلًا",
+  "Average of {n} registries (one)": "متوسط سجل واحد",
+  "Average of {n} registries (two)": "متوسط سجلين",
+  "Average of {n} registries (few)": "متوسط {n} سجلات",
+  "{n} open": "المفتوح منها {n}"
 }

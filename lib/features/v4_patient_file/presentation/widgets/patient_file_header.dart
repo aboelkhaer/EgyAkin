@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/routes/page_steps.dart';
+import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -482,12 +483,18 @@ class _Facts extends StatelessWidget {
   final PatientOverview overview;
   final bool wide;
 
+  /// More registries than this are one summary on the phone, where each chip
+  /// would take a line. How complete each one is, is on its card in the Data
+  /// tab.
+  static const phoneChips = 2;
+
   @override
   Widget build(BuildContext context) {
     final o = overview;
     final open = o.openRegistries;
     final only = open.length == 1 ? open.first.completeness : null;
-    final percent = only?.percent;
+    final summed = !wide && o.episodes.length > phoneChips;
+    final percent = summed ? o.averagePercent : only?.percent;
     final missing = only?.missingCount;
     final owner = o.careTeam.where((m) => m.isOwner).firstOrNull;
     final numbers = <Widget>[
@@ -510,7 +517,12 @@ class _Facts extends StatelessWidget {
           progress: percent,
           label: context.tr('Data complete'),
           value: '$percent%',
-          detail: missing == null
+          detail: summed && o.openPercents.length > 1
+              ? context.trCount(
+                  'Average of {n} registries',
+                  o.openPercents.length,
+                )
+              : missing == null
               ? null
               : missing == 0
               ? context.tr('Nothing missing')
@@ -536,6 +548,7 @@ class _Facts extends StatelessWidget {
         detail: _episodeSince(context, only),
         maxLines: 2,
       ),
+      final many when summed => _names(context, many),
       final many => _registries(context, many),
     };
 
@@ -595,6 +608,49 @@ class _Facts extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// "4 registries" and their names, in two lines at most.
+  Widget _names(BuildContext context, List<PatientEpisode> episodes) {
+    final c = context.nl;
+    final small = context.nlType.small;
+    final open = episodes.where((e) => e.isOpen).length;
+    final names = {for (final e in episodes) e.name};
+    return MergeSemantics(
+      key: const ValueKey('summary-registry-names'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            [
+              context.trCount('{n} registries', episodes.length),
+              if (open < episodes.length)
+                context.tr('{n} open').replaceAll('{n}', '$open'),
+            ].join(' · '),
+            style: small.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: c.panelMuted,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            // Each name keeps its own direction in an Arabic line.
+            names
+                .map(ChatTextDirection.isolate)
+                .join(context.isRTL ? '، ' : ', '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: small.copyWith(
+              fontSize: 13.5,
+              height: 1.4,
+              fontWeight: FontWeight.w600,
+              color: c.panelText,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

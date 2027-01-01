@@ -336,6 +336,49 @@ void main() {
       expect(shown.length, 13);
     }, variant: desktopWidths);
 
+    testWidgets('a wide card is two even columns, missing answers side by '
+        'side', (tester) async {
+      await pump(
+        tester,
+        AttentionState(
+          data: _attention(
+            CompletenessReport(
+              percent: 50,
+              insights: [for (var i = 0; i < 3; i++) _rule('r$i')],
+              sections: [
+                SectionMissing(
+                  sectionId: '6',
+                  name: 'Labs',
+                  missing: [
+                    for (var i = 0; i < 3; i++)
+                      MissingQuestion(
+                        questionId: '2$i',
+                        question: 'Missing $i',
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final wide = desktopWidths.currentValue! >= 900;
+      expect(
+        find.byKey(const ValueKey('attention-columns')),
+        wide ? findsOneWidget : findsNothing,
+      );
+      final first = tester.getRect(find.text('Missing 0'));
+      final second = tester.getRect(find.text('Missing 1'));
+      if (wide) {
+        expect(first.top, second.top);
+        expect(
+          first.left,
+          greaterThan(tester.getRect(find.text('Rule r0')).right),
+        );
+      }
+    }, variant: desktopWidths);
+
     testWidgets('two alerts about one reading say what differs', (
       tester,
     ) async {
