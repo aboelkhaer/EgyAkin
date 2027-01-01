@@ -30,13 +30,27 @@ class _CancelledSendWatch {
   final int fileCount;
   final int? replyToId;
 
+  /// Another message with files went out since: how many files a message has
+  /// no longer says which of the two it is, only its id does.
+  final bool byIdOnly;
+
   const _CancelledSendWatch({
     required this.until,
     required this.imageCount,
     required this.voiceCount,
     required this.fileCount,
     this.replyToId,
+    this.byIdOnly = false,
   });
+
+  _CancelledSendWatch onlyById() => _CancelledSendWatch(
+        until: until,
+        imageCount: imageCount,
+        voiceCount: voiceCount,
+        fileCount: fileCount,
+        replyToId: replyToId,
+        byIdOnly: true,
+      );
 
   bool get isExpired => DateTime.now().isAfter(until);
 }
@@ -183,7 +197,8 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     return ChatPendingSendStore.instance.entry(chatType, contextId, tempId);
   }
 
-  /// Temp ids cancelled while upload may still complete on the server.
+  /// Messages cancelled while their upload may still complete on the server,
+  /// by the id they were sent with.
   final Map<String, _CancelledSendWatch> _cancelledSendWatches = {};
 
   /// Typing / recording / uploading activity we broadcast to peers.
@@ -1123,7 +1138,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   void _onRealtimeEvent(ChatRealtimeEvent event) {
     if (_isDisposing) return;
     switch (event) {
-      case ChatMessageSentEvent(:final message):
+      case ChatMessageSentEvent(:final message, :final clientId):
         if (!_isEventForThisChat(message.conversationId)) return;
         final isMine =
             message.sender?.id != null && message.sender!.id == _currentUserId;
@@ -1135,7 +1150,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
         if (isMine &&
             !isSystem &&
             message.id != null &&
-            _claimCancelledSendWatchForMessage(message)) {
+            _claimCancelledSendWatchForMessage(message, clientId)) {
           unawaited(
             _deleteServerMessageForCancelledSend(
               messageId: message.id!,
@@ -2375,20 +2390,37 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   /// Only a try that is running can still reach the server.
   void _armCancelledSendWatch(ChatPendingSendEntry entry) {
     if (!entry.hasFiles || !_outbox.isSending(entry.tempId)) return;
-    _cancelledSendWatches[entry.tempId] = _CancelledSendWatch(
+    final another = ChatPendingSendStore.instance
+        .entriesFor(chatType: _chatType!, contextId: _contextId!)
+        .any(
+          (e) =>
+              e.tempId != entry.tempId &&
+              e.hasFiles &&
+              _outbox.isSending(e.tempId),
+        );
+    _cancelledSendWatches[entry.clientId] = _CancelledSendWatch(
       until: DateTime.now().add(const Duration(seconds: 25)),
       imageCount: entry.images.length,
       voiceCount: entry.voices.length,
       fileCount: entry.files.length,
       replyToId: entry.replyToId,
+      byIdOnly: another,
     );
   }
 
   /// Returns true when [message] matches a cancelled upload we still need to
   /// delete on the server (and claims that watch so we only delete once).
-  bool _claimCancelledSendWatchForMessage(ChatMessageModel message) {
+  bool _claimCancelledSendWatchForMessage(
+    ChatMessageModel message,
+    String? clientId,
+  ) {
     _cancelledSendWatches.removeWhere((_, watch) => watch.isExpired);
     if (_cancelledSendWatches.isEmpty) return false;
+    if (clientId != null && clientId.isNotEmpty) {
+      return _cancelledSendWatches.remove(clientId) != null;
+    }
+    // Its send was answered, or the list was read: not the cancelled copy.
+    if (_rawMessages.any((m) => m.id == message.id)) return false;
 
     final attachments = message.attachments ?? const <ChatAttachmentModel>[];
     var imageCount = 0;
@@ -2407,19 +2439,20 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     if (imageCount == 0 && voiceCount == 0 && fileCount == 0) return false;
 
     final replyId = message.replyTo?.id;
-    String? matchedTempId;
+    String? matchedId;
     for (final entry in _cancelledSendWatches.entries) {
       final watch = entry.value;
+      if (watch.byIdOnly) continue;
       if (watch.imageCount != imageCount) continue;
       if (watch.voiceCount != voiceCount) continue;
       if (watch.fileCount != fileCount) continue;
       // reply_to is often omitted on media payloads — only enforce when set.
       if (watch.replyToId != null && watch.replyToId != replyId) continue;
-      matchedTempId = entry.key;
+      matchedId = entry.key;
       break;
     }
-    if (matchedTempId == null) return false;
-    _cancelledSendWatches.remove(matchedTempId);
+    if (matchedId == null) return false;
+    _cancelledSendWatches.remove(matchedId);
     return true;
   }
 
@@ -2482,7 +2515,9 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
             : ChatComposerActivity.none;
 
     if (event.step == ChatSendStep.sending) {
-      _cancelledSendWatches.remove(tempId);
+      if (entry.hasFiles) {
+        _cancelledSendWatches.updateAll((_, watch) => watch.onlyById());
+      }
       if (uploadActivity.isActive) {
         // One-shot presence — do NOT heartbeat, or peers keep seeing
         // "sending images" after the message already arrived.
@@ -2518,7 +2553,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
         // id; otherwise realtime tells of the orphan ([_cancelledSendWatches]).
         final copy = event.response?.data;
         if (event.response?.value == false || copy?.id == null) return;
-        _cancelledSendWatches.remove(tempId);
+        _cancelledSendWatches.remove(entry.clientId);
         _conversationId ??= copy!.conversationId;
         unawaited(
           _deleteServerMessageForCancelledSend(

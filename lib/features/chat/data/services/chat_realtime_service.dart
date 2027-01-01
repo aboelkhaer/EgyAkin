@@ -14,7 +14,10 @@ sealed class ChatRealtimeEvent {
 
 class ChatMessageSentEvent extends ChatRealtimeEvent {
   final ChatMessageModel message;
-  const ChatMessageSentEvent(this.message);
+
+  /// The id the sending app gave the message, when the server tells it.
+  final String? clientId;
+  const ChatMessageSentEvent(this.message, {this.clientId});
 }
 
 /// Peer (or this device on another session) edited a message's content.
@@ -2294,7 +2297,10 @@ class ChatRealtimeService with WidgetsBindingObserver {
           if (map != null) {
             map.putIfAbsent('conversation_id', () => conversationId);
             _eventsController.add(
-              ChatMessageSentEvent(ChatMessageModel.fromJson(map)),
+              ChatMessageSentEvent(
+                ChatMessageModel.fromJson(map),
+                clientId: (map['client_id'] ?? data['client_id'])?.toString(),
+              ),
             );
           } else {
             debugPrint('Ably message.sent missing payload: $data');
