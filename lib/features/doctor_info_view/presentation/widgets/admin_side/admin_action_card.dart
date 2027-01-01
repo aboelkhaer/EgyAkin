@@ -14,6 +14,16 @@ class AdminToolsLook extends InheritedWidget {
   bool updateShouldNotify(AdminToolsLook oldWidget) => false;
 }
 
+/// Says why [change] was not made, when the server refused or did not answer.
+Future<void> showAdminProblem(
+  BuildContext context,
+  Future<String?> change,
+) async {
+  final problem = await change;
+  if (problem == null || !context.mounted) return;
+  customSnackBar(context: context, message: problem);
+}
+
 class AdminActionCard extends StatelessWidget {
   final bool isDark;
   final IconData icon;
@@ -21,7 +31,9 @@ class AdminActionCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null while a change is on its way to the server.
+  final ValueChanged<bool>? onChanged;
   final Widget? footer;
 
   const AdminActionCard({

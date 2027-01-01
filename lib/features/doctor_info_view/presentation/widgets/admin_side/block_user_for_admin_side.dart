@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/admin_side/admin_action_card.dart';
 
 import '../../../../../exports.dart';
@@ -16,6 +17,30 @@ class BlockUserForAdminSide extends StatelessWidget {
     required this.cubit,
   });
 
+  Future<void> _ask(BuildContext context) async {
+    final blocked = cubit.doctorBlocked;
+    final sure = await askNLQuestion(
+      context,
+      title: context.tr(
+        blocked ? 'Unblock this doctor?' : 'Block this doctor?',
+      ),
+      message: context.tr(
+        blocked
+            ? 'They can use the app again.'
+            : 'They can’t use the app until you unblock them.',
+      ),
+      yes: context.tr(blocked ? 'Unblock' : 'Block'),
+      yesIcon: blocked ? Icons.lock_open_rounded : Icons.block_rounded,
+      no: context.tr(AppStrings.cancel),
+      destructive: !blocked,
+    );
+    if (!sure || !context.mounted) return;
+    await showAdminProblem(
+      context,
+      cubit.changeBlockUserStatus(doctorInfo.data!.id.toString()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final blocked = doctorInfo.data!.blocked.toString() == 'true';
@@ -33,9 +58,7 @@ class BlockUserForAdminSide extends StatelessWidget {
               ? context.tr(AppStrings.yes)
               : context.tr(AppStrings.no),
           value: cubit.doctorBlocked,
-          onChanged: (_) {
-            cubit.changeBlockUserStatus(doctorInfo.data!.id.toString());
-          },
+          onChanged: cubit.isChanging ? null : (_) => _ask(context),
         ),
       ),
     );

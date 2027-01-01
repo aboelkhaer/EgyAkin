@@ -38,9 +38,14 @@ class VerifySyndicateCardForAdmin extends StatelessWidget {
           title: context.tr(AppStrings.syndicateCardStatus),
           subtitle: status,
           value: cubit.isSyndicateCardVerified,
-          onChanged: (_) {
-            cubit.changeSyndicateCardStatus(doctorInfo.data!.id.toString());
-          },
+          onChanged: cubit.isChanging
+              ? null
+              : (_) => showAdminProblem(
+                  context,
+                  cubit.changeSyndicateCardStatus(
+                    doctorInfo.data!.id.toString(),
+                  ),
+                ),
           footer: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -57,11 +62,14 @@ class VerifySyndicateCardForAdmin extends StatelessWidget {
                   const Spacer(),
                   if (isPending)
                     TextButton(
-                      onPressed: () {
-                        cubit.rejectSyndicateCard(
-                          doctorInfo.data!.id.toString(),
-                        );
-                      },
+                      onPressed: cubit.isChanging
+                          ? null
+                          : () => showAdminProblem(
+                              context,
+                              cubit.rejectSyndicateCard(
+                                doctorInfo.data!.id.toString(),
+                              ),
+                            ),
                       style: TextButton.styleFrom(
                         foregroundColor: HomeDashboardColors.danger,
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
