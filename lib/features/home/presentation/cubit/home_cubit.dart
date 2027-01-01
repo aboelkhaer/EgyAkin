@@ -14,6 +14,7 @@ import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/services/local_storage.dart';
+import 'package:egy_akin/app/services/patient_version_at_start.dart';
 import 'package:egy_akin/app/shared/functions/app_routes_args.dart';
 import 'package:egy_akin/app/shared/functions/clear_network_images.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -650,6 +651,12 @@ class HomeCubit extends SafeCubit<HomeState> {
       clampTabIndexToCurrentNav();
       emit(HomeState.loading(tabsController.index.clamp(0, _maxTabIndex)));
     }
+
+    unawaited(
+      PatientVersionAtStart.askAgain().then((otherScreens) {
+        if (otherScreens && !isClosed) refreshScreenOnly();
+      }),
+    );
 
     try {
       await getUpdateMessageStatusFromLocal();
