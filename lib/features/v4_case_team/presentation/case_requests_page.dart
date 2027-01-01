@@ -24,7 +24,7 @@ Future<void> openCaseRequests(BuildContext? context) async {
             api: sl<CaseTeamApi>(),
             onOpenFile: openCaseFile,
             onTeamChanged: () {
-              if (sl.isRegistered<HomeCubit>()) unawaited(sl<HomeCubit>().getHome());
+              if (sl.isRegistered<HomeCubit>()) unawaited(sl<HomeCubit>().getHome(showLoading: false));
             },
           ),
         ),

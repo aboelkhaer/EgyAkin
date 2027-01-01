@@ -791,9 +791,6 @@ class _HomeTabState extends State<HomeTab> {
                 displacement: 40,
                 onRefresh: () async {
                   _pinHomeScrollToTop();
-                  if (widget.cubit.isUnreadNotification) {
-                    context.read<NotificationCubit>().getAllNotifications();
-                  }
                   await widget.cubit.getHome(showLoading: true);
                 },
                 child: SingleChildScrollView(
