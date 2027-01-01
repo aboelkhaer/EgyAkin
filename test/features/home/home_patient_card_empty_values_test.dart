@@ -55,6 +55,76 @@ void main() {
     expect(ink('24'), isNot(ink('was 62')));
   }, variant: desktopWidths);
 
+  group('how complete the case is', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      int? percent,
+      int? missing,
+      String name = 'Case',
+    }) => pumpDesktop(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: Center(
+            child: SizedBox(
+              width: 360,
+              child: HomePatientCard(
+                isDark: false,
+                patient: PatientHomeDataModel(
+                  id: 7,
+                  name: name,
+                  egfr: 13,
+                  egfrDelta: -49,
+                  egfrPrevious: 62,
+                  bmi: 24.5,
+                  completenessPercent: percent,
+                  missingCount: missing,
+                  sections: const SectionHomeDataModel(
+                    submitStatus: true,
+                    outcomeMissing: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('shows the percent and what is missing', (tester) async {
+      await pump(tester, percent: 40, missing: 21);
+      expect(find.text('Data'), findsOneWidget);
+      expect(find.text('40%'), findsOneWidget);
+      expect(find.text('21 missing'), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsNothing);
+    }, variant: desktopWidths);
+
+    testWidgets('a full case has a tick in place of the count', (tester) async {
+      await pump(tester, percent: 100, missing: 0);
+      expect(find.text('100%'), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.textContaining('missing'), findsOneWidget); // the status
+    }, variant: desktopWidths);
+
+    testWidgets('the column is left out when the server does not say', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.byKey(const ValueKey('case-completeness')), findsNothing);
+      expect(find.text('Data'), findsNothing);
+    }, variant: desktopWidths);
+
+    testWidgets('a long name takes a second line beside the status', (
+      tester,
+    ) async {
+      const name = 'Abdelrahman Mohamed Ibrahim Elsayed';
+      await pump(tester, name: 'Al');
+      final one = tester.getSize(find.text('Al')).height;
+      await pump(tester, name: name);
+      expect(tester.getSize(find.text(name)).height, greaterThan(one * 1.5));
+    }, variant: desktopWidths);
+  });
+
   testWidgets('in My patients a shared case says who shared it', (
     tester,
   ) async {

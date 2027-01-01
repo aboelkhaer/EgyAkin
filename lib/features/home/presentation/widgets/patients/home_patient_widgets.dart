@@ -401,7 +401,8 @@ class HomePatientCard extends StatelessWidget {
                                 children: [
                                   Text(
                                     name,
-                                    maxLines: 1,
+                                    // A long name beside a wide status.
+                                    maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 12.sp,
@@ -472,15 +473,18 @@ class HomePatientCard extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.all(10.w),
                             decoration: BoxDecoration(
-                              color: HomeLook.of(context).surfaceBg,
+                              color: isDark
+                                  ? HomeLook.of(context).surfaceBg
+                                  : const Color(0xFFF3F4F7),
                               borderRadius: BorderRadius.circular(14.r),
                             ),
                             child: _PatientMetricsRow(
-                              isDark: isDark,
                               egfr: patient.egfr,
                               egfrDelta: patient.egfrDelta,
                               egfrPrevious: patient.egfrPrevious,
                               bmi: patient.bmi,
+                              percent: patient.completenessPercent?.round(),
+                              missing: patient.missingCount,
                             ),
                           ),
                         SizedBox(height: 10.h),
@@ -564,6 +568,8 @@ class HomePatientCard extends StatelessWidget {
                                 child: ElevatedButton(
                                   onPressed: onAddCommentTap ?? onTap,
                                   style: ElevatedButton.styleFrom(
+                                    // Room for "Add comment" on one line.
+                                    padding: EdgeInsets.symmetric(horizontal: 8.w),
                                     backgroundColor: HomeLook.of(context).primaryFill,
                                     foregroundColor: HomeLook.of(context).onPrimaryFill,
                                     backgroundBuilder: nlGradientBackground(
@@ -626,6 +632,7 @@ class _OutcomeButton extends StatelessWidget {
       return OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
+          padding: EdgeInsets.symmetric(horizontal: 8.w),
           foregroundColor: HomeLook.of(context).title,
           side: BorderSide(color: HomeLook.of(context).border),
           shape: RoundedRectangleBorder(
@@ -640,16 +647,18 @@ class _OutcomeButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: enabled ? onPressed : null,
       style: ElevatedButton.styleFrom(
+        padding: EdgeInsets.symmetric(horizontal: 8.w),
         backgroundColor: HomeLook.of(context).primaryFill,
         foregroundColor: HomeLook.of(context).onPrimaryFill,
         backgroundBuilder: nlGradientBackground(
           context.nl.primaryGradient,
           radius: 12.r,
         ),
-        disabledBackgroundColor:
-            HomeLook.of(context).primaryFill.withOpacity(0.35),
-        disabledForegroundColor:
-            HomeLook.of(context).onPrimaryFill.withOpacity(0.85),
+        // Grey, not a faded fill: it reads as "not yet", not as broken.
+        disabledBackgroundColor: isDark
+            ? const Color(0xFF463E42)
+            : const Color(0xFFE4E6EB),
+        disabledForegroundColor: HomeLook.of(context).subtitle,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.r),
@@ -672,9 +681,8 @@ String _formatCompactNum(num value) {
   return value.toStringAsFixed(1);
 }
 
+/// BMI, eGFR and how complete the case is, each a small title over its value.
 class _PatientMetricsRow extends StatelessWidget {
-  final bool isDark;
-
   /// Null (v4: an input is missing) shows "—", never 0.
   final num? egfr;
   final num? egfrDelta;
@@ -683,148 +691,198 @@ class _PatientMetricsRow extends StatelessWidget {
   final num? egfrPrevious;
   final num? bmi;
 
+  /// Null where the server does not say: the column is left out.
+  final int? percent;
+  final int? missing;
+
   const _PatientMetricsRow({
-    required this.isDark,
     required this.egfr,
     required this.egfrDelta,
     required this.egfrPrevious,
     required this.bmi,
+    required this.percent,
+    required this.missing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final look = HomeLook.of(context);
+    // Without two readings there is no change to show, not a change of 0.
+    final delta = egfr == null ? 0 : egfrDelta ?? 0;
+    final egfrUp = delta > 0;
+    final egfrFlat = delta == 0;
+    final egfrColor =
+        egfrFlat ? look.title : (egfrUp ? look.success : look.danger);
+    final previous = egfrPrevious;
+    final deltaLabel = previous == null
+        ? '${delta.abs().round()}'
+        : context.tr('was {n}').replaceAll('{n}', '${previous.round()}');
+    final bmiValue = bmi;
+    final percentValue = percent;
+    final missingValue = missing ?? 0;
+    final complete = percentValue != null &&
+        missingValue == 0 &&
+        (missing != null || percentValue >= 100);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 3,
+          child: _Metric(
+            label: context.tr(AppStrings.bmiUpper),
+            value: bmiValue == null ? '—' : _formatCompactNum(bmiValue),
+            valueColor: look.title,
+          ),
+        ),
+        SizedBox(width: 6.w),
+        Expanded(
+          flex: 6,
+          child: _Metric(
+            label: context.tr(AppStrings.egfrLabel),
+            labelNote: egfrFlat
+                ? null
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Transform.flip(
+                        flipY: !egfrUp,
+                        child: SvgPicture.asset(
+                          AppImages.arrowTrend,
+                          width: 13.r,
+                          height: 13.r,
+                          colorFilter: ColorFilter.mode(
+                            egfrColor,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 2.w),
+                      Flexible(
+                        child: Text(
+                          deltaLabel,
+                          key: const ValueKey('egfr-change'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w700,
+                            color: egfrColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+            value: egfr == null ? '—' : '${egfr!.round()}',
+            valueColor: egfrColor,
+            note: egfr == null ? null : 'mL/min',
+          ),
+        ),
+        if (percentValue != null) ...[
+          SizedBox(width: 6.w),
+          Expanded(
+            flex: 5,
+            child: _Metric(
+              key: const ValueKey('case-completeness'),
+              label: context.tr('Data'),
+              value: '$percentValue%',
+              valueColor: complete ? look.success : look.title,
+              note: missingValue > 0
+                  ? context
+                        .tr('{n} missing')
+                        .replaceAll('{n}', '$missingValue')
+                  : null,
+              noteColor: look.warning,
+              icon: complete ? Icons.check_rounded : null,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  final String label;
+  final Widget? labelNote;
+  final String value;
+  final Color valueColor;
+  final String? note;
+  final Color? noteColor;
+  final IconData? icon;
+
+  const _Metric({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.valueColor,
+    this.labelNote,
+    this.note,
+    this.noteColor,
+    this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
     final muted = HomeLook.of(context).subtitle;
-    // Without two readings there is no change to show, not a change of 0.
-    final delta = egfr == null ? 0 : egfrDelta ?? 0;
-    final egfrUp = delta > 0;
-    final egfrFlat = delta == 0;
-    final rowColor = egfrFlat
-        ? HomeLook.of(context).title
-        : (egfrUp
-            ? HomeLook.of(context).success
-            : HomeLook.of(context).danger);
-    final previous = egfrPrevious;
-    final deltaLabel = previous == null
-        ? '${delta.abs().round()}'
-        : context
-              .tr('was {n}')
-              .replaceAll('{n}', '${previous.round()}');
-    final bmiValue = bmi;
+    final noteText = note;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          flex: 2,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 10.sp,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+                color: muted,
+              ),
+            ),
+            if (labelNote != null) ...[
+              SizedBox(width: 5.w),
+              Flexible(child: labelNote!),
+            ],
+          ],
+        ),
+        SizedBox(height: 4.h),
+        // A large text size shrinks the line rather than cutting a number.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                context.tr(AppStrings.bmiUpper),
-                style: TextStyle(
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
-                  color: muted,
-                ),
-              ),
-              SizedBox(height: 4.h),
-              Text(
-                bmiValue == null ? '—' : _formatCompactNum(bmiValue),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                value,
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w800,
-                  color: HomeLook.of(context).title,
+                  color: valueColor,
                 ),
               ),
-            ],
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: Center(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              if (noteText != null) ...[
+                SizedBox(width: 4.w),
                 Text(
-                  context.tr(AppStrings.egfrLabel),
+                  noteText,
                   style: TextStyle(
                     fontSize: 10.sp,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
-                    color: muted,
+                    fontWeight:
+                        noteColor == null ? FontWeight.w600 : FontWeight.w700,
+                    color: noteColor ?? muted,
                   ),
                 ),
-                SizedBox(height: 4.h),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: egfr == null ? '—' : '${egfr!.round()}',
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w800,
-                          color: rowColor,
-                        ),
-                      ),
-                      if (egfr != null)
-                        TextSpan(
-                          text: ' mL/min',
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w600,
-                            color: muted,
-                          ),
-                        ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
               ],
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!egfrFlat) ...[
-                  Transform.flip(
-                    flipY: !egfrUp,
-                    child: SvgPicture.asset(
-                      AppImages.arrowTrend,
-                      width: 18.r,
-                      height: 18.r,
-                      colorFilter: ColorFilter.mode(
-                        rowColor,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 3.w),
-                  Flexible(
-                    child: Text(
-                      deltaLabel,
-                      key: const ValueKey('egfr-change'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: rowColor,
-                      ),
-                    ),
-                  ),
-                ],
+              if (icon != null) ...[
+                SizedBox(width: 4.w),
+                Icon(icon, size: 14.sp, color: valueColor),
               ],
-            ),
+            ],
           ),
         ),
       ],

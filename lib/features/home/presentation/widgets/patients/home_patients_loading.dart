@@ -124,31 +124,40 @@ class _HomePatientCardSkeleton extends StatelessWidget {
                         Container(
                           padding: EdgeInsets.all(10.w),
                           decoration: BoxDecoration(
-                            color: HomeDashboardColors.surfaceBg(isDark),
+                            color: isDark
+                                ? HomeDashboardColors.surfaceBg(true)
+                                : const Color(0xFFF3F4F7),
                             borderRadius: BorderRadius.circular(14.r),
                           ),
                           child: Row(
                             children: [
-                              _Bone(
-                                width: 44.w,
-                                height: 16.h,
-                                color: bone,
-                                radius: 6.r,
-                              ),
-                              SizedBox(width: 8.w),
-                              _Bone(
-                                width: 52.w,
-                                height: 10.h,
-                                color: bone,
-                                radius: 5.r,
-                              ),
-                              const Spacer(),
-                              _Bone(
-                                width: 72.w,
-                                height: 10.h,
-                                color: bone,
-                                radius: 5.r,
-                              ),
+                              for (final (flex, width) in [
+                                (3, 34.w),
+                                (6, 70.w),
+                                (5, 76.w),
+                              ])
+                                Expanded(
+                                  flex: flex,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      _Bone(
+                                        width: 28.w,
+                                        height: 9.h,
+                                        color: bone,
+                                        radius: 5.r,
+                                      ),
+                                      SizedBox(height: 7.h),
+                                      _Bone(
+                                        width: width,
+                                        height: 15.h,
+                                        color: bone,
+                                        radius: 6.r,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                             ],
                           ),
                         ),
