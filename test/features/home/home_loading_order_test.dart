@@ -136,6 +136,26 @@ void main() {
     expect(cubit.doctorScore, '12');
   });
 
+  test('coming back within a minute does not ask for the account', () async {
+    final repository = _Repository();
+    final cubit = await _cubit(repository, 'medical_statistics');
+    final first = cubit.refreshAccountOnReturn();
+    await _settle();
+    // While one is on its way there is no second.
+    await cubit.refreshAccountOnReturn();
+    repository.me.complete(
+      const Right(
+        UserMeResponse(value: true, userType: 'medical_statistics'),
+      ),
+    );
+    await first;
+    await cubit.refreshAccountOnReturn();
+    expect(repository.calls, ['me']);
+    // A change the doctor just made is read at once.
+    await cubit.refreshAccountState();
+    expect(repository.calls, ['me', 'me']);
+  });
+
   test('Home that never loaded says so, and never shows zeros', () async {
     final repository = _Repository();
     final cubit = await _cubit(repository, 'medical_statistics');
