@@ -48,7 +48,10 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
   int get totalInviteCount =>
       doctorsChecked.length + pendingExternalInvites.length;
 
+  int _searchRun = 0;
+
   void clearInputFields() {
+    _searchRun++;
     searchController.clear();
     consultMessage = '';
   }
@@ -65,6 +68,7 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
     pendingExternalInvites.add(
       PendingExternalInvite(email: email.trim(), inviteMessage: inviteMessage),
     );
+    _searchRun++;
     searchController.clear();
     counterChanges += 1;
     emit(state.maybeMap(
@@ -133,6 +137,8 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
   /// consultation search. [aboutPatientId] marks the doctors who already have
   /// an open consultation about that patient.
   getConsultationSearch({String? groupId, String? aboutPatientId}) async {
+    // Only the answer of the newest search is shown.
+    final run = ++_searchRun;
     if (searchController.text.trim().isNotEmpty) {
       emit(state.maybeMap(
         orElse: () => state,
@@ -157,6 +163,7 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
           aboutPatientId: aboutPatientId,
         ),
       );
+      if (isClosed || run != _searchRun) return;
       // searchController.clear();
       result.fold(
         (l) {
@@ -405,6 +412,7 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
       },
       (r) {
         doctorsChecked.clear();
+        _searchRun++;
         searchController.clear();
         consultMessage = '';
 

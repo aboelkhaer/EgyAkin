@@ -363,7 +363,7 @@ class HomeCubit extends SafeCubit<HomeState> {
         value.isUploadedSyndicateCard,
         '',
         checkUpdateMessageCounter,
-        false,
+        value.isUserBlocked,
         value.changesCounter + 1,
       ),
     ));
@@ -481,7 +481,7 @@ class HomeCubit extends SafeCubit<HomeState> {
         value.isUploadedSyndicateCard,
         '',
         checkUpdateMessageCounter,
-        false,
+        value.isUserBlocked,
         value.changesCounter + 1,
       ),
     ));
@@ -550,7 +550,7 @@ class HomeCubit extends SafeCubit<HomeState> {
         value.isUploadedSyndicateCard,
         '',
         checkUpdateMessageCounter,
-        false,
+        value.isUserBlocked,
         value.changesCounter,
       ),
     ));
@@ -1144,7 +1144,10 @@ class HomeCubit extends SafeCubit<HomeState> {
   }
 
   Future<void> _clearSignedInSession({bool onPurpose = false}) async {
-    if (onPurpose) await DoctorLeftovers.clearDrafts();
+    if (onPurpose) {
+      await DoctorLeftovers.clearDrafts();
+      await DoctorLeftovers.clearPendingLinks();
+    }
     await clearChatSessionOnSignOut();
     await sl<AppPreferences>().removeDoctorData();
     await sl<AppPreferences>().removeData(AppLocalStrings.permissions);

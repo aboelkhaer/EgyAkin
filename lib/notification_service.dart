@@ -411,13 +411,15 @@ class NotificationServices {
         return;
       }
 
-      await ensureLocalNotificationsReady();
-      final notificationId = notificationCounter++;
-      final idKey = notificationId.toString();
-      if (!shownNotifications.contains(idKey)) {
-        shownNotifications.add(idKey);
-        await _showNotification(message, idKey);
+      // The same push can arrive twice; it is shown once.
+      final messageId = message.messageId;
+      if (messageId != null && !shownNotifications.add(messageId)) return;
+      if (shownNotifications.length > 50) {
+        shownNotifications.remove(shownNotifications.first);
       }
+
+      await ensureLocalNotificationsReady();
+      await _showNotification(message, '${notificationCounter++}');
     } catch (e, st) {
       debugPrint('Foreground push handle failed: $e\n$st');
     }

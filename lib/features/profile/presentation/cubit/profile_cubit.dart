@@ -45,7 +45,9 @@ class ProfileCubit extends SafeCubit<ProfileState> {
   bool get isCameraBusy => isPickingImage || isUploadingImage;
 
   getDoctorDataFromLocal() async {
-    currentDoctor = (await sl<AppPreferences>().getDoctorData())!;
+    final stored = await sl<AppPreferences>().getDoctorData();
+    if (stored == null || isClosed) return;
+    currentDoctor = stored;
     // Warm local avatar cache so profile opens without network flicker.
     unawaited(LocalProfileImageHelper.ensureCached(
       currentDoctor.image,
@@ -226,6 +228,7 @@ class ProfileCubit extends SafeCubit<ProfileState> {
     await signOutOnServer(_signOutUsecase);
     // Always clear local session — logout can 403 for blocked accounts.
     await DoctorLeftovers.clearDrafts();
+    await DoctorLeftovers.clearPendingLinks();
     await clearChatSessionOnSignOut();
     await sl<AppPreferences>().removeDoctorData();
     await sl<AppPreferences>().removeData(AppLocalStrings.permissions);

@@ -31,6 +31,7 @@ class ConsultationFromAICubit extends SafeCubit<ConsultationFromAIState> {
       },
       (response) async {
         aiHistoryResponse = response;
+        isLastPage = (response.history?.lastPage ?? 1) <= 1;
         emit(ConsultationFromAIState.loaded(
             aiHistoryResponse, false, false, '', false));
       },
