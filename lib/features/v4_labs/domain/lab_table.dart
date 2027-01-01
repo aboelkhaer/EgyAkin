@@ -24,7 +24,15 @@ class LabRow {
     this.searchTerms = const [],
     this.labRank,
     this.computed = false,
+    this.closed = false,
   });
+
+  /// Only a closed registry's form asks for it: its readings are shown, and
+  /// no new one can be added.
+  final bool closed;
+
+  /// A lab of an open form that a number is typed for.
+  bool get takesNumbers => !extra && !computed && !closed && isNumber;
 
   /// Worked out from another lab (eGFR): read only, no readings behind it.
   final bool computed;
@@ -82,8 +90,11 @@ class LabRow {
   /// form was read.
   final Set<String> episodeIds;
 
-  factory LabRow.of(FormQuestion q, {Set<String> episodeIds = const {}}) =>
-      LabRow(
+  factory LabRow.of(
+    FormQuestion q, {
+    Set<String> episodeIds = const {},
+    bool closed = false,
+  }) => LabRow(
         key: 'q${q.id}',
         name: q.question,
         questionId: q.id,
@@ -98,6 +109,7 @@ class LabRow {
             q.readingType == FormQuestionType.multiple,
         searchTerms: q.searchTerms,
         labRank: q.labRank,
+        closed: closed,
       );
 
   /// The usual kidney labs, the other labs, then the vital signs.
@@ -179,14 +191,31 @@ class LabTable {
   /// Code of the generic question that holds extra labs (assumed, P2-L13).
   static const extraLabCode = 'additional_lab';
 
+  /// The readings of labs that are not among [questions].
+  static List<Observation> withoutRow(
+    Iterable<FormQuestion> questions,
+    List<Observation> observations,
+  ) {
+    final asked = {
+      for (final q in questions)
+        if (q.type == FormQuestionType.repeatable) q.id,
+    };
+    return [
+      for (final o in observations)
+        if (o.typedName == null && !asked.contains(o.questionId)) o,
+    ];
+  }
+
   /// Builds the table from the form's repeatable questions and the
   /// patient's observations. Readings of unknown questions without a
   /// typed name are left out. [episodesOf] says, by question id, which
-  /// episodes' forms have the question.
+  /// episodes' forms have the question. [closedQuestions] are those of closed
+  /// registries: one gets a row when it has a reading.
   factory LabTable.build(
     Iterable<FormQuestion> questions,
     List<Observation> observations, {
     Map<String, Set<String>> episodesOf = const {},
+    Iterable<FormQuestion> closedQuestions = const [],
     LabSeries? egfr,
   }) {
     final rows = <LabRow>[];
@@ -202,6 +231,18 @@ class LabTable {
         continue;
       }
       final row = LabRow.of(q, episodeIds: episodesOf[q.id] ?? const {});
+      byQuestion[q.id] = row;
+      rows.add(row);
+    }
+    final missing = withoutRow(questions, observations);
+    for (final q in closedQuestions) {
+      if (q.type != FormQuestionType.repeatable ||
+          q.code == extraLabCode ||
+          byQuestion.containsKey(q.id) ||
+          !missing.any((o) => o.questionId == q.id)) {
+        continue;
+      }
+      final row = LabRow.of(q, closed: true);
       byQuestion[q.id] = row;
       rows.add(row);
     }
