@@ -585,7 +585,7 @@ class _CommunityScreenState extends State<CommunityScreen>
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
         final scaffold =
-            isDark ? AppColors.darkScaffoldBG : const Color(0xFFFBF8F2);
+            isDark ? AppColors.darkScaffoldBG : const Color(0xFFF5F6F8);
 
         final topInset = MediaQuery.paddingOf(context).top;
 

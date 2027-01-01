@@ -994,7 +994,7 @@ class _ProfileHeader extends StatelessWidget {
                                     Color(0xFF16131A),
                                   ]
                                 : const [
-                                    Color(0xFFEFE9DE),
+                                    Color(0xFFE9EBF0),
                                     Color(0xFFFFB3BD),
                                     Color(0xFFD2566A),
                                   ],
@@ -1036,7 +1036,7 @@ class _ProfileHeader extends StatelessWidget {
                                       Colors.black.withValues(alpha: 0.72),
                                     ]
                                   : [
-                                      const Color(0xFFEFE9DE)
+                                      const Color(0xFFE9EBF0)
                                           .withValues(alpha: 0.55),
                                       const Color(0xFFFFB3BD)
                                           .withValues(alpha: 0.2),
@@ -2109,10 +2109,10 @@ class _Loading extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final scaffold = HomeDashboardColors.scaffold(isDark);
-    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
+    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFE9EBF0);
     final highlight =
-        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
-    final bone = isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE);
+        isDark ? const Color(0xFF463E42) : const Color(0xFFF3F4F7);
+    final bone = isDark ? const Color(0xFF463E42) : const Color(0xFFE9EBF0);
 
     return ColoredBox(
       color: scaffold,

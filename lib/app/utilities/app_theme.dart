@@ -105,7 +105,7 @@ class Themes {
           iconColor: AppColors.description,
         ),
         dividerTheme: const DividerThemeData(
-          color: Color(0xFFE4DCCD),
+          color: Color(0xFFE0E3E9),
           thickness: 0.5,
         ),
         inputDecorationTheme: InputDecorationTheme(

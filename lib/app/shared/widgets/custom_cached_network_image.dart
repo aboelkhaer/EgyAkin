@@ -54,7 +54,7 @@ class CustomCachedNetworkImage extends StatelessWidget {
         : ColoredBox(
             color: Theme.of(context).brightness == Brightness.dark
                 ? const Color(0xFF342E31)
-                : const Color(0xFFE4DCCD),
+                : const Color(0xFFE0E3E9),
           );
 
     return CachedNetworkImage(

@@ -460,7 +460,7 @@ class _RecordScreenState extends State<RecordScreen> {
         );
         final bgGradient = isDarkMode
             ? [const Color(0xFF211B1E), const Color(0xFF211B1E)]
-            : [const Color(0xFFF6F2EA), const Color(0xFFF6F2EA)];
+            : [const Color(0xFFF3F4F7), const Color(0xFFF3F4F7)];
 
         final inDialog = ModalRoute.of(context) is PopupRoute;
 
@@ -544,7 +544,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                         ]
                                       : [
                                           Colors.white,
-                                          const Color(0xFFF6F2EA),
+                                          const Color(0xFFF3F4F7),
                                         ],
                                 ),
                                 border: Border.all(
@@ -1242,7 +1242,7 @@ class _ProfessionalAnalysisLoaderState
                 ]
               : [
                   Colors.white,
-                  const Color(0xFFF6F2EA),
+                  const Color(0xFFF3F4F7),
                 ],
         ),
         border: Border.all(

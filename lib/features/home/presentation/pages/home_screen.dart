@@ -761,7 +761,7 @@ class _HomeScreenState extends State<HomeScreen>
                                               color: isDarkMode
                                                   ? AppColors.darkBorder
                                                       .withOpacity(0.6)
-                                                  : const Color(0xFFE4DCCD),
+                                                  : const Color(0xFFE0E3E9),
                                             ),
                                     ),
                                     popAllScreensOnTapOfSelectedTab: true,
@@ -1178,7 +1178,7 @@ class _HomeNavigationRail extends StatelessWidget {
     final inactiveColor =
         isDarkMode ? AppColors.darkDescription : AppColors.description;
     final background = isDarkMode ? AppColors.darkCardBG : Colors.white;
-    final border = isDarkMode ? AppColors.darkBorder : const Color(0xFFE4DCCD);
+    final border = isDarkMode ? AppColors.darkBorder : const Color(0xFFE0E3E9);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final sidebarWidth = extended ? 248.0 : 88.0;
 

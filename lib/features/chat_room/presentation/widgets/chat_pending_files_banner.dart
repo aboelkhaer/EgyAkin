@@ -34,7 +34,7 @@ class ChatPendingFilesBanner extends StatelessWidget {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final bgColor =
-            isDark ? const Color(0xFF211B1E) : const Color(0xFFEFE9DE);
+            isDark ? const Color(0xFF211B1E) : const Color(0xFFE9EBF0);
         final accentColor = AppColors.primary;
         return Material(
           color: bgColor,
@@ -47,7 +47,7 @@ class ChatPendingFilesBanner extends StatelessWidget {
                   top: BorderSide(
                     color: isDark
                         ? Colors.white.withOpacity(0.06)
-                        : const Color(0xFFE4DCCD),
+                        : const Color(0xFFE0E3E9),
                   ),
                 ),
               ),
@@ -116,7 +116,7 @@ class ChatPendingFilesBanner extends StatelessWidget {
                         size: 16.sp,
                         color: isDark
                             ? Colors.white.withOpacity(0.5)
-                            : const Color(0xFF948A7B),
+                            : const Color(0xFF858A96),
                       ),
                     ),
                   ),

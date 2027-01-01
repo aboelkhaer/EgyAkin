@@ -31,8 +31,8 @@ class EquationImplementation extends StatelessWidget {
             isDark ? AppColors.darkDescription : const Color(0xFF6A6470);
         final headerBg = isDark
             ? AppColors.darkPrimary.withOpacity(0.18)
-            : const Color(0xFFEFE9DE);
-        final border = isDark ? AppColors.darkBorder : const Color(0xFFEFE9DE);
+            : const Color(0xFFE9EBF0);
+        final border = isDark ? AppColors.darkBorder : const Color(0xFFE9EBF0);
 
         return Container(
           width: 190.w,

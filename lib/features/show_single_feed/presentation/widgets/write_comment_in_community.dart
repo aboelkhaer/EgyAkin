@@ -713,7 +713,7 @@ class _ComposerShell extends StatelessWidget {
   }
 
   Widget _inputBar(BuildContext context) {
-    final fieldColor = isDark ? AppColors.darkSurface : const Color(0xFFEFE9DE);
+    final fieldColor = isDark ? AppColors.darkSurface : const Color(0xFFE9EBF0);
     return Container(
       constraints: const BoxConstraints(minHeight: 48),
       decoration: BoxDecoration(
@@ -984,7 +984,7 @@ class _SendCommentButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = canSend || isSending;
-    final idleColor = isDark ? AppColors.darkSurface : const Color(0xFFEFE9DE);
+    final idleColor = isDark ? AppColors.darkSurface : const Color(0xFFE9EBF0);
     final iconIdle = HomeDashboardColors.subtitle(isDark);
 
     return TweenAnimationBuilder<double>(

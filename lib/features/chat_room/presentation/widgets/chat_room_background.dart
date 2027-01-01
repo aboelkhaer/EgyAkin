@@ -125,9 +125,9 @@ class _ChatRoomBackgroundPainter extends CustomPainter {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFFEFE9DE),
-              Color(0xFFF6F2EA),
-              Color(0xFFF6F2EA),
+              Color(0xFFE9EBF0),
+              Color(0xFFF3F4F7),
+              Color(0xFFF3F4F7),
             ],
             stops: [0.0, 0.5, 1.0],
           );

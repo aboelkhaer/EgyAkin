@@ -31,8 +31,8 @@ class AppColors {
   static const Color destructive = Color(0xFF8E1426);
 
   /// Neutral tint behind chips and selected items (was light purple).
-  static const Color subBG = Color(0xFFEFE9DE);
-  static const Color scaffoldBG = Color(0xFFFBF8F2);
+  static const Color subBG = Color(0xFFE9EBF0);
+  static const Color scaffoldBG = Color(0xFFF5F6F8);
   static const Color description = Color(0xFF6A6470);
   static const Color title = Color(0xFF16131A);
   static const Color white = Colors.white;

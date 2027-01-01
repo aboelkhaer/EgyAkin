@@ -194,7 +194,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                                 Color(0xFF211B1E),
                               ]
                             : const [
-                                Color(0xFFF6F2EA),
+                                Color(0xFFF3F4F7),
                                 Colors.white,
                               ],
                       ),
@@ -206,7 +206,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withOpacity(0.08)
-                            : const Color(0xFFEFE9DE),
+                            : const Color(0xFFE9EBF0),
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -269,7 +269,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
               decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withOpacity(0.2)
-                    : const Color(0xFFCFC6B6),
+                    : const Color(0xFFC9CDD6),
                 borderRadius: BorderRadius.circular(99),
               ),
             ),
@@ -363,7 +363,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                           ]
                         : [
                             AppColors.brand(context).withOpacity(0.12),
-                            const Color(0xFFF6F2EA),
+                            const Color(0xFFF3F4F7),
                           ],
                   ),
                   border: Border.all(
@@ -526,7 +526,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
           border: Border.all(
             color: isDark
                 ? Colors.white.withOpacity(0.07)
-                : const Color(0xFFEFE9DE),
+                : const Color(0xFFE9EBF0),
           ),
         ),
         child: Column(
@@ -654,7 +654,7 @@ class _ReceiptProgressBar extends StatelessWidget {
                 child: Container(
                   color: isDark
                       ? Colors.white.withOpacity(0.12)
-                      : const Color(0xFFE4DCCD),
+                      : const Color(0xFFE0E3E9),
                 ),
               ),
             if (seen == 0 && delivered == 0 && remaining == 0)
@@ -663,7 +663,7 @@ class _ReceiptProgressBar extends StatelessWidget {
                 child: Container(
                   color: isDark
                       ? Colors.white.withOpacity(0.08)
-                      : const Color(0xFFE4DCCD),
+                      : const Color(0xFFE0E3E9),
                 ),
               ),
           ],
@@ -851,7 +851,7 @@ class _ReceiptUserRow extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: isDark
                       ? Colors.white.withOpacity(0.08)
-                      : const Color(0xFFEFE9DE),
+                      : const Color(0xFFE9EBF0),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: image != null && image.isNotEmpty

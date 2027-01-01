@@ -22,7 +22,7 @@ class SectionCard extends StatelessWidget {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final cardBg = isDark ? AppColors.darkCardBG : Colors.white;
-        final border = isDark ? AppColors.darkBorder : const Color(0xFFEFE9DE);
+        final border = isDark ? AppColors.darkBorder : const Color(0xFFE9EBF0);
         final titleColor =
             isDark ? AppColors.darkTitle : const Color(0xFF16131A);
         final muted =

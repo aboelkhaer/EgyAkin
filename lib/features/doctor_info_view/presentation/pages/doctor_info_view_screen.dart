@@ -846,7 +846,7 @@ class _CredentialsCard extends StatelessWidget {
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.08)
-                  : const Color(0xFFE4DCCD),
+                  : const Color(0xFFE0E3E9),
             ),
             boxShadow: isDark
                 ? null

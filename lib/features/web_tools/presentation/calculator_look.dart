@@ -34,8 +34,8 @@ String _icon(String body, [String color = 'black']) {
 final String calculatorLookCss =
     '''
 html[data-tools-page]:has(.calc-page) {
-  --paper: #FBF8F2; --surface: #FFFFFF; --rule: #E4DCCD; --line: #D9D0C0; --muted: #6A6470;
-  --a-inset: #FBF8F2; --a-tint: rgb(195 18 47 / .08); --a-edge: rgb(228 220 205 / .9);
+  --paper: #F5F6F8; --surface: #FFFFFF; --rule: #E0E3E9; --line: #D0D4DC; --muted: #6A6470;
+  --a-inset: #F5F6F8; --a-tint: rgb(195 18 47 / .08); --a-edge: rgb(228 220 205 / .9);
   --a-shadow: 0 10px 28px rgb(65 19 31 / .07), 0 1px 3px rgb(65 19 31 / .05);
   --a-focus: #1D5BD8; --a-wine: linear-gradient(135deg, #2D0D16, #81202F);
   --a-panel: radial-gradient(120% 140% at 100% 80%, rgb(195 18 47 / .32), transparent 60%), linear-gradient(180deg, #24090F, #41131F 50%, #5E1626);
@@ -59,20 +59,20 @@ html[data-tools-page] .calc-page { --c-body: var(--muted); --c-grey: var(--muted
 html[data-tools-page] .calc-intro {
   position: relative; overflow: hidden; display: grid; grid-template-columns: 48px minmax(0, 1fr);
   column-gap: 14px; align-items: center; margin: 0 0 14px; padding: 18px 16px; border-radius: 22px;
-  background: var(--a-panel); color: #F6F2EA; box-shadow: 0 12px 28px rgb(65 19 31 / .22);
+  background: var(--a-panel); color: #F3F4F7; box-shadow: 0 12px 28px rgb(65 19 31 / .22);
 }
 html[data-tools-page] .calc-intro::before {
   content: ""; grid-row: 1 / span 2; width: 48px; height: 48px; border-radius: 15px;
-  background: #F6F2EA; -webkit-mask: var(--a-calc) center / 23px no-repeat; mask: var(--a-calc) center / 23px no-repeat;
+  background: #F3F4F7; -webkit-mask: var(--a-calc) center / 23px no-repeat; mask: var(--a-calc) center / 23px no-repeat;
   position: relative; z-index: 1;
 }
 html[data-tools-page] .calc-intro::after {
   content: ""; position: absolute; inset-inline-start: 16px; top: 50%; width: 48px; height: 48px; margin-top: -24px;
   border-radius: 15px; background: rgb(255 255 255 / .09); border: 1px solid rgb(255 255 255 / .14);
 }
-html[data-tools-page] .calc-intro h1 { grid-column: 2; align-self: end; margin: 0; font-size: 19px; line-height: 1.3; color: #F6F2EA; }
-html[data-tools-page] .calc-intro p { grid-column: 2; align-self: start; margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: #D8CFC6; }
-html[data-tools-page] .calc-intro:not(:has(h1)) p { align-self: center; margin: 0; color: #F6F2EA; font-size: 14px; }
+html[data-tools-page] .calc-intro h1 { grid-column: 2; align-self: end; margin: 0; font-size: 19px; line-height: 1.3; color: #F3F4F7; }
+html[data-tools-page] .calc-intro p { grid-column: 2; align-self: start; margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: #CDD1D9; }
+html[data-tools-page] .calc-intro:not(:has(h1)) p { align-self: center; margin: 0; color: #F3F4F7; font-size: 14px; }
 html[data-tools-page] .calc-intro:not(:has(h1))::before { grid-row: 1; }
 
 html[data-tools-page] .calc-grid { gap: 14px; margin: 0 0 14px; background: none; border: 0; border-radius: 0; overflow: visible; box-shadow: none; align-items: start; }
@@ -132,10 +132,10 @@ html[data-tools-page] .calc-results [data-output-row] { padding: 12px 14px; bord
 html[data-tools-page] .calc-results dd { font-size: 24px; }
 html[data-tools-page] .calc-results [data-output-row].is-lead { padding: 16px; border: 0; border-radius: 18px; background: var(--a-panel); box-shadow: 0 10px 22px rgb(65 19 31 / .2); }
 html[data-tools-page] .calc-results .is-lead dt,
-html[data-tools-page] .calc-results .is-lead dd span { color: #D8CFC6; }
+html[data-tools-page] .calc-results .is-lead dd span { color: #CDD1D9; }
 html[data-tools-page] .calc-results .is-lead dd,
 html[data-tools-page] .calc-results .is-lead.is-open dd { color: #fff; }
-html[data-tools-page] .calc-results .is-lead.is-empty dd { color: #D8CFC6; }
+html[data-tools-page] .calc-results .is-lead.is-empty dd { color: #CDD1D9; }
 html[data-tools-page] .calc-results .is-lead dd { font-size: clamp(2.1rem, 9cqi, 3rem); }
 html[data-tools-page] .calc-results .is-words dd { font-size: 18px; }
 html[data-tools-page] .calc-results .is-lead.is-words dd { font-size: clamp(1.35rem, 5cqi, 1.9rem); }

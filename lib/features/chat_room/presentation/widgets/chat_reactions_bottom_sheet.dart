@@ -141,7 +141,7 @@ class _ChatReactionsBottomSheetState extends State<ChatReactionsBottomSheet> {
             : const Color(0xFFEEF0F4);
         final chipBg = isDark
             ? Colors.white.withOpacity(0.06)
-            : const Color(0xFFEFE9DE);
+            : const Color(0xFFE9EBF0);
 
         final total = widget.reactions.fold<int>(0, (s, g) => s + g.count);
         final users = _selectedGroup.users;

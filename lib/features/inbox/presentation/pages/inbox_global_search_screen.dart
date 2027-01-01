@@ -685,7 +685,7 @@ class _Header extends StatelessWidget {
               ? primary.withOpacity(0.55)
               : (isDark
                   ? Colors.white.withOpacity(0.08)
-                  : const Color(0xFFE4DCCD)),
+                  : const Color(0xFFE0E3E9)),
           width: focused ? 1.2 : 1,
         ),
         boxShadow: focused && !isDark && !phone

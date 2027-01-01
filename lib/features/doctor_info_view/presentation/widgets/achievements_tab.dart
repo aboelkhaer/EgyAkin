@@ -93,7 +93,7 @@ class _AchievementsTabState extends State<AchievementsTab> {
               border: Border.all(
                 color: isDark
                     ? Colors.white.withOpacity(0.06)
-                    : const Color(0xFFE4DCCD),
+                    : const Color(0xFFE0E3E9),
               ),
             ),
             child: SafeArea(
@@ -109,7 +109,7 @@ class _AchievementsTabState extends State<AchievementsTab> {
                       decoration: BoxDecoration(
                         color: isDark
                             ? Colors.white.withOpacity(0.18)
-                            : const Color(0xFFCFC6B6),
+                            : const Color(0xFFC9CDD6),
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
@@ -545,7 +545,7 @@ class _SheetHeader extends StatelessWidget {
             decoration: BoxDecoration(
               color: isDark
                   ? Colors.white.withOpacity(0.18)
-                  : const Color(0xFFCFC6B6),
+                  : const Color(0xFFC9CDD6),
               borderRadius: BorderRadius.circular(99),
             ),
           ),
@@ -749,7 +749,7 @@ class _LoadingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shimmer = isDark ? const Color(0xFF3A3337) : const Color(0xFFE4DCCD);
+    final shimmer = isDark ? const Color(0xFF3A3337) : const Color(0xFFE0E3E9);
 
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),

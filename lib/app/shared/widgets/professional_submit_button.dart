@@ -34,7 +34,7 @@ class ProfessionalSubmitBar extends StatelessWidget {
               width: 1,
               color: isDark
                   ? Colors.white.withOpacity(0.06)
-                  : const Color(0xFFE4DCCD),
+                  : const Color(0xFFE0E3E9),
             ),
           ),
           boxShadow: [

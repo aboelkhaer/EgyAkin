@@ -137,7 +137,7 @@ class _PatientSectionsCommentsPreviewState
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.7,
                   color: isDark
-                      ? const Color(0xFFB0A797)
+                      ? const Color(0xFFA5AAB5)
                       : const Color(0xFF766D60),
                 ),
               ),
@@ -172,7 +172,7 @@ class _PatientSectionsCommentsPreviewState
                   height: 1,
                   color: isDark
                       ? const Color(0xFF342E31)
-                      : const Color(0xFFE4DCCD),
+                      : const Color(0xFFE0E3E9),
                 ),
               ),
             ],
@@ -229,7 +229,7 @@ class _PatientSectionsCommentsPreviewState
                                 ]
                               : [
                                   primary.withOpacity(0.08),
-                                  const Color(0xFFF6F2EA),
+                                  const Color(0xFFF3F4F7),
                                   Colors.white,
                                 ],
                           stops: const [0, 0.34, 1],

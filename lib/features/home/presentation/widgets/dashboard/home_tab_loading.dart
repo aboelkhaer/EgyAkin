@@ -17,11 +17,11 @@ class HomeTabLoading extends StatelessWidget {
     // New look: warm neutral bones instead of the purple ones.
     final nl = HomeLook.of(context).nl;
     final base = nl?.segmentTrack ??
-        (isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE));
+        (isDark ? const Color(0xFF3A3337) : const Color(0xFFE9EBF0));
     final highlight = nl?.surface ??
-        (isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA));
+        (isDark ? const Color(0xFF463E42) : const Color(0xFFF3F4F7));
     final bone = nl?.hairline ??
-        (isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE));
+        (isDark ? const Color(0xFF463E42) : const Color(0xFFE9EBF0));
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w) +

@@ -862,7 +862,7 @@ class PatientsListEmptyState extends StatelessWidget {
     final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
     final border = isDark
         ? Colors.white.withOpacity(0.06)
-        : const Color(0xFFE4DCCD);
+        : const Color(0xFFE0E3E9);
 
     final resolvedTitle = title ??
         (isFiltered

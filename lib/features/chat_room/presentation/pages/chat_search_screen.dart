@@ -581,7 +581,7 @@ class _SearchHeader extends StatelessWidget {
         ? Colors.white.withValues(alpha: .1)
         : isDark
             ? AppColors.darkSurface
-            : const Color(0xFFEFE9DE);
+            : const Color(0xFFE9EBF0);
     final iconColor = phone ? c.panelMuted : subColor;
     final fieldText = phone ? c.panelText : titleColor;
     final ring = phone

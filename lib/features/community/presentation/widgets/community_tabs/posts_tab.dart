@@ -129,7 +129,7 @@ class _PostsTabState extends State<PostsTab> {
         return Container(
           decoration: BoxDecoration(
             color:
-                isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFFBF8F2),
+                isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFF5F6F8),
           ),
           child: BlocBuilder<CommunityCubit, CommunityState>(
             buildWhen: (previous, current) {

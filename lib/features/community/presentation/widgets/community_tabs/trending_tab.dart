@@ -237,7 +237,7 @@ class _TrendingEmptyState extends StatelessWidget {
     final subtitle = HomeDashboardColors.subtitle(isDark);
     final cardBg = isDark ? const Color(0xFF2A2527) : Colors.white;
     final border =
-        isDark ? Colors.white.withOpacity(0.07) : const Color(0xFFE4DCCD);
+        isDark ? Colors.white.withOpacity(0.07) : const Color(0xFFE0E3E9);
     final accent = isError ? const Color(0xFFD23A4E) : primary;
 
     return Center(

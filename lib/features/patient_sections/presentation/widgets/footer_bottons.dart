@@ -111,7 +111,7 @@ class FooterButtons extends StatelessWidget {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final barBg = isDark ? Colors.black : Colors.white;
         final topBorder =
-            isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
+            isDark ? const Color(0xFF3A3337) : const Color(0xFFE9EBF0);
 
         return Container(
           decoration: BoxDecoration(

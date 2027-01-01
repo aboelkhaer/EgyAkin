@@ -2085,7 +2085,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                     resizeToAvoidBottomInset: false,
                     backgroundColor: isDarkMode
                         ? const Color(0xFF211B1E)
-                        : const Color(0xFFEFE9DE),
+                        : const Color(0xFFE9EBF0),
                     body: ChatRoomBackground(
                       isDark: isDarkMode,
                       child: Stack(

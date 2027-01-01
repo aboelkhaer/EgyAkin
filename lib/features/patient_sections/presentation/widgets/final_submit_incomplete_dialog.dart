@@ -80,15 +80,15 @@ class _FinalSubmitIncompleteDialog extends StatelessWidget {
         final iconCircleBg =
             isDark ? const Color(0xFF3A2A14) : const Color(0xFFFFF1E0);
         final itemBg =
-            isDark ? const Color(0xFF242424) : const Color(0xFFFBF8F2);
+            isDark ? const Color(0xFF242424) : const Color(0xFFF5F6F8);
         final itemBorder =
-            isDark ? const Color(0xFF333333) : const Color(0xFFEFE9DE);
+            isDark ? const Color(0xFF333333) : const Color(0xFFE9EBF0);
         final itemIconBg =
             isDark ? const Color(0xFF3A2A14) : const Color(0xFFFFF1E0);
         final keepBg =
-            isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
+            isDark ? const Color(0xFF3A3337) : const Color(0xFFE9EBF0);
         final keepBorder =
-            isDark ? const Color(0xFF463E42) : const Color(0xFFE4DCCD);
+            isDark ? const Color(0xFF463E42) : const Color(0xFFE0E3E9);
         final keepText =
             isDark ? const Color(0xFFE5E5E5) : const Color(0xFF4A444F);
         final count = incompleteSections.length;

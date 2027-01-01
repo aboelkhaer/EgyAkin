@@ -509,10 +509,10 @@ class _AddOptionRowState extends State<_AddOptionRow>
               : [
                   isDark
                       ? Colors.white.withOpacity(0.06)
-                      : const Color(0xFFF6F2EA),
+                      : const Color(0xFFF3F4F7),
                   isDark
                       ? Colors.white.withOpacity(0.03)
-                      : const Color(0xFFF6F2EA),
+                      : const Color(0xFFF3F4F7),
                 ],
         ),
         border: Border.all(

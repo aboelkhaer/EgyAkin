@@ -1035,14 +1035,14 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                       ? primaryLocal.withValues(alpha: isDarkMode ? 0.28 : 0.14)
                       : (isDarkMode
                           ? const Color(0xFF3A3337)
-                          : const Color(0xFFEFE9DE)),
+                          : const Color(0xFFE9EBF0)),
                   borderRadius: BorderRadius.circular(20.r),
                   border: Border.all(
                     color: isSelected
                         ? primaryLocal.withValues(alpha: 0.55)
                         : (isDarkMode
                             ? Colors.white.withValues(alpha: 0.08)
-                            : const Color(0xFFE4DCCD)),
+                            : const Color(0xFFE0E3E9)),
                   ),
                 ),
                 child: Text(
@@ -1079,7 +1079,7 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
         final primaryLocal =
             isDarkMode ? AppColors.darkPrimary : AppColors.primary;
         final fieldBg =
-            isDarkMode ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
+            isDarkMode ? const Color(0xFF3A3337) : const Color(0xFFE9EBF0);
         final mutedLocal =
             isDarkMode ? Colors.white54 : const Color(0xFF6A6470);
         final titleLocal =

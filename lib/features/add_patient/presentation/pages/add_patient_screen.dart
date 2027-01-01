@@ -747,7 +747,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                         top: BorderSide(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.06)
-                              : const Color(0xFFE4DCCD),
+                              : const Color(0xFFE0E3E9),
                         ),
                       ),
                       boxShadow: [
@@ -1176,14 +1176,14 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                       ? primaryLocal.withValues(alpha: isDarkModeLocal ? 0.28 : 0.14)
                       : (isDarkModeLocal
                           ? const Color(0xFF3A3337)
-                          : const Color(0xFFEFE9DE)),
+                          : const Color(0xFFE9EBF0)),
                   borderRadius: BorderRadius.circular(20.r),
                   border: Border.all(
                     color: isSelected
                         ? primaryLocal.withValues(alpha: 0.55)
                         : (isDarkModeLocal
                             ? Colors.white.withValues(alpha: 0.08)
-                            : const Color(0xFFE4DCCD)),
+                            : const Color(0xFFE0E3E9)),
                   ),
                 ),
                 child: Text(
@@ -1324,9 +1324,9 @@ class _AddPatientFooterSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFE4DCCD);
+    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFE0E3E9);
     final highlight =
-        isDark ? const Color(0xFF342E31) : const Color(0xFFFBF8F2);
+        isDark ? const Color(0xFF342E31) : const Color(0xFFF5F6F8);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(14.w, 6.h, 14.w, 2.h),

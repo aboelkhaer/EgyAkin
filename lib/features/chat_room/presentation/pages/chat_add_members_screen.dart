@@ -272,7 +272,7 @@ class _ChatAddMembersScreenState extends State<ChatAddMembersScreen>
           final title = HomeDashboardColors.title(isDark);
           final subtitle = HomeDashboardColors.subtitle(isDark);
           final scaffold =
-              isDark ? AppColors.darkScaffoldBG : const Color(0xFFEFE9DE);
+              isDark ? AppColors.darkScaffoldBG : const Color(0xFFE9EBF0);
           final canSubmit = _selected.isNotEmpty && !_submitting;
 
           return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -1117,7 +1117,7 @@ class _MemberSelectTileState extends State<_MemberSelectTile> {
     final imageUrl = user.image?.trim();
     final presenceColor = isOnline
         ? HomeDashboardColors.online
-        : (isDark ? const Color(0xFF6A6470) : const Color(0xFF948A7B));
+        : (isDark ? const Color(0xFF6A6470) : const Color(0xFF858A96));
     final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
 
     return Semantics(

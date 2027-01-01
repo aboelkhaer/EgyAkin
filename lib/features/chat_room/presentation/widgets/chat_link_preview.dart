@@ -651,7 +651,7 @@ class ChatLinkComposerPreview extends StatelessWidget {
     final thumb = meta?.imageUrl;
     final bg = isDark ? const Color(0xFF342E31) : const Color(0xFFF0F2F5);
     final titleColor = isDark ? Colors.white : const Color(0xFF2A2527);
-    final hostColor = isDark ? const Color(0xFF948A7B) : const Color(0xFF6A6470);
+    final hostColor = isDark ? const Color(0xFF858A96) : const Color(0xFF6A6470);
 
     return Material(
       color: bg,
@@ -829,7 +829,7 @@ class _ChatLinkBubblePreviewState extends State<ChatLinkBubblePreview> {
     final hostColor = isOut
         ? Colors.white.withOpacity(0.65)
         : (widget.isDark
-            ? const Color(0xFF948A7B)
+            ? const Color(0xFF858A96)
             : const Color(0xFF6A6470));
 
     // WhatsApp-style: no image → compact title / description / host only.

@@ -54,7 +54,7 @@ class _SectionFilesQuestionState extends State<SectionFilesQuestion>
       widget.isDark ? Colors.white54 : const Color(0xFF6A6470);
 
   Color get _surface =>
-      widget.isDark ? const Color(0xFF3A3337) : const Color(0xFFF6F2EA);
+      widget.isDark ? const Color(0xFF3A3337) : const Color(0xFFF3F4F7);
 
   List<dynamic> _filesFor(PatientSectionDetailsCubit cubit) {
     final qid = cubit.questionModelList[widget.questionIndex].id.toString();
@@ -505,7 +505,7 @@ class _FileTileState extends State<_FileTile>
                   border: Border.all(
                     color: widget.isDark
                         ? Colors.white.withOpacity(0.06)
-                        : const Color(0xFFE4DCCD),
+                        : const Color(0xFFE0E3E9),
                   ),
                 ),
                 child: Row(

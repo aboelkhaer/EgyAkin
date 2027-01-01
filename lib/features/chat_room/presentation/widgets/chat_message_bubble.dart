@@ -222,7 +222,7 @@ class _MessageStatusTicks extends StatelessWidget {
         ? Colors.white
         : onPrimaryBackground
             ? Colors.white.withValues(alpha: 0.72)
-            : const Color(0xFF948A7B);
+            : const Color(0xFF858A96);
     final seenColor = onImageOverlay || onPrimaryBackground
         ? const Color(0xFF53BDEB) // WhatsApp-like sky on media / purple
         : const Color(0xFF34B7F1);
@@ -310,7 +310,7 @@ class _ForwardedHint extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = isOutgoing
         ? Colors.white.withValues(alpha: 0.78)
-        : (isDarkMode ? AppColors.darkDescription : const Color(0xFF948A7B));
+        : (isDarkMode ? AppColors.darkDescription : const Color(0xFF858A96));
 
     return Row(
       mainAxisSize: MainAxisSize.min,

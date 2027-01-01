@@ -13,17 +13,17 @@ class HomeDashboardColors {
   static const Color info = Color(0xFF3B78E0);
   static const Color score = Color(0xFF2E8F5A);
   static const Color online = Color(0xFF2E8F5A);
-  static const Color headerLight = Color(0xFFFBF8F2);
+  static const Color headerLight = Color(0xFFF5F6F8);
   static const Color headerDark = Color(0xFF2A2527);
 
   static Color cardBg(bool isDark) =>
       isDark ? AppColors.darkCardBG : Colors.white;
 
   static Color surfaceBg(bool isDark) =>
-      isDark ? AppColors.darkSurface : const Color(0xFFEFE9DE);
+      isDark ? AppColors.darkSurface : const Color(0xFFE9EBF0);
 
   static Color border(bool isDark) =>
-      isDark ? AppColors.darkBorder : const Color(0xFFE4DCCD);
+      isDark ? AppColors.darkBorder : const Color(0xFFE0E3E9);
 
   static Color title(bool isDark) =>
       isDark ? AppColors.darkTitle : const Color(0xFF16131A);
@@ -35,7 +35,7 @@ class HomeDashboardColors {
       isDark ? AppColors.darkPrimary : AppColors.primary;
 
   static Color scaffold(bool isDark) =>
-      isDark ? AppColors.darkScaffoldBG : const Color(0xFFFBF8F2);
+      isDark ? AppColors.darkScaffoldBG : const Color(0xFFF5F6F8);
 
   static Color header(bool isDark) => isDark ? headerDark : headerLight;
 }
@@ -341,7 +341,7 @@ class DashboardEmptyState extends StatelessWidget {
     final border = nl?.hairline ??
         (isDark
             ? Colors.white.withValues(alpha: 0.06)
-            : const Color(0xFFE4DCCD));
+            : const Color(0xFFE0E3E9));
     final iconSize = compact ? 56.r : 88.r;
     final iconGlyph = compact ? 24.sp : 36.sp;
 

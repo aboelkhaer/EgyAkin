@@ -324,14 +324,14 @@ class _BuildQuestionState extends State<BuildQuestion> {
                           ? primaryLocal.withOpacity(isDarkMode ? 0.28 : 0.14)
                           : (isDarkMode
                               ? const Color(0xFF3A3337)
-                              : const Color(0xFFEFE9DE)),
+                              : const Color(0xFFE9EBF0)),
                       borderRadius: BorderRadius.circular(20.r),
                       border: Border.all(
                         color: isSelected
                             ? primaryLocal.withOpacity(0.55)
                             : (isDarkMode
                                 ? Colors.white.withOpacity(0.08)
-                                : const Color(0xFFE4DCCD)),
+                                : const Color(0xFFE0E3E9)),
                       ),
                     ),
                     child: Text(
@@ -381,7 +381,7 @@ class _BuildQuestionState extends State<BuildQuestion> {
                 decoration: BoxDecoration(
                   color: isDarkMode
                       ? const Color(0xFF3A3337)
-                      : const Color(0xFFEFE9DE),
+                      : const Color(0xFFE9EBF0),
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Text(

@@ -1216,7 +1216,7 @@ class _ChatPanePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = HomeDashboardColors.primary(isDark);
     return ColoredBox(
-      color: isDark ? const Color(0xFF211B1E) : const Color(0xFFF6F2EA),
+      color: isDark ? const Color(0xFF211B1E) : const Color(0xFFF3F4F7),
       child: Center(
         child: Padding(
           padding: EdgeInsets.all(24.r),

@@ -36,7 +36,7 @@ Future<void> _pump(WidgetTester tester, VoidCallback onCreate) async {
   await pumpPhone(
     tester,
     Scaffold(
-      backgroundColor: const Color(0xFFFBF8F2),
+      backgroundColor: const Color(0xFFF5F6F8),
       body: ListView(
         children: [
           Padding(

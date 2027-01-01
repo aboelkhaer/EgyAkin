@@ -155,7 +155,7 @@ class _ChatReplyBannerState extends State<ChatReplyBanner>
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final bgColor =
-            isDark ? const Color(0xFF211B1E) : const Color(0xFFEFE9DE);
+            isDark ? const Color(0xFF211B1E) : const Color(0xFFE9EBF0);
         final accentColor = widget.isEditing
             ? AppColors.primary
             : (message.isOutgoing ? AppColors.primary : const Color(0xFFD2566A));
@@ -213,7 +213,7 @@ class _ChatReplyBannerState extends State<ChatReplyBanner>
                             top: BorderSide(
                               color: isDark
                                   ? Colors.white.withOpacity(0.06)
-                                  : const Color(0xFFE4DCCD),
+                                  : const Color(0xFFE0E3E9),
                             ),
                           ),
                         ),
@@ -392,7 +392,7 @@ class _CloseReplyButtonState extends State<_CloseReplyButton> {
   Widget build(BuildContext context) {
     final color = widget.isDark
         ? Colors.white.withOpacity(0.5)
-        : const Color(0xFF948A7B);
+        : const Color(0xFF858A96);
 
     return Semantics(
       button: true,

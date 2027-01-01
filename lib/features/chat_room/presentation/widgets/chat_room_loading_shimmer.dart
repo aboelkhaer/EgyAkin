@@ -11,9 +11,9 @@ class ChatRoomLoadingShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF342E31) : const Color(0xFFEFE9DE);
+    final base = isDark ? const Color(0xFF342E31) : const Color(0xFFE9EBF0);
     final highlight =
-        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
+        isDark ? const Color(0xFF463E42) : const Color(0xFFF3F4F7);
 
     return FadeIn(
       duration: const Duration(milliseconds: 280),

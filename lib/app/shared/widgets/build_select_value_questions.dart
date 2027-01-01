@@ -384,7 +384,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.10)
-                              : const Color(0xFFE4DCCD),
+                              : const Color(0xFFE0E3E9),
                         ),
                         boxShadow: [
                           BoxShadow(

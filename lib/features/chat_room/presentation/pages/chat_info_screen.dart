@@ -723,7 +723,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                               side: BorderSide(
                                 color: dialogIsDark
                                     ? HomeDashboardColors.border(true)
-                                    : const Color(0xFFE4DCCD),
+                                    : const Color(0xFFE0E3E9),
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -871,7 +871,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
         final title = HomeDashboardColors.title(isDark);
         final sub = HomeDashboardColors.subtitle(isDark);
         final scaffold =
-            isDark ? const Color(0xFF211B1E) : const Color(0xFFEFE9DE);
+            isDark ? const Color(0xFF211B1E) : const Color(0xFFE9EBF0);
         final surface = isDark ? const Color(0xFF342E31) : Colors.white;
         final initials = (widget.initials ??
                 ChatMappers.initialsFromTitle(
@@ -1753,7 +1753,7 @@ class _MembersShimmer extends StatelessWidget {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFE5E5EA);
-        final hi = isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE);
+        final hi = isDark ? const Color(0xFF463E42) : const Color(0xFFE9EBF0);
 
         return Shimmer.fromColors(
           baseColor: base,

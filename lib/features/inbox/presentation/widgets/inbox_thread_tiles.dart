@@ -135,7 +135,7 @@ class InboxThreadCard extends StatelessWidget {
         return const Color(0xFFD23A4E).withOpacity(0.14);
       case InboxThreadKind.doctor:
       case InboxThreadKind.group:
-        return isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
+        return isDark ? const Color(0xFF3A3337) : const Color(0xFFE9EBF0);
     }
   }
 
@@ -252,7 +252,7 @@ class InboxThreadCard extends StatelessWidget {
                           ? HomeDashboardColors.online
                           : (isDark
                               ? const Color(0xFF6A6470)
-                              : const Color(0xFF948A7B)),
+                              : const Color(0xFF858A96)),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: HomeDashboardColors.cardBg(isDark),

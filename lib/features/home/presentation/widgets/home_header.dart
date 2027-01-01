@@ -419,7 +419,7 @@ class _AddButton extends StatelessWidget {
     final border = nl?.primary ??
         (isDark ? const Color(0xFFD2566A) : const Color(0xFFD2566A));
     final iconColor = nl?.onPrimary ??
-        (isDark ? const Color(0xFFFFB3BD) : const Color(0xFFEFE9DE));
+        (isDark ? const Color(0xFFFFB3BD) : const Color(0xFFE9EBF0));
 
     return Semantics(
       button: true,
