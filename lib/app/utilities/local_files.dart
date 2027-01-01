@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -6,6 +7,8 @@ import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+
+import 'browser_blob.dart';
 
 /// Picked and recorded files travel through the app as `File(path)`. On web
 /// that path is a browser blob URL (`blob:http://…`), which `dart:io` can't
@@ -72,6 +75,36 @@ abstract final class LocalFiles {
 
   /// Web only: drops the in-memory copy of [file]. Its blob URL still works.
   static void releaseBytes(File file) => _webBytes.remove(file.path);
+
+  /// Web only: forgets [files] for good, once they were sent or given up. The
+  /// bytes, the name and the blob URL go: they can't be read, shown or sent
+  /// after this. On phones nothing happens (see `deleteTempCopies`, which
+  /// calls this on web).
+  static void free(Iterable<File?> files) {
+    if (!kIsWeb) return;
+    for (final file in files.nonNulls) {
+      _webBytes.remove(file.path);
+      _webFiles.remove(file.path);
+      forgetBlob(file.path);
+    }
+  }
+
+  /// Web only: forgets every file this tab still holds, on sign-out.
+  static void freeAll() => free([
+    for (final path in {..._webBytes.keys, ..._webFiles.keys}) File(path),
+  ]);
+
+  /// Web only: [free], once the browser has had the time to start saving
+  /// [file] (a download reads the blob URL after the click).
+  static void freeAfterDownload(File file) {
+    if (!kIsWeb) return;
+    releaseBytes(file);
+    Timer(const Duration(minutes: 1), () => free([file]));
+  }
+
+  /// How many files this tab still holds.
+  @visibleForTesting
+  static int get heldCount => {..._webBytes.keys, ..._webFiles.keys}.length;
 
   static Future<int> length(File file) async {
     if (!kIsWeb) return file.length();

@@ -117,7 +117,9 @@ class _SyndicateCardSheetState extends State<SyndicateCardSheet> {
     } catch (_) {
       problem = "Couldn't open the picture. Try again or choose another one.";
     }
+    if (!mounted || problem != null) LocalFiles.free([file]);
     if (!mounted) return;
+    if (problem == null) LocalFiles.free([_picture]);
     setState(() {
       _error = problem;
       if (problem == null) _picture = file;
@@ -129,7 +131,9 @@ class _SyndicateCardSheetState extends State<SyndicateCardSheet> {
       _sending = true;
       _error = null;
     });
-    final problem = await widget.send(_picture!);
+    final sent = _picture!;
+    final problem = await widget.send(sent);
+    if (!mounted || problem == null) LocalFiles.free([sent]);
     if (!mounted) return;
     setState(() {
       _sending = false;
@@ -139,6 +143,13 @@ class _SyndicateCardSheetState extends State<SyndicateCardSheet> {
         _replacing = false;
       }
     });
+  }
+
+  @override
+  void dispose() {
+    // A card still on its way is freed by [_send].
+    if (!_sending) LocalFiles.free([_picture]);
+    super.dispose();
   }
 
   @override
@@ -294,11 +305,14 @@ class _SyndicateCardSheetState extends State<SyndicateCardSheet> {
       label: context.tr('Choose another picture'),
       onPressed: _sending
           ? null
-          : () => setState(() {
-              _picture = null;
-              _error = null;
-              _replacing = true;
-            }),
+          : () {
+              LocalFiles.free([_picture]);
+              setState(() {
+                _picture = null;
+                _error = null;
+                _replacing = true;
+              });
+            },
     ),
   ];
 

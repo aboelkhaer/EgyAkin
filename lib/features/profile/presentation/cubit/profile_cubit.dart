@@ -114,6 +114,7 @@ class ProfileCubit extends SafeCubit<ProfileState> {
   }
 
   void discardPickedProfileImage() {
+    LocalFiles.free([imagePicked]);
     imagePicked = null;
     isPickingImage = false;
     isUploadingImage = false;
@@ -148,6 +149,7 @@ class ProfileCubit extends SafeCubit<ProfileState> {
   Future<void> uploadPickedProfileImage([File? cut]) async {
     final fileToUpload = cut ?? imagePicked;
     if (fileToUpload == null || isUploadingImage) return;
+    final picked = imagePicked;
     isUploadingImage = true;
     // Keep showing the previous avatar until upload finishes.
     emit(const ProfileState.loading());
@@ -194,6 +196,9 @@ class ProfileCubit extends SafeCubit<ProfileState> {
       imagePicked = null;
       emit(const ProfileState.error(photoNotSavedMessage));
       emit(ProfileState.loaded(currentDoctor, false));
+    } finally {
+      // After a failure too: the photo is chosen and cut again.
+      LocalFiles.free([cut, picked]);
     }
   }
 
