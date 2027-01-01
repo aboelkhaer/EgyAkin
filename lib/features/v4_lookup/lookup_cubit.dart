@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../app/network/page_reads.dart';
 import '../v4_patient_api/patient_api_models.dart';
 
 typedef DictionarySearch =
@@ -23,7 +24,7 @@ class LookupState {
 
 /// Dictionary search (spec 2.9): 2 letters at least, debounced, and only
 /// the latest answer is shown.
-class LookupCubit extends Cubit<LookupState> {
+class LookupCubit extends Cubit<LookupState> with StopsReads<LookupState> {
   LookupCubit(
     this._search,
     this.dictionaryKey, {
@@ -57,7 +58,7 @@ class LookupCubit extends Cubit<LookupState> {
     final seq = ++_seq;
     emit(LookupState(query: state.query, status: LookupStatus.searching));
     try {
-      final items = await _search(dictionaryKey, q);
+      final items = await reading(() => _search(dictionaryKey, q));
       if (isClosed || seq != _seq) return;
       emit(
         LookupState(

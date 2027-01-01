@@ -377,6 +377,9 @@ void main() {
     expect(find.text('Accept both'), findsOneWidget);
     expect(find.byKey(const ValueKey('suggestion-choose-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('suggestion-choose-3')), findsNothing);
+    // Beside the text on a wide card, under it on a phone.
+    final card = tester.getRect(find.byKey(const ValueKey('suggestion-3')));
+    expect(card.height, card.width > 800 ? lessThan(100) : greaterThan(90));
 
     await tester.tap(find.byKey(const ValueKey('suggestion-choose-1')));
     await tester.pumpAndSettle();

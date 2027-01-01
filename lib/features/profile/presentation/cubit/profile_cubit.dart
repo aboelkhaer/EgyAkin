@@ -45,7 +45,9 @@ class ProfileCubit extends SafeCubit<ProfileState> {
   bool get isCameraBusy => isPickingImage || isUploadingImage;
 
   getDoctorDataFromLocal() async {
-    currentDoctor = (await sl<AppPreferences>().getDoctorData())!;
+    final stored = await sl<AppPreferences>().getDoctorData();
+    if (stored == null || isClosed) return;
+    currentDoctor = stored;
     // Warm local avatar cache so profile opens without network flicker.
     unawaited(LocalProfileImageHelper.ensureCached(
       currentDoctor.image,
@@ -114,6 +116,7 @@ class ProfileCubit extends SafeCubit<ProfileState> {
   }
 
   void discardPickedProfileImage() {
+    LocalFiles.free([imagePicked]);
     imagePicked = null;
     isPickingImage = false;
     isUploadingImage = false;
@@ -148,6 +151,7 @@ class ProfileCubit extends SafeCubit<ProfileState> {
   Future<void> uploadPickedProfileImage([File? cut]) async {
     final fileToUpload = cut ?? imagePicked;
     if (fileToUpload == null || isUploadingImage) return;
+    final picked = imagePicked;
     isUploadingImage = true;
     // Keep showing the previous avatar until upload finishes.
     emit(const ProfileState.loading());
@@ -194,6 +198,9 @@ class ProfileCubit extends SafeCubit<ProfileState> {
       imagePicked = null;
       emit(const ProfileState.error(photoNotSavedMessage));
       emit(ProfileState.loaded(currentDoctor, false));
+    } finally {
+      // After a failure too: the photo is chosen and cut again.
+      LocalFiles.free([cut, picked]);
     }
   }
 
@@ -221,6 +228,7 @@ class ProfileCubit extends SafeCubit<ProfileState> {
     await signOutOnServer(_signOutUsecase);
     // Always clear local session — logout can 403 for blocked accounts.
     await DoctorLeftovers.clearDrafts();
+    await DoctorLeftovers.clearPendingLinks();
     await clearChatSessionOnSignOut();
     await sl<AppPreferences>().removeDoctorData();
     await sl<AppPreferences>().removeData(AppLocalStrings.permissions);

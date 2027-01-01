@@ -86,6 +86,7 @@ class Medication {
     this.source,
     this.enteredBy,
     this.episodeId,
+    this.locked = false,
   });
 
   final String id;
@@ -120,6 +121,9 @@ class Medication {
 
   /// Not taken any more, and nobody knows since when.
   final bool stoppedUndated;
+
+  /// A discharge medicine of a submitted case: this doctor can't change it.
+  final bool locked;
 
   /// Still taken, as the server counts it: one that ends today is stopped, one
   /// that ends later is not yet.
@@ -167,6 +171,7 @@ class Medication {
       source: _str(raw['source']),
       enteredBy: by is Map ? _str(by['name']) : _str(by),
       episodeId: _str(raw['patient_classification_id']),
+      locked: raw['locked'] == true,
     );
   }
 
@@ -215,6 +220,7 @@ class MedicationList {
     this.items, {
     this.removed = const [],
     this.canRemove = false,
+    this.dischargeClosed = false,
     this.alerts = const [],
   });
 
@@ -229,6 +235,9 @@ class MedicationList {
   /// The doctor of the case (or an administrator).
   final bool canRemove;
 
+  /// The case was submitted: nothing can be added to the discharge list.
+  final bool dischargeClosed;
+
   factory MedicationList.fromResponse(dynamic body) => MedicationList(
     Medication.listFromResponse(body),
     removed: _list(
@@ -236,6 +245,7 @@ class MedicationList {
       RemovedMedicine.fromJson,
     ),
     canRemove: body is Map && body['can_remove'] == true,
+    dischargeClosed: body is Map && body['discharge_closed'] == true,
     alerts: _list(
       body is Map ? body['alerts'] : null,
       ReviewWarning.fromJson,

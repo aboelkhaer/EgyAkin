@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
 import 'package:egy_akin/app/network/failure.dart';
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/utilities/custom_snack_bar.dart';
 import 'package:egy_akin/app/utilities/local_files.dart';
@@ -358,14 +359,13 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
     final imageFile = params['imageFile'] as File;
     final outPath = params['outPath'] as String;
     final decoded = img.decodeImage(imageFile.readAsBytesSync());
-    if (decoded == null) {
-      throw StateError('Unable to decode image: ${imageFile.path}');
-    }
+    // Not readable here (HEIC from some pickers): the picture goes as it is.
+    if (decoded == null) return imageFile;
     final bytes = img.encodeJpg(decoded, quality: 100);
     return File(outPath)..writeAsBytesSync(bytes);
   }
 
-  Future<File> _optimizeImage(File imageFile) async {
+  static Future<File> _optimizeImage(File imageFile) async {
     final tempDir = await getTemporaryDirectory();
     final uniqueSuffix = DateTime.now().microsecondsSinceEpoch.toString();
     final optimizedImagePath =
@@ -383,6 +383,36 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
     );
   }
 
+  /// [pictures] as small as a post sends them, for the pictures of a comment.
+  /// A moving picture, and one that can't be made smaller, goes as it is.
+  static Future<List<File>> smallerForUpload(List<File> pictures) =>
+      Future.wait(
+        pictures.map((picture) async {
+          if (kIsWeb || LocalFiles.extension(picture) == 'gif') return picture;
+          try {
+            return await _optimizeImage(picture);
+          } catch (_) {
+            return picture;
+          }
+        }),
+      );
+
+  @visibleForTesting
+  static File processImageForTest(File image, String outPath) => _processImage({
+        'imageFile': image,
+        'optimizedImagePath': outPath,
+        'maxLongEdge': _uploadMaxLongEdge,
+        'jpegQuality': _uploadJpegQuality,
+        'maxBytes': _maxUploadBytes,
+      });
+
+  /// Deletes the copies made for an upload, whether it went through or not:
+  /// another try makes its own. The [picked] pictures stay.
+  static Future<void> deletePrepared(List<File> files, List<File> picked) {
+    final keep = {for (final file in picked) file.path};
+    return deleteTempCopies(files.where((file) => !keep.contains(file.path)));
+  }
+
   static File _processImage(Map<String, dynamic> params) {
     final imageFile = params['imageFile'] as File;
     final optimizedImagePath = params['optimizedImagePath'] as String;
@@ -390,7 +420,9 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
     final jpegQuality = params['jpegQuality'] as int;
     final maxBytes = params['maxBytes'] as int;
 
-    final image = img.decodeImage(imageFile.readAsBytesSync())!;
+    final image = img.decodeImage(imageFile.readAsBytesSync());
+    // Not readable here (HEIC from some pickers): the picture goes as it is.
+    if (image == null) return imageFile;
 
     final longEdge = image.width > image.height ? image.width : image.height;
     img.Image processed = image;
@@ -508,8 +540,10 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
       ),
     );
 
+    final picked = List.of(imagesPicked);
+    var files = const <File>[];
     try {
-      final files = await _filesForUpload();
+      files = await _filesForUpload();
       final tooLarge = await PostLimits.tooLarge(files);
       if (tooLarge != null) {
         emit(loadedState(errorMessage: tooLarge));
@@ -562,6 +596,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
           );
           debugPrint('Post Success: ${response.message}');
           imagesPicked.clear();
+          unawaited(deleteTempCopies(picked));
         },
       );
     } catch (e) {
@@ -579,6 +614,8 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
           ),
         ),
       );
+    } finally {
+      unawaited(deletePrepared(files, picked));
     }
   }
 
@@ -615,8 +652,10 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
       ),
     );
 
+    final picked = List.of(imagesPicked);
+    var files = const <File>[];
     try {
-      final files = await _filesForUpload();
+      files = await _filesForUpload();
       final tooLarge = await PostLimits.tooLarge(files);
       if (tooLarge != null) {
         emit(loadedState(errorMessage: tooLarge));
@@ -670,6 +709,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
             ),
           );
           imagesPicked.clear();
+          unawaited(deleteTempCopies(picked));
         },
       );
     } catch (e) {
@@ -687,6 +727,8 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
           ),
         ),
       );
+    } finally {
+      unawaited(deletePrepared(files, picked));
     }
   }
 

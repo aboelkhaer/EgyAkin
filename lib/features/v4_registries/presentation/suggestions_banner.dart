@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -25,14 +26,15 @@ class SuggestionsState {
 
 /// Registry suggestions of one patient (spec 3.6). Suggestions are never
 /// applied by the server; the doctor accepts or dismisses them.
-class SuggestionsCubit extends Cubit<SuggestionsState> {
+class SuggestionsCubit extends Cubit<SuggestionsState>
+    with StopsReads<SuggestionsState> {
   SuggestionsCubit(
     this._api,
     this.patientId, {
     this.onChanged,
     void Function(String event, Map<String, Object> props)? track,
-  }) : _track = track ?? ((_, _) {}),
-       super(const SuggestionsState());
+  })  : _track = track ?? ((_, _) {}),
+        super(const SuggestionsState());
 
   final RegistriesApi _api;
   final String patientId;
@@ -43,7 +45,7 @@ class SuggestionsCubit extends Cubit<SuggestionsState> {
 
   Future<void> load() async {
     try {
-      final items = await _api.suggestions(patientId);
+      final items = await reading(() => _api.suggestions(patientId));
       if (!isClosed) emit(SuggestionsState(items: items, loading: false));
     } catch (_) {
       if (!isClosed) {
@@ -74,8 +76,7 @@ class SuggestionsCubit extends Cubit<SuggestionsState> {
       // (e.g. the T stage after a transplant).
       emit(
         SuggestionsState(
-          items:
-              pending ??
+          items: pending ??
               [
                 for (final s in state.items)
                   if (!ids.contains(s.id)) s,
@@ -125,8 +126,7 @@ class SuggestionsBanner extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
       // The server's own words when it refused (e.g. suggestion_stale).
-      final message =
-          e is PatientApiException &&
+      final message = e is PatientApiException &&
               e.failure == PatientApiFailure.invalid &&
               e.message != null
           ? e.message!
@@ -150,15 +150,16 @@ class SuggestionsBanner extends StatelessWidget {
     await _run(context, () => cubit.accept(picked));
   }
 
+  /// From this width the buttons sit beside the text.
+  static const _oneLineWidth = 760.0;
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final type = context.nlType;
     return BlocBuilder<SuggestionsCubit, SuggestionsState>(
       builder: (context, s) {
         if (s.loading) return const SizedBox.shrink();
         if (s.failed) return fallback ?? const SizedBox.shrink();
-        final cubit = context.read<SuggestionsCubit>();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -172,127 +173,150 @@ class SuggestionsBanner extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: c.info.withValues(alpha: .18)),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            color: c.info.withValues(alpha: .12),
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                          child: Icon(
-                            group.every((r) => r.population)
-                                ? Icons.groups_2_outlined
-                                : Icons.lightbulb_outline_rounded,
-                            size: 19,
-                            color: c.info,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Spec 6.3: a suggested population group.
-                              if (group.every((r) => r.population))
-                                Text(
-                                  context.tr('Suggested group'),
-                                  key: ValueKey(
-                                    'suggestion-population-${group.first.id}',
-                                  ),
-                                  style: type.small.copyWith(
-                                    color: c.info,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              for (final row in group)
-                                NLOwnText(
-                                  row.message,
-                                  style: type.small.copyWith(
-                                    fontSize: 13.5,
-                                    height: 1.4,
-                                    fontWeight: FontWeight.w500,
-                                    color: c.text,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (canEdit) ...[
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        alignment: WrapAlignment.end,
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final text = _text(context, group);
+                    if (!canEdit) return text;
+                    final actions = _actions(context, group, s.busy);
+                    // A wide card keeps the buttons at the end of the line.
+                    if (box.maxWidth >= _oneLineWidth) {
+                      return Row(
                         children: [
-                          TextButton.icon(
-                            key: ValueKey(
-                              'suggestion-dismiss-${group.first.id}',
-                            ),
-                            onPressed: s.busy
-                                ? null
-                                : () =>
-                                      _run(context, () => cubit.dismiss(group)),
-                            style: TextButton.styleFrom(
-                              foregroundColor: c.muted,
-                            ),
-                            icon: const Icon(Icons.close_rounded, size: 18),
-                            label: Text(context.tr('Dismiss')),
-                          ),
-                          if (group.length > 1)
-                            TextButton.icon(
-                              key: ValueKey(
-                                'suggestion-choose-${group.first.id}',
-                              ),
-                              onPressed: s.busy
-                                  ? null
-                                  : () => _choose(context, group),
-                              style: TextButton.styleFrom(
-                                foregroundColor: c.accent,
-                              ),
-                              icon: const Icon(
-                                Icons.checklist_rounded,
-                                size: 18,
-                              ),
-                              label: Text(context.tr('Choose…')),
-                            ),
-                          IntrinsicWidth(
-                            child: NLPrimaryButton(
-                              key: ValueKey(
-                                'suggestion-accept-${group.first.id}',
-                              ),
-                              label: group.length > 1
-                                  ? context.tr('Accept both')
-                                  : group.single.population
-                                  ? context.tr('Confirm')
-                                  : context.tr('Accept'),
-                              icon: Icons.check_rounded,
-                              height: NewLookMetrics.denseButtonHeight,
-                              fontSize: 14,
-                              onPressed: s.busy
-                                  ? null
-                                  : () => _run(
-                                      context,
-                                      () => cubit.accept(group),
-                                    ),
-                            ),
-                          ),
+                          Expanded(child: text),
+                          const SizedBox(width: 16),
+                          actions,
                         ],
-                      ),
-                    ],
-                  ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [text, const SizedBox(height: 10), actions],
+                    );
+                  },
                 ),
               ),
           ],
         );
       },
+    );
+  }
+
+  Widget _text(BuildContext context, List<RegistrySuggestion> group) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: c.info.withValues(alpha: .12),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Icon(
+            group.every((r) => r.population)
+                ? Icons.groups_2_outlined
+                : Icons.lightbulb_outline_rounded,
+            size: 19,
+            color: c.info,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Spec 6.3: a suggested population group.
+              if (group.every((r) => r.population))
+                Text(
+                  context.tr('Suggested group'),
+                  key: ValueKey(
+                    'suggestion-population-${group.first.id}',
+                  ),
+                  style: type.small.copyWith(
+                    color: c.info,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              for (final row in group)
+                NLOwnText(
+                  row.message,
+                  style: type.small.copyWith(
+                    fontSize: 13.5,
+                    height: 1.4,
+                    fontWeight: FontWeight.w500,
+                    color: c.text,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _actions(
+    BuildContext context,
+    List<RegistrySuggestion> group,
+    bool busy,
+  ) {
+    final c = context.nl;
+    final cubit = context.read<SuggestionsCubit>();
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.end,
+      children: [
+        TextButton.icon(
+          key: ValueKey(
+            'suggestion-dismiss-${group.first.id}',
+          ),
+          onPressed:
+              busy ? null : () => _run(context, () => cubit.dismiss(group)),
+          style: TextButton.styleFrom(
+            foregroundColor: c.muted,
+          ),
+          icon: const Icon(Icons.close_rounded, size: 18),
+          label: Text(context.tr('Dismiss')),
+        ),
+        if (group.length > 1)
+          TextButton.icon(
+            key: ValueKey(
+              'suggestion-choose-${group.first.id}',
+            ),
+            onPressed: busy ? null : () => _choose(context, group),
+            style: TextButton.styleFrom(
+              foregroundColor: c.accent,
+            ),
+            icon: const Icon(
+              Icons.checklist_rounded,
+              size: 18,
+            ),
+            label: Text(context.tr('Choose…')),
+          ),
+        IntrinsicWidth(
+          child: NLPrimaryButton(
+            key: ValueKey(
+              'suggestion-accept-${group.first.id}',
+            ),
+            label: group.length > 1
+                ? context.tr('Accept both')
+                : group.single.population
+                    ? context.tr('Confirm')
+                    : context.tr('Accept'),
+            icon: Icons.check_rounded,
+            height: NewLookMetrics.denseButtonHeight,
+            fontSize: 14,
+            onPressed: busy
+                ? null
+                : () => _run(
+                      context,
+                      () => cubit.accept(group),
+                    ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -348,9 +372,9 @@ class _ChooseSheetState extends State<_ChooseSheet> {
             onPressed: _on.isEmpty
                 ? null
                 : () => Navigator.of(context).pop([
-                    for (final s in widget.group)
-                      if (_on.contains(s.id)) s,
-                  ]),
+                      for (final s in widget.group)
+                        if (_on.contains(s.id)) s,
+                    ]),
           ),
         ],
       ),

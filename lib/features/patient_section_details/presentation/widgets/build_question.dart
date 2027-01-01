@@ -6,6 +6,7 @@ import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_question.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_select_question.dart';
 import 'package:egy_akin/app/shared/functions/is_date.dart';
+import 'package:egy_akin/features/patient_section_details/presentation/utils/decimal_boxes.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_multiple_answer_utils.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/widgets/repeatable_question_widget.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/widgets/section_files_question.dart';
@@ -54,25 +55,13 @@ class _BuildQuestionState extends State<BuildQuestion> {
             final isMandatory =
                 cubit.questionModelList[widget.index].mandatory == true;
 
-            String? initialWhole;
-            String? initialDecimal;
-
-            if (currentAnswer != null) {
-              final currentValue = currentAnswer is String
-                  ? double.tryParse(currentAnswer) ?? 0.0
-                  : currentAnswer as double;
-              final parts = currentValue.toString().split('.');
-              initialWhole = parts[0];
-              initialDecimal = parts.length > 1
-                  ? parts[1].padRight(2, '0').substring(0, 2)
-                  : '00';
-            }
+            final boxes = DecimalBoxes.of(currentAnswer);
 
             return _CompactDoubleQuestionField(
               isDarkMode: isDarkMode,
               isMandatory: isMandatory,
-              initialWhole: initialWhole,
-              initialDecimal: initialDecimal,
+              initialWhole: boxes.whole,
+              initialDecimal: boxes.decimal,
               onChanged: (whole, decimal) {
                 cubit.clearAiFilledMark(qidDouble);
                 _updateDoubleValue(
@@ -426,9 +415,7 @@ class _BuildQuestionState extends State<BuildQuestion> {
     required String decimal,
   }) {
     cubit.clearAiFilledMark(cubit.questionModelList[index].id.toString());
-    final wholeNum = whole.isEmpty ? 0 : int.parse(whole);
-    final decimalNum = decimal.padRight(2, '0');
-    final doubleValue = wholeNum + (int.parse(decimalNum) / 100);
+    final doubleValue = DecimalBoxes(whole, decimal).value;
 
     cubit.updateQuestionAnswer(
       cubit.questionModelList[index].id.toString(),
@@ -689,14 +676,20 @@ class _CompactDoubleQuestionFieldState
   @override
   void didUpdateWidget(covariant _CompactDoubleQuestionField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialWhole != widget.initialWhole &&
-        (widget.initialWhole ?? '') != _wholeController.text) {
-      _wholeController.text = widget.initialWhole ?? '';
+    if (oldWidget.initialWhole == widget.initialWhole &&
+        oldWidget.initialDecimal == widget.initialDecimal) {
+      return;
     }
-    if (oldWidget.initialDecimal != widget.initialDecimal &&
-        (widget.initialDecimal ?? '') != _decimalController.text) {
-      _decimalController.text = widget.initialDecimal ?? '';
-    }
+    // The answer that comes back while typing is the typed one: the boxes are
+    // rewritten only for another number, as from a voice note.
+    final typed = DecimalBoxes(_wholeController.text, _decimalController.text);
+    final stored = DecimalBoxes(
+      widget.initialWhole ?? '',
+      widget.initialDecimal ?? '',
+    );
+    if (typed.value == stored.value) return;
+    _wholeController.text = stored.whole;
+    _decimalController.text = stored.decimal;
   }
 
   @override
@@ -760,6 +753,7 @@ class _CompactDoubleQuestionFieldState
                       controller: _wholeController,
                       focusNode: _wholeFocus,
                       hint: '0',
+                      maxLength: DecimalBoxes.maxWhole,
                       titleColor: title,
                       mutedColor: muted,
                       textInputAction: TextInputAction.next,
@@ -788,6 +782,7 @@ class _CompactDoubleQuestionFieldState
                       controller: _decimalController,
                       focusNode: _decimalFocus,
                       hint: '00',
+                      maxLength: DecimalBoxes.maxDecimals,
                       titleColor: title,
                       mutedColor: muted,
                       textInputAction: TextInputAction.done,
@@ -819,6 +814,7 @@ class _CompactDoubleQuestionFieldState
     required TextEditingController controller,
     required FocusNode focusNode,
     required String hint,
+    required int maxLength,
     required Color titleColor,
     required Color mutedColor,
     required TextInputAction textInputAction,
@@ -832,10 +828,10 @@ class _CompactDoubleQuestionFieldState
       textInputAction: textInputAction,
       textAlign: TextAlign.center,
       textAlignVertical: TextAlignVertical.center,
-      maxLength: 2,
+      maxLength: maxLength,
       inputFormatters: [
         const LatinDigitsFormatter(),
-        LengthLimitingTextInputFormatter(2),
+        LengthLimitingTextInputFormatter(maxLength),
       ],
       style: TextStyle(
         fontSize: 14.sp,

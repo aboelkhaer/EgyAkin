@@ -95,6 +95,8 @@ class PatientCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(80.r),
                               child: GestureDetector(
                                 onTap: () async {
+                                  // A case can come without its doctor.
+                                  if (doctorId.isEmpty) return;
                                   // Check permission before navigating to doctor info view
                                   final hasPermission =
                                       await PermissionHelper.hasPermission(
@@ -144,7 +146,7 @@ class PatientCard extends StatelessWidget {
                                   backgroundColor: isDarkMode
                                       ? AppColors.darkPrimary.withValues(alpha: 0.8)
                                       : AppColors.primary.withValues(alpha: 0.8),
-                                  child: doctorImage == null
+                                  child: doctorImage == null && drFirstName.isNotEmpty
                                       ? Text(
                                           drFirstName[0].toUpperCase(),
                                           style: TextStyle(
@@ -152,7 +154,7 @@ class PatientCard extends StatelessWidget {
                                               fontSize: 16.sp),
                                         )
                                       : CustomCachedNetworkImage(
-                                          imageUrl: doctorImage.toString(),
+                                          imageUrl: doctorImage ?? '',
                                           height: 100.h,
                                           width: 100.w,
                                         ),

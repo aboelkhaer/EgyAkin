@@ -3,6 +3,8 @@ import 'package:egy_akin/app/responsive/question_pairs.dart';
 import 'package:egy_akin/app/shared/functions/multiple_question_has_displayable_answer.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/functions/select_question_has_displayable_answer.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/widgets/build_question.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/widgets/section_submit_button.dart';
@@ -641,7 +643,15 @@ class _RemoveAllFilesAction extends StatelessWidget {
     }
 
     return InkWell(
-      onTap: () {
+      onTap: () async {
+        final count = hasFormFiles ? formFiles.length : (answer as List).length;
+        final confirmed = await askToDelete(
+          context,
+          title: context.trCount('Remove {n} files from this question?', count),
+          message: context.tr('This cannot be undone'),
+          yes: context.tr(AppStrings.removeAll),
+        );
+        if (!confirmed) return;
         cubit.removeAllFilesInFilesQuestion(
           patientId: patientId,
           sectionId: sectionId,

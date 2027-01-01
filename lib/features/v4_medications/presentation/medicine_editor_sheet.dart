@@ -5,6 +5,8 @@ import '../../../app/shared/widgets/leave_guard.dart';
 import '../../../app/shared/widgets/sheet_scroll_controller.dart';
 import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
 import '../../v4_insights/presentation/insights_widgets.dart' show InsightTile;
+import '../../v4_labs/presentation/day_readings_look.dart'
+    show DayEpisodeChoice;
 import '../../v4_lookup/dictionary_lookup.dart';
 import '../../v4_form/presentation/widgets/section_form_look.dart'
     show SectionFormLook;
@@ -24,6 +26,8 @@ import 'medicine_editor_look.dart';
 /// throws on failure (the sheet shows the error and stays open). [remove]
 /// asks, then takes off a medicine added by mistake; null hides its button.
 /// [forTemplate] leaves out what a template does not keep: setting and dates.
+/// [episodes] are the open ones: a new medicine that is not taken at home
+/// belongs to one of them.
 Future<bool?> showMedicineEditor(
   BuildContext context, {
   required MedicationsApi api,
@@ -34,7 +38,9 @@ Future<bool?> showMedicineEditor(
   String? patientId,
   num? egfr,
   Set<String> registries = const {},
+  List<({String id, String name})> episodes = const [],
   Future<bool> Function()? remove,
+  bool dischargeClosed = false,
   bool forTemplate = false,
 }) => showCentersSheet<bool>(
   context,
@@ -47,7 +53,9 @@ Future<bool?> showMedicineEditor(
     patientId: patientId,
     egfr: egfr,
     registries: registries,
+    episodes: episodes,
     remove: remove,
+    dischargeClosed: dischargeClosed,
     forTemplate: forTemplate,
   ),
 );
@@ -63,7 +71,9 @@ class MedicineEditor extends StatefulWidget {
     this.patientId,
     this.egfr,
     this.registries = const {},
+    this.episodes = const [],
     this.remove,
+    this.dischargeClosed = false,
     this.forTemplate = false,
   });
 
@@ -80,8 +90,14 @@ class MedicineEditor extends StatefulWidget {
   /// The keys of the open registries: some choices belong to one of them.
   final Set<String> registries;
 
+  /// The open episodes, by id and name.
+  final List<({String id, String name})> episodes;
+
   /// True once it is taken off.
   final Future<bool> Function()? remove;
+
+  /// The discharge list of a submitted case takes nothing new.
+  final bool dischargeClosed;
   final bool forTemplate;
 
   @override
@@ -121,6 +137,24 @@ class _MedicineEditorState extends State<MedicineEditor> {
   late String? _adherence = widget.initial?.adherence;
   List<String> _strengths = const [];
 
+  /// The episode chosen for a new medicine, when several are open.
+  String? _episodeId;
+
+  /// A home medicine belongs to the patient, and an edit leaves the episode
+  /// as it is.
+  bool get _hasEpisode =>
+      widget.initial == null &&
+      !widget.forTemplate &&
+      _setting != MedicationSetting.current;
+
+  bool get _asksEpisode => _hasEpisode && widget.episodes.length > 1;
+
+  String? get _targetEpisode => !_hasEpisode
+      ? null
+      : _asksEpisode
+      ? _episodeId
+      : widget.episodes.firstOrNull?.id;
+
   /// The picked drug, to follow a change of strength.
   PickedDrug? _picked;
 
@@ -156,6 +190,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
     _indication.trim(),
     _adherence,
     _endUnknown,
+    _episodeId,
   );
   late final Object _opened;
 
@@ -341,18 +376,22 @@ class _MedicineEditorState extends State<MedicineEditor> {
 
   Future<void> _pickDate({required bool start}) async {
     final now = DateTime.now();
-    final d = await showNLDatePicker(
-      context: context,
-      initialDate: (start ? _start : _end) ?? now,
-      firstDate: DateTime(now.year - 30),
-      lastDate: DateTime(now.year + 2),
+    final d = await showMedicineDatePicker(
+      context,
+      initial: (start ? _start : _end) ?? now,
+      // It can't end before it starts.
+      from: start ? null : _start,
     );
     if (d == null || !mounted) return;
     setState(() {
       if (start) {
         _start = d;
         _startPicked = true;
-        if (_frequency == MedicationOptions.singleDose) _end = d;
+        if (_frequency == MedicationOptions.singleDose) {
+          _end = d;
+        } else if (_end?.isBefore(d) ?? false) {
+          _end = null;
+        }
       } else {
         _end = d;
         _endUnknown = false;
@@ -373,6 +412,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
   }) async {
     final name = _name;
     if (_saving || name == null || name.isEmpty) return;
+    if (_asksEpisode && _episodeId == null) return;
     final dose = _dose.trim();
     // An old text on the row stays; the server keeps it too.
     if (dose.isNotEmpty && dose != widget.initial?.dose && !isDoseText(dose)) {
@@ -438,7 +478,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
               : _indication.trim(),
           indicationCode: _indicationCode,
           adherence: _adherence,
-          episodeId: initial?.episodeId,
+          episodeId: initial == null ? _targetEpisode : initial.episodeId,
           addAnyway: addAnyway,
           stoppedUndated: _endUnknown,
         ),
@@ -455,7 +495,13 @@ class _MedicineEditorState extends State<MedicineEditor> {
         _saving = false;
         _fieldErrors = {
           if (e is PatientApiException)
-            for (final key in const ['dose', 'form', 'route'])
+            for (final key in const [
+              'dose',
+              'form',
+              'route',
+              'start_date',
+              'end_date',
+            ])
               key: ?e.errors[key]?.firstOrNull,
         };
         _error = e is PatientApiException && e.message != null
@@ -607,7 +653,13 @@ class _MedicineEditorState extends State<MedicineEditor> {
       ),
     );
 
-    const settings = MedicationSetting.values;
+    final settings = [
+      for (final s in MedicationSetting.values)
+        if (s != MedicationSetting.discharge ||
+            !widget.dischargeClosed ||
+            _setting == s)
+          s,
+    ];
     Widget settingTile(MedicationSetting s) => Expanded(
       child: MedicineSettingTile(
         key: ValueKey('med-setting-${s.value}'),
@@ -651,6 +703,19 @@ class _MedicineEditorState extends State<MedicineEditor> {
                       ],
                     ),
                   ),
+                ],
+                if (_asksEpisode) ...[
+                  title(
+                    context.tr('Which admission is this medicine for?'),
+                    required: true,
+                  ),
+                  for (final e in widget.episodes)
+                    DayEpisodeChoice(
+                      key: ValueKey('med-episode-${e.id}'),
+                      title: e.name,
+                      selected: _episodeId == e.id,
+                      onTap: () => setState(() => _episodeId = e.id),
+                    ),
                 ],
               ],
             ),
@@ -917,6 +982,9 @@ class _MedicineEditorState extends State<MedicineEditor> {
                       ),
                   ],
                 ),
+                for (final key in const ['start_date', 'end_date'])
+                  if (_fieldErrors[key] case final text?)
+                    NLFieldMessage(key: ValueKey('med-$key-error'), text: text),
               ],
               toggle(
                 key: 'med-ongoing',
@@ -1044,7 +1112,10 @@ class _MedicineEditorState extends State<MedicineEditor> {
               icon: Icons.check_rounded,
               label: context.tr('Save'),
               loading: _saving,
-              missing: [if ((_name ?? '').isEmpty) context.tr('Drug')],
+              missing: [
+                if (_asksEpisode && _episodeId == null) context.tr('Episode'),
+                if ((_name ?? '').isEmpty) context.tr('Drug'),
+              ],
               onPressed: _save,
             ),
           }),

@@ -1485,7 +1485,10 @@ class InboxCubit extends SafeCubit<InboxState> {
           if (rollbackIdx >= 0) {
             _threads = [
               for (var i = 0; i < _threads.length; i++)
-                if (i == rollbackIdx) previous else _threads[i],
+                if (i == rollbackIdx)
+                  _threads[i].copyWith(isPinned: previous.isPinned)
+                else
+                  _threads[i],
             ];
             _sortPinnedFirst();
             _emitLoaded();
@@ -1514,6 +1517,17 @@ class InboxCubit extends SafeCubit<InboxState> {
     );
   }
 
+  /// [rows] with [row] in its old place again after the server refused to take
+  /// it away. The others stay as they are now: a message may have come in.
+  static List<InboxThread> _withRowBack(
+    List<InboxThread> rows,
+    InboxThread row, {
+    required int at,
+  }) =>
+      rows.any((t) => t.id == row.id)
+          ? rows
+          : [...rows.take(at), row, ...rows.skip(at)];
+
   Future<bool> archiveThread(InboxThread thread) async {
     if (!_hasChatAddress(thread)) return false;
     final chatType = thread.resolvedChatType!;
@@ -1521,7 +1535,7 @@ class InboxCubit extends SafeCubit<InboxState> {
     final idx = _threads.indexWhere((t) => t.id == thread.id);
     if (idx < 0) return false;
 
-    final previousList = List<InboxThread>.of(_threads);
+    final row = _threads[idx];
     _threads = [
       for (final t in _threads)
         if (t.id != thread.id) t,
@@ -1536,7 +1550,8 @@ class InboxCubit extends SafeCubit<InboxState> {
     return result.fold(
       (failure) {
         debugPrint('archiveThread failed: ${failure.message}');
-        _threads = previousList;
+        _threads = _withRowBack(_threads, row, at: idx);
+        _sortPinnedFirst();
         _emitLoaded();
         return false;
       },
@@ -1558,9 +1573,9 @@ class InboxCubit extends SafeCubit<InboxState> {
     final chatType = thread.resolvedChatType!;
     final contextId = thread.resolvedContextId!;
 
-    final previousArchived = List<InboxThread>.of(_archivedThreads);
-    final previousMain = List<InboxThread>.of(_threads);
-    final wasInArchived = _archivedThreads.any((t) => t.id == thread.id);
+    final archivedAt = _archivedThreads.indexWhere((t) => t.id == thread.id);
+    final wasInArchived = archivedAt >= 0;
+    final archivedRow = wasInArchived ? _archivedThreads[archivedAt] : thread;
     final alreadyInMain = _threads.any((t) => t.id == thread.id);
 
     // Optimistic update so archive/chats lists can animate immediately.
@@ -1586,8 +1601,20 @@ class InboxCubit extends SafeCubit<InboxState> {
     return result.fold(
       (failure) {
         debugPrint('unarchiveThread failed: ${failure.message}');
-        _archivedThreads = previousArchived;
-        _threads = previousMain;
+        if (wasInArchived) {
+          _archivedThreads = _withRowBack(
+            _archivedThreads,
+            archivedRow,
+            at: archivedAt,
+          );
+          _sortArchivedPinnedFirst();
+        }
+        if (!alreadyInMain) {
+          _threads = [
+            for (final t in _threads)
+              if (t.id != thread.id) t,
+          ];
+        }
         _notifyArchived();
         _emitLoaded();
         if (wasInArchived) {
@@ -1691,7 +1718,7 @@ class InboxCubit extends SafeCubit<InboxState> {
     final idx = _threads.indexWhere((t) => t.id == thread.id);
     if (idx < 0) return false;
 
-    final previousList = List<InboxThread>.of(_threads);
+    final row = _threads[idx];
     _threads = [
       for (final t in _threads)
         if (t.id != thread.id) t,
@@ -1706,7 +1733,8 @@ class InboxCubit extends SafeCubit<InboxState> {
     return result.fold(
       (failure) {
         debugPrint('hideThread failed: ${failure.message}');
-        _threads = previousList;
+        _threads = _withRowBack(_threads, row, at: idx);
+        _sortPinnedFirst();
         _emitLoaded();
         return false;
       },
@@ -1772,7 +1800,13 @@ class InboxCubit extends SafeCubit<InboxState> {
           if (rollbackIdx >= 0) {
             _threads = [
               for (var i = 0; i < _threads.length; i++)
-                if (i == rollbackIdx) previous else _threads[i],
+                if (i == rollbackIdx)
+                  _threads[i].copyWith(
+                    unreadCount: previous.unreadCount,
+                    isPriority: previous.isPriority,
+                  )
+                else
+                  _threads[i],
             ];
             _sortPinnedFirst();
             _emitLoaded();
@@ -1784,7 +1818,10 @@ class InboxCubit extends SafeCubit<InboxState> {
             _archivedThreads = [
               for (var i = 0; i < _archivedThreads.length; i++)
                 if (i == rollbackIdx)
-                  previousArchived
+                  _archivedThreads[i].copyWith(
+                    unreadCount: previousArchived.unreadCount,
+                    isPriority: previousArchived.isPriority,
+                  )
                 else
                   _archivedThreads[i],
             ];
@@ -2038,7 +2075,13 @@ class InboxCubit extends SafeCubit<InboxState> {
           if (rollbackIdx >= 0) {
             _threads = [
               for (var i = 0; i < _threads.length; i++)
-                if (i == rollbackIdx) previous else _threads[i],
+                if (i == rollbackIdx)
+                  _threads[i].copyWith(
+                    unreadCount: previous.unreadCount,
+                    isPriority: previous.isPriority,
+                  )
+                else
+                  _threads[i],
             ];
             _emitLoaded();
           }
@@ -2049,7 +2092,10 @@ class InboxCubit extends SafeCubit<InboxState> {
             _archivedThreads = [
               for (var i = 0; i < _archivedThreads.length; i++)
                 if (i == rollbackIdx)
-                  previousArchived
+                  _archivedThreads[i].copyWith(
+                    unreadCount: previousArchived.unreadCount,
+                    isPriority: previousArchived.isPriority,
+                  )
                 else
                   _archivedThreads[i],
             ];

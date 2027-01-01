@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_attention_list.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_dashboard.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_week_card.dart';
@@ -79,6 +80,7 @@ Future<_Log> _pump(
   WidgetTester tester, {
   double width = 1440,
   Widget? ownHome,
+  HomeModelResponse home = _home,
 }) async {
   tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
@@ -91,7 +93,7 @@ Future<_Log> _pump(
         home: Scaffold(
           body: SingleChildScrollView(
             child: DesktopHomeDashboard(
-              homeData: _home,
+              homeData: home,
               doctor: const DoctorModel(firstName: 'Mona'),
               drafts: const [_draft],
               hasUnreadNotifications: true,
@@ -237,6 +239,41 @@ void main() {
     final week = tester.getTopLeft(find.byType(DesktopWeekCard));
     final table = tester.getTopLeft(find.byType(DesktopPatientsTable));
     expect(week.dx, greaterThan(table.dx));
+  });
+
+  testWidgets('two columns: the patients follow the attention list, beside '
+      'the side column', (tester) async {
+    await _pump(tester);
+    expect(tester.takeException(), isNull);
+    final attention = tester.getRect(find.byType(DesktopAttentionList));
+    final table = tester.getRect(find.byType(DesktopPatientsTable));
+    final week = tester.getRect(find.byType(DesktopWeekCard));
+    expect(table.top, greaterThanOrEqualTo(attention.bottom));
+    expect(table.top - attention.bottom, lessThan(40));
+    expect(table.left, attention.left);
+    expect(table.right, lessThan(week.left));
+  });
+
+  testWidgets('beside the side cards five patients, in one column eight', (
+    tester,
+  ) async {
+    final home = _home.copyWith(
+      data: _home.data!.copyWith(
+        currentPatients: [
+          for (var i = 0; i < 9; i++)
+            _draft.copyWith(id: 50 + i, name: 'Row $i'),
+        ],
+      ),
+    );
+    Finder rows() => find.descendant(
+      of: find.byType(DesktopPatientsTable),
+      matching: find.textContaining(RegExp(r'^Row \d')),
+    );
+    await _pump(tester, home: home);
+    expect(rows(), findsNWidgets(5));
+    // The window gets narrower: the same page, now one column.
+    await _pump(tester, width: 1000, home: home);
+    expect(rows(), findsNWidgets(8));
   });
 
   test('eGFR colours', () {

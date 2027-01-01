@@ -4,6 +4,8 @@ import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dartz/dartz.dart' show Either;
+
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:carousel_slider/carousel_controller.dart';
@@ -14,6 +16,7 @@ import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/services/local_storage.dart';
+import 'package:egy_akin/app/services/patient_version_at_start.dart';
 import 'package:egy_akin/app/shared/functions/app_routes_args.dart';
 import 'package:egy_akin/app/shared/functions/clear_network_images.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -360,7 +363,7 @@ class HomeCubit extends SafeCubit<HomeState> {
         value.isUploadedSyndicateCard,
         '',
         checkUpdateMessageCounter,
-        false,
+        value.isUserBlocked,
         value.changesCounter + 1,
       ),
     ));
@@ -478,7 +481,7 @@ class HomeCubit extends SafeCubit<HomeState> {
         value.isUploadedSyndicateCard,
         '',
         checkUpdateMessageCounter,
-        false,
+        value.isUserBlocked,
         value.changesCounter + 1,
       ),
     ));
@@ -547,7 +550,7 @@ class HomeCubit extends SafeCubit<HomeState> {
         value.isUploadedSyndicateCard,
         '',
         checkUpdateMessageCounter,
-        false,
+        value.isUserBlocked,
         value.changesCounter,
       ),
     ));
@@ -602,6 +605,7 @@ class HomeCubit extends SafeCubit<HomeState> {
     _homeWasRead = false;
     _accountWasRead = false;
     _homeReadAt = null;
+    _accountReadAt = null;
     homeProblem = null;
     accountUnknown = false;
   }
@@ -650,6 +654,12 @@ class HomeCubit extends SafeCubit<HomeState> {
       clampTabIndexToCurrentNav();
       emit(HomeState.loading(tabsController.index.clamp(0, _maxTabIndex)));
     }
+
+    unawaited(
+      PatientVersionAtStart.askAgain().then((otherScreens) {
+        if (otherScreens && !isClosed) refreshScreenOnly();
+      }),
+    );
 
     try {
       await getUpdateMessageStatusFromLocal();
@@ -704,6 +714,7 @@ class HomeCubit extends SafeCubit<HomeState> {
         (homeData) async {
           if (isClosed) return;
           _homeWasRead = true;
+          dashboardReads++;
           homeProblem = null;
 
           final unreadRaw = homeData.unreadCount;
@@ -832,7 +843,8 @@ class HomeCubit extends SafeCubit<HomeState> {
     }
   }
 
-  /// Lightweight account refresh for app resume — no home skeleton.
+  /// Lightweight account refresh — no home skeleton. Asks the server at once:
+  /// something about the account was just changed.
   Future<void> refreshAccountState() async {
     if (isClosed) return;
     await getDoctorDataFromLocal(emitState: false);
@@ -843,10 +855,35 @@ class HomeCubit extends SafeCubit<HomeState> {
     }
   }
 
+  DateTime? _accountReadAt;
+  bool _readingAccount = false;
+
+  /// [refreshAccountState] for a return to the app or to the Home tab: once a
+  /// minute at most, like [refreshOnReturn], and never two together.
+  Future<void> refreshAccountOnReturn() async {
+    final readAt = _accountReadAt;
+    if (_readingAccount ||
+        (readAt != null &&
+            DateTime.now().difference(readAt) < const Duration(minutes: 1))) {
+      return;
+    }
+    await refreshAccountState();
+  }
+
+  /// How many times the dashboard itself was read: what on Home reads its own
+  /// data goes by this, not by every new number of the account.
+  int dashboardReads = 0;
+
   /// Applies `/user/me` into [homeDataModel] / local doctor / permissions.
   /// Returns `true` on success.
   Future<bool> _fetchAndApplyUserMe() async {
-    final result = await _getUserMeUsecase.execute(NoParams());
+    _readingAccount = true;
+    final Either<Failure, UserMeResponse> result;
+    try {
+      result = await _getUserMeUsecase.execute(NoParams());
+    } finally {
+      _readingAccount = false;
+    }
     return await result.fold<Future<bool>>(
       (l) async {
         debugPrint('getUserMe failed: ${l.message}');
@@ -859,6 +896,7 @@ class HomeCubit extends SafeCubit<HomeState> {
       (me) async {
         if (isClosed) return false;
         _endedByUnauth = false;
+        _accountReadAt = DateTime.now();
         await _applyUserMe(me);
         return true;
       },
@@ -1106,7 +1144,10 @@ class HomeCubit extends SafeCubit<HomeState> {
   }
 
   Future<void> _clearSignedInSession({bool onPurpose = false}) async {
-    if (onPurpose) await DoctorLeftovers.clearDrafts();
+    if (onPurpose) {
+      await DoctorLeftovers.clearDrafts();
+      await DoctorLeftovers.clearPendingLinks();
+    }
     await clearChatSessionOnSignOut();
     await sl<AppPreferences>().removeDoctorData();
     await sl<AppPreferences>().removeData(AppLocalStrings.permissions);

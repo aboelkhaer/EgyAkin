@@ -64,10 +64,64 @@ abstract final class AnswerState {
   };
 }
 
-/// Identity questions (Name, National ID, Phone, Email). The server masks
-/// them for non-owners; the app never sends them for a non-owner.
+/// Identity questions (Name, National ID, Phone, Email) of a server that
+/// does not mark them. The server masks them for non-owners; the app never
+/// sends them for a non-owner.
 abstract final class IdentityQuestions {
   static const ids = {'1', '4', '5', '6'};
+}
+
+/// What a question is, whatever its id or its words (the server's `role`).
+abstract final class QuestionRole {
+  static const nationalId = 'national_id';
+  static const age = 'age';
+  static const gender = 'gender';
+  static const governorate = 'governorate';
+  static const creatinine = 'creatinine';
+
+  /// For a server that does not say.
+  static const byId = {
+    '4': nationalId,
+    '7': age,
+    '8': gender,
+    '11': governorate,
+    '71': creatinine,
+  };
+}
+
+/// The server's marks on a question: they hold when its id changes. Each is
+/// null for a server that does not send it.
+class QuestionMarks {
+  const QuestionMarks({
+    this.role,
+    this.hasRole = false,
+    this.isIdentity,
+    this.isVitalSign,
+    this.locked = false,
+  });
+
+  final String? role;
+
+  /// The server says what the question is, also when that is nothing special.
+  final bool hasRole;
+  final bool? isIdentity;
+  final bool? isVitalSign;
+
+  /// This one question can't be changed, in a section that is still open.
+  final bool locked;
+
+  static const none = QuestionMarks();
+
+  static QuestionMarks fromJson(Map<dynamic, dynamic> raw) {
+    bool? flag(Object? v) => v is bool ? v : null;
+    return QuestionMarks(
+      role: _str(raw['role']),
+      hasRole: raw.containsKey('role'),
+      isIdentity: flag(raw['is_identity']),
+      isVitalSign: flag(raw['is_vital_sign']),
+      locked: raw['locked'] == true,
+    );
+  }
 }
 
 /// Question kinds (`questions.scope`).
@@ -428,7 +482,34 @@ class FormQuestion {
     this.searchTerms = const [],
     this.labRank,
     this.futureDates = false,
+    this.marks = QuestionMarks.none,
   });
+
+  final QuestionMarks marks;
+
+  /// One of [QuestionRole], or null.
+  String? get role => marks.hasRole ? marks.role : QuestionRole.byId[id];
+
+  /// Masked for anyone but the owner.
+  bool get isIdentity => marks.isIdentity ?? IdentityQuestions.ids.contains(id);
+
+  /// Pulse, blood pressure …: no lab.
+  bool get isVitalSign => marks.isVitalSign ?? _vitalSignIds.contains(id);
+
+  /// For a server that does not mark them.
+  static const _vitalSignIds = {
+    '48', // Heart rate
+    '49', // Respiratory rate
+    '50', // SBP
+    '51', // DBP
+    '52', // GCS
+    '53', // Oxygen saturation
+    '54', // Temperature
+    '159', // Total UOP per day
+  };
+
+  /// This question can't be changed, whatever its section says.
+  bool get locked => marks.locked;
 
   final String id;
   final String? code;
@@ -566,6 +647,7 @@ class FormQuestion {
     searchTerms: searchTerms,
     labRank: labRank,
     futureDates: futureDates,
+    marks: marks,
   );
 
   NormalValueQuestion get normalValueQuestion =>
@@ -622,6 +704,7 @@ class FormQuestion {
       searchTerms: _list(raw['search_terms'], _str),
       labRank: _num(raw['lab_rank'])?.toInt(),
       futureDates: raw['future_dates'] == true,
+      marks: QuestionMarks.fromJson(raw),
     );
   }
 }
@@ -955,7 +1038,10 @@ class PatientForm {
     final ids = <String>{};
     void walk(FormSection s) {
       if (s.locked) return;
-      ids.addAll([for (final q in s.questions) q.id]);
+      ids.addAll([
+        for (final q in s.questions)
+          if (!q.locked) q.id,
+      ]);
       s.children.forEach(walk);
     }
 

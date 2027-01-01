@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -62,8 +63,11 @@ Future<int> cleanOldTempFiles({
 }
 
 /// On sign-out nothing the doctor recorded, picked or opened stays behind.
-Future<int> clearTempFilesOnSignOut({Directory? directory}) =>
-    cleanOldTempFiles(directory: directory, olderThan: Duration.zero);
+/// On web that is what the tab holds in memory.
+Future<int> clearTempFilesOnSignOut({Directory? directory}) {
+  LocalFiles.freeAll();
+  return cleanOldTempFiles(directory: directory, olderThan: Duration.zero);
+}
 
 Future<int> _clean(Directory root, DateTime limit) async {
   if (!await root.exists()) return 0;
@@ -87,11 +91,13 @@ Future<int> _clean(Directory root, DateTime limit) async {
 
 /// Deletes recordings and picked copies once they were sent or given up. Only
 /// inside the temporary folders: the doctor's own photo or document, wherever
-/// a picker handed it over from, is never touched.
+/// a picker handed it over from, is never touched. On web they leave the
+/// tab's memory.
 Future<void> deleteTempCopies(
   Iterable<File?> files, {
   Directory? directory,
 }) async {
+  LocalFiles.free(files);
   if (kIsWeb) return;
   final copies = files.nonNulls.toSet();
   if (copies.isEmpty) return;

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
@@ -30,7 +31,8 @@ class WeekRequestsPage extends StatefulWidget {
   State<WeekRequestsPage> createState() => _WeekRequestsPageState();
 }
 
-class _WeekRequestsPageState extends State<WeekRequestsPage> {
+class _WeekRequestsPageState extends State<WeekRequestsPage>
+    with StopsPageReads<WeekRequestsPage> {
   List<WeekRequest>? _requests;
   PatientApiException? _problem;
 
@@ -47,7 +49,7 @@ class _WeekRequestsPageState extends State<WeekRequestsPage> {
   Future<void> _load() async {
     setState(() => _problem = null);
     try {
-      final requests = await widget.api.requests();
+      final requests = await reading(widget.api.requests);
       if (mounted) setState(() => _requests = requests);
     } on PatientApiException catch (e) {
       if (mounted) setState(() => _problem = e);

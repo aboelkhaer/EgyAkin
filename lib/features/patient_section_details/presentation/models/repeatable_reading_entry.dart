@@ -212,6 +212,37 @@ class RepeatableReadingEntry {
         .toList();
   }
 
+  /// The readings of [answer] that have a value and no date, as they came.
+  /// The screen does not show them.
+  static List<dynamic> undatedOf(dynamic answer) {
+    var list = answer;
+    if (list is String) {
+      try {
+        list = jsonDecode(list);
+      } catch (_) {
+        return const [];
+      }
+    }
+    if (list is! List) return const [];
+    return [
+      for (final item in list)
+        if (item is Map && _isUndated(item)) item,
+    ];
+  }
+
+  static bool _isUndated(Map<dynamic, dynamic> item) {
+    final value = item['value'] ?? item['val'] ?? item['reading'];
+    if (value == null || value.toString().trim().isEmpty) return false;
+    return !_looksLikeEmbeddedReadingsPayload(value) &&
+        _isNullTimestamp(
+          item['timestamp'] ??
+              item['date'] ??
+              item['datetime'] ??
+              item['time'] ??
+              item['created_at'],
+        );
+  }
+
   /// Merges readings from a voice/AI result into the readings already on the
   /// question. Existing readings are always kept; an incoming reading with
   /// the same time and value as one already there is skipped. Returns null

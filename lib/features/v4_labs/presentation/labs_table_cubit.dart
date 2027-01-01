@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../v4_form/domain/form_models.dart' show PatientForm;
+import '../../../app/network/page_reads.dart';
+import '../../v4_form/domain/form_models.dart' show FormQuestion, PatientForm;
 import '../../v4_form/domain/reading_moment.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
@@ -28,7 +29,9 @@ class LabsTableState {
 }
 
 /// The lab × date table of one patient (spec 2.8).
-class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
+class LabsTableCubit extends Cubit<LabsTableState>
+    with StopsReads<LabsTableState>
+    implements ReadingsApi {
   LabsTableCubit(
     this._api,
     this.patientId, {
@@ -61,15 +64,25 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
       for (final id in episodeIds) _api.form(patientId, episodeId: id),
   ]);
 
+  /// The table is read in turns: an answer that comes after a newer question
+  /// is out of date and is not shown.
+  int _turn = 0;
+
   Future<void> load() async {
+    final turn = ++_turn;
     emit(LabsTableState(table: state.table));
     try {
       final (forms, obs, egfr) = await (
-        _forms(),
-        _api.observations(patientId),
+        reading(_forms),
+        reading(() => _api.observations(patientId)),
         _egfrOrNone(),
       ).wait;
-      if (isClosed) return;
+      if (isClosed || turn != _turn) return;
+      final questions = [...forms.expand((f) => f.allQuestions)];
+      final closed = await _closedQuestions(
+        LabTable.withoutRow(questions, obs),
+      );
+      if (isClosed || turn != _turn) return;
       final episodesOf = <String, Set<String>>{};
       if (episodeIds.length > 1) {
         for (final (i, form) in forms.indexed) {
@@ -81,9 +94,10 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
       emit(
         LabsTableState(
           table: LabTable.build(
-            forms.expand((f) => f.allQuestions),
+            questions,
             obs,
             episodesOf: episodesOf,
+            closedQuestions: closed,
             egfr: egfr,
           ),
           loading: false,
@@ -101,7 +115,7 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
         return cause is PatientApiException &&
             cause.failure == PatientApiFailure.offline;
       });
-      if (!isClosed) {
+      if (!isClosed && turn == _turn) {
         emit(
           LabsTableState(
             table: state.table,
@@ -114,10 +128,35 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
     }
   }
 
+  /// The names and units of labs that only a closed registry asked for, from
+  /// the forms [readings] were saved in. What can't be read is left out.
+  Future<List<FormQuestion>> _closedQuestions(
+    List<Observation> readings,
+  ) async {
+    final ids = {
+      for (final o in readings)
+        if (!episodeIds.contains(o.episodeId)) ?o.episodeId,
+    };
+    final forms = await Future.wait([
+      for (final id in ids)
+        () async {
+          try {
+            return await reading(
+              () => _api.form(patientId, episodeId: id),
+            );
+          } catch (_) {
+            return null;
+          }
+        }(),
+    ]);
+    return [for (final f in forms) ...?f?.allQuestions];
+  }
+
   /// The table stands without the eGFR when it can't be read.
   Future<LabSeries?> _egfrOrNone() async {
     try {
-      return await _egfr?.call();
+      final egfr = _egfr;
+      return egfr == null ? null : await reading(egfr);
     } catch (_) {
       return null;
     }

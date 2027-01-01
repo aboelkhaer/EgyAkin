@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
@@ -82,6 +83,7 @@ class AttentionCard extends StatefulWidget {
   static const shownCritical = 6;
   static const shownChecks = 2;
   static const shownMissing = 3;
+  static const shownShared = 6;
 
   /// The open registries whose completeness is known: none once the case is
   /// closed.
@@ -173,13 +175,19 @@ class _AttentionCardState extends State<AttentionCard> {
     },
   );
 
+  /// How many alerts show before "Show all", at most [limit].
+  static int _alertsCut(PatientAttention data, [int? limit]) {
+    final cut = math.max(
+      AttentionCard.shownAlerts,
+      math.min(data.criticalCount, AttentionCard.shownCritical),
+    );
+    return limit == null ? cut : math.min(cut, limit);
+  }
+
   Widget _alerts(PatientAttention data) {
     final all = data.alerts;
     final critical = data.criticalCount;
-    final cut = math.max(
-      AttentionCard.shownAlerts,
-      math.min(critical, AttentionCard.shownCritical),
-    );
+    final cut = _alertsCut(data);
     final shown = _allAlerts ? all : all.take(cut).toList();
     _reportShown(shown);
     return _Group(
@@ -304,20 +312,66 @@ class _AttentionCardState extends State<AttentionCard> {
     );
   }
 
-  /// One group per registry, so nothing of the second one stays unsaid.
-  Widget _missing(RegistryMissing r, {required bool first}) {
-    final o = widget.overview;
+  VoidCallback? _openOf(AttentionMissing m) {
     final open = widget.actions.openQuestion;
-    final shown = r.missing.take(AttentionCard.shownMissing).toList();
+    return open == null
+        ? null
+        : () => open(m.episodeId, m.sectionId, m.questionId);
+  }
+
+  Widget _chips(Iterable<AttentionMissing> missing) => Wrap(
+    spacing: 6,
+    runSpacing: 6,
+    children: [
+      for (final m in missing)
+        _MissingChip(
+          key: ValueKey('attention-missing-${m.questionId}'),
+          text: m.question,
+          onTap: _openOf(m),
+        ),
+    ],
+  );
+
+  /// What several registries miss, said once instead of under each.
+  Widget _shared(List<AttentionMissing> shared) => _Group(
+    key: const ValueKey('attention-missing-shared'),
+    icon: Icons.checklist_rounded,
+    title: context.tr('Missing in more than one registry'),
+    count: shared.length,
+    children: [_chips(shared.take(AttentionCard.shownShared))],
+  );
+
+  /// What only [r] misses, with any rule about it first.
+  static List<AttentionMissing> _ownMissing(
+    RegistryMissing r,
+    List<AttentionMissing> shared,
+  ) {
+    final ids = {for (final m in shared) m.questionId};
+    return r.missing
+        .where((m) => !ids.contains(m.questionId))
+        .take(AttentionCard.shownMissing)
+        .toList();
+  }
+
+  /// One group per registry, so nothing of the second one stays unsaid.
+  /// [shown] are its own missing answers.
+  Widget _missing(
+    RegistryMissing r,
+    List<AttentionMissing> shown, {
+    required bool first,
+  }) {
+    final o = widget.overview;
     final e = _episode(r.episodeId);
     final several = o.openRegistries.length > 1 && e != null;
+    final chips = _asChips;
     final title = context.tr('Missing data');
     String key(String name) => first ? name : '$name-${r.episodeId}';
     return _Group(
       key: ValueKey(key('attention-missing')),
       icon: Icons.checklist_rounded,
       title: several
-          ? '$title · ${registryName(context, o.episodes, e, stage: false)}'
+          // Its own direction, so the count stays after it in Arabic.
+          ? '$title · ${ChatTextDirection.isolate(registryName(context, o.episodes, e, stage: false))}'
           : title,
       count: r.count,
       badge: _minimum(e, named: !several),
@@ -331,14 +385,56 @@ class _AttentionCardState extends State<AttentionCard> {
       onMore: () => widget.onFillMissing(r.episodeId),
       children: [
         for (final m in shown)
-          _Line(
-            key: ValueKey('attention-missing-${m.questionId}'),
-            text: m.question,
-            detail: m.note?.message,
-            onTap: open == null
-                ? null
-                : () => open(m.episodeId, m.sectionId, m.questionId),
-          ),
+          if (!chips || m.note != null)
+            _Line(
+              key: ValueKey('attention-missing-${m.questionId}'),
+              text: m.question,
+              detail: m.note?.message,
+              onTap: _openOf(m),
+            ),
+        if (chips && shown.any((m) => m.note == null))
+          _chips(shown.where((m) => m.note == null)),
+      ],
+    );
+  }
+
+  /// Short names side by side on the desktop, and on the phone when several
+  /// registries would each add a list.
+  bool get _asChips =>
+      widget.wide || (widget.state.data?.registries.length ?? 0) > 1;
+
+  /// About how tall a group of [shown] is drawn, for [_columns].
+  static double _missingHeight(List<AttentionMissing> shown) {
+    final lines = shown.where((m) => m.note != null).length;
+    return _Group.titleHeight +
+        lines * 66 +
+        (lines < shown.length ? 42 : 0);
+  }
+
+  /// The groups in two columns of about the same height, in their order: down
+  /// the first, then the second. Counted before "Show all", so opening a list
+  /// never moves a group to the other side.
+  Widget _columns(List<({Widget child, double height})> parts) {
+    double sum(Iterable<({Widget child, double height})> some) =>
+        some.fold(0, (sum, p) => sum + p.height + 16);
+    var cut = 1;
+    var best = double.infinity;
+    for (var i = 1; i < parts.length; i++) {
+      final tallest = math.max(sum(parts.take(i)), sum(parts.skip(i)));
+      if (tallest < best) {
+        best = tallest;
+        cut = i;
+      }
+    }
+    Widget column(Iterable<({Widget child, double height})> some) =>
+        Expanded(child: _stack([for (final p in some) p.child]));
+    return Row(
+      key: const ValueKey('attention-columns'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        column(parts.take(cut)),
+        const SizedBox(width: 28),
+        column(parts.skip(cut)),
       ],
     );
   }
@@ -434,17 +530,43 @@ class _AttentionCardState extends State<AttentionCard> {
     final listsMissing = data == null
         ? !s.loading && fallback.isNotEmpty
         : data.missingCount > 0;
-    final rest = <Widget>[
-      if (data != null && data.checks.isNotEmpty) _checks(data),
+    double rows(int count) => _Group.titleHeight + count * 54;
+    final parts = <({Widget child, double height})>[
+      if (alerts != null)
+        (child: alerts, height: rows(_alertsCut(data!, data.alerts.length))),
+      if (data != null && data.checks.isNotEmpty)
+        (
+          child: _checks(data),
+          height: rows(math.min(data.checks.length, AttentionCard.shownChecks)),
+        ),
       if (data != null)
-        for (final (i, r) in data.registries.indexed)
-          _missing(r, first: i == 0),
-      if (data == null && !s.loading) ...fallback,
-      if (!listsMissing && !(data == null && s.loading)) ?_complete(),
-      ?followUp,
-      if (data != null) ?_dismissed(data),
+        if (data.shared case final shared) ...[
+          if (shared.isNotEmpty)
+            (
+              child: _shared(shared),
+              height:
+                  _Group.titleHeight +
+                  (math.min(shared.length, AttentionCard.shownShared) / 3)
+                          .ceil() *
+                      46,
+            ),
+          for (final (i, r) in data.registries.indexed)
+            if (_ownMissing(r, shared) case final own)
+              (
+                child: _missing(r, own, first: i == 0),
+                height: _missingHeight(own),
+              ),
+        ],
+      if (data == null && !s.loading)
+        for (final group in fallback)
+          (child: group, height: rows(widget.toDo.length)),
+      if (!listsMissing && !(data == null && s.loading))
+        if (_complete() case final complete?) (child: complete, height: 28),
+      if (followUp != null) (child: followUp, height: 54),
+      if (data != null)
+        if (_dismissed(data) case final dismissed?)
+          (child: dismissed, height: 44),
     ];
-    final split = widget.wide && alerts != null && rest.isNotEmpty;
 
     return HomeSurface(
       key: const ValueKey('overview-attention'),
@@ -466,17 +588,10 @@ class _AttentionCardState extends State<AttentionCard> {
           ],
           if (data == null && s.loading)
             const _Checking(key: ValueKey('attention-loading')),
-          if (split)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 3, child: alerts),
-                const SizedBox(width: 32),
-                Expanded(flex: 2, child: _stack(rest)),
-              ],
-            )
+          if (widget.wide && parts.length > 1)
+            _columns(parts)
           else
-            _stack([?alerts, ...rest]),
+            _stack([for (final p in parts) p.child]),
         ],
       ),
     );
@@ -509,6 +624,9 @@ class _Group extends StatelessWidget {
     this.onMore,
   });
 
+  /// The title's line, for the height the card works out by itself.
+  static const titleHeight = 42.0;
+
   final IconData icon;
   final String title;
   final int? count;
@@ -524,80 +642,116 @@ class _Group extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
+    final badge = this.badge;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 36),
-          child: Row(
-            children: [
-              Icon(icon, size: 17, color: c.accent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      count == null ? title : '$title · $count',
-                      style: type.small.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: c.muted,
-                      ),
-                    ),
-                    if (critical > 0)
-                      Container(
-                        key: const ValueKey('attention-critical-count'),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: c.dangerFill,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '${context.tr('Critical')} · $critical',
-                          style: type.small.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: c.danger,
-                          ),
-                        ),
-                      ),
-                    ?badge,
-                  ],
-                ),
-              ),
-              if (moreLabel != null && onMore != null)
-                TextButton.icon(
-                  key: moreKey,
-                  onPressed: onMore,
-                  style: TextButton.styleFrom(
-                    foregroundColor: c.accent,
-                    minimumSize: const Size(44, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+        if (badge == null)
+          _titleLine(context, more: _more(context))
+        else
+          LayoutBuilder(
+            builder: (context, box) {
+              final more = _more(context);
+              if (box.maxWidth >= _oneLineWidth || more == null) {
+                return _titleLine(context, badge: badge, more: more);
+              }
+              // On a phone the title has its own line, so neither it nor the
+              // badge is squeezed by the button.
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _titleLine(context),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [badge, more],
                   ),
-                  icon: moreIcon == null ? null : Icon(moreIcon, size: 18),
-                  label: Text(
-                    moreLabel!,
-                    style: context.nlType.small.copyWith(
-                      color: context.nl.accent,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-            ],
+                ],
+              );
+            },
           ),
-        ),
         for (final child in children) ...[const SizedBox(height: 6), child],
       ],
     );
   }
+
+  /// From this width the title, the badge and the button share a line.
+  static const _oneLineWidth = 440.0;
+
+  Widget _titleLine(BuildContext context, {Widget? badge, Widget? more}) {
+    final c = context.nl;
+    final type = context.nlType;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: this.badge != null && badge == null ? 26 : 36,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 17, color: c.accent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  count == null ? title : '$title · $count',
+                  style: type.small.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: c.muted,
+                  ),
+                ),
+                if (critical > 0)
+                  Container(
+                    key: const ValueKey('attention-critical-count'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.dangerFill,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${context.tr('Critical')} · $critical',
+                      style: type.small.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: c.danger,
+                      ),
+                    ),
+                  ),
+                ?badge,
+              ],
+            ),
+          ),
+          ?more,
+        ],
+      ),
+    );
+  }
+
+  Widget? _more(BuildContext context) => moreLabel == null || onMore == null
+      ? null
+      : TextButton.icon(
+          key: moreKey,
+          onPressed: onMore,
+          style: TextButton.styleFrom(
+            foregroundColor: context.nl.accent,
+            minimumSize: const Size(44, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+          icon: moreIcon == null ? null : Icon(moreIcon, size: 18),
+          label: Text(
+            moreLabel!,
+            style: context.nlType.small.copyWith(
+              color: context.nl.accent,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        );
 }
 
 /// A critical finding is a filled red row with the word "Critical"; the
@@ -746,6 +900,68 @@ class _Line extends StatelessWidget {
                     color: c.muted.withValues(alpha: .8),
                   ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A missing answer by its name; a tap opens its question.
+class _MissingChip extends StatelessWidget {
+  const _MissingChip({super.key, required this.text, this.onTap});
+
+  final String text;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final radius = BorderRadius.circular(12);
+    return Semantics(
+      button: onTap != null,
+      child: Material(
+        color: OverviewLook.inset(c),
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                12,
+                6,
+                onTap == null ? 12 : 6,
+                6,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: NLOwnText(
+                      text,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.nlType.small.copyWith(
+                        fontSize: 13,
+                        height: 1.35,
+                        fontWeight: FontWeight.w500,
+                        color: c.text,
+                      ),
+                    ),
+                  ),
+                  if (onTap != null) ...[
+                    const SizedBox(width: 2),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: c.muted.withValues(alpha: .8),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ),

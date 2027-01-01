@@ -560,7 +560,7 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                     if (isDelete || isFinalSubmit) {
                       final homeCubit = sl<HomeCubit>();
                       homeCubit.tabsController.jumpToTab(0);
-                      homeCubit.getHome();
+                      homeCubit.getHome(showLoading: false);
                       Navigator.of(context).popUntil(
                         (route) =>
                             route.settings.name == AppRoutes.home ||

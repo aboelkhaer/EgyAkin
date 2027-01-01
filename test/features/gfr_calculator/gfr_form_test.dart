@@ -135,6 +135,20 @@ void main() {
     expect(_key('gfr-result-inputs'), findsNothing);
   });
 
+  testWidgets('a cystatin C value whose box went with a change of equation '
+      'never counts', (tester) async {
+    final cubit = await _pump(tester);
+    cubit
+      ..changeNkfBiomarkerMode(
+        GfrCalculatorCubit.nkfBiomarkerBoth,
+      )
+      ..cystatinForm = '3.0'
+      ..changeEquationTypeValue('MDRD')
+      ..changeEquationTypeValue(GfrCalculatorCubit.equationNkfEgfr);
+    expect(cubit.cystatinForm, isEmpty);
+    expect(cubit.showNkfCystatinField, isFalse);
+  });
+
   testWidgets('both markers: the combined value leads and gives the category', (
     tester,
   ) async {

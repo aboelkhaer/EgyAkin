@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io' show File;
 
 import 'package:dio/dio.dart';
 
 import '../../app/constants/api_end_point.dart';
 import '../../app/services/dio_factory.dart';
+import '../../app/shared/functions/clean_old_temp_files.dart';
 import '../../app/utilities/local_files.dart';
 import '../v4_completeness/domain/completeness.dart';
 import '../v4_events/domain/event_record.dart';
@@ -13,6 +15,7 @@ import '../v4_patient_file/domain/patient_overview.dart';
 import '../v4_patient_file/domain/patient_summary.dart' show PatientFileItem;
 import 'patient_api_exception.dart';
 import 'patient_api_models.dart';
+import 'send_ids.dart';
 
 /// The v4 patient API (P2-L1 contract). Every call throws
 /// [PatientApiException] on failure. Identity never goes in a URL: the
@@ -21,6 +24,14 @@ class PatientApiV4 {
   PatientApiV4(this._dioFactory);
 
   final DioFactory _dioFactory;
+  final _ids = SendIds();
+
+  /// Adds something: trying again after a lost answer does not add it twice.
+  Future<dynamic> _add(String path, Map<String, dynamic> body) => _ids.send(
+    path,
+    body,
+    (id) => _send('POST', path, body: {...body, 'client_id': id}),
+  );
 
   static String get _base => '${ApiEndPoint.baseUrl}/api/v4';
 
@@ -120,16 +131,21 @@ class PatientApiV4 {
     String? episodeId,
     void Function(int sent, int total)? onProgress,
   }) async {
-    final body = FormData.fromMap({
-      'question_id': questionId,
-      'episode_id': ?episodeId,
-      'file': await LocalFiles.toMultipart(file),
-    });
-    final answer = await _send(
-      'POST',
-      '/patients/$patientId/files',
-      body: body,
-      onSendProgress: onProgress,
+    final path = '/patients/$patientId/files';
+    final answer = await _ids.send(
+      path,
+      [questionId, episodeId, file.path, await LocalFiles.length(file)],
+      (id) async => _send(
+        'POST',
+        path,
+        body: FormData.fromMap({
+          'question_id': questionId,
+          'episode_id': ?episodeId,
+          'client_id': id,
+          'file': await LocalFiles.toMultipart(file),
+        }),
+        onSendProgress: onProgress,
+      ),
     );
     return PatientFileItem.fromJson(answer is Map ? answer['data'] : null);
   }
@@ -237,11 +253,10 @@ class PatientApiV4 {
     String sectionId,
     DateTime occurredAt,
   ) async => EventRecord.fromResponse(
-    await _send(
-      'POST',
-      '/patients/$patientId/episodes/$episodeId/instances',
-      body: {'section_id': sectionId, 'occurred_at': _day(occurredAt)},
-    ),
+    await _add('/patients/$patientId/episodes/$episodeId/instances', {
+      'section_id': sectionId,
+      'occurred_at': _day(occurredAt),
+    }),
   );
 
   Future<void> updateInstance(
@@ -320,7 +335,7 @@ class PatientApiV4 {
     String patientId,
     Map<String, dynamic> body,
   ) async => Observation.fromResponse(
-    await _send('POST', '/patients/$patientId/observations', body: body),
+    await _add('/patients/$patientId/observations', body),
   );
 
   /// Every reading of one day (a lab sheet, a dialysis session): all are
@@ -329,7 +344,7 @@ class PatientApiV4 {
     String patientId,
     Map<String, dynamic> body,
   ) async => Observation.listFromResponse(
-    await _send('POST', '/patients/$patientId/observations/day', body: body),
+    await _add('/patients/$patientId/observations/day', body),
   );
 
   Future<Observation?> updateObservation(
@@ -398,16 +413,19 @@ class PatientApiV4 {
     String patientId, {
     required Map<String, dynamic> fields,
     required String filePath,
-  }) async => ConsentRecord.fromResponse(
-    await _send(
+  }) async {
+    final photo = File(filePath);
+    final saved = await _send(
       'POST',
       '/patients/$patientId/consent',
       body: FormData.fromMap({
         ...fields,
-        'file': await LocalFiles.toMultipart(File(filePath)),
+        'file': await LocalFiles.toMultipart(photo),
       }),
-    ),
-  );
+    );
+    unawaited(deleteTempCopies([photo]));
+    return ConsentRecord.fromResponse(saved);
+  }
 
   /// The printable consent form (AR + EN), opened in the system viewer.
   static String get consentFormUrl => '$_base/consent-form.pdf';

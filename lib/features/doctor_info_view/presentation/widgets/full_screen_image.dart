@@ -268,6 +268,13 @@ class _FullScreenImageState extends State<FullScreenImage>
     return file;
   }
 
+  /// Not a picture of the page itself: that one is still on the screen.
+  void _freeDownloaded(File file) {
+    if (!widget.imageUrls.contains(file.path)) {
+      LocalFiles.freeAfterDownload(file);
+    }
+  }
+
   Future<void> _showActions() async {
     if (_busy || widget.imageUrls.isEmpty) return;
     final url = widget.imageUrls[_currentIndex];
@@ -315,6 +322,7 @@ class _FullScreenImageState extends State<FullScreenImage>
       }
       if (kIsWeb) {
         downloadInBrowser(file.path, fileName: LocalFiles.name(file));
+        _freeDownloaded(file);
         _toast(context.tr(AppStrings.imageSaved));
         return;
       }
@@ -366,6 +374,7 @@ class _FullScreenImageState extends State<FullScreenImage>
           sharePositionOrigin: origin,
         ),
       );
+      _freeDownloaded(file);
     } catch (_) {
       if (mounted) _toast(context.tr(AppStrings.failedToShare));
     } finally {

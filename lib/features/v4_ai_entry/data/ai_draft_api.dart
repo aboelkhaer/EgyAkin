@@ -7,6 +7,7 @@ import '../../../app/services/dio_factory.dart';
 import '../../../app/utilities/local_files.dart';
 import '../../v4_ai/data/ai_api.dart' show AiRefusal;
 import '../../v4_patient_api/patient_api_exception.dart';
+import '../../v4_patient_api/send_ids.dart';
 import '../domain/ai_draft.dart';
 
 /// What the doctor gives the AI: text, a recording and/or files.
@@ -83,6 +84,7 @@ class DioAiDraftApi implements AiDraftApi {
   DioAiDraftApi(this._dioFactory);
 
   final DioFactory _dioFactory;
+  final _ids = SendIds();
 
   static String get _base => '${ApiEndPoint.baseUrl}/api/v4';
 
@@ -125,9 +127,29 @@ class DioAiDraftApi implements AiDraftApi {
     String patientId,
     AiDraftInput input, {
     void Function(int sent, int total)? onSendProgress,
-  }) async {
+  }) async => _ids.send(
+    patientId,
+    [
+      input.inputType,
+      input.text?.trim(),
+      input.episodeId,
+      input.sectionIds,
+      input.saveFiles,
+      for (final f in [?input.audio, ...input.files])
+        [f.path, await LocalFiles.length(f)],
+    ],
+    (id) => _create(patientId, input, id, onSendProgress),
+  );
+
+  Future<AiDraft> _create(
+    String patientId,
+    AiDraftInput input,
+    String clientId,
+    void Function(int sent, int total)? onSendProgress,
+  ) async {
     final text = input.text?.trim();
     final form = FormData.fromMap({
+      'client_id': clientId,
       'input_type': input.inputType,
       'save_files': input.saveFiles ? 1 : 0,
       if (input.guided) 'guided': 1,

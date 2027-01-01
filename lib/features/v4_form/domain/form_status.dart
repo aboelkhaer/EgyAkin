@@ -157,7 +157,8 @@ class FormReader {
         if (q.mandatory) required++;
         switch (st) {
           case QuestionStatus.missing:
-            missing++;
+            // Nothing to ask for where the rest of the section is open.
+            if (!q.locked || section.locked) missing++;
           case QuestionStatus.toConfirm:
             toConfirm++;
           case QuestionStatus.answered:

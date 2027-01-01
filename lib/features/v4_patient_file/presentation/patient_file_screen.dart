@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
@@ -588,55 +590,90 @@ class _Overview extends StatelessWidget {
     final todo = sum?.todo ?? const <SummaryToDo>[];
     // An asked doctor came for the question: it stands first for them.
     final consultations = screen.consultations?.call(o);
-    final left = <Widget>[
-      if (!o.isOwner) ?consultations,
-      RegistriesCard(
-        episodes: o.episodes,
-        onOpenEpisode: (e) => openEpisode(e.id),
-        onManage: screen.onManageRegistries,
-        onReview: o.canEdit ? screen.onReview : null,
-        onAskReopen: o.canEdit ? screen.onAskReopen : null,
+    // Each card with about how tall it is, its long lists still closed.
+    double rows(int count, double height) => 76 + count * height;
+    final left = <_Card>[
+      if (!o.isOwner && consultations != null)
+        (child: consultations, height: 0),
+      (
+        child: RegistriesCard(
+          episodes: o.episodes,
+          onOpenEpisode: (e) => openEpisode(e.id),
+          onManage: screen.onManageRegistries,
+          onReview: o.canEdit ? screen.onReview : null,
+          onAskReopen: o.canEdit ? screen.onAskReopen : null,
+        ),
+        height: rows(o.episodes.length, 72),
       ),
       if (journey.isNotEmpty)
-        JourneyCard(
-          items: journey,
-          onOpenEpisode: openEpisode,
-          onFollowUp: screen.onFollowUp == null ? null : followUp,
+        (
+          child: JourneyCard(
+            items: journey,
+            onOpenEpisode: openEpisode,
+            onFollowUp: screen.onFollowUp == null ? null : followUp,
+          ),
+          height: rows(math.min(journey.length, JourneyCard.shown), 64),
         ),
     ];
-    final right = <Widget>[
+    final right = <_Card>[
       if (sum != null && sum.hasKidneyFunction)
-        KidneyFunctionCard(summary: sum, onCalculators: screen.onCalculators),
+        (
+          child: KidneyFunctionCard(
+            summary: sum,
+            onCalculators: screen.onCalculators,
+          ),
+          height: rows(
+            sum.kidneyFunction.where((v) => v.hasValue).length + 1,
+            58,
+          ),
+        ),
       if (sum != null && sum.hasTrends)
-        TrendsCard(trends: sum.trends, onAllLabs: allLabs),
-      if (o.isOwner) ?consultations,
+        (
+          child: TrendsCard(trends: sum.trends, onAllLabs: allLabs),
+          height: rows(sum.trends.where((t) => t.latest != null).length, 62),
+        ),
+      if (o.isOwner && consultations != null)
+        (child: consultations, height: 0),
       if ((sum?.hasDiscussion ?? false) || screen.onOpenDiscussion != null)
-        DiscussionCard(
-          discussion: sum?.discussion ?? const DiscussionPreview(count: 0),
-          onOpen: screen.onOpenDiscussion,
+        (
+          child: DiscussionCard(
+            discussion: sum?.discussion ?? const DiscussionPreview(count: 0),
+            onOpen: screen.onOpenDiscussion,
+          ),
+          height: 120,
         ),
       if (CareTeamCard.hasItems(o) ||
           screen.onAddStudy != null ||
           (screen.onAddConsentPhoto != null && o.canEdit))
-        CareTeamCard(
-          overview: o,
-          onAddStudy: screen.onAddStudy == null || !o.canEdit
-              ? null
-              : () => screen.onAddStudy!(o),
-          onAddConsentPhoto: screen.onAddConsentPhoto == null || !o.canEdit
-              ? null
-              : () => screen.onAddConsentPhoto!(o),
-          onOpenConsentPhoto: screen.onOpenConsentPhoto,
-          team: screen.team?.call(o),
-          showStudies: screen.studies == null,
+        (
+          child: CareTeamCard(
+            overview: o,
+            onAddStudy: screen.onAddStudy == null || !o.canEdit
+                ? null
+                : () => screen.onAddStudy!(o),
+            onAddConsentPhoto: screen.onAddConsentPhoto == null || !o.canEdit
+                ? null
+                : () => screen.onAddConsentPhoto!(o),
+            onOpenConsentPhoto: screen.onOpenConsentPhoto,
+            team: screen.team?.call(o),
+            showStudies: screen.studies == null,
+          ),
+          height: rows(o.careTeam.length + 2, 48),
         ),
-      ?screen.studies?.call(o),
+      if (screen.studies?.call(o) case final studies?)
+        (child: studies, height: 110),
     ];
+    if (wide) {
+      _level(left, right);
+      _level(right, left);
+    }
 
-    Widget column(List<Widget> cards) => Column(
+    // A card that shows nothing yet (the consultations) leaves no gap, so
+    // both columns start on one line.
+    Widget column(List<_Card> cards) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final card in cards) ...[card, const SizedBox(height: 14)],
+        for (final card in cards) GapAbove(gap: 0, below: 14, child: card.child),
       ],
     );
 
@@ -676,6 +713,22 @@ class _Overview extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// A card of the overview and about how tall it is.
+typedef _Card = ({Widget child, double height});
+
+/// Moves the last cards of [from] under those of [to] while that makes the
+/// two columns more even: a file with many registries, or with many lab
+/// values, leaves no long empty side.
+void _level(List<_Card> from, List<_Card> to) {
+  double tall(List<_Card> cards) =>
+      cards.fold(0, (sum, c) => sum + c.height + 14);
+  final end = to.length;
+  while (from.length > 1 &&
+      tall(from) - tall(to) > from.last.height + 14) {
+    to.insert(end, from.removeLast());
   }
 }
 

@@ -131,17 +131,16 @@ bool _isLikelyPdfUrl(Uri uri) {
   return p.endsWith('.pdf') || p.contains('/storage/pdfs/');
 }
 
-Uri _googleDocsViewerUri(Uri pdfSource) {
-  return Uri.parse(
-    'https://docs.google.com/viewer?url='
-    '${Uri.encodeComponent(pdfSource.toString())}&embedded=true',
-  );
-}
+/// Shown when nothing on the phone opens the address.
+String _cannotOpen(Uri uri) => _isLikelyPdfUrl(uri)
+    ? 'No app can open this file.'
+    : 'Could not open link';
 
 /// Opens [url] in a browser / viewer.
 ///
 /// On **Android**, raw PDF in System WebView is blank/black — use Custom Tabs /
-/// external app first; WebView only with a Google Docs viewer wrapper for PDFs.
+/// external app. A file's address never goes to an outside viewer: whoever holds
+/// it can open the file.
 ///
 /// Set [externalBrowserOnly] to **true** for plain links (e.g. report PDFs) that
 /// must open in the **device browser**, not Custom Tabs / in-app WebView / deep link flow.
@@ -185,22 +184,13 @@ Future<void> launchURL({
 
         if (await tryOpenExternal(trimmed)) return;
 
-        // Same host PDF often resolves to this app as App Link; open via Google viewer on google.com.
-        if (_isLikelyPdfUrl(uri)) {
-          final viewer = _googleDocsViewerUri(uri).toString();
-          if (await tryOpenExternal(viewer)) return;
-        }
-
-        onError(
-          'Could not open in a browser. On the emulator, install Chrome (Google APIs image) '
-          'or pick a browser from "Open with". URL:\n$trimmed',
-        );
+        onError(_cannotOpen(uri));
         return;
       } else {
         if (await _tryLaunchUrl(uri, LaunchMode.externalApplication)) return;
         if (await _tryLaunchUrl(uri, LaunchMode.platformDefault)) return;
       }
-      onError('Could not open link');
+      onError(_cannotOpen(uri));
       return;
     }
 
@@ -225,32 +215,19 @@ Future<void> launchURL({
       if (await _tryLaunchUrl(uri, LaunchMode.platformDefault)) {
         return;
       }
-      // 3) Last resort: HTML viewer page (not raw PDF in WebView).
-      if (pdf) {
-        final viewer = _googleDocsViewerUri(uri);
-        if (await _tryLaunchUrl(
-              viewer,
-              LaunchMode.inAppWebView,
-              webViewConfiguration: const WebViewConfiguration(
-                enableJavaScript: true,
-                enableDomStorage: true,
-              ),
-            )) {
-          return;
-        }
-      } else {
-        if (await _tryLaunchUrl(
-              uri,
-              LaunchMode.inAppWebView,
-              webViewConfiguration: const WebViewConfiguration(
-                enableJavaScript: true,
-                enableDomStorage: true,
-              ),
-            )) {
-          return;
-        }
+      // 3) Last resort for a page. A PDF stays black in the WebView.
+      if (!pdf &&
+          await _tryLaunchUrl(
+            uri,
+            LaunchMode.inAppWebView,
+            webViewConfiguration: const WebViewConfiguration(
+              enableJavaScript: true,
+              enableDomStorage: true,
+            ),
+          )) {
+        return;
       }
-      onError('Could not open link');
+      onError(_cannotOpen(uri));
       return;
     }
 
@@ -259,11 +236,11 @@ Future<void> launchURL({
       ok = await _tryLaunchUrl(uri, LaunchMode.platformDefault);
     }
     if (!ok) {
-      onError('Could not open link');
+      onError(_cannotOpen(uri));
     }
   } catch (e) {
     debugPrint('launchURL failed: $e');
-    onError('Could not open link');
+    onError(_cannotOpen(uri));
   }
 }
 

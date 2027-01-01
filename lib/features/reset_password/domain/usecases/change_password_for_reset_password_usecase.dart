@@ -13,15 +13,21 @@ class ChangePasswordForResetPasswordUsecase
   Future<Either<Failure, ResetPasswordModelResponse>> execute(
       ChangePasswordForResetPasswordUseCaseInput input) async {
     return await repository.changePasswordForResetPassword(
-        email: input.email, password: input.password);
+        email: input.email,
+        password: input.password,
+        resetToken: input.resetToken);
   }
 }
 
 class ChangePasswordForResetPasswordUseCaseInput {
   final String email;
   final String password;
+
+  /// What the server gave for the right code.
+  final String? resetToken;
   const ChangePasswordForResetPasswordUseCaseInput({
     required this.email,
     required this.password,
+    this.resetToken,
   });
 }

@@ -134,7 +134,10 @@ class _InsightBar extends StatelessWidget {
                 style: AppText.secondary.copyWith(color: t.inkSoft),
               ),
             ),
-            Flexible(
+            const SizedBox(width: AppSpace.sm),
+            // At the end of its bar; the label keeps the rest of the line.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 136),
               child: Text(
                 value,
                 maxLines: 1,

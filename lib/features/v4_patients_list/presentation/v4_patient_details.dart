@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import '../../../exports.dart';
@@ -82,7 +83,8 @@ class V4PatientDetails extends StatefulWidget {
   State<V4PatientDetails> createState() => _V4PatientDetailsState();
 }
 
-class _V4PatientDetailsState extends State<V4PatientDetails> {
+class _V4PatientDetailsState extends State<V4PatientDetails>
+    with StopsPageReads<V4PatientDetails> {
   final _controller = TextEditingController();
   final Map<int, PatientListItem> _details = {};
   final Set<int> _asked = {};
@@ -130,12 +132,14 @@ class _V4PatientDetailsState extends State<V4PatientDetails> {
     for (var i = 0; i < ids.length; i += V4PatientDetails.batch) {
       final part = ids.skip(i).take(V4PatientDetails.batch).toList();
       try {
-        final page = await widget.load(1, {
-          'ids': part.join(','),
-          'scope': 'all',
-          'with_egfr': 1,
-          'per_page': V4PatientDetails.batch,
-        });
+        final page = await reading(
+          () => widget.load(1, {
+            'ids': part.join(','),
+            'scope': 'all',
+            'with_egfr': 1,
+            'per_page': V4PatientDetails.batch,
+          }),
+        );
         if (!mounted) return;
         setState(() => _keep(page.items));
       } catch (_) {
@@ -185,11 +189,13 @@ class _V4PatientDetailsState extends State<V4PatientDetails> {
     final search = ++_search;
     setState(() => _loading = true);
     try {
-      final result = await widget.load(page, {
-        ...widget.searchFilters,
-        'q': _query,
-        'with_egfr': 1,
-      });
+      final result = await reading(
+        () => widget.load(page, {
+          ...widget.searchFilters,
+          'q': _query,
+          'with_egfr': 1,
+        }),
+      );
       if (!mounted || search != _search) return;
       setState(() {
         _found = page == 1 ? result.items : [..._found, ...result.items];

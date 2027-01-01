@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
@@ -38,7 +39,8 @@ class DoctorFollowListPage extends StatefulWidget {
   State<DoctorFollowListPage> createState() => _DoctorFollowListPageState();
 }
 
-class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
+class _DoctorFollowListPageState extends State<DoctorFollowListPage>
+    with StopsPageReads<DoctorFollowListPage> {
   late FollowList _list = widget.list;
   List<DoctorCard> _doctors = const [];
   PageMeta _meta = const PageMeta();
@@ -78,7 +80,9 @@ class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
       if (page == 1) _doctors = const [];
     });
     try {
-      final result = await widget.api.doctors(_list, widget.doctorId, page);
+      final result = await reading(
+        () => widget.api.doctors(_list, widget.doctorId, page),
+      );
       if (!mounted || request != _request) return;
       final known = {for (final d in _doctors) d.id};
       setState(() {

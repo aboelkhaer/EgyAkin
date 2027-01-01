@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +35,8 @@ class LeaderboardView extends StatefulWidget {
   State<LeaderboardView> createState() => _LeaderboardViewState();
 }
 
-class _LeaderboardViewState extends State<LeaderboardView> {
+class _LeaderboardViewState extends State<LeaderboardView>
+    with StopsPageReads<LeaderboardView> {
   LeaderboardPeriod _period = LeaderboardPeriod.week;
   Leaderboard? _board;
   Object? _error;
@@ -53,7 +55,7 @@ class _LeaderboardViewState extends State<LeaderboardView> {
     final request = ++_request;
     if (_error != null) setState(() => _error = null);
     try {
-      final board = await widget.api.leaderboard(_period);
+      final board = await reading(() => widget.api.leaderboard(_period));
       if (mounted && request == _request) setState(() => _board = board);
     } catch (e) {
       if (mounted && request == _request) setState(() => _error = e);

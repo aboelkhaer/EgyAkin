@@ -35,18 +35,23 @@ class _Verify extends VerifyOTPForResetPasswordUsecase {
     VerifyOTPForResetPasswordUseCaseInput input,
   ) async {
     otps.add(input.otp);
-    return const Right(_ok);
+    return const Right(
+      ResetPasswordModelResponse(success: true, resetToken: 'proof'),
+    );
   }
 }
 
 class _Change extends ChangePasswordForResetPasswordUsecase {
   _Change() : super(_NoRepo());
+  static String? sentToken;
 
   @override
   Future<Either<Failure, ResetPasswordModelResponse>> execute(
     ChangePasswordForResetPasswordUseCaseInput input,
-  ) async =>
-      const Right(_ok);
+  ) async {
+    sentToken = input.resetToken;
+    return const Right(_ok);
+  }
 }
 
 Finder _input(String key) => find.descendant(
@@ -97,6 +102,31 @@ Future<void> _close(WidgetTester tester, ResetPasswordCubit cubit) async {
 }
 
 void main() {
+  testWidgets('the new password goes with the proof of the code', (
+    tester,
+  ) async {
+    _Change.sentToken = null;
+    final cubit = ResetPasswordCubit(_Send(), _Verify(), _Change());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Column(
+          children: [
+            Form(key: cubit.secondStepFormKey, child: const SizedBox()),
+            Form(key: cubit.thirdStepFormKey, child: const SizedBox()),
+          ],
+        ),
+      ),
+    );
+    await cubit.verifyOTP();
+    await cubit.changePassword(null);
+    expect(_Change.sentToken, 'proof');
+    // Another e-mail starts over.
+    cubit.backToSetEmail();
+    await cubit.changePassword(null);
+    expect(_Change.sentToken, isNull);
+    await _close(tester, cubit);
+  });
+
   for (final (name, size) in const [
     ('phone', Size(390, 844)),
     ('tablet', Size(768, 1024)),

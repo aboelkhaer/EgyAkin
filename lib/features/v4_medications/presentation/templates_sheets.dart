@@ -724,11 +724,17 @@ class _SaveTemplateSheetState extends State<SaveTemplateSheet> {
       );
       widget.track('template_saved', const {});
       if (mounted) Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = context.tr("Couldn't save. Try again.");
+          // 422, e.g. a medicine the doctor may not pick.
+          _error =
+              (e is PatientApiException &&
+                      e.failure == PatientApiFailure.invalid
+                  ? e.errors.values.firstOrNull?.firstOrNull ?? e.message
+                  : null) ??
+              context.tr("Couldn't save. Try again.");
         });
       }
     }

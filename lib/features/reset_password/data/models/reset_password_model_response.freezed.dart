@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ResetPasswordModelResponse {
 
- bool? get success;
+ bool? get success;/// Given with a right code; the new password is sent with it.
+@JsonKey(name: 'reset_token') String? get resetToken;
 /// Create a copy of ResetPasswordModelResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $ResetPasswordModelResponseCopyWith<ResetPasswordModelResponse> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as ResetPasswordModelResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResetPasswordModelResponse&&(identical(other.success, _this.success) || other.success == _this.success));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResetPasswordModelResponse&&(identical(other.success, _this.success) || other.success == _this.success)&&(identical(other.resetToken, _this.resetToken) || other.resetToken == _this.resetToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ResetPasswordModelResponse;
-  return Object.hash(runtimeType,_this.success);
+  return Object.hash(runtimeType,_this.success,_this.resetToken);
 }
 
 @override
 String toString() {
   final _this = this as ResetPasswordModelResponse;
-  return 'ResetPasswordModelResponse(success: ${_this.success})';
+  return 'ResetPasswordModelResponse(success: ${_this.success}, resetToken: ${_this.resetToken})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $ResetPasswordModelResponseCopyWith<$Res>  {
   factory $ResetPasswordModelResponseCopyWith(ResetPasswordModelResponse value, $Res Function(ResetPasswordModelResponse) _then) = _$ResetPasswordModelResponseCopyWithImpl;
 @useResult
 $Res call({
- bool? success
+ bool? success,@JsonKey(name: 'reset_token') String? resetToken
 });
 
 
@@ -71,10 +72,11 @@ class _$ResetPasswordModelResponseCopyWithImpl<$Res>
 
 /// Create a copy of ResetPasswordModelResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? success = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? success = freezed,Object? resetToken = freezed,}) {
   return _then(ResetPasswordModelResponse(
 success: freezed == success ? _self.success : success // ignore: cast_nullable_to_non_nullable
-as bool?,
+as bool?,resetToken: freezed == resetToken ? _self.resetToken : resetToken // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -159,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool? success)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool? success, @JsonKey(name: 'reset_token')  String? resetToken)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ResetPasswordModelResponse() when $default != null:
-return $default(_that.success);case _:
+return $default(_that.success,_that.resetToken);case _:
   return orElse();
 
 }
@@ -180,10 +182,10 @@ return $default(_that.success);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool? success)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool? success, @JsonKey(name: 'reset_token')  String? resetToken)  $default,) {final _that = this;
 switch (_that) {
 case _ResetPasswordModelResponse():
-return $default(_that.success);case _:
+return $default(_that.success,_that.resetToken);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +202,10 @@ return $default(_that.success);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool? success)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool? success, @JsonKey(name: 'reset_token')  String? resetToken)?  $default,) {final _that = this;
 switch (_that) {
 case _ResetPasswordModelResponse() when $default != null:
-return $default(_that.success);case _:
+return $default(_that.success,_that.resetToken);case _:
   return null;
 
 }
@@ -215,10 +217,12 @@ return $default(_that.success);case _:
 @JsonSerializable()
 
 class _ResetPasswordModelResponse implements ResetPasswordModelResponse {
-  const _ResetPasswordModelResponse({this.success});
+  const _ResetPasswordModelResponse({this.success, @JsonKey(name: 'reset_token') this.resetToken});
   factory _ResetPasswordModelResponse.fromJson(Map<String, dynamic> json) => _$ResetPasswordModelResponseFromJson(json);
 
 @override final  bool? success;
+/// Given with a right code; the new password is sent with it.
+@override@JsonKey(name: 'reset_token') final  String? resetToken;
 
 /// Create a copy of ResetPasswordModelResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ResetPasswordModelResponse&&(identical(other.success, success) || other.success == success));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ResetPasswordModelResponse&&(identical(other.success, success) || other.success == success)&&(identical(other.resetToken, resetToken) || other.resetToken == resetToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,success);
+    return Object.hash(runtimeType,success,resetToken);
 }
 
 @override
 String toString() {
-    return 'ResetPasswordModelResponse(success: $success)';
+    return 'ResetPasswordModelResponse(success: $success, resetToken: $resetToken)';
 }
 
 
@@ -255,7 +259,7 @@ abstract mixin class _$ResetPasswordModelResponseCopyWith<$Res> implements $Rese
   factory _$ResetPasswordModelResponseCopyWith(_ResetPasswordModelResponse value, $Res Function(_ResetPasswordModelResponse) _then) = __$ResetPasswordModelResponseCopyWithImpl;
 @override @useResult
 $Res call({
- bool? success
+ bool? success,@JsonKey(name: 'reset_token') String? resetToken
 });
 
 
@@ -272,10 +276,11 @@ class __$ResetPasswordModelResponseCopyWithImpl<$Res>
 
 /// Create a copy of ResetPasswordModelResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? success = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? success = freezed,Object? resetToken = freezed,}) {
   return _then(_ResetPasswordModelResponse(
 success: freezed == success ? _self.success : success // ignore: cast_nullable_to_non_nullable
-as bool?,
+as bool?,resetToken: freezed == resetToken ? _self.resetToken : resetToken // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -5,6 +5,9 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../../exports.dart';
 import '../../v4_add_patient/domain/national_id_person.dart';
+import '../../v4_add_patient/presentation/age_words.dart';
+import '../../v4_add_patient/presentation/add_patient_v4_screen.dart'
+    show ExistingFileCard;
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
 import '../../v4_events/presentation/event_records_card.dart';
 import '../../v4_events/presentation/event_records_cubit.dart';
@@ -122,8 +125,8 @@ class _SectionFormViewState extends State<SectionFormView> {
         : NationalIdPerson.fullYears(born, DateTime.now());
   }
 
-  /// A new date of birth writes the age again, so that the two never say
-  /// different things. The questions it changed.
+  /// A new date of birth writes the age beside it again, so that the two
+  /// never say different things. The questions it changed.
   List<String> _ageFromBirthDate(
     FormReader reader,
     FormQuestion q,
@@ -131,19 +134,39 @@ class _SectionFormViewState extends State<SectionFormView> {
   ) {
     if (q.code != _birthDateCode) return const [];
     final age = _ageOn(FormValues.texts(answer?.value).firstOrNull);
-    const ageId = '7';
     final ageQuestion = reader.form.allQuestions
-        .where((x) => x.id == ageId)
+        .where((x) => x.role == QuestionRole.age)
         .firstOrNull;
-    if (age == null || age < 0 || ageQuestion == null) return const [];
+    // An age in another section is left to the save of the date, where the
+    // server writes it: a draft there could be saved without the date, and so
+    // without the question about a date that is far from the saved age.
+    final cubit = context.read<DataTabCubit>();
+    String? sectionOf(String id) =>
+        cubit.sectionWithQuestion(widget.episodeId, id)?.id;
+    if (ageQuestion == null || sectionOf(ageQuestion.id) != sectionOf(q.id)) {
+      return const [];
+    }
+    if (answer == null) {
+      // The date is taken off: the age it wrote goes too, or a wrong date
+      // would leave its age behind. An age typed by hand stays.
+      final wrote = _ageOn(
+        FormValues.texts(reader.answerOf(q)?.value).firstOrNull,
+      );
+      final shown = FormValues.texts(reader.answerOf(ageQuestion)?.value);
+      if (wrote == null || shown.firstOrNull != '$wrote') return const [];
+      cubit.useStored(widget.episodeId, ageQuestion.id);
+      return [ageQuestion.id];
+    }
+    if (age == null || age < 0) return const [];
+    final ageId = ageQuestion.id;
     final now = FormValues.texts(reader.answerOf(ageQuestion)?.value);
     if (now.firstOrNull == '$age') return const [];
-    context.read<DataTabCubit>().setAnswer(
+    cubit.setAnswer(
       widget.episodeId,
       ageId,
       FormAnswer(value: '$age'),
     );
-    return const [ageId];
+    return [ageId];
   }
 
   void _scrollToFocus() {
@@ -238,8 +261,9 @@ class _SectionFormViewState extends State<SectionFormView> {
                       sectionId: section.id,
                       questions: [
                         for (final q in section.allQuestions)
-                          if (reader.statusOf(q) !=
-                              QuestionStatus.notApplicable)
+                          if (!q.locked &&
+                              reader.statusOf(q) !=
+                                  QuestionStatus.notApplicable)
                             q.normalValueQuestion,
                       ],
                       currentAnswers: () => {
@@ -511,10 +535,10 @@ class _SectionFormViewState extends State<SectionFormView> {
           if (renewed.isNotEmpty) _renew(renewed);
         },
       );
-      // National ID (question 4): Age, Gender and Governorate fill in as
+      // National ID: Age, Gender and Governorate fill in as
       // the doctor types, only where empty; the server's save fills them
       // too. Only where the ID itself can be edited.
-      if (q.id == NationalIdTargets.idQuestion &&
+      if (q.role == QuestionRole.nationalId &&
           editable &&
           cubit.isEditable(q) &&
           sl.isRegistered<NationalIdRepository>()) {
@@ -524,6 +548,7 @@ class _SectionFormViewState extends State<SectionFormView> {
           label: q.question,
           repository: sl<NationalIdRepository>(),
           initialValue: FormValues.texts(answer?.value).firstOrNull,
+          targets: NationalIdTargets.of(reader.form.allQuestions),
           currentAnswers: () => {
             for (final x in reader.form.allQuestions)
               x.id: reader.answerOf(x)?.value,
@@ -544,8 +569,10 @@ class _SectionFormViewState extends State<SectionFormView> {
       // The same widgets around the field with and without an answer: a new
       // one is built from nothing, and the field loses its cursor after the
       // first character. So what comes and goes is a parameter or a sibling.
-      final bornAge = q.code == _birthDateCode
-          ? _ageOn(FormValues.texts(answer?.value).firstOrNull)
+      final born = q.code == _birthDateCode
+          ? DateTime.tryParse(
+              FormValues.texts(answer?.value).firstOrNull ?? '',
+            )
           : null;
       // One place for a screen reader too, answered or not: a new one would
       // take the cursor away in the browser.
@@ -576,13 +603,13 @@ class _SectionFormViewState extends State<SectionFormView> {
                           _renew([q.id]);
                         },
                 ),
-              if (bornAge != null)
+              if (born != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     context
-                        .tr('Age is worked out from this date: {age} years.')
-                        .replaceAll('{age}', '$bornAge'),
+                        .tr('Age is worked out from this date: {age}.')
+                        .replaceAll('{age}', ageFromBirthDate(context, born)),
                     key: const ValueKey('age-from-birth-date'),
                     style: context.nlType.small.copyWith(color: c.muted),
                   ),
@@ -855,6 +882,14 @@ String? _saveProblem(BuildContext context, DataTabState state, String key) =>
       SectionSaveError.refused =>
         state.refusals[key] ??
             context.tr('You no longer have access to this case.'),
+      SectionSaveError.duplicate =>
+        state.refusals[key] ?? context.tr('This patient already has a file'),
+      SectionSaveError.throttled => context.tr(
+        'Too many tries. Wait a minute, then try again.',
+      ),
+      SectionSaveError.gone => context.tr(
+        "This file was deleted or doesn't exist.",
+      ),
     };
 
 /// Whether the section's answers are saved, always in view at the top of
@@ -1097,10 +1132,15 @@ class _SaveBar extends StatelessWidget {
     final toConfirm = reader == null
         ? 0
         : section.allQuestions
+              .where((q) => !q.locked)
               .where((q) => reader.statusOf(q) == QuestionStatus.toConfirm)
               .where((q) => reader.answerOf(q)?.isCarriedUnconfirmed == true)
               .length;
     final error = state.saveErrors[key];
+    final otherFile = error == SectionSaveError.duplicate
+        ? state.otherFiles[key]
+        : null;
+    final openFile = cubit.openFile;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(
@@ -1125,6 +1165,15 @@ class _SaveBar extends StatelessWidget {
                 label: context.tr('Sign in again'),
                 onPressed: () =>
                     sl<HomeCubit>().signOutForUnUnauthenticated(),
+              ),
+            ],
+            if (otherFile != null) ...[
+              const SizedBox(height: 10),
+              ExistingFileCard(
+                card: otherFile,
+                onOpen: openFile == null
+                    ? null
+                    : () => openFile(otherFile.patientId),
               ),
             ],
             const SizedBox(height: 12),

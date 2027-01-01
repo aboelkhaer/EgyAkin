@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
+import 'package:egy_akin/features/score_history/presentation/signed_points.dart';
 
 import '../../../../../exports.dart';
 import '../week_range.dart';
@@ -76,7 +77,7 @@ class HomeWeekSummarySection extends StatelessWidget {
                   child: _WeekMetric(
                     icon: Icons.emoji_events_rounded,
                     iconColor: look.warning,
-                    value: '+$points',
+                    value: signedPoints(points),
                     label: context.tr(AppStrings.points),
                   ),
                 ),

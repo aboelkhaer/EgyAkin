@@ -71,7 +71,16 @@ class _MyGroupsTabState extends State<MyGroupsTab> {
           color: primary,
           onRefresh: () => cubit.getMyGroups(),
           child:
-              BlocBuilder<MyGroupsInCommunityCubit, MyGroupsInCommunityState>(
+              BlocConsumer<MyGroupsInCommunityCubit, MyGroupsInCommunityState>(
+            listenWhen: (previous, current) => current.maybeWhen(
+              loaded: (_, message, __, ___) => message.isNotEmpty,
+              orElse: () => false,
+            ),
+            listener: (context, state) => state.maybeWhen(
+              loaded: (_, message, __, ___) =>
+                  customSnackBar(context: context, message: message),
+              orElse: () => null,
+            ),
             builder: (context, state) {
               return state.maybeWhen(
                 orElse: () => GroupsListLoading(isDark: isDark),

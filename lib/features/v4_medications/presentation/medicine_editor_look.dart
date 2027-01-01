@@ -183,6 +183,34 @@ class MedicineSettingTile extends StatelessWidget {
   }
 }
 
+/// A day of a medicine: one that has passed or today, and with [from] not
+/// before it.
+Future<DateTime?> showMedicineDatePicker(
+  BuildContext context, {
+  required DateTime initial,
+  DateTime? from,
+}) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  DateTime within(DateTime day, DateTime first) => day.isBefore(first)
+      ? first
+      : day.isAfter(today)
+      ? today
+      : day;
+  final oldest = DateTime(now.year - 30);
+  final first = from == null
+      ? initial.isBefore(oldest)
+            ? initial
+            : oldest
+      : within(from, DateTime(1900));
+  return showNLDatePicker(
+    context: context,
+    initialDate: within(initial, first),
+    firstDate: first,
+    lastDate: today,
+  );
+}
+
 /// A date to pick, drawn like the other fields.
 class MedicineDateBox extends StatelessWidget {
   const MedicineDateBox({

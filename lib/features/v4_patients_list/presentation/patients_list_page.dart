@@ -298,6 +298,9 @@ class PatientsTable extends StatelessWidget {
 class PatientListRow extends StatelessWidget {
   const PatientListRow({super.key, required this.item, required this.onTap});
 
+  /// The registries named on a card; the rest are a "+2".
+  static const shownRegistries = 2;
+
   final PatientListItem item;
   final VoidCallback onTap;
 
@@ -391,8 +394,25 @@ class PatientListRow extends StatelessWidget {
                               color: c.warning,
                               fill: c.warningFill,
                             ),
-                          for (final e in p.episodes) _Chip(
+                          // A few names, then how many more: a patient in
+                          // many registries keeps a card like the others.
+                          for (final e in p.episodes.take(shownRegistries))
+                            _Chip(
                               label: registryWithStage(context, p.episodes, e),
+                            ),
+                          if (p.episodes.length > shownRegistries)
+                            Semantics(
+                              label: context.trCount(
+                                '{n} registries',
+                                p.episodes.length,
+                              ),
+                              excludeSemantics: true,
+                              child: _Chip(
+                                key: ValueKey('patient-more-${p.id}'),
+                                label:
+                                    '\u2066+${p.episodes.length - shownRegistries}\u2069',
+                                color: c.muted,
+                              ),
                             ),
                           if (p.followUpDate != null)
                             _FollowUpChip(

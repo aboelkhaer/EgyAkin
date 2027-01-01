@@ -12,6 +12,7 @@ import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/medications_api.dart';
 import '../data/templates_api.dart';
 import '../domain/medication_models.dart';
+import 'medicine_editor_look.dart' show showMedicineDatePicker;
 import 'medicine_editor_sheet.dart';
 import 'medications_cubit.dart';
 import 'medications_labels.dart';
@@ -29,11 +30,15 @@ class MedicationsTab extends StatelessWidget {
     this.wide = false,
     this.egfr,
     this.registries = const {},
+    this.episodes = const [],
     this.templatesApi,
   });
 
   /// The keys of the open registries.
   final Set<String> registries;
+
+  /// The open episodes, for a new medicine of an admission.
+  final List<({String id, String name})> episodes;
 
   /// Discharge templates (spec 4.8); null hides Apply / Save as template.
   final TemplatesApi? templatesApi;
@@ -61,11 +66,13 @@ class MedicationsTab extends StatelessWidget {
       patientId: patientId,
       egfr: egfr,
       registries: registries,
+      episodes: episodes,
       save: (draft) =>
           initial == null ? cubit.add(draft) : cubit.edit(initial.id, draft),
       remove: initial == null || !cubit.state.canRemove
           ? null
           : () => _remove(context, initial),
+      dischargeClosed: cubit.state.dischargeClosed,
     );
   }
 
@@ -269,6 +276,10 @@ class MedicationsTab extends StatelessWidget {
             for (final setting in MedicationSetting.values) ...[
               _SettingCard(
                 setting: setting,
+                canAdd:
+                    canEdit &&
+                    !(setting == MedicationSetting.discharge &&
+                        s.dischargeClosed),
                 items: s.inSetting(setting),
                 options: s.options,
                 wide: wide,
@@ -279,15 +290,20 @@ class MedicationsTab extends StatelessWidget {
                   onStop: (m) => _stop(context, m),
                   onCopy: (m, to) => _copy(context, [m], to),
                   onRemove: s.canRemove ? (m) => _remove(context, m) : null,
+                  toDischarge: !s.dischargeClosed,
                 ),
                 alertsOf: s.alertsOf,
-                copyFrom: canEdit && setting == MedicationSetting.discharge
+                copyFrom:
+                    canEdit &&
+                        !s.dischargeClosed &&
+                        setting == MedicationSetting.discharge
                     ? s.activeIn(MedicationSetting.current)
                     : const [],
                 onCopyAll: (all) => _copy(context, all, setting),
                 onApplyTemplate:
                     templatesApi != null &&
                         canEdit &&
+                        !s.dischargeClosed &&
                         setting == MedicationSetting.discharge
                     ? () => _applyTemplate(context)
                     : null,
@@ -331,6 +347,7 @@ class _SettingCard extends StatelessWidget {
     required this.options,
     required this.wide,
     required this.canEdit,
+    required this.canAdd,
     required this.onAdd,
     required this.actions,
     required this.onCopyAll,
@@ -347,6 +364,9 @@ class _SettingCard extends StatelessWidget {
   final MedicationOptions options;
   final bool wide;
   final bool canEdit;
+
+  /// The list takes another medicine.
+  final bool canAdd;
   final VoidCallback onAdd;
   final _LineActions actions;
   final List<ReviewWarning> Function(Medication medicine) alertsOf;
@@ -388,14 +408,14 @@ class _SettingCard extends StatelessWidget {
               _Row(
                 medication: m,
                 options: options,
-                canEdit: canEdit,
+                canEdit: canEdit && !m.locked,
                 actions: actions,
                 alerts: alertsOf(m),
               ),
           ];
     return NLCard(
       key: ValueKey('meds-setting-${setting.value}'),
-      padding: EdgeInsets.fromLTRB(16, canEdit ? 6 : 16, 16, 16),
+      padding: EdgeInsets.fromLTRB(16, canAdd ? 6 : 16, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -409,7 +429,7 @@ class _SettingCard extends StatelessWidget {
                   icon: settingIcon(setting),
                 ),
               ),
-              if (canEdit)
+              if (canAdd)
                 TextButton.icon(
                   key: ValueKey('meds-add-${setting.value}'),
                   onPressed: onAdd,
@@ -557,6 +577,7 @@ class _LineActions {
     required this.onStop,
     required this.onCopy,
     this.onRemove,
+    this.toDischarge = true,
   });
 
   final ValueChanged<Medication> onEdit;
@@ -565,6 +586,9 @@ class _LineActions {
 
   /// Null for a doctor who may not take one off.
   final ValueChanged<Medication>? onRemove;
+
+  /// The discharge list takes another medicine.
+  final bool toDischarge;
 }
 
 class _LineMenu extends StatelessWidget {
@@ -596,7 +620,9 @@ class _LineMenu extends StatelessWidget {
             label: context.tr('Continue in hospital'),
             onTap: () => actions.onCopy(m, MedicationSetting.inHospital),
           ),
-        if (m.isActive && setting != MedicationSetting.discharge)
+        if (m.isActive &&
+            actions.toDischarge &&
+            setting != MedicationSetting.discharge)
           NLMenuItem(
             key: ValueKey('med-to-discharge-${m.id}'),
             icon: settingIcon(MedicationSetting.discharge),
@@ -859,7 +885,9 @@ class _Table extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       InkWell(
-                        onTap: canEdit ? () => actions.onEdit(m) : null,
+                        onTap: canEdit && !m.locked
+                            ? () => actions.onEdit(m)
+                            : null,
                         child: NLOwnText(
                           m.title,
                           style: cell.copyWith(
@@ -888,7 +916,9 @@ class _Table extends StatelessWidget {
                     style: stopped ? cell.copyWith(color: c.muted) : cell,
                   ),
                 ),
-              if (canEdit)
+              if (canEdit && m.locked)
+                const SizedBox.shrink()
+              else if (canEdit)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -1057,12 +1087,10 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
                 ? context.tr('Choose the date')
                 : context.nlDates().format(_date),
             onPressed: () async {
-              final now = DateTime.now();
-              final d = await showNLDatePicker(
-                context: context,
-                initialDate: _date,
-                firstDate: DateTime(now.year - 30),
-                lastDate: DateTime(now.year + 1),
+              final d = await showMedicineDatePicker(
+                context,
+                initial: _date,
+                from: widget.medication.startDate,
               );
               if (d == null || !mounted) return;
               setState(() {

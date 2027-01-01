@@ -5,6 +5,8 @@ import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
 import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
 import 'package:egy_akin/features/chat/data/services/kept_chats.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_pending_send_store.dart';
+import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
+import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,6 +33,22 @@ class DoctorLeftovers {
       await clearDrafts();
     }
     await settings.setInt(_ownerKey, doctorId);
+  }
+
+  /// The doctor signed out on purpose: an invite or a post this doctor opened
+  /// does not wait for the next one who signs in here. Not part of
+  /// [clearDrafts], which also runs as somebody signs in through an invite.
+  static Future<void> clearPendingLinks() async {
+    final settings = await SharedPreferences.getInstance();
+    for (final key in const [
+      AppLocalStrings.pendingInviteToken,
+      AppLocalStrings.pendingInviteConsultationId,
+      CenterInviteLink.prefsKey,
+      DoctorInviteLink.prefsKey,
+      'pending_post_id',
+    ]) {
+      await settings.remove(key);
+    }
   }
 
   /// The doctor signed out on purpose: no patient answers and no chat words

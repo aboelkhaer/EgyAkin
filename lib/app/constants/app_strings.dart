@@ -817,8 +817,11 @@ class AppStrings {
   static const String addReadingTitle = 'Add Reading';
   static const String noReadingsAddedYet =
       'No readings added yet. Tap Add Reading to start.';
-  static const String readingSaved = 'Reading saved';
-  static const String readingUpdated = 'Reading updated';
+  static const String readingSaved = 'Reading added. Press Submit to save it.';
+  static const String readingUpdated =
+      'Reading changed. Press Submit to save it.';
+  static const String aiKeptYourAnswers =
+      'Questions that already had an answer were left as they are.';
   static const String undo = 'Undo';
   static const String fieldDate = 'DATE';
   static const String fieldTimeOptional = 'TIME - optional';

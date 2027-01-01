@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -24,7 +25,7 @@ Future<void> openCaseRequests(BuildContext? context) async {
             api: sl<CaseTeamApi>(),
             onOpenFile: openCaseFile,
             onTeamChanged: () {
-              if (sl.isRegistered<HomeCubit>()) unawaited(sl<HomeCubit>().getHome());
+              if (sl.isRegistered<HomeCubit>()) unawaited(sl<HomeCubit>().getHome(showLoading: false));
             },
           ),
         ),
@@ -71,7 +72,8 @@ class CaseRequestsPage extends StatefulWidget {
   State<CaseRequestsPage> createState() => _CaseRequestsPageState();
 }
 
-class _CaseRequestsPageState extends State<CaseRequestsPage> {
+class _CaseRequestsPageState extends State<CaseRequestsPage>
+    with StopsPageReads<CaseRequestsPage> {
   CaseRequests? _requests;
   String? _error;
 
@@ -89,7 +91,7 @@ class _CaseRequestsPageState extends State<CaseRequestsPage> {
 
   Future<void> _load() async {
     try {
-      final requests = await widget.api.requests();
+      final requests = await reading(widget.api.requests);
       if (mounted) {
         setState(() {
           _requests = requests;

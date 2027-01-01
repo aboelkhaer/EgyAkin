@@ -935,6 +935,13 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                           senderInitials: senderInitials,
                           timeLabel: embedVoiceMeta ? message.timeLabel : null,
                           status: embedVoiceMeta ? message.status : null,
+                          onExpired: () {
+                            try {
+                              context
+                                  .read<ChatRoomCubit>()
+                                  .refreshSignedAttachmentUrls(voice.id);
+                            } catch (_) {}
+                          },
                         ),
                     ],
                   );
@@ -966,7 +973,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                             try {
                               context
                                   .read<ChatRoomCubit>()
-                                  .refreshSignedAttachmentUrls();
+                                  .refreshSignedAttachmentUrls(file.id);
                             } catch (_) {}
                           },
                         ),
@@ -2199,7 +2206,9 @@ class _ImageAttachmentGrid extends StatelessWidget {
 
   void _onExpired(BuildContext context) {
     try {
-      context.read<ChatRoomCubit>().refreshSignedAttachmentUrls();
+      context.read<ChatRoomCubit>().refreshSignedAttachmentUrls(
+        attachments.first.id,
+      );
     } catch (_) {}
   }
 

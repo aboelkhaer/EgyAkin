@@ -16,7 +16,6 @@ class DeepLinkHandler {
   late BuildContext _context;
   bool _isAppInitialized = false;
   bool _hasPendingDeepLink = false;
-  bool _isProcessingDeepLink = false;
 
   final Completer<void> _initialLink = Completer<void>();
 
@@ -117,33 +116,10 @@ class DeepLinkHandler {
     return p.contains('/storage/pdfs/') || p.endsWith('.pdf');
   }
 
-  void _handleDeepLink(Uri uri) {
-    // This method is disabled - all deep links should use _storeDeepLinkForLater
-    debugPrint(
-        '_handleDeepLink called but disabled - using _storeDeepLinkForLater instead');
-    _storeDeepLinkForLater(uri);
-  }
-
-  void _navigateToPost(String postId) {
-    debugPrint('Navigating to post: $postId');
-
-    // Always store the post ID first
-    _storePendingPostId(postId);
-
-    // Don't navigate immediately - let the home screen handle it when ready
-    // This prevents the "no page found" issue when app is already open
-  }
-
+  /// The newest link wins: one that was not opened yet gives way to it.
   void _storeDeepLinkForLater(Uri uri) {
     if (_isWebFileOrStorageUrlNotPostDeepLink(uri)) return;
 
-    // Prevent double processing
-    if (_isProcessingDeepLink) {
-      debugPrint('=== SKIPPING DEEP LINK - Already processing ===');
-      return;
-    }
-
-    _isProcessingDeepLink = true;
     debugPrint('=== STORING DEEP LINK FOR LATER ===');
     debugPrint('Scheme: ${uri.scheme}');
     debugPrint('Host: ${uri.host}');
@@ -153,7 +129,6 @@ class DeepLinkHandler {
     if (centerToken != null) {
       debugPrint('Stored center invite for later');
       CenterInviteLink.store(centerToken);
-      _isProcessingDeepLink = false;
       return;
     }
 
@@ -161,7 +136,6 @@ class DeepLinkHandler {
     if (inviteToken != null && inviteToken.isNotEmpty) {
       debugPrint('Stored invite token for later');
       storePendingInviteToken(inviteToken);
-      _isProcessingDeepLink = false;
       debugPrint('=== END STORING INVITE DEEP LINK ===');
       return;
     }
@@ -199,7 +173,6 @@ class DeepLinkHandler {
       debugPrint('=== END STORING DEEP LINK ===');
     } else {
       debugPrint('Invalid deep link format');
-      _isProcessingDeepLink = false;
       debugPrint('=== END STORING DEEP LINK ===');
     }
   }
@@ -273,7 +246,6 @@ class DeepLinkHandler {
       // Clear the pending post ID after retrieving it
       await prefs.remove('pending_post_id');
       _hasPendingDeepLink = false;
-      _isProcessingDeepLink = false;
     }
     return postId;
   }

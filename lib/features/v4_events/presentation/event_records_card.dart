@@ -311,7 +311,7 @@ class _RecordSheetState extends State<RecordSheet> {
       firstDate: DateTime(1900),
       lastDate: now,
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null && mounted) setState(() => _date = picked);
   }
 
   Future<void> _save() async {
@@ -426,7 +426,7 @@ class _RecordSheetState extends State<RecordSheet> {
                   status: _answerOf(q.id) == null
                       ? QuestionStatus.empty
                       : QuestionStatus.answered,
-                  enabled: editable,
+                  enabled: editable && !q.locked,
                   serverMessage: switch (state.refused[q.id]) {
                     null => null,
                     final text => context.tr(text),

@@ -34,7 +34,7 @@ class KeptDrafts {
   static const storeName = 'egyakin_drafts';
   static const maxAge = Duration(days: 7);
   static const maxFiles = 20;
-  static const _maxLength = 300000;
+  static const maxLength = 300000;
 
   /// Goes up at every [clear], so a file still open cannot write back what a
   /// sign-out just removed.
@@ -151,7 +151,7 @@ class KeptDraftSlot {
       'at': _drafts.now().toIso8601String(),
       'answers': answers,
     }, toEncodable: (o) => o is DateTime ? o.toIso8601String() : '$o');
-    if (text.length > KeptDrafts._maxLength) return;
+    if (text.length > KeptDrafts.maxLength) return;
     try {
       await _drafts.store.write(_key, text);
       // Signed out while it was being written.

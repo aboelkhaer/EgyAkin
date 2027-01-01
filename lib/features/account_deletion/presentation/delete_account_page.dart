@@ -44,7 +44,10 @@ class DeleteAccountPage extends StatefulWidget {
 }
 
 Future<void> _leaveForSignIn({required bool deleted}) async {
-  if (deleted) await DoctorLeftovers.clearDrafts();
+  if (deleted) {
+    await DoctorLeftovers.clearDrafts();
+    await DoctorLeftovers.clearPendingLinks();
+  }
   await sl<HomeCubit>().signOutForUnUnauthenticated();
   if (!deleted) return;
   // Shown over the sign-in screen, which opens on the next frame.

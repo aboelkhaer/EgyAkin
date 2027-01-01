@@ -567,7 +567,11 @@ class AiDraft {
     this.medications = const [],
     this.warnings = const [],
     this.savedFiles = const {},
+    this.applied = AiApplyResult.unknown,
   });
+
+  /// What an earlier Apply wrote.
+  final AiApplyResult applied;
 
   /// A photo or PDF was not read to its end: rows at its end are missing.
   static const readingIncomplete = 'reading_incomplete';
@@ -665,6 +669,7 @@ class AiDraft {
       savedFiles: d['applied'] is Map
           ? _codes(d['applied']['files']).toSet()
           : const {},
+      applied: AiApplyResult.fromResponse({'data': d['applied']}),
     );
   }
 }

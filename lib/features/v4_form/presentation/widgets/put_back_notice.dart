@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
+import '../../domain/form_models.dart';
 import '../draft_keeper.dart';
 
 /// Says that unsaved answers of an earlier visit are back in the form and
@@ -30,8 +31,24 @@ class PutBackNotice extends StatelessWidget {
         context.tr(
           'Some of your unsaved answers were left out: they were changed or locked meanwhile.',
         ),
+      if (_leftOut(putBack) case final answers when answers.isNotEmpty)
+        context
+            .tr('You had typed: {answers}')
+            .replaceAll('{answers}', answers.join(' · ')),
     ].join(' ');
   }
+
+  /// Short: the first few, and the start of a long text.
+  static List<String> _leftOut(PutBack putBack) => [
+    for (final a in putBack.leftOut.take(5))
+      if ([
+            ...FormValues.texts(a.typed?.value),
+            ?a.typed?.other,
+          ].join(', ').trim()
+          case final typed when typed.isNotEmpty)
+        '${a.question.question}: '
+            '${typed.length > 80 ? '${typed.substring(0, 80)}…' : typed}',
+  ];
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<PutBack?>(

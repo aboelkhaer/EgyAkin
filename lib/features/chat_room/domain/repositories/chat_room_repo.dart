@@ -34,6 +34,7 @@ abstract class ChatRoomRepository {
     required int messageId,
     required String chatType,
     required int contextId,
+    String? clientId,
   });
 
   Future<Either<Failure, ChatReactionsEnvelopeModelResponse>> toggleReaction({

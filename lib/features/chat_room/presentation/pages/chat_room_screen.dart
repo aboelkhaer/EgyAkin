@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
@@ -626,6 +627,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    // Picked and never sent.
+    unawaited(deleteTempCopies(List.of(_pendingFiles)));
     if (_routeObserved) appRouteObserver.unsubscribe(this);
     // Clear active chat immediately so inbox treats new messages as unread
     // (don't wait for async Cubit.close / getMessages).
@@ -942,6 +945,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
 
   void _clearPendingFiles() {
     if (_pendingFiles.isEmpty) return;
+    unawaited(deleteTempCopies(List.of(_pendingFiles)));
     setState(() => _pendingFiles.clear());
   }
 
@@ -1003,6 +1007,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     final files = <File>[];
     final tooLargeTemplate = context.tr(AppStrings.chatFileTooLarge);
     final notAllowedTemplate = context.tr(AppStrings.chatFileTypeNotAllowed);
+    final unreadableTemplate =
+        context.tr("{name} can't be read. Choose it again.");
     String? rejection;
 
     // One unsupported or oversized file would fail the whole message
@@ -1030,6 +1036,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       try {
         bytes = await LocalFiles.length(file);
       } catch (_) {
+        rejection ??= unreadableTemplate.replaceAll('{name}', name);
         continue;
       }
       if (bytes > maxMb * 1024 * 1024) {
@@ -2440,9 +2447,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                               .length) {
                                                     return;
                                                   }
+                                                  final gone = _pendingFiles[i];
                                                   setState(() =>
                                                       _pendingFiles
                                                           .removeAt(i));
+                                                  unawaited(
+                                                      deleteTempCopies([gone]));
                                                 },
                                                 onClose: _clearPendingFiles,
                                               ),

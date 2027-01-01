@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart' hide State;
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.dart';
 import 'package:egy_akin/features/inbox/data/models/get_inbox_model_response.dart';
@@ -26,6 +27,18 @@ class _Realtime extends Fake implements ChatRealtimeService {
 }
 
 class _Rooms extends Fake implements ChatRoomRepository {
+  Completer<void>? hold;
+
+  @override
+  Future<Either<Failure, ChatEnvelopeModel>> setConversationArchive({
+    required int contextId,
+    required String chatType,
+    required bool archived,
+  }) async {
+    await hold?.future;
+    return Left(Failure(403, 'No'));
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       Future<Either<Failure, Never>>.value(Left(Failure(500, 'Not here')));
@@ -91,6 +104,7 @@ List<int> _down(int from, int to) => [for (var i = from; i >= to; i--) i];
 
 void main() {
   late _Inbox inbox;
+  late _Rooms rooms;
   late InboxCubit cubit;
 
   setUpAll(initializeDateFormatting);
@@ -98,7 +112,8 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
     inbox = _Inbox();
-    cubit = InboxCubit(inbox, _Realtime(), _Rooms());
+    rooms = _Rooms();
+    cubit = InboxCubit(inbox, _Realtime(), rooms);
   });
   tearDown(() async {
     cubit.clearForSignOut();
@@ -211,6 +226,25 @@ void main() {
     await cubit.loadMoreArchivedThreads();
     expect(inbox.asked.sublist(1), ['archived 2', 'archived 2']);
     expect(archived(), hasLength(40));
+  });
+
+  test('a refused archive puts its row back and keeps what came in '
+      'meanwhile', () async {
+    inbox.main = _down(3, 1);
+    await cubit.loadInbox(refresh: true);
+    rooms.hold = Completer<void>();
+    final row = cubit.state.maybeMap(
+      loaded: (s) => s.threads[1],
+      orElse: () => throw StateError('not loaded'),
+    );
+    final archiving = cubit.archiveThread(row);
+    expect(shown(), [3, 1]);
+    inbox.main = [9, 3, 1];
+    await cubit.silentRefresh(bypassThrottle: true);
+    rooms.hold!.complete();
+    expect(await archiving, isFalse);
+    expect(shown().toSet(), {9, 3, 2, 1});
+    expect(shown(), hasLength(4));
   });
 
   test('pinned and muted are what the server says, also after a change on '

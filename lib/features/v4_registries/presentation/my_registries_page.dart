@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -18,7 +19,8 @@ class MyRegistriesState {
   final bool failed;
 }
 
-class MyRegistriesCubit extends Cubit<MyRegistriesState> {
+class MyRegistriesCubit extends Cubit<MyRegistriesState>
+    with StopsReads<MyRegistriesState> {
   MyRegistriesCubit(this._api) : super(const MyRegistriesState());
 
   final RegistriesApi _api;
@@ -26,7 +28,7 @@ class MyRegistriesCubit extends Cubit<MyRegistriesState> {
   Future<void> load() async {
     emit(const MyRegistriesState());
     try {
-      final all = await _api.mine();
+      final all = await reading(_api.mine);
       // The ones this doctor leads come first.
       final items = [
         ...all.where((r) => r.isLead),

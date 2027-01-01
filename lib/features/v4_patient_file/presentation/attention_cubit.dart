@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_completeness/domain/completeness.dart';
 import '../domain/patient_attention.dart';
 import '../domain/patient_overview.dart';
@@ -17,7 +18,8 @@ class AttentionState {
 }
 
 /// Reads the review of every open episode for the overview's attention card.
-class AttentionCubit extends Cubit<AttentionState> {
+class AttentionCubit extends Cubit<AttentionState>
+    with StopsReads<AttentionState> {
   AttentionCubit(this._review, {this.openQuestions})
     : super(const AttentionState(loading: true));
 
@@ -36,14 +38,14 @@ class AttentionCubit extends Cubit<AttentionState> {
       {o.mainEpisode?.id, for (final e in o.readingEpisodes) e.id}.toList();
 
   Future<CompletenessReport> _read(PatientOverview o, String? id) async {
-    final report = await _review(id);
+    final report = await reading(() => _review(id));
     final openOf = openQuestions;
     final closed = o.episodes.any((e) => e.id == id && !e.isOpen);
     if (id == null || openOf == null || !closed || report.missingCount == 0) {
       return report;
     }
     try {
-      return report.onlyOpen(await openOf(id));
+      return report.onlyOpen(await reading(() => openOf(id)));
     } catch (_) {
       // The case is closed: rather nothing to add than a locked answer.
       return report.onlyOpen(const {});

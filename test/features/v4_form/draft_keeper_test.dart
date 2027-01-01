@@ -128,6 +128,26 @@ void main() {
     expect(cubit.state.drafts['7']?[_q], isNull);
     final put = keeper.putBack.value!;
     expect((put.count, put.changed), (0, 1));
+    // The doctor can still read what was typed.
+    expect(put.leftOut.single.question.id, _q);
+    expect(put.leftOut.single.typed?.value, '2.4');
+  });
+
+  test('a very long answer does not stop the others from being kept', () async {
+    final first = await open();
+    first.$1.setAnswer('7', _q, const FormAnswer(value: '2.4'));
+    final long = first.$1.state
+        .formOf('7')!
+        .allQuestions
+        .firstWhere((q) => q.id != _q && q.type == 'string');
+    first.$1.setAnswer(
+      '7',
+      long.id,
+      FormAnswer(value: 'x' * KeptDrafts.maxLength),
+    );
+    await lose(first);
+    final (cubit, _) = await open();
+    expect(cubit.state.drafts['7']?.keys, [_q]);
   });
 
   test('an answer that was saved after all says nothing', () async {

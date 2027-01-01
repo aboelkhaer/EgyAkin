@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart' show DayFirstDate;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -435,7 +436,8 @@ class AddPatientV4State {
 /// v4 add patient (spec 2.2/2.20, P2-F2): ID lookup while typing (400 ms),
 /// the existing-file card, a shared-phone warning, the registry tree with
 /// implied registries, consent (guardian under 18) and the case center.
-class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
+class AddPatientV4Cubit extends Cubit<AddPatientV4State>
+    with StopsReads<AddPatientV4State> {
   AddPatientV4Cubit(
     this._api, {
     this.debounce = const Duration(milliseconds: 400),
@@ -485,7 +487,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   /// The Department list; on failure the text field stays.
   Future<void> _loadOptions() async {
     try {
-      final options = await _api.registrationOptions();
+      final options = await reading(_api.registrationOptions);
       if (isClosed) return;
       final departments =
           options[AddPatientApi.departmentQuestionId] ?? const <String>[];
@@ -513,7 +515,9 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
 
   Future<void> _loadTypes() async {
     try {
-      final types = IdentifierType.offered(await _api.identifierTypes());
+      final types = IdentifierType.offered(
+        await reading(_api.identifierTypes),
+      );
       if (isClosed || types.isEmpty) return;
       final keep = types.any((t) => t.key == state.typeKey);
       emit(
@@ -529,7 +533,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
 
   Future<void> loadTree() async {
     try {
-      final tree = await _api.classifications();
+      final tree = await reading(_api.classifications);
       if (isClosed) return;
       emit(
         state.copyWith(
@@ -550,8 +554,10 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   /// either they must choose.
   Future<void> loadCenters() async {
     final (mine, all) = await (
-      _api.myCenters().then<MyCenters?>((m) => m).catchError((_) => null),
-      _api.centers().catchError((_) => const <Center>[]),
+      reading(
+        _api.myCenters,
+      ).then<MyCenters?>((m) => m).catchError((_) => null),
+      reading(_api.centers).catchError((_) => const <Center>[]),
     ).wait;
     if (isClosed) return;
     final main = mine?.main;
@@ -762,13 +768,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   static String _ageText(DateTime born) {
     final now = DateTime.now();
     final years = NationalIdPerson.fullYears(born, now);
-    if (years >= 2) return '$years';
-    final months =
-        (now.year - born.year) * 12 +
-        now.month -
-        born.month -
-        (now.day < born.day ? 1 : 0);
-    return '$months';
+    return years >= 2 ? '$years' : '${NationalIdPerson.fullMonths(born, now)}';
   }
 
   Future<void> _lookupId(IdentifierType type, String value) async {
@@ -870,6 +870,17 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         errors: _without('age'),
       ),
     );
+  }
+
+  /// The age the doctor typed, when a date of birth of [day] gives one more
+  /// than a year away: asked about before the date replaces it. What the ID or
+  /// an earlier date filled is not typed.
+  bool isFarFromTypedAge(DateTime day) {
+    final s = state;
+    final typed = s.ageYears;
+    if (typed == null || !s.ageValid || s.born != null) return false;
+    if (s.fromId.contains('age')) return false;
+    return (NationalIdPerson.fullYears(day, DateTime.now()) - typed).abs() > 1;
   }
 
   /// The date of birth gives the age.

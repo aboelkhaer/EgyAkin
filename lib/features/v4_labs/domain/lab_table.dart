@@ -24,7 +24,17 @@ class LabRow {
     this.searchTerms = const [],
     this.labRank,
     this.computed = false,
+    this.closed = false,
+    this.isVital = false,
+    this.isCreatinine = false,
   });
+
+  /// Only a closed registry's form asks for it: its readings are shown, and
+  /// no new one can be added.
+  final bool closed;
+
+  /// A lab of an open form that a number is typed for.
+  bool get takesNumbers => !extra && !computed && !closed && isNumber;
 
   /// Worked out from another lab (eGFR): read only, no readings behind it.
   final bool computed;
@@ -41,19 +51,11 @@ class LabRow {
   /// False for findings answered in words (casts, a CT summary).
   final bool isNumber;
 
-  /// The vital signs of the question bank; every other lab row is a lab.
-  static const _vitalQuestionIds = {
-    '48', // Heart rate
-    '49', // Respiratory rate
-    '50', // SBP
-    '51', // DBP
-    '52', // GCS
-    '53', // Oxygen saturation
-    '54', // Temperature
-    '159', // Total UOP per day
-  };
+  /// A vital sign; every other row is a lab.
+  final bool isVital;
 
-  bool get isVital => _vitalQuestionIds.contains(questionId);
+  /// The eGFR stands under it.
+  final bool isCreatinine;
 
   /// The name without the unit written at its end ("Urea mg/dl"), for a row
   /// that shows the unit by itself.
@@ -82,8 +84,11 @@ class LabRow {
   /// form was read.
   final Set<String> episodeIds;
 
-  factory LabRow.of(FormQuestion q, {Set<String> episodeIds = const {}}) =>
-      LabRow(
+  factory LabRow.of(
+    FormQuestion q, {
+    Set<String> episodeIds = const {},
+    bool closed = false,
+  }) => LabRow(
         key: 'q${q.id}',
         name: q.question,
         questionId: q.id,
@@ -98,6 +103,9 @@ class LabRow {
             q.readingType == FormQuestionType.multiple,
         searchTerms: q.searchTerms,
         labRank: q.labRank,
+        closed: closed,
+        isVital: q.isVitalSign,
+        isCreatinine: q.role == QuestionRole.creatinine,
       );
 
   /// The usual kidney labs, the other labs, then the vital signs.
@@ -174,19 +182,35 @@ class LabTable {
 
   /// The row of the eGFR, which stands under creatinine.
   static const egfrKey = 'egfr';
-  static const creatinineId = '71';
 
   /// Code of the generic question that holds extra labs (assumed, P2-L13).
   static const extraLabCode = 'additional_lab';
 
+  /// The readings of labs that are not among [questions].
+  static List<Observation> withoutRow(
+    Iterable<FormQuestion> questions,
+    List<Observation> observations,
+  ) {
+    final asked = {
+      for (final q in questions)
+        if (q.type == FormQuestionType.repeatable) q.id,
+    };
+    return [
+      for (final o in observations)
+        if (o.typedName == null && !asked.contains(o.questionId)) o,
+    ];
+  }
+
   /// Builds the table from the form's repeatable questions and the
   /// patient's observations. Readings of unknown questions without a
   /// typed name are left out. [episodesOf] says, by question id, which
-  /// episodes' forms have the question.
+  /// episodes' forms have the question. [closedQuestions] are those of closed
+  /// registries: one gets a row when it has a reading.
   factory LabTable.build(
     Iterable<FormQuestion> questions,
     List<Observation> observations, {
     Map<String, Set<String>> episodesOf = const {},
+    Iterable<FormQuestion> closedQuestions = const [],
     LabSeries? egfr,
   }) {
     final rows = <LabRow>[];
@@ -202,6 +226,18 @@ class LabTable {
         continue;
       }
       final row = LabRow.of(q, episodeIds: episodesOf[q.id] ?? const {});
+      byQuestion[q.id] = row;
+      rows.add(row);
+    }
+    final missing = withoutRow(questions, observations);
+    for (final q in closedQuestions) {
+      if (q.type != FormQuestionType.repeatable ||
+          q.code == extraLabCode ||
+          byQuestion.containsKey(q.id) ||
+          !missing.any((o) => o.questionId == q.id)) {
+        continue;
+      }
+      final row = LabRow.of(q, closed: true);
       byQuestion[q.id] = row;
       rows.add(row);
     }
@@ -265,9 +301,7 @@ class LabTable {
           ),
         );
       }
-      final creatinine = shownRows.indexWhere(
-        (r) => r.questionId == creatinineId,
-      );
+      final creatinine = shownRows.indexWhere((r) => r.isCreatinine);
       shownRows.insert(creatinine + 1, row);
     }
     return LabTable(

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
@@ -57,7 +58,8 @@ class MyResearchPage extends StatefulWidget {
   State<MyResearchPage> createState() => _MyResearchPageState();
 }
 
-class _MyResearchPageState extends State<MyResearchPage> {
+class _MyResearchPageState extends State<MyResearchPage>
+    with StopsPageReads<MyResearchPage> {
   MyResearch? _me;
   List<QualityIssue> _quality = const [];
   List<DataQuery> _queries = const [];
@@ -82,12 +84,12 @@ class _MyResearchPageState extends State<MyResearchPage> {
       });
     }
     try {
-      final me = await widget.api.me();
+      final me = await reading(widget.api.me);
       // Quality and queries are optional parts: a failure hides them.
-      final quality = await widget.api.quality().catchError(
+      final quality = await reading(widget.api.quality).catchError(
         (Object _) => <QualityIssue>[],
       );
-      final queries = await widget.api.openQueries().catchError(
+      final queries = await reading(widget.api.openQueries).catchError(
         (Object _) => <DataQuery>[],
       );
       if (!mounted) return;

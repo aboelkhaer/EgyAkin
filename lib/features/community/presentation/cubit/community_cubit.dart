@@ -120,9 +120,16 @@ class CommunityCubit extends SafeCubit<CommunityState>
     result.fold(
       (l) {
         _currentPage--;
-        emit(CommunityState.error(l.message));
+        isLoadingMoreForScroll = false;
+        // The posts already read stay. The next scroll asks again.
+        emit(state.maybeMap(
+          orElse: () => state,
+          loaded: (value) =>
+              value.copyWith(message: l.message, isSeeMore: false),
+        ));
       },
       (loadMoreFeeds) async {
+        isLoadingMoreForScroll = false;
         final currentState = state;
         currentState.when(
           initial: () {},
@@ -136,19 +143,15 @@ class CommunityCubit extends SafeCubit<CommunityState>
             changeCounter,
           ) {
             final updatedData = feedsResponse.copyWith(
-              data: feedsResponse.data!.copyWith(
+              data: feedsResponse.data?.copyWith(
                 data: [
-                  ...feedsResponse.data!.data!,
-                  ...loadMoreFeeds.data!.data!
+                  ...?feedsResponse.data?.data,
+                  ...?loadMoreFeeds.data?.data,
                 ],
               ),
             );
-            if (_currentPage >= feedsResponse.data!.lastPage!) {
-              isLastPage = true;
-            } else {
-              isLastPage = false;
-            }
-            isLoadingMoreForScroll = false;
+            final lastPage = feedsResponse.data?.lastPage;
+            isLastPage = lastPage == null || _currentPage >= lastPage;
             emit(CommunityState.loaded(
               updatedData,
               false,
@@ -387,11 +390,12 @@ class CommunityCubit extends SafeCubit<CommunityState>
 
   final Set<String> _updatingPostIds = {};
 
-  Future<void> addLikeOrUnlikeOnPost(
+  /// False when the like was not taken: refused, or one is still on its way.
+  Future<bool> addLikeOrUnlikeOnPost(
     String postId, {
     required String likeOrUnlike, // 'like' or 'unlike'
   }) async {
-    if (_updatingPostIds.contains(postId)) return;
+    if (_updatingPostIds.contains(postId)) return false;
     _updatingPostIds.add(postId);
 
     try {
@@ -475,8 +479,10 @@ class CommunityCubit extends SafeCubit<CommunityState>
           // Success case is already handled by the optimistic update
         },
       );
+      return result.isRight();
     } catch (e) {
       debugPrint('Error in addLikeOrUnlikeOnPost: $e');
+      return false;
     } finally {
       _updatingPostIds.remove(postId);
     }
@@ -521,11 +527,12 @@ class CommunityCubit extends SafeCubit<CommunityState>
 
   final Set<String> _updatingSavePostIds = {};
 
-  Future<void> addSaveOrUnsaveOnPost(
+  /// False when it was not taken: refused, or one is still on its way.
+  Future<bool> addSaveOrUnsaveOnPost(
     String postId, {
     required String saveOrUnsave, // 'save' or 'unsave' (required)
   }) async {
-    if (_updatingSavePostIds.contains(postId)) return;
+    if (_updatingSavePostIds.contains(postId)) return false;
 
     _updatingSavePostIds.add(postId);
     bool wasSaved = false;
@@ -616,5 +623,6 @@ class CommunityCubit extends SafeCubit<CommunityState>
     );
 
     _updatingSavePostIds.remove(postId);
+    return result.isRight();
   }
 }

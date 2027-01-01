@@ -376,6 +376,19 @@ class PatientOverview {
       if (e.isOpen && !e.isPopulation && e.parentEpisodeId == null) e,
   ];
 
+  /// The percent of each open registry that has one.
+  List<int> get openPercents => [
+    for (final e in openRegistries) ?e.completeness?.percent,
+  ];
+
+  /// How complete the open registries are together: the average of their
+  /// percents, each counting the same. Null when none is known.
+  int? get averagePercent {
+    final percents = openPercents;
+    if (percents.isEmpty) return null;
+    return percents.fold(0, (sum, p) => sum + p) ~/ percents.length;
+  }
+
   /// The registry [episodeId] belongs to: itself, or the one a stage or a
   /// population sits in.
   PatientEpisode? registryOf(String episodeId) {

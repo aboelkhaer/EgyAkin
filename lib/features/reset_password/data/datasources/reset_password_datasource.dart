@@ -11,6 +11,7 @@ abstract class ResetPasswordDataSource {
   Future<ResetPasswordModelResponse> changePasswordForResetPassword({
     required String email,
     required String password,
+    String? resetToken,
   });
 }
 
@@ -34,7 +35,9 @@ class ResetPasswordDataSourceImpl implements ResetPasswordDataSource {
 
   @override
   Future<ResetPasswordModelResponse> changePasswordForResetPassword(
-      {required String email, required String password}) async {
-    return await _apiServices.changePassword(email, password);
+      {required String email,
+      required String password,
+      String? resetToken}) async {
+    return await _apiServices.changePassword(email, password, resetToken);
   }
 }

@@ -21,6 +21,9 @@ class ChatVoiceBubble extends StatefulWidget {
   final String? timeLabel;
   final ChatMessageStatus? status;
 
+  /// The note could not be loaded, as when its link ran out.
+  final VoidCallback? onExpired;
+
   const ChatVoiceBubble({
     super.key,
     required this.attachment,
@@ -30,6 +33,7 @@ class ChatVoiceBubble extends StatefulWidget {
     this.senderInitials,
     this.timeLabel,
     this.status,
+    this.onExpired,
   });
 
   @override
@@ -311,6 +315,7 @@ class _ChatVoiceBubbleState extends State<ChatVoiceBubble> {
 
       if (lastError != null && !_ready) {
         debugPrint('Voice load failed: $lastError');
+        if (!_disposed && token == _loadToken) widget.onExpired?.call();
       }
     } finally {
       if (mounted && !_disposed && token == _loadToken) {

@@ -147,6 +147,7 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
     emit(const SavedPostsState.loading());
     currentPage = 1;
     isLastPage = false;
+    isLoadingMoreForScroll = false;
     final result = await _getSavedPostsUsecase.execute(
         GetSavedPostsUsecaseInput(doctorId: doctorId, page: currentPage));
     result.fold(
@@ -168,7 +169,7 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
   }
 
   void loadMoreFeeds(String doctorId) async {
-    currentPage++;
+    final page = ++currentPage;
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) => SavedPostsState.loaded(
@@ -182,11 +183,19 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
       ),
     ));
     final result = await _getSavedPostsUsecase.execute(
-        GetSavedPostsUsecaseInput(doctorId: doctorId, page: currentPage));
+        GetSavedPostsUsecaseInput(doctorId: doctorId, page: page));
+    // The list was read again from its start meanwhile.
+    if (page != currentPage || isClosed) return;
+    isLoadingMoreForScroll = false;
     result.fold(
       (l) {
         currentPage--;
-        emit(SavedPostsState.error(l.message));
+        // The posts already read stay. The next scroll asks again.
+        emit(state.maybeMap(
+          orElse: () => state,
+          loaded: (value) =>
+              value.copyWith(snackBarMessage: l.message, isSeeMore: false),
+        ));
       },
       (loadMoreFeeds) async {
         final currentState = state;
@@ -203,16 +212,12 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
             changeCounter,
           ) {
             final updatedData = response.copyWith(
-              data: response.data!.copyWith(
-                data: [...response.data!.data!, ...loadMoreFeeds.data!.data!],
+              data: response.data?.copyWith(
+                data: [...?response.data?.data, ...?loadMoreFeeds.data?.data],
               ),
             );
-            if (currentPage >= response.data!.lastPage!) {
-              isLastPage = true;
-            } else {
-              isLastPage = false;
-            }
-            isLoadingMoreForScroll = false;
+            final lastPage = response.data?.lastPage;
+            isLastPage = lastPage == null || page >= lastPage;
             emit(SavedPostsState.loaded(
               updatedData,
               '',
@@ -231,11 +236,12 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
 
   bool _isUpdatingPostLikeStatus = false;
 
-  Future<void> addLikeOrUnlikeOnPost(
+  /// False when the like was not taken: refused, or one is still on its way.
+  Future<bool> addLikeOrUnlikeOnPost(
     String postId, {
     required String likeOrUnlike, // 'like' or 'unlike' (required)
   }) async {
-    if (_isUpdatingPostLikeStatus) return;
+    if (_isUpdatingPostLikeStatus) return false;
     _isUpdatingPostLikeStatus = true;
 
     bool isCurrentlyLiked = false;
@@ -342,18 +348,20 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
     );
 
     _isUpdatingPostLikeStatus = false;
+    return result.isRight();
   }
 
   bool _isUpdatingPostSaveStatus =
       false; // Private flag to prevent multiple simultaneous actions
 
-  Future<void> addSaveOrUnsaveOnPost(
+  /// False when it was not taken: refused, or one is still on its way.
+  Future<bool> addSaveOrUnsaveOnPost(
     String postId, {
     required String saveOrUnsave, // 'save' or 'unsave' (required)
     PostCommunityModel? post,
   }) async {
     // Prevent multiple simultaneous actions
-    if (_isUpdatingPostSaveStatus) return;
+    if (_isUpdatingPostSaveStatus) return false;
     _isUpdatingPostSaveStatus = true;
 
     PostCommunityModel? targetPost;
@@ -408,6 +416,7 @@ class SavedPostsCubit extends SafeCubit<SavedPostsState>
 
     _isUpdatingPostSaveStatus = false; // Reset the flag
     debugPrint("[Save] 🏁 Operation completed for post $postId");
+    return result.isRight();
   }
 
   String postIdDeleted = '';

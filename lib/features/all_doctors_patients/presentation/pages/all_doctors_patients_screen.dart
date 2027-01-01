@@ -317,32 +317,36 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                                 itemCount: response.data!.data!.length,
                                 itemBuilder: (BuildContext context, int index) {
                                   var patient = response.data!.data![index];
+                                  // A case can come without its doctor.
+                                  final doctor = patient.doctor;
+                                  final outcomeStatus =
+                                      patient.sections?.outcomeStatus ?? false;
                                   return PatientCard(
                                     patientName:
                                         patient.name ?? AppStrings.empty,
-                                    drFirstName: patient.doctor!.firstName ??
-                                        AppStrings.empty,
+                                    drFirstName:
+                                        doctor?.firstName ?? AppStrings.empty,
                                     isAllDataOpen: false,
                                     width: double.infinity,
                                     homeDataModel: widget.homeDataModel,
                                     accountVerification:
                                         widget.accountVerification,
-                                    doctorId: patient.doctor!.id.toString(),
+                                    doctorId: '${doctor?.id ?? ''}',
                                     updatedAt:
                                         patient.updatedAt ?? AppStrings.empty,
-                                    drLastName: patient.doctor!.lastName ??
-                                        AppStrings.empty,
+                                    drLastName:
+                                        doctor?.lastName ?? AppStrings.empty,
                                     hospital: hospitalText(patient.hospital),
                                     currentDoctorModel:
                                         widget.currentDoctorModel,
                                     currentDoctorPoints:
                                         widget.currentDoctorPoints,
                                     currentDoctorRole: widget.currentDoctorRole,
-                                    isSyndicateCardRequired: patient
-                                        .doctor!.isSyndicateCardRequired!,
-                                    doctorImage: patient.doctor!.image,
-                                    isOutcomeStatus:
-                                        patient.sections!.outcomeStatus!,
+                                    isSyndicateCardRequired:
+                                        doctor?.isSyndicateCardRequired ??
+                                            AppStrings.empty,
+                                    doctorImage: doctor?.image,
+                                    isOutcomeStatus: outcomeStatus,
                                     submitStatus: patient.sections == null
                                         ? false
                                         : patient.sections!.submitStatus ??
@@ -353,14 +357,12 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                                         arguments:
                                             AppRoutesArgs.outcomeRouteArgs(
                                           verified: widget.accountVerification,
-                                          outcomeStatus:
-                                              patient.sections!.outcomeStatus!,
+                                          outcomeStatus: outcomeStatus,
                                           patientName: patient.name.toString(),
                                           patientId: patient.id.toString(),
                                           currentDoctorModel:
                                               widget.currentDoctorModel,
-                                          doctorId:
-                                              patient.doctor!.id.toString(),
+                                          doctorId: '${doctor?.id ?? ''}',
                                           isSyndicateCardRequired:
                                               widget.isSyndicateCardRequired,
                                           currentDoctorRole:

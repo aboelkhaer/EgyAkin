@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_form/domain/patient_calculations.dart';
 import '../data/lab_trends_api.dart';
 import '../domain/lab_trends.dart';
@@ -63,7 +64,8 @@ class LabTrendsState {
 
 /// Labs & trends tab (spec 4.10): chips, out-of-range strip, one series
 /// at a time in 7 days, 30 days, 1 year or All, and the calculated values.
-class LabTrendsCubit extends Cubit<LabTrendsState> {
+class LabTrendsCubit extends Cubit<LabTrendsState>
+    with StopsReads<LabTrendsState> {
   LabTrendsCubit(
     this._api,
     this.patientId, {
@@ -83,9 +85,15 @@ class LabTrendsCubit extends Cubit<LabTrendsState> {
     emit(state.copyWith(loading: true, failed: false));
     try {
       final (labs, out, calcs) = await (
-        _api.labs(patientId),
-        _soft(_api.outOfRange(patientId), const <OutOfRangeLab>[]),
-        _soft(_api.calculations(patientId), const <PatientCalculation>[]),
+        reading(() => _api.labs(patientId)),
+        _soft(
+          reading(() => _api.outOfRange(patientId)),
+          const <OutOfRangeLab>[],
+        ),
+        _soft(
+          reading(() => _api.calculations(patientId)),
+          const <PatientCalculation>[],
+        ),
       ).wait;
       if (isClosed) return;
       final keep =
@@ -131,8 +139,9 @@ class LabTrendsCubit extends Cubit<LabTrendsState> {
     final call = ++_seriesCall;
     emit(state.copyWith(seriesLoading: true, seriesFailed: false));
     try {
-      final days = state.range.days;
-      final all = await _api.series(patientId, code, state.range);
+      final range = state.range;
+      final days = range.days;
+      final all = await reading(() => _api.series(patientId, code, range));
       if (isClosed || call != _seriesCall) return;
       final now = DateTime.now();
       final series = days == null

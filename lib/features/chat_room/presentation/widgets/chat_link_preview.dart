@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'dart:convert';
+import 'dart:io' show InternetAddress;
 
 import 'package:any_link_preview/any_link_preview.dart';
 import 'package:egy_akin/app/utilities/trim_oldest.dart';
@@ -74,11 +75,114 @@ String? _cleanText(String? raw) {
 String? _normalizeImageUrl(String? raw, String pageUrl) {
   final image = _cleanText(raw);
   if (image == null) return null;
-  if (image.startsWith('http://') || image.startsWith('https://')) return image;
-  if (image.startsWith('//')) return 'https:$image';
-  final base = Uri.tryParse(pageUrl);
-  if (base == null) return null;
-  return base.resolve(image).toString();
+  final found = Uri.tryParse(pageUrl)?.resolve(image);
+  if (found == null) return null;
+  // A picture named with http is asked for over https, or not at all.
+  final safe = found.isScheme('http') ? found.replace(scheme: 'https') : found;
+  return isPublicWebAddress(safe) ? safe.toString() : null;
+}
+
+/// Names that only mean something inside a hospital's or a home's network.
+const _insideNames = {
+  'local', 'localhost', 'localdomain', 'internal', 'intranet', 'lan', //
+  'home', 'corp', 'private', 'arpa',
+};
+
+bool _insideIpV4(List<int> ip) {
+  final a = ip[0], b = ip[1];
+  return a == 0 ||
+      a == 10 ||
+      a == 127 ||
+      a >= 224 ||
+      (a == 100 && b >= 64 && b < 128) ||
+      (a == 169 && b == 254) ||
+      (a == 172 && b >= 16 && b < 32) ||
+      (a == 192 && b == 168) ||
+      (a == 192 && b == 0 && ip[2] == 0) ||
+      (a == 198 && (b == 18 || b == 19));
+}
+
+bool _insideAddress(InternetAddress address) {
+  final ip = address.rawAddress;
+  if (ip.length == 4) return _insideIpV4(ip);
+  // An IPv4 address written as IPv6.
+  if (ip.take(10).every((n) => n == 0) && ip[10] == 255 && ip[11] == 255) {
+    return _insideIpV4(ip.sublist(12));
+  }
+  return address.isLoopback ||
+      address.isLinkLocal ||
+      address.isMulticast ||
+      (ip[0] & 0xfe) == 0xfc ||
+      ip.every((n) => n == 0);
+}
+
+/// A preview is read by itself, before anyone taps the link: only over https,
+/// and never from an address inside the reader's own network.
+@visibleForTesting
+bool isPublicWebAddress(Uri? uri) {
+  if (uri == null || !uri.isScheme('https')) return false;
+  var host = uri.host.toLowerCase();
+  if (host.endsWith('.')) host = host.substring(0, host.length - 1);
+  if (!host.contains('.') || host.contains(':')) return false;
+  final parts = host.split('.');
+  if (_insideNames.contains(parts.last)) return false;
+  // Ends in a number: an IP address, which has other spellings than four
+  // plain numbers. Those are not read.
+  if (RegExp(r'^(\d+|0x[0-9a-f]*)$').hasMatch(parts.last)) {
+    final ip = [
+      for (final part in parts)
+        if (RegExp(r'^(0|[1-9]\d{0,2})$').hasMatch(part)) int.parse(part),
+    ];
+    return parts.length == 4 &&
+        ip.length == 4 &&
+        ip.every((n) => n < 256) &&
+        !_insideIpV4(ip);
+  }
+  return true;
+}
+
+/// Checks each address a preview goes to, also those a site sends it on to.
+class _PublicSitesClient extends http.BaseClient {
+  _PublicSitesClient(this._inner);
+
+  final http.Client _inner;
+
+  Future<void> _check(Uri uri) async {
+    if (!isPublicWebAddress(uri)) {
+      throw http.ClientException('Not a public address');
+    }
+    // A public name can stand for an address inside the network. A browser
+    // doesn't tell, and keeps pages away from those by itself.
+    if (kIsWeb) return;
+    final found = await InternetAddress.lookup(uri.host);
+    if (found.any(_insideAddress)) {
+      throw http.ClientException('Not a public address');
+    }
+  }
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    await _check(request.url);
+    if (kIsWeb) return _inner.send(request);
+    request.followRedirects = false;
+    var response = await _inner.send(request);
+    var from = request.url;
+    for (var hop = 0; hop < 5 && response.isRedirect; hop++) {
+      final to = response.headers['location'];
+      if (to == null) break;
+      from = from.resolve(to);
+      await _check(from);
+      response = await _inner.send(
+        http.Request('GET', from)
+          ..headers.addAll(request.headers)
+          ..followRedirects = false,
+      );
+    }
+    return response;
+  }
+
+  @override
+  void close() => _inner.close();
 }
 
 Map<String, String> chatOgImageHeaders(String pageUrl) {
@@ -197,11 +301,17 @@ ChatLinkMeta _fallbackMeta(String url) {
 }
 
 Future<ChatLinkMeta?> _fetchViaAnyLink(String url, String userAgent) async {
+  if (!isPublicWebAddress(Uri.tryParse(url))) return null;
+  // Made outside: inside, a new client would be this one again.
+  final outside = Zone.current;
   try {
-    final raw = await AnyLinkPreview.getMetadata(
-      link: url,
-      cache: Duration.zero,
-      userAgent: userAgent,
+    final raw = await http.runWithClient(
+      () => AnyLinkPreview.getMetadata(
+        link: url,
+        cache: Duration.zero,
+        userAgent: userAgent,
+      ),
+      () => _PublicSitesClient(outside.run(http.Client.new)),
     );
     if (raw == null) return null;
     return ChatLinkMeta(

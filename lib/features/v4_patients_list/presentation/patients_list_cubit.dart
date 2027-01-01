@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_patient_api/patient_api_models.dart';
 
 /// One page of `GET v4/patients` with the given filters.
@@ -56,7 +57,8 @@ class PatientsListState {
   );
 }
 
-class PatientsListCubit extends Cubit<PatientsListState> {
+class PatientsListCubit extends Cubit<PatientsListState>
+    with StopsReads<PatientsListState> {
   PatientsListCubit(this._load, {Map<String, Object?> filters = const {}})
     : super(PatientsListState(filters: filters));
 
@@ -71,7 +73,7 @@ class PatientsListCubit extends Cubit<PatientsListState> {
     final call = ++_listCall;
     emit(PatientsListState(filters: state.filters));
     try {
-      final page = await _load(1, state.filters);
+      final page = await reading(() => _load(1, state.filters));
       if (_isOld(call)) return;
       emit(
         state.copyWith(
@@ -93,7 +95,9 @@ class PatientsListCubit extends Cubit<PatientsListState> {
     final call = _listCall;
     emit(state.copyWith(loadingMore: true, moreFailed: false));
     try {
-      final page = await _load(state.page + 1, state.filters);
+      final page = await reading(
+        () => _load(state.page + 1, state.filters),
+      );
       if (_isOld(call)) return;
       emit(
         state.copyWith(

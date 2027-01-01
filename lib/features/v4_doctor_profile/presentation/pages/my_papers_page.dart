@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/network/page_reads.dart';
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
@@ -51,7 +52,8 @@ class MyPapersPage extends StatefulWidget {
   State<MyPapersPage> createState() => _MyPapersPageState();
 }
 
-class _MyPapersPageState extends State<MyPapersPage> {
+class _MyPapersPageState extends State<MyPapersPage>
+    with StopsPageReads<MyPapersPage> {
   MyPapers? _mine;
   Object? _error;
 
@@ -67,7 +69,7 @@ class _MyPapersPageState extends State<MyPapersPage> {
   Future<void> _load() async {
     if (_error != null) setState(() => _error = null);
     try {
-      final mine = await widget.api.mine();
+      final mine = await reading(widget.api.mine);
       if (mounted) setState(() => _mine = mine);
     } catch (e) {
       if (mounted) setState(() => _error = e);

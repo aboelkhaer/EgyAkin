@@ -4,11 +4,13 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/exports.dart' hide PatientCard;
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
+    show PatientCard;
 import 'package:flutter_test/flutter_test.dart';
 
 dynamic _c(String name) =>
@@ -40,6 +42,7 @@ PatientApiException _http(int status, String fixture) =>
 class _Server {
   final saved = <List<Map<String, dynamic>>>[];
   final events = <String>[];
+  final opened = <String>[];
   int loads = 0;
   Object? fail;
   bool locked = false;
@@ -85,6 +88,7 @@ DataTabCubit _cubit(_Server server, {List<AnswersSaveResult>? results}) =>
       episodes: const [DataEpisode(id: '7', name: 'AKI')],
       saveAnswers: server.save,
       onSaved: results?.add,
+      openFile: server.opened.add,
       track: (e, p) => server.events.add('$e $p'),
     );
 
@@ -102,6 +106,61 @@ void main() {
       expect(await c.saveSection('7', '6'), false);
       expect(c.state.saveErrors['7:6'], SectionSaveError.refused);
       expect(c.state.refusals['7:6'], 'Account blocked. Contact support.');
+      await c.close();
+    });
+
+    for (final (failure, error) in const [
+      (PatientApiFailure.duplicate, SectionSaveError.duplicate),
+      (PatientApiFailure.throttled, SectionSaveError.throttled),
+      (PatientApiFailure.notFound, SectionSaveError.gone),
+    ]) {
+      test('${failure.name} is told apart, and the edit stays', () async {
+        final server = _Server()
+          ..fail = PatientApiException(
+            failure,
+            message: 'The reason',
+            card: failure == PatientApiFailure.duplicate
+                ? const PatientCard(patientId: '88')
+                : null,
+          );
+        final c = _cubit(server);
+        await c.load();
+        c.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));
+        expect(await c.saveSection('7', '6'), false);
+        expect(c.state.saveErrors['7:6'], error);
+        expect(c.state.refusals['7:6'], 'The reason');
+        expect(
+          c.state.otherFiles['7:6']?.patientId,
+          failure == PatientApiFailure.duplicate ? '88' : null,
+        );
+        expect(c.state.drafts['7'], contains('71'));
+
+        server.fail = null;
+        expect(await c.saveSection('7', '6'), true);
+        expect(c.state.saveErrors, isEmpty);
+        expect(c.state.refusals, isEmpty);
+        expect(c.state.otherFiles, isEmpty);
+        await c.close();
+      });
+    }
+
+    test('a form that answers late does not replace a newer one', () async {
+      final answers = <Completer<PatientForm>>[];
+      final c = DataTabCubit(
+        loadForm: (_) => (answers..add(Completer())).last.future,
+        episodes: const [DataEpisode(id: '7', name: 'AKI')],
+      );
+      final loaded = c.load();
+      answers.single.complete(_form());
+      await loaded;
+      final older = c.refreshForms();
+      final newer = c.refreshForms();
+      answers[2].complete(_form(locked: true));
+      await newer;
+      expect(c.canEditSection('7', '6'), isFalse);
+      answers[1].complete(_form());
+      await older;
+      expect(c.canEditSection('7', '6'), isFalse);
       await c.close();
     });
 
@@ -520,6 +579,24 @@ void main() {
       await tap(tester, 'section-save');
       expect(find.byKey(const ValueKey('section-save-error')), findsOneWidget);
       expect(find.text('Save 1 change'), findsOneWidget);
+    }, variant: looks);
+
+    testWidgets('a national ID of another file opens that file', (
+      tester,
+    ) async {
+      final server = _Server()
+        ..fail = const PatientApiException(
+          PatientApiFailure.duplicate,
+          message: 'This number has a file.',
+          card: PatientCard(patientId: '88'),
+        );
+      await pump(tester, server);
+      await tap(tester, 'confirm-16');
+      await tap(tester, 'section-save');
+      expect(find.text('This number has a file.'), findsWidgets);
+      await tap(tester, 'existing-open');
+      expect(server.opened, ['88']);
+      expect(tester.takeException(), isNull);
     }, variant: looks);
 
     testWidgets('a locked episode is read-only, with no save bar', (

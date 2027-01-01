@@ -770,6 +770,20 @@ void main() {
       await c.close();
     });
 
+    test('a date far from the age the doctor typed is asked about', () async {
+      final now = DateTime.now();
+      final born = DateTime(now.year - 54);
+      final c = _cubit(_Api());
+      expect(c.isFarFromTypedAge(now), isFalse);
+      c.setAge('54');
+      expect(c.isFarFromTypedAge(now), isTrue);
+      expect(c.isFarFromTypedAge(born), isFalse);
+      // What an earlier date filled is not typed.
+      c.setBorn(born);
+      expect(c.isFarFromTypedAge(now), isFalse);
+      await c.close();
+    });
+
     test('a date of birth gives the age, and is sent with it', () async {
       final now = DateTime.now();
       final c = _cubit(_Api())..setBorn(DateTime(now.year - 40, 1, 1));
@@ -986,6 +1000,35 @@ void main() {
         await type(tester, 'add-name', ' ');
         expect(next(), isFalse);
       }
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('a date far from the typed age replaces it only on a yes', (
+      tester,
+    ) async {
+      final (c, _, _) = await pump(tester, _Api());
+      await type(tester, 'add-age', '54');
+      final now = DateTime.now();
+      Future<void> pick() async {
+        tester
+            .widget<NLDateField>(find.byKey(const ValueKey('add-born')))
+            .onPicked(DateTime(now.year, now.month, now.day));
+        await tester.pumpAndSettle();
+      }
+
+      await pick();
+      expect(
+        find.text(
+          'This date of birth gives an age of less than a month, but the age you wrote is 54 years. Check the date.',
+        ),
+        findsOneWidget,
+      );
+      await tap(tester, 'nl-question-no');
+      expect((c.state.born, c.state.age), (null, '54'));
+
+      await pick();
+      await tap(tester, 'nl-question-yes');
+      expect((c.state.born == null, c.state.age), (false, '0'));
       expect(tester.takeException(), isNull);
     }, variant: looks);
 

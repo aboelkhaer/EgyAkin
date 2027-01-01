@@ -15,7 +15,7 @@ Future<bool?> showLabDaySheet(
   final known = {for (final r in table.rowsWithReadings) r.key};
   final labs = [
     for (final r in table.rows)
-      if (!r.extra && !r.computed && r.isNumber) r,
+      if (r.takesNumbers) r,
   ];
   bool usual(LabRow r) =>
       !r.isVital && (r.labRank != null || known.contains(r.key));

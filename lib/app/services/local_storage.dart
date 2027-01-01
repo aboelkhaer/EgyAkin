@@ -15,7 +15,6 @@ abstract class LocalStorageProcess {
   Future<bool>? getBool(String key);
   Future<double>? getDouble(String key);
   Future<dynamic> getDynamicData(String key);
-  Future<void> clearAllData();
   Future<void> removeData(String key);
   Future<void> removeDoctorData({bool endWebsite = true});
   Future<void> setDoctorData(DoctorModel doctorModel);
@@ -124,22 +123,6 @@ class AppPreferences implements LocalStorageProcess {
     if (key == AppLocalStrings.keyToken) {
       unawaited(NativeSharedAuth.save(null));
     }
-  }
-
-  @override
-  Future<void> clearAllData() async {
-    final vaultState = _sharedPreferences.getInt(SessionVault.stateKey);
-    if (_vault != null) {
-      for (final key in SessionVault.keys) {
-        await _vault.remove(key);
-      }
-    }
-    await _sharedPreferences.clear();
-    if (vaultState != null) {
-      await _sharedPreferences.setInt(SessionVault.stateKey, vaultState);
-    }
-    unawaited(NativeSharedAuth.save(null));
-    unawaited(AppAnalytics.reset());
   }
 
   @override

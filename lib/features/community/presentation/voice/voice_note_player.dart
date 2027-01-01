@@ -66,9 +66,11 @@ class PluginVoicePlayback implements VoicePlayback {
 
   @override
   Future<void> dispose() async {
-    ChatVoicePlaybackCoordinator.instance.release(this);
     await _player.dispose().catchError((_) {});
-    await ChatAudioSession.release();
+    // Another voice note, or the microphone, may have the sound by now.
+    if (ChatVoicePlaybackCoordinator.instance.release(this)) {
+      await ChatAudioSession.release();
+    }
   }
 }
 

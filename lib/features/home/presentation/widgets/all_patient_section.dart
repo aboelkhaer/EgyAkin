@@ -117,18 +117,18 @@ class AllPatientSection extends StatelessWidget {
 
                               return PatientCard(
                                 patientName: patient.name ?? AppStrings.empty,
-                                drFirstName: patient.doctor!.firstName ??
+                                drFirstName: patient.doctor?.firstName ??
                                     AppStrings.empty,
                                 isAllDataOpen: false,
                                  width: 300.w,
-                                doctorId: patient.doctor!.id.toString(),
+                                doctorId: '${patient.doctor?.id ?? ''}',
                                 homeDataModel: homeData,
-                                drLastName: patient.doctor!.lastName ??
+                                drLastName: patient.doctor?.lastName ??
                                     AppStrings.empty,
                                 updatedAt:
                                     patient.updatedAt ?? AppStrings.empty,
                                 accountVerification:
-                                    patient.doctor!.emailVerifiedAt == null
+                                    patient.doctor?.emailVerifiedAt == null
                                         ? false
                                         : true,
                                 hospital: patient.hospital ?? AppStrings.empty,
@@ -137,24 +137,25 @@ class AllPatientSection extends StatelessWidget {
                                     wholeNumber(homeData.scoreValue),
                                 currentDoctorRole: homeData.role.toString(),
                                 isSyndicateCardRequired:
-                                    patient.doctor!.isSyndicateCardRequired!,
-                                doctorImage: patient.doctor!.image,
+                                    patient.doctor?.isSyndicateCardRequired ??
+                                        AppStrings.empty,
+                                doctorImage: patient.doctor?.image,
                                 submitStatus: patient.sections == null
                                     ? false
                                     : patient.sections!.submitStatus ?? false,
                                 isOutcomeStatus:
-                                    patient.sections!.outcomeStatus!,
+                                    patient.sections?.outcomeStatus ?? false,
                                 onOutcomeTap: () {
                                   navigatorKey.currentState?.pushNamed(
                                     AppRoutes.outcome,
                                     arguments: AppRoutesArgs.outcomeRouteArgs(
                                       verified: homeData.verified!,
                                       outcomeStatus:
-                                          patient.sections!.outcomeStatus!,
+                                          patient.sections?.outcomeStatus ?? false,
                                       patientName: patient.name.toString(),
                                       patientId: patient.id.toString(),
                                       currentDoctorModel: currentDoctorModel,
-                                      doctorId: patient.doctor!.id.toString(),
+                                      doctorId: '${patient.doctor?.id ?? ''}',
                                       isSyndicateCardRequired:
                                           homeData.isSyndicateCardRequired!,
                                       currentDoctorRole:

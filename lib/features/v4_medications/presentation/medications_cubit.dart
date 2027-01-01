@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
 import '../data/medications_api.dart';
 import '../domain/medication_models.dart';
@@ -13,6 +14,7 @@ class MedicationsState {
     this.items = const [],
     this.removed = const [],
     this.canRemove = false,
+    this.dischargeClosed = false,
     this.options = MedicationOptions.empty,
     this.loading = true,
     this.failed = false,
@@ -28,6 +30,9 @@ class MedicationsState {
 
   /// This doctor may take one off.
   final bool canRemove;
+
+  /// Nothing can be added to the discharge list.
+  final bool dischargeClosed;
   final MedicationOptions options;
   final bool loading;
   final bool failed;
@@ -72,6 +77,7 @@ class MedicationsState {
     List<Medication>? items,
     List<RemovedMedicine>? removed,
     bool? canRemove,
+    bool? dischargeClosed,
     MedicationOptions? options,
     bool? loading,
     bool? failed,
@@ -82,6 +88,7 @@ class MedicationsState {
     items: items ?? this.items,
     removed: removed ?? this.removed,
     canRemove: canRemove ?? this.canRemove,
+    dischargeClosed: dischargeClosed ?? this.dischargeClosed,
     options: options ?? this.options,
     loading: loading ?? this.loading,
     failed: failed ?? this.failed,
@@ -92,7 +99,8 @@ class MedicationsState {
 }
 
 /// The Medications tab of one patient (spec 4.4).
-class MedicationsCubit extends Cubit<MedicationsState> {
+class MedicationsCubit extends Cubit<MedicationsState>
+    with StopsReads<MedicationsState> {
   MedicationsCubit(
     this._api,
     this.patientId, {
@@ -107,11 +115,11 @@ class MedicationsCubit extends Cubit<MedicationsState> {
   Future<void> load() async {
     emit(state.copyWith(loading: true, failed: false));
     // The lists are a helper: the tab opens without them.
-    final options = _api.options().catchError(
+    final options = reading(_api.options).catchError(
       (Object _) => MedicationOptions.empty,
     );
     try {
-      final list = await _api.medications(patientId);
+      final list = await reading(() => _api.medications(patientId));
       final opts = await options;
       if (isClosed) return;
       emit(_with(list).copyWith(options: opts, loading: false));
@@ -124,6 +132,7 @@ class MedicationsCubit extends Cubit<MedicationsState> {
     items: list.items,
     removed: list.removed,
     canRemove: list.canRemove,
+    dischargeClosed: list.dischargeClosed,
     alerts: list.alerts,
   );
 

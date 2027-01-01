@@ -4,8 +4,11 @@ import 'package:dio/dio.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
 import '../../exports.dart';
+import '../network/age_question.dart';
 import '../network/identity_question.dart';
+import '../network/missing_consultation.dart';
 import '../network/no_photo.dart';
+import '../network/page_reads.dart';
 
 const String applicationJson = 'application/json';
 const String contentType = 'content-type';
@@ -18,7 +21,6 @@ const String defaultLanguage = 'Accept-Language';
 class DioFactory {
   DioFactory({required this.appPreferences});
   AppPreferences appPreferences;
-  String? token;
 
   /// A server that cannot be reached is given up on after this long, instead
   /// of the system's own limit of a minute or more.
@@ -78,17 +80,33 @@ class DioFactory {
     };
   }
 
-  Future<Dio> getDio() async {
-    Dio dio = Dio();
+  /// One client for the whole app, so its connections are used again. The
+  /// session and the language are read at each request.
+  Future<Dio> getDio() async => _dio ??= _newDio();
+
+  Dio? _dio;
+
+  Dio _newDio() {
+    final dio = Dio();
 
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        token = await appPreferences.getString(AppLocalStrings.keyToken) ?? '';
+        final token =
+            await appPreferences.getString(AppLocalStrings.keyToken) ?? '';
         _useOneHost(options);
+        // A read stops with the page that asked for it; nothing that saves,
+        // uploads or sends ever does, nor the check of the session.
+        if (options.method.toUpperCase() == 'GET' && !_isUserMePath(options)) {
+          options.cancelToken ??= PageReads.current;
+        }
         // The browser counts this limit until the whole answer is in.
         if (!kIsWeb) options.connectTimeout ??= _connectTimeout;
         options.headers[accept] = applicationJson;
-        options.headers[authorization] = 'Bearer $token';
+        if (token.isEmpty) {
+          options.headers.remove(authorization);
+        } else {
+          options.headers[authorization] = 'Bearer $token';
+        }
         // Validation messages and `message` follow the app language.
         options.headers[defaultLanguage] =
             LocalizationService.instance.currentLanguageCode;
@@ -137,6 +155,19 @@ class DioFactory {
           );
           return;
         }
+        final askedAge = AgeQuestion.of(e);
+        if (askedAge != null) {
+          unawaited(
+            AgeQuestion.handle(
+              dio,
+              e,
+              askedAge,
+              handler,
+              navigatorKey.currentContext,
+            ),
+          );
+          return;
+        }
         return handler.next(e);
       },
       onResponse: (e, handler) {
@@ -146,6 +177,8 @@ class DioFactory {
         } else if (e.statusCode == 401) {
           unawaited(_askWhetherSignedIn(dio, e.requestOptions));
         }
+        final missing = MissingConsultation.of(e);
+        if (missing != null) return handler.reject(missing);
         return handler.next(e);
       },
     ));

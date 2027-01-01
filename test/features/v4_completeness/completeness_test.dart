@@ -72,9 +72,13 @@ void main() {
       expect(r.pointsCount, 2);
     });
 
-    test('bad bodies give an empty report, percent clamped', () {
-      expect(CompletenessReport.fromResponse(null).percent, 0);
-      expect(CompletenessReport.fromResponse('x').pointsCount, 0);
+    test('a body without data is an error, percent clamped', () {
+      for (final body in [null, 'x', <String, Object?>{}]) {
+        expect(
+          () => CompletenessReport.fromResponse(body),
+          throwsFormatException,
+        );
+      }
       final r = CompletenessReport.fromResponse({
         'data': {'percent': '140', 'sections': 'nope'},
       });

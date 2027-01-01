@@ -15,8 +15,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Realtime extends Fake implements ChatRealtimeService {
+  _Realtime([this.events = const Stream.empty()]);
+
   @override
-  Stream<ChatRealtimeEvent> get events => const Stream.empty();
+  final Stream<ChatRealtimeEvent> events;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -42,6 +44,10 @@ class _Server extends Fake implements ChatRoomRepository {
   final Map<String, ChatMessageModel> kept = {};
   final asked = <String?>[];
   final deleted = <int>[];
+
+  /// Messages before those in [kept], and how many one answer holds.
+  List<ChatMessageModel> older = const [];
+  Completer<void>? holdEdit;
   Failure? lost;
   Completer<void>? hold;
 
@@ -53,10 +59,22 @@ class _Server extends Fake implements ChatRoomRepository {
   }) async => Right(
     ChatMessagesListModelResponse(
       value: true,
-      data: before == null ? kept.values.toList() : const [],
+      data: before == null ? kept.values.toList() : older,
+      hasMore: before == null && older.isNotEmpty,
       conversationId: 5,
     ),
   );
+
+  @override
+  Future<Either<Failure, ChatMessageEnvelopeModelResponse>> editMessage({
+    required int conversationId,
+    required String chatType,
+    required int messageId,
+    required String content,
+  }) async {
+    await holdEdit?.future;
+    return Left(Failure(403, 'Too late to change it'));
+  }
 
   @override
   Future<Either<Failure, ChatMessageEnvelopeModelResponse>> sendMessage({
@@ -110,7 +128,13 @@ void main() {
   Future<void> settle([int ms = 60]) =>
       Future<void>.delayed(Duration(milliseconds: ms));
 
-  ChatRoomCubit open() => ChatRoomCubit(server, _Realtime(), _Network())
+  late StreamController<ChatRealtimeEvent> live;
+
+  ChatRoomCubit open() => ChatRoomCubit(
+    server,
+    _Realtime(live.stream),
+    _Network(),
+  )
     ..init(
       contextId: 5,
       chatType: ChatApiType.group,
@@ -131,6 +155,8 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
     server = _Server();
+    live = StreamController.broadcast();
+    addTearDown(live.close);
     cubit = open();
     await settle();
   });
@@ -218,6 +244,83 @@ void main() {
     await cubit.resendMessage(tempId);
     expect(server.asked.toSet(), hasLength(2));
     expect(messages().single.id, '101');
+  });
+
+  test('after a cancel the next message with a picture is not taken for the '
+      'cancelled one', () async {
+    server.hold = Completer<void>();
+    await cubit.sendMessage(text: 'First', images: [File('/tmp/none.jpg')]);
+    await settle();
+    final cancelled = server.asked.single!;
+    cubit.cancelSend(messages().single.clientTempId!);
+    await cubit.sendMessage(text: 'Second', images: [File('/tmp/two.jpg')]);
+    await settle();
+
+    void arrives(int id, String clientId) => live.add(
+      ChatMessageSentEvent(
+        ChatMessageModel(
+          id: id,
+          conversationId: 5,
+          sender: const ChatUserModel(id: 7, name: 'Sara'),
+          attachments: const [ChatAttachmentModel(id: 1, type: 'image')],
+        ),
+        clientId: clientId,
+      ),
+    );
+    arrives(501, 'of_another_phone');
+    await settle();
+    expect(server.deleted, isEmpty);
+    arrives(502, cancelled);
+    await settle();
+    expect(server.deleted, [502]);
+    server.hold!.complete();
+    await settle();
+  });
+
+  List<ChatMessageModel> texts(List<int> ids) => [
+    for (final id in ids)
+      ChatMessageModel(
+        id: id,
+        conversationId: 5,
+        content: 'Message $id',
+        // Young enough to be corrected.
+        createdAt: DateTime.now()
+            .toUtc()
+            .subtract(Duration(seconds: 60 - id))
+            .toIso8601String(),
+        sender: const ChatUserModel(id: 7, name: 'Sara'),
+      ),
+  ];
+
+  test('a quiet reload keeps the older page already read', () async {
+    server
+      ..kept.addAll({for (final m in texts([11, 12])) '${m.id}': m})
+      ..older = texts([9, 10]);
+    await cubit.loadMessages(refresh: false);
+    await cubit.loadOlderMessages();
+    expect(messages().map((m) => m.id), ['9', '10', '11', '12']);
+    await cubit.loadMessages(refresh: false);
+    expect(messages().map((m) => m.id), ['9', '10', '11', '12']);
+  });
+
+  test('a refused edit brings the old words back, also after the list was '
+      'read again', () async {
+    server.kept.addAll({for (final m in texts([11, 12])) '${m.id}': m});
+    await cubit.loadMessages(refresh: false);
+    cubit.setEditing(messages().first);
+    server.holdEdit = Completer<void>();
+    final saving = cubit.editMessage('Other words');
+    await settle();
+    expect(messages().first.text, 'Other words');
+    server.kept.addAll({for (final m in texts([13])) '${m.id}': m});
+    await cubit.loadMessages(refresh: false);
+    server.holdEdit!.complete();
+    expect(await saving, isNotNull);
+    expect(messages().map((m) => m.text), [
+      'Message 11',
+      'Message 12',
+      'Message 13',
+    ]);
   });
 
   test('the saved queue keeps the id, and an older one gets its own', () {

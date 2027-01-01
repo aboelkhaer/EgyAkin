@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/page_reads.dart';
 import '../../v4_completeness/domain/completeness.dart';
 import '../data/insights_api.dart';
 
@@ -23,7 +24,8 @@ class InsightsState {
 
 /// Insights of one patient (spec 4.11). Loads an episode once, hides a
 /// rule after it is dismissed. A failed load shows nothing.
-class InsightsCubit extends Cubit<InsightsState> {
+class InsightsCubit extends Cubit<InsightsState>
+    with StopsReads<InsightsState> {
   InsightsCubit(
     this._api,
     this.patientId, {
@@ -52,7 +54,9 @@ class InsightsCubit extends Cubit<InsightsState> {
     }
     _loading.add(episodeId);
     try {
-      final list = await _api.insights(patientId, episodeId: episodeId);
+      final list = await reading(
+        () => _api.insights(patientId, episodeId: episodeId),
+      );
       if (isClosed) return;
       emit(
         InsightsState(

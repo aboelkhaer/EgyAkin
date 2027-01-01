@@ -402,6 +402,7 @@ class _DataTabState extends State<DataTab> {
                 ),
           title: e.name,
           icon: Icons.folder_open_rounded,
+          percent: e.percent,
           // Until its form is read, a submitted episode counts as locked.
           locked: reader == null ? !e.isOpen : cubit.isEpisodeLocked(e.id),
           collapsed: collapsed,
@@ -626,7 +627,11 @@ class _GroupCard extends StatelessWidget {
     this.onToggle,
     this.titleKey,
     this.notice,
+    this.percent,
   });
+
+  /// How complete the registry's data is, beside its name.
+  final int? percent;
 
   /// Where the page scrolls to.
   final Key? titleKey;
@@ -664,6 +669,10 @@ class _GroupCard extends StatelessWidget {
                       icon: locked ? Icons.lock_outline_rounded : icon,
                     ),
                   ),
+                  if (percent case final percent?) ...[
+                    const SizedBox(width: 12),
+                    _Progress(percent: percent),
+                  ],
                   if (onToggle != null)
                     Icon(
                       collapsed
@@ -678,6 +687,52 @@ class _GroupCard extends StatelessWidget {
           ?notice,
           if (!collapsed) ...children,
         ],
+      ),
+    );
+  }
+}
+
+/// "62%" over a short bar.
+class _Progress extends StatelessWidget {
+  const _Progress({required this.percent});
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final color = percent >= 100 ? c.success : c.accent;
+    return Semantics(
+      key: const ValueKey('data-episode-progress'),
+      label: '${context.tr('Data complete')} $percent%',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 72,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              '$percent%',
+              textDirection: TextDirection.ltr,
+              style: context.nlType.small.copyWith(
+                fontSize: 13,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 3),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: (percent / 100).clamp(0, 1).toDouble(),
+                minHeight: 4,
+                color: color,
+                backgroundColor: color.withValues(alpha: .14),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
