@@ -198,6 +198,16 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     unawaited(old?.discard());
   }
 
+  void _removeDraftVoice() {
+    if (_voice != null) {
+      _setVoice(null);
+      return;
+    }
+    final draft = _preview;
+    setState(() => _preview = null);
+    unawaited(draft?.discard());
+  }
+
   static void _discard(List<File> pictures, VoiceNoteDraft? voice) {
     unawaited(deleteTempCopies(pictures));
     unawaited(voice?.discard());
@@ -466,20 +476,23 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
                         },
                         onSend: () => _submit(cubit, commentsData),
                         uploadProgress: cubit.uploadProgress,
-                        files: _pictures.isNotEmpty || _voice != null
+                        files:
+                            _pictures.isNotEmpty ||
+                                _voice != null ||
+                                _preview != null
                             ? CommentDraftFiles(
                                 pictures: _pictures,
-                                voice: _voice,
+                                voice: _voice ?? _preview,
                                 onRemovePicture: isSending
                                     ? null
                                     : _removePicture,
                                 onRemoveVoice: isSending
                                     ? null
-                                    : () => _setVoice(null),
+                                    : _removeDraftVoice,
                               )
                             : null,
                         pictureCount: _pictures.length,
-                        hasVoiceDraft: _voice != null,
+                        hasVoiceDraft: _voice != null || _preview != null,
                         takesFiles: _takesFiles,
                         showMic:
                             _takesFiles &&
@@ -492,7 +505,6 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
                             !_recording &&
                             _preview == null,
                         recording: _recording,
-                        preview: _preview,
                         recordingBar: _recordingBar,
                         recorder: widget.recorder,
                         micProblem: _micProblem,
@@ -513,11 +525,6 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
                           _recording = false;
                           _micProblem = problem;
                         }),
-                        onPreviewDiscard: () {
-                          final draft = _preview;
-                          setState(() => _preview = null);
-                          unawaited(draft?.discard());
-                        },
                       );
                     },
                   );
@@ -554,7 +561,6 @@ class _ComposerShell extends StatelessWidget {
   final bool showMic;
   final bool trailingMic;
   final bool recording;
-  final VoiceNoteDraft? preview;
   final GlobalKey<CommentRecordingBarState> recordingBar;
   final AiRecorder Function() recorder;
   final String? micProblem;
@@ -563,7 +569,6 @@ class _ComposerShell extends StatelessWidget {
   final ValueChanged<VoiceNoteDraft> onRecordReady;
   final VoidCallback onRecordCancel;
   final ValueChanged<String> onRecordProblem;
-  final VoidCallback onPreviewDiscard;
 
   const _ComposerShell({
     required this.isDark,
@@ -586,7 +591,6 @@ class _ComposerShell extends StatelessWidget {
     required this.showMic,
     required this.trailingMic,
     required this.recording,
-    required this.preview,
     required this.recordingBar,
     required this.recorder,
     required this.micProblem,
@@ -595,7 +599,6 @@ class _ComposerShell extends StatelessWidget {
     required this.onRecordReady,
     required this.onRecordCancel,
     required this.onRecordProblem,
-    required this.onPreviewDiscard,
   });
 
   @override
@@ -750,11 +753,6 @@ class _ComposerShell extends StatelessWidget {
                     onCancel: onRecordCancel,
                     onProblem: onRecordProblem,
                   )
-                else if (preview case final draft?)
-                  CommentVoicePreview(
-                    draft: draft,
-                    onDiscard: onPreviewDiscard,
-                  )
                 else
                   Row(
                     crossAxisAlignment: beside
@@ -804,11 +802,7 @@ class _ComposerShell extends StatelessWidget {
   /// One picture shares the row with a single line, the way the pill is drawn.
   /// More pictures, a voice note, or a second line put the files above the words.
   bool _pictureBesideText(BuildContext context, double pillWidth) {
-    if (files == null ||
-        hasVoiceDraft ||
-        pictureCount != 1 ||
-        recording ||
-        preview != null) {
+    if (files == null || hasVoiceDraft || pictureCount != 1 || recording) {
       return false;
     }
     final text = controller.text;

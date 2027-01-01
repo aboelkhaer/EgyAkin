@@ -84,6 +84,10 @@ void main() {
     expect(byKey('comment-recording'), findsOneWidget);
     await press(tester, 'comment-record-stop');
     expect(byKey('comment-voice-preview'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(byKey('comment-add-picture'), findsOneWidget);
+    final box = tester.widget<Container>(byKey('voice-note'));
+    expect(box.decoration, isNull);
   }
 
   Future<void> send(WidgetTester tester) async {
@@ -191,6 +195,8 @@ void main() {
     expect(replies.sent.single.parentId, 9);
     expect(replies.sent.single.comment, 'My answer');
     expect(replies.sent.single.upload.voice, isNotNull);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(byKey('comment-add-picture'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
   });
 
@@ -294,6 +300,81 @@ void main() {
     final mic = tester.getCenter(find.byIcon(Icons.mic_none_rounded));
     expect(image.dx, lessThan(hint.dx));
     expect(mic.dx, lessThan(image.dx));
+  });
+
+  testWidgets('the preview stays above the field, with its own delete', (
+    tester,
+  ) async {
+    await pump(tester);
+    picker.pictures = [files.file('a.jpg')];
+    await press(tester, 'comment-add-picture');
+    await record(tester);
+    expect(byKey('voice-note-remove'), findsOneWidget);
+    final picture = tester.getRect(byKey('remove-picture'));
+    final preview = tester.getRect(byKey('comment-voice-preview'));
+    final field = tester.getRect(find.byType(TextField));
+    expect(picture.bottom, lessThanOrEqualTo(preview.top + 1));
+    expect(preview.bottom, lessThanOrEqualTo(field.top + 1));
+    final pill = tester.getRect(
+      find.ancestor(
+        of: find.byType(TextField),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration! as BoxDecoration).borderRadius ==
+                  BorderRadius.circular(24),
+        ),
+      ),
+    );
+    expect(preview.top, greaterThanOrEqualTo(pill.top));
+    expect(preview.bottom, lessThanOrEqualTo(pill.bottom));
+    await tester.enterText(find.byType(TextField), 'Look and listen');
+    await tester.pump();
+    await send(tester);
+    final input = comments.sent.single;
+    expect(input.comment, 'Look and listen');
+    expect(input.upload.images.map((f) => f.filename), ['a.jpg']);
+    expect(input.upload.voice, isNotNull);
+    // The highlight timer starts after the send, once the new comment is shown.
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  });
+
+  testWidgets('deleting the preview keeps the words and the pictures', (
+    tester,
+  ) async {
+    await pump(tester);
+    picker.pictures = [files.file('a.jpg')];
+    await press(tester, 'comment-add-picture');
+    await tester.enterText(find.byType(TextField), 'Keep me');
+    await tester.pump();
+    await record(tester);
+    await press(tester, 'voice-note-remove');
+    expect(byKey('comment-voice-preview'), findsNothing);
+    expect(byKey('remove-picture'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Keep me',
+    );
+  });
+
+  testWidgets('a reply keeps the field after the recording', (tester) async {
+    await pump(tester);
+    cubit.commentToReply = const CommentModelInCommunity(id: 9, comment: 'Q');
+    await tester.pump();
+    await record(tester);
+    await tester.enterText(find.byType(TextField), 'Heard you');
+    await tester.pump();
+    await send(tester);
+    expect(replies.sent.single.parentId, 9);
+    expect(replies.sent.single.comment, 'Heard you');
+    expect(replies.sent.single.upload.voice, isNotNull);
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('a case is discussed in words only', (tester) async {

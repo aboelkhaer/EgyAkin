@@ -308,8 +308,9 @@ class CommentDraftFiles extends StatelessWidget {
         ),
       if (voice case final voice?)
         VoiceNotePlayer(
-          key: ValueKey('draft-voice-${voice.file.path}'),
+          key: const ValueKey('comment-voice-preview'),
           draft: voice,
+          framed: false,
           onRemove: onRemoveVoice,
         ),
     ],

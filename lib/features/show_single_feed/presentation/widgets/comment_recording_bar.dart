@@ -4,7 +4,6 @@ import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/services/chat_voice_playback_coordinator.dart';
 import 'package:egy_akin/features/community/data/community_media_files.dart';
-import 'package:egy_akin/features/community/presentation/voice/voice_note_player.dart';
 import 'package:egy_akin/features/community/presentation/voice/voice_note_recorder.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/ai_inputs.dart';
@@ -205,31 +204,4 @@ class CommentRecordingBarState extends State<CommentRecordingBar> {
       ],
     );
   }
-}
-
-/// The recording just stopped: listen, throw it away, or send it.
-class CommentVoicePreview extends StatelessWidget {
-  const CommentVoicePreview({
-    super.key,
-    required this.draft,
-    required this.onDiscard,
-  });
-
-  final VoiceNoteDraft draft;
-  final VoidCallback onDiscard;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    key: const ValueKey('comment-voice-preview'),
-    children: [
-      IconButton(
-        key: const ValueKey('comment-record-delete'),
-        tooltip: context.tr('Delete'),
-        onPressed: onDiscard,
-        icon: const Icon(Icons.delete_outline_rounded),
-        color: HomeDashboardColors.danger,
-      ),
-      Expanded(child: VoiceNotePlayer(draft: draft)),
-    ],
-  );
 }

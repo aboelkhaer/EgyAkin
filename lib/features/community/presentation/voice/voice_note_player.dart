@@ -35,9 +35,7 @@ class PluginVoicePlayback implements VoicePlayback {
   @override
   Future<Duration?> open(File file) async {
     await ChatAudioSession.prepareVoicePlayback();
-    return kIsWeb
-        ? _player.setUrl(file.path)
-        : _player.setFilePath(file.path);
+    return kIsWeb ? _player.setUrl(file.path) : _player.setFilePath(file.path);
   }
 
   @override
@@ -83,6 +81,7 @@ class VoiceNotePlayer extends StatefulWidget {
     this.note,
     this.draft,
     this.onRemove,
+    this.framed = true,
     this.playback = PluginVoicePlayback.new,
     this.open = openCommunityFile,
   }) : assert((note == null) != (draft == null));
@@ -92,6 +91,9 @@ class VoiceNotePlayer extends StatefulWidget {
 
   /// Shows a button that takes the voice note away.
   final VoidCallback? onRemove;
+
+  /// A sent note sits in its own box. A draft inside the comment pill does not.
+  final bool framed;
 
   final VoicePlayback Function() playback;
   final Future<File> Function({
@@ -225,13 +227,19 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
     final played = all <= 0 ? 0.0 : (_at.inMilliseconds / all).clamp(0.0, 1.0);
     return Container(
       key: const ValueKey('voice-note'),
-      constraints: const BoxConstraints(maxWidth: 420),
-      padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 12, 6),
-      decoration: BoxDecoration(
-        color: c.field,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: c.hairline),
-      ),
+      constraints: widget.framed
+          ? const BoxConstraints(maxWidth: 420)
+          : const BoxConstraints(),
+      padding: widget.framed
+          ? const EdgeInsetsDirectional.fromSTEB(6, 6, 12, 6)
+          : const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 0),
+      decoration: widget.framed
+          ? BoxDecoration(
+              color: c.field,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: c.hairline),
+            )
+          : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
