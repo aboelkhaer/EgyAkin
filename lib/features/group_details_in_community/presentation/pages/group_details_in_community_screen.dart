@@ -1427,7 +1427,7 @@ class _ProfileHeader extends StatelessWidget {
                         child: _MiniStat(
                           isDark: isDark,
                           primary: primary,
-                          value: '${group.memberCount ?? 0}',
+                          value: '${group.memberCount ?? '–'}',
                           label: context.tr(AppStrings.members),
                           showDot: showPendingDot,
                           onTap: canOpenMembers ? onMembers : null,
