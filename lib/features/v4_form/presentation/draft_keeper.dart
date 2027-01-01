@@ -14,6 +14,9 @@ import 'data_tab_cubit.dart';
 typedef PutBack = ({
   int count,
   int changed,
+
+  /// Those left out, with what was typed.
+  List<({FormQuestion question, FormAnswer? typed})> leftOut,
   List<({String episodeId, FormSection section, String questionId})> places,
 });
 
@@ -106,7 +109,7 @@ class DraftKeeper {
 
     final waiting = _waiting;
     _waiting = {};
-    var changed = 0;
+    final leftOut = <({FormQuestion question, FormAnswer? typed})>[];
     final back = <String, Map<String, FormAnswer?>>{};
     final seen = <String, Map<String, DateTime?>>{};
     final places =
@@ -133,7 +136,7 @@ class DraftKeeper {
         if (section.locked ||
             !cubit.isEditable(question) ||
             stored != entry['b']) {
-          changed++;
+          leftOut.add((question: question, typed: answer));
           return;
         }
         (back[target] ??= {})[id] = answer;
@@ -148,7 +151,7 @@ class DraftKeeper {
       });
     });
     final count = back.values.fold(0, (n, answers) => n + answers.length);
-    if (count + changed == 0) {
+    if (count + leftOut.length == 0) {
       // Forget what was already saved.
       _seen = null;
       return;
@@ -156,7 +159,8 @@ class DraftKeeper {
     _restored.addAll(back);
     putBack.value = (
       count: count,
-      changed: changed,
+      changed: leftOut.length,
+      leftOut: leftOut,
       places: [...places.values],
     );
     back.forEach(cubit.setAnswers);
@@ -218,7 +222,35 @@ class DraftKeeper {
     final text = jsonEncode(answers, toEncodable: (o) => '$o');
     if (text == _written) return;
     _written = text;
-    await (answers.isEmpty ? slot.remove() : slot.write(answers));
+    await (answers.isEmpty ? slot.remove() : slot.write(_fitting(answers)));
+  }
+
+  /// The device keeps only so much of one form: the longest answers stay out,
+  /// so that the others are kept.
+  static Map<String, dynamic> _fitting(Map<String, dynamic> answers) {
+    int length(Object? o) => jsonEncode(o, toEncodable: (o) => '$o').length;
+    // Room for the time that is written with them.
+    final over = length(answers) - (KeptDrafts.maxLength - 200);
+    if (over <= 0) return answers;
+    final sizes = [
+      for (final e in answers.entries)
+        for (final a in (e.value as Map).entries)
+          (episode: e.key, id: a.key, size: length(a.value)),
+    ]..sort((a, b) => b.size.compareTo(a.size));
+    final out = <(String, Object?)>{};
+    var freed = 0;
+    for (final s in sizes) {
+      if (freed >= over) break;
+      out.add((s.episode, s.id));
+      freed += s.size;
+    }
+    return {
+      for (final e in answers.entries)
+        e.key: {
+          for (final a in (e.value as Map).entries)
+            if (!out.contains((e.key, a.key))) a.key: a.value,
+        },
+    };
   }
 
   /// "Leave without saving": gone, unless the doctor stays and types on.

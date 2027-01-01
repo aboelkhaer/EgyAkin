@@ -424,9 +424,20 @@ class DataTabCubit extends Cubit<DataTabState> {
           next.where((e) => state.formOf(e.id) != null).firstOrNull?.id ??
           next.firstOrNull?.id;
       if (owner != null && moved.isNotEmpty) {
+        // With the stored answers they were typed over.
+        final seen = _seen[state.patientLevelEpisodeId];
+        for (final id in moved.keys) {
+          if (drafts[owner]?.containsKey(id) ?? false) continue;
+          if (seen != null && seen.containsKey(id)) {
+            (_seen[owner] ??= {})[id] = seen[id];
+          } else {
+            _seen[owner]?.remove(id);
+          }
+        }
         drafts[owner] = {...moved, ...?drafts[owner]};
       }
     }
+    _seen.removeWhere((id, _) => !ids.contains(id));
     emit(
       state.copyWith(
         episodes: next,
