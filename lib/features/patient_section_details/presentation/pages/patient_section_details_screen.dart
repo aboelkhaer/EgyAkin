@@ -73,6 +73,7 @@ class _PatientSectionDetailsScreenState
     extends State<PatientSectionDetailsScreen> {
   late TextEditingController _recommendationController;
   final GlobalKey<FormState> _recommendationFormKey = GlobalKey<FormState>();
+  bool _isAddingRecommendation = false;
 
   /// Patient final-submit locks editing, unless this section is always_open.
   /// - finalSubmit=false                   → always editable
@@ -289,9 +290,10 @@ class _PatientSectionDetailsScreenState
                                           .trim()
                                           .isEmpty
                                       ? null
-                                      : () {
+                                      : () async {
                                           // Validate form
-                                          if (!_recommendationFormKey
+                                          if (_isAddingRecommendation ||
+                                              !_recommendationFormKey
                                               .currentState!
                                               .validate()) {
                                             return;
@@ -314,14 +316,34 @@ class _PatientSectionDetailsScreenState
                                                 .trim(),
                                           );
 
-                                          // Add to list
-                                          context
-                                              .read<
-                                                  PatientSectionDetailsCubit>()
+                                          // Add to list; the text stays
+                                          // until it is saved
+                                          final cubit = context.read<
+                                              PatientSectionDetailsCubit>();
+                                          _isAddingRecommendation = true;
+                                          final saved = await cubit
                                               .addPatientRecommendation(
                                                 newRecommendation,
                                                 widget.patientId,
+                                              )
+                                              .whenComplete(
+                                                () => _isAddingRecommendation =
+                                                    false,
                                               );
+                                          if (!context.mounted) return;
+                                          if (!saved) {
+                                            await showHintDialog(
+                                              context: context,
+                                              message: cubit.state.maybeMap(
+                                                orElse: () => '',
+                                                medicationSectionLoaded:
+                                                    (value) =>
+                                                        value.snackBarMessage,
+                                              ),
+                                              dialogType: DialogType.error,
+                                            );
+                                            return;
+                                          }
 
                                           // Clear and close
                                           _recommendationController.clear();
@@ -392,6 +414,12 @@ class _PatientSectionDetailsScreenState
     );
     if (result is Map<String, dynamic>) {
       final filledCount = cubit.applyVoiceAnswers(result);
+      if (mounted && cubit.aiKeptOwnAnswers) {
+        customSnackBar(
+          context: context,
+          message: context.tr(AppStrings.aiKeptYourAnswers),
+        );
+      }
       unawaited(AppAnalytics.track('voice_entry_used', {
         'language': VoiceLanguage.lastUsed.analyticsValue,
         'filled_count': filledCount,
@@ -417,6 +445,12 @@ class _PatientSectionDetailsScreenState
     );
     if (result is Map) {
       cubit.applyVoiceAnswers(Map<String, dynamic>.from(result));
+      if (mounted && cubit.aiKeptOwnAnswers) {
+        customSnackBar(
+          context: context,
+          message: context.tr(AppStrings.aiKeptYourAnswers),
+        );
+      }
       if (mounted) setState(() {});
       if (mounted) {
         await showAiSectionChecks(context, result, cubit.questionModelList);

@@ -3655,5 +3655,12 @@
   "Average of {n} registries (two)": "Average of {n} registries",
   "Average of {n} registries (few)": "Average of {n} registries",
   "{n} open": "{n} open",
-  "Missing in more than one registry": "Missing in more than one registry"
+  "Missing in more than one registry": "Missing in more than one registry",
+  "Reading added. Press Submit to save it.": "Reading added. Press Submit to save it.",
+  "Reading changed. Press Submit to save it.": "Reading changed. Press Submit to save it.",
+  "Questions that already had an answer were left as they are.": "Questions that already had an answer were left as they are.",
+  "Remove {n} files from this question?": "Remove {n} files from this question?",
+  "Remove {n} files from this question? (one)": "Remove the file from this question?",
+  "Remove {n} files from this question? (two)": "Remove {n} files from this question?",
+  "Remove {n} files from this question? (few)": "Remove {n} files from this question?"
 }

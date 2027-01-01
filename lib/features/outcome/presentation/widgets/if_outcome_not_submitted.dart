@@ -14,6 +14,7 @@ import 'package:egy_akin/features/outcome/presentation/widgets/submit_button.dar
 import 'package:egy_akin/features/outcome/presentation/widgets/desktop/desktop_outcome.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/responsive/question_pairs.dart';
+import 'package:egy_akin/features/patient_section_details/presentation/utils/decimal_boxes.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_multiple_answer_utils.dart';
 import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
@@ -699,22 +700,29 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
     );
   }
 
+  /// What stands in the two boxes of each decimal question while typing.
+  final _decimalBoxes = <String, DecimalBoxes>{};
+
+  /// The typed boxes of question [id] as long as they say its [answer].
+  DecimalBoxes _boxesOf(String id, dynamic answer) {
+    final typed = _decimalBoxes[id];
+    final stored = DecimalBoxes.of(answer);
+    return typed != null && typed.value == stored.value ? typed : stored;
+  }
+
   void _updateDoubleValue({
     required OutcomeCubit cubit,
     required int index,
     required String whole,
     required String decimal,
   }) {
-    final wholeNum = whole.isEmpty ? 0 : int.parse(whole);
-    final decimalNum = decimal.padRight(2, '0');
-    final doubleValue = wholeNum + (int.parse(decimalNum) / 100);
-
-    cubit.updateQuestionAnswer(
-      cubit.questionModelList[index].id.toString(),
-      doubleValue,
-    );
-
+    final boxes = DecimalBoxes(whole, decimal);
+    final doubleValue = boxes.value;
     final qid = cubit.questionModelList[index].id.toString();
+    _decimalBoxes[qid] = boxes;
+
+    cubit.updateQuestionAnswer(qid, doubleValue);
+
     _clearInvalid(cubit, qid);
     cubit.formData[qid] = doubleValue;
   }
@@ -731,19 +739,7 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
         final currentAnswer = cubit.questionModelList[index].answer;
         final qidDouble = cubit.questionModelList[index].id.toString();
 
-        String? initialWhole;
-        String? initialDecimal;
-
-        if (currentAnswer != null) {
-          final currentValue = currentAnswer is String
-              ? double.tryParse(currentAnswer) ?? 0.0
-              : currentAnswer as double;
-          final parts = currentValue.toString().split('.');
-          initialWhole = parts[0];
-          initialDecimal = parts.length > 1
-              ? parts[1].padRight(2, '0').substring(0, 2)
-              : '00';
-        }
+        final boxes = _boxesOf(qidDouble, currentAnswer);
 
         return Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -754,18 +750,20 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                 title: '00',
                 textInputType: TextInputType.number,
                 contentPadding: EdgeInsets.zero,
-                maxLength: 2,
+                maxLength: DecimalBoxes.maxWhole,
                 inputFormatters: [const LatinDigitsFormatter()],
                 textAlign: TextAlign.center,
-                initialValue: initialWhole,
+                initialValue: boxes.whole,
                 onChanged: (wholeValue) {
                   cubit.clearAiFilledMark(qidDouble);
-                  final decimalValue = cubit.getCurrentDecimalValue(index);
                   _updateDoubleValue(
                     cubit: cubit,
                     index: index,
                     whole: wholeValue,
-                    decimal: decimalValue,
+                    decimal: _boxesOf(
+                      qidDouble,
+                      cubit.questionModelList[index].answer,
+                    ).decimal,
                   );
                 },
                 validator: (val) {
@@ -794,18 +792,20 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                 contentPadding: EdgeInsets.zero,
                 inputFormatters: [
                   const LatinDigitsFormatter(),
-                  LengthLimitingTextInputFormatter(2),
+                  LengthLimitingTextInputFormatter(DecimalBoxes.maxDecimals),
                 ],
-                maxLength: 2,
+                maxLength: DecimalBoxes.maxDecimals,
                 textAlign: TextAlign.center,
-                initialValue: initialDecimal,
+                initialValue: boxes.decimal,
                 onChanged: (decimalValue) {
                   cubit.clearAiFilledMark(qidDouble);
-                  final wholeValue = cubit.getCurrentWholeValue(index);
                   _updateDoubleValue(
                     cubit: cubit,
                     index: index,
-                    whole: wholeValue,
+                    whole: _boxesOf(
+                      qidDouble,
+                      cubit.questionModelList[index].answer,
+                    ).whole,
                     decimal: decimalValue,
                   );
                 },
@@ -1121,7 +1121,7 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                       );
                     },
                   );
-                  if (picked == null) return;
+                  if (picked == null || !mounted) return;
                   cubit.clearAiFilledMark(qidDate);
                   _clearInvalid(cubit, qidDate);
                   final value = picked.toString();

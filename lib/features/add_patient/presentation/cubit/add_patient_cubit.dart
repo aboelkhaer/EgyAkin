@@ -3,6 +3,7 @@ import '../../../../app/shared/functions/parent_dependent_options.dart';
 import '../../../../app/shared/functions/select_question_has_displayable_answer.dart';
 import '../../../../app/shared/functions/multiple_question_has_displayable_answer.dart';
 import '../../../../exports.dart';
+import '../../../patient_section_details/presentation/utils/section_answers.dart';
 import '../../../v4_form/domain/number_normalizer.dart';
 
 class AddPatientCubit extends SafeCubit<AddPatientState> {
@@ -423,17 +424,26 @@ class AddPatientCubit extends SafeCubit<AddPatientState> {
     return value;
   }
 
+  /// Whether the last AI reading differed from an answer that was already
+  /// typed; that answer stayed.
+  bool aiKeptOwnAnswers = false;
+
   void applyVoiceAnswers(Map<String, dynamic> answersMap) {
+    aiKeptOwnAnswers = false;
     if (questionModelList == null || questionModelList!.isEmpty) return;
 
+    final answers = aiAnswersById(answersMap, questionModelList!);
     for (final question in questionModelList!) {
       final idKey = question.id.toString();
-      final textKey = (question.question ?? '').trim().toLowerCase();
-      dynamic value = answersMap[idKey];
-      value ??= answersMap[textKey];
-      if (value == null) continue;
+      final value = answers[idKey];
+      if (isBlankAnswer(value)) continue;
 
       final normalizedValue = _normalizeVoiceAnswer(question, value);
+      final current = formData[idKey];
+      if (!aiFilledQuestionIds.contains(idKey) && !isBlankAnswer(current)) {
+        if (!sameAnswer(current, normalizedValue)) aiKeptOwnAnswers = true;
+        continue;
+      }
       formData[idKey] = normalizedValue;
 
       final shouldMarkAi = () {

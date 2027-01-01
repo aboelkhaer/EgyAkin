@@ -8,6 +8,7 @@ import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/select_question_has_displayable_answer.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_file_utils.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_multiple_answer_utils.dart';
+import 'package:egy_akin/features/patient_section_details/presentation/utils/section_answers.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
 import 'package:egy_akin/app/utilities/custom_snack_bar.dart';
 import 'package:egy_akin/app/utilities/local_files.dart';
@@ -433,7 +434,11 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
           updatedQuestionModelList; // Replace the old list with the new list
       emit(PatientSectionDetailsState.loaded(
         updatedQuestionModelList,
-        false,
+        // Typing while the section is being sent must not free the button.
+        state.maybeMap(
+          orElse: () => false,
+          loaded: (value) => value.isSubmitLoading,
+        ),
         false,
         '',
         snackbarErrorCounter,
@@ -468,6 +473,10 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
         emit(PatientSectionDetailsState.error(l.message));
       },
       (response) async {
+        _savedAnswerIds
+          ..clear()
+          ..addAll(answeredQuestionIds(response.data ?? []));
+        _undatedReadings.clear();
         questionModelList =
             _hydrateRepeatableAnswersFromApi(response.data ?? []);
         sectionAiMode = response.aiMode?.trim().toLowerCase();
@@ -495,6 +504,27 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
     );
   }
 
+  /// Questions that had an answer on the server when the section opened.
+  final Set<String> _savedAnswerIds = {};
+
+  /// Readings the server holds without a date, by question id. The list on the
+  /// screen has no place for them, but a save replaces the whole list: they go
+  /// back with it as they came.
+  final Map<String, List<dynamic>> _undatedReadings = {};
+
+  /// What Submit sends.
+  Map<String, dynamic> _answersToSend() {
+    final answers = withoutUnsavedBlanks(
+      sanitizeMultipleAnswersInFormData(formData, questionModelList),
+      _savedAnswerIds,
+    );
+    for (final MapEntry(key: id, value: undated) in _undatedReadings.entries) {
+      final readings = answers[id];
+      if (readings is List) answers[id] = [...readings, ...undated];
+    }
+    return answers;
+  }
+
   List<QuestionModel> _hydrateRepeatableAnswersFromApi(
       List<QuestionModel> questions) {
     return questions.map((question) {
@@ -502,11 +532,14 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
         return question;
       }
 
+      final id = question.id?.toString();
+      final undated = RepeatableReadingEntry.undatedOf(question.answer);
+      if (id != null && undated.isNotEmpty) _undatedReadings[id] = undated;
+
       final entries = RepeatableReadingEntry.listFromAnswer(question.answer);
       if (entries.isEmpty) return question;
 
       final payload = RepeatableReadingEntry.toApiPayload(entries);
-      final id = question.id?.toString();
       if (id != null) {
         formData[id] = payload;
       }
@@ -566,7 +599,7 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
   }
 
   updatePatientSectionDetails(String sectionId, String patientId) async {
-    if (formData.isNotEmpty) {
+    if (_answersToSend().isNotEmpty) {
       bool isValid = true;
 
       for (var question in questionModelList) {
@@ -608,7 +641,7 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
           }
           if (question.question == 'Name') {
             if (formData.containsKey(question.id.toString())) {
-              String name = formData[question.id.toString()];
+              final name = '${formData[question.id.toString()] ?? ''}';
 
               // Regular expression for checking only English alphabetic characters
               RegExp englishCharRegex = RegExp(r'^[a-zA-Z\s]+$');
@@ -661,9 +694,10 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
             }
 
             if (question.question == 'Age') {
-              String age = question.answer;
+              // The server can send a number, or nothing.
+              final age = '${question.answer ?? ''}'.trim();
 
-              if (age.toString().trim().isEmpty) {
+              if (age.isEmpty) {
                 _emitFieldError(
                   qid,
                   '${LocalizationService.instance.translate(AppStrings.thisQuestionIsRequired)} \n{${question.question}}',
@@ -741,10 +775,7 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
             UpdatePatientSectionDetailsUsecaseInput(
               patientId: patientId,
               sectionId: sectionId,
-              map: sanitizeMultipleAnswersInFormData(
-                formData,
-                questionModelList,
-              ),
+              map: _answersToSend(),
             ));
 
         result.fold(
@@ -819,19 +850,61 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
     }
   }
 
-  removeAllFilesInFilesQuestion({
+  /// Takes every file off a question. The files go back on the screen when
+  /// the server refuses; its words are in the state then.
+  Future<void> removeAllFilesInFilesQuestion({
     required String patientId,
     required String sectionId,
     required String questionId,
   }) async {
-    // Emit loading state to update UI immediately
+    final typedBefore = formData[questionId];
+    final answerBefore = questionModelList
+        .where((question) => question.id.toString() == questionId)
+        .firstOrNull
+        ?.answer;
+
+    formData.remove(questionId);
+    _showFilesOfQuestion(questionId, const []);
+
+    final result = await _updatePatientSectionDetailsUsecase.execute(
+      UpdatePatientSectionDetailsUsecaseInput(
+        patientId: patientId,
+        sectionId: sectionId,
+        map: {questionId: []},
+      ),
+    );
+
+    result.fold(
+      (failure) {
+        if (typedBefore != null) formData[questionId] = typedBefore;
+        _showFilesOfQuestion(
+          questionId,
+          answerBefore,
+          message: failure.message,
+        );
+      },
+      (_) => _savedAnswerIds.remove(questionId),
+    );
+  }
+
+  void _showFilesOfQuestion(
+    String questionId,
+    dynamic files, {
+    String message = '',
+  }) {
+    questionModelList = [
+      for (final question in questionModelList)
+        question.id.toString() == questionId
+            ? question.copyWith(answer: files)
+            : question,
+    ];
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) => PatientSectionDetailsState.loaded(
-        value.questions,
+        questionModelList,
         value.isSubmitLoading,
         value.isSubmitted,
-        '',
+        message,
         snackbarErrorCounter += 1,
         value.isChooseFilesLoading,
         value.isChooseFilesLoaded,
@@ -845,57 +918,6 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
         '',
       ),
     ));
-
-    // Remove the files from formData
-    formData.remove(questionId);
-
-    // Update questionModelList by assigning the result of map back to the list
-    questionModelList = questionModelList.map((question) {
-      if (question.id.toString() == questionId) {
-        // Clear the answer list for the matched question
-        return question.copyWith(answer: []);
-      }
-      return question;
-    }).toList();
-
-    // Emit the updated state with the modified questionModelList
-    emit(state.maybeMap(
-      orElse: () => state,
-      loaded: (value) => PatientSectionDetailsState.loaded(
-        questionModelList, // Pass the updated list
-        value.isSubmitLoading,
-        value.isSubmitted,
-        '',
-        snackbarErrorCounter += 1,
-        value.isChooseFilesLoading,
-        value.isChooseFilesLoaded,
-        0.0, false,
-        false,
-        false,
-        counterChanges,
-        false,
-        false,
-        '',
-      ),
-    ));
-
-    // Optional API call to update the backend
-    final getResponse = await _updatePatientSectionDetailsUsecase.execute(
-      UpdatePatientSectionDetailsUsecaseInput(
-        patientId: patientId,
-        sectionId: sectionId,
-        map: {questionId: []},
-      ),
-    );
-
-    getResponse.fold(
-      (l) {
-        // Handle failure if needed
-      },
-      (r) {
-        // Handle success if needed
-      },
-    );
   }
 
   String questionIndexWhichDoctorClicked = '';
@@ -1031,14 +1053,35 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
           ];
           filesList.add({
             'file_name': fileName,
-            'file_data': pictures.any(fileName.endsWith)
+            'file_data': pictures.any(fileName.toLowerCase().endsWith)
                 ? await sectionPhotoBase64(bytes)
                 : base64Encode(bytes),
           });
         }
       } catch (_) {
         if (context.mounted) Navigator.pop(context);
-        rethrow;
+        emit(state.maybeMap(
+          orElse: () => state,
+          loaded: (value) => PatientSectionDetailsState.loaded(
+            value.questions,
+            value.isSubmitLoading,
+            value.isSubmitted,
+            LocalizationService.instance
+                .translate('The file could not be opened. Try again.'),
+            snackbarErrorCounter += 1,
+            false,
+            false,
+            0.0,
+            false,
+            false,
+            false,
+            counterChanges,
+            false,
+            false,
+            '',
+          ),
+        ));
+        return;
       }
 
       final questionId = questionModelList[questionIndex].id.toString();
@@ -1143,12 +1186,13 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
     result.fold(
       (l) {},
       (response) {
-        final hydrated = _hydrateRepeatableAnswersFromApi(response.data ?? []);
-        final updated = hydrated.cast<QuestionModel?>().firstWhere(
-              (q) => q?.id?.toString() == questionId,
-              orElse: () => null,
-            );
+        // Only the files question: the other questions keep what was typed
+        // and not sent yet.
+        final updated = (response.data ?? const <QuestionModel>[])
+            .where((q) => q.id?.toString() == questionId)
+            .firstOrNull;
         if (updated == null) return;
+        if (!isBlankAnswer(updated.answer)) _savedAnswerIds.add(questionId);
 
         questionModelList[questionIndex] = updated;
         formData.remove(questionId);
@@ -1267,7 +1311,8 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
     return '00';
   }
 
-  void addPatientRecommendation(
+  /// True when the server took it; its refusal is in the state.
+  Future<bool> addPatientRecommendation(
       PatientRecommendationModel medication, String patientId) async {
     // Show loading state
     emit(state.maybeMap(
@@ -1310,7 +1355,7 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
       ),
     );
 
-    result.fold(
+    return result.fold(
       (failure) {
         // Handle failure
         emit(state.maybeMap(
@@ -1329,6 +1374,7 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
             false,
           ),
         ));
+        return false;
       },
       (response) {
         // Handle success
@@ -1372,11 +1418,13 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
             );
           },
         ));
+        return true;
       },
     );
   }
 
-  void updatePatientRecommendation(
+  /// True when the server took it; its refusal is in the state.
+  Future<bool> updatePatientRecommendation(
     PatientRecommendationModel medication,
     String patientId,
   ) async {
@@ -1422,7 +1470,7 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
       ),
     );
 
-    result.fold(
+    return result.fold(
       (failure) {
         // Handle failure
         emit(state.maybeMap(
@@ -1441,6 +1489,7 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
             false,
           ),
         ));
+        return false;
       },
       (response) {
         // Handle success
@@ -1480,6 +1529,7 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
             );
           },
         ));
+        return true;
       },
     );
   }
@@ -1631,34 +1681,27 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
     return true;
   }
 
-  /// A voice result with no content must never clear an existing answer.
-  bool _isEmptyVoiceValue(dynamic value) {
-    if (value is String) return value.trim().isEmpty;
-    if (value is List) return value.isEmpty;
-    if (value is Map) {
-      if (value.isEmpty) return true;
-      if (value.containsKey(AppStrings.answers)) {
-        return _isEmptyVoiceValue(value[AppStrings.answers]);
-      }
-    }
-    return false;
-  }
+  /// Whether the last AI result had something for a question the doctor had
+  /// answered already; that answer stays.
+  bool aiKeptOwnAnswers = false;
 
   /// Applies an AI (voice or image) result; returns how many questions it
-  /// filled or changed.
+  /// filled or changed. Readings are added to the list; any other answer that
+  /// the AI did not write itself stays as it is.
   int applyVoiceAnswers(Map<String, dynamic> answersMap) {
+    aiKeptOwnAnswers = false;
     if (questionModelList.isEmpty) return 0;
     var filledCount = 0;
+    final answers = aiAnswersById(answersMap, questionModelList);
     final updatedQuestionModelList =
         List<QuestionModel>.from(questionModelList);
 
     for (var i = 0; i < updatedQuestionModelList.length; i++) {
       final question = updatedQuestionModelList[i];
       final idKey = question.id.toString();
-      final textKey = (question.question ?? '').trim().toLowerCase();
-      dynamic value = answersMap[idKey];
-      value ??= answersMap[textKey];
-      if (value == null || _isEmptyVoiceValue(value)) continue;
+      final value = answers[idKey];
+      // A result with no content must never clear an existing answer.
+      if (isBlankAnswer(value)) continue;
 
       dynamic normalizedValue;
       if (question.type == AppStrings.questionTypeRepeatable) {
@@ -1669,6 +1712,11 @@ class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
         if (normalizedValue == null) continue;
       } else {
         normalizedValue = _normalizeVoiceAnswer(question, value);
+        final current = formData[idKey] ?? question.answer;
+        if (!aiFilledQuestionIds.contains(idKey) && !isBlankAnswer(current)) {
+          if (!sameAnswer(current, normalizedValue)) aiKeptOwnAnswers = true;
+          continue;
+        }
       }
       formData[idKey] = normalizedValue;
       filledCount++;

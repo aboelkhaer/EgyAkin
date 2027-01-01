@@ -105,4 +105,22 @@ void main() {
     expect(readings().map((e) => e.value), ['1.2']);
     expect(cubit.formData['$noteId'], 'stable');
   });
+
+  test('an answer the doctor typed is not replaced, and it says so', () {
+    cubit.formData['$noteId'] = 'typed';
+    cubit.applyVoiceAnswers({'$noteId': 'spoken'});
+
+    expect(cubit.formData['$noteId'], 'typed');
+    expect(cubit.aiKeptOwnAnswers, isTrue);
+
+    cubit.applyVoiceAnswers({'$noteId': 'Typed '});
+    expect(cubit.aiKeptOwnAnswers, isFalse);
+  });
+
+  test('a later reading may replace what an earlier one filled', () {
+    cubit.applyVoiceAnswers({'$noteId': 'first'});
+    cubit.applyVoiceAnswers({'$noteId': 'second'});
+
+    expect(cubit.formData['$noteId'], 'second');
+  });
 }

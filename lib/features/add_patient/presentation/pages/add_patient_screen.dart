@@ -218,6 +218,12 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
 
     if (result is Map<String, dynamic>) {
       cubit.applyVoiceAnswers(result);
+      if (mounted && cubit.aiKeptOwnAnswers) {
+        customSnackBar(
+          context: context,
+          message: context.tr(AppStrings.aiKeptYourAnswers),
+        );
+      }
       if (mounted) setState(() {});
       // A spoken phone or national ID that lost a digit is shown here.
       if (mounted) {

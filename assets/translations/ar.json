@@ -3657,5 +3657,12 @@
   "Average of {n} registries (two)": "متوسط سجلين",
   "Average of {n} registries (few)": "متوسط {n} سجلات",
   "{n} open": "المفتوح منها {n}",
-  "Missing in more than one registry": "ناقص في أكثر من سجل"
+  "Missing in more than one registry": "ناقص في أكثر من سجل",
+  "Reading added. Press Submit to save it.": "أُضيفت القراءة. اضغط إرسال لحفظها.",
+  "Reading changed. Press Submit to save it.": "تغيّرت القراءة. اضغط إرسال لحفظها.",
+  "Questions that already had an answer were left as they are.": "الأسئلة التي لها إجابة من قبل بقيت كما هي.",
+  "Remove {n} files from this question?": "حذف {n} ملفًا من هذا السؤال؟",
+  "Remove {n} files from this question? (one)": "حذف الملف من هذا السؤال؟",
+  "Remove {n} files from this question? (two)": "حذف ملفين من هذا السؤال؟",
+  "Remove {n} files from this question? (few)": "حذف {n} ملفات من هذا السؤال؟"
 }

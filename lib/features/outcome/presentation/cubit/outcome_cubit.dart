@@ -4,6 +4,8 @@ import '../../../../app/shared/functions/multiple_question_has_displayable_answe
 import '../../../../app/shared/functions/parent_dependent_options.dart';
 import '../../../../app/shared/functions/select_question_has_displayable_answer.dart';
 
+import '../../../patient_section_details/presentation/utils/section_answers.dart';
+
 class OutcomeCubit extends SafeCubit<OutcomeState> {
   OutcomeCubit(this._getOutcomeUsecase, this._submitOutcomeUsecase)
       : super(const OutcomeState.initial());
@@ -102,40 +104,18 @@ class OutcomeCubit extends SafeCubit<OutcomeState> {
         false,
         '',
         snackbarErrorCounter,
-        false,
+        // Typing during a submit must not free its button.
+        state.maybeMap(
+          orElse: () => false,
+          loaded: (value) => value.isSubmitedOutcomeLoading,
+        ),
         submitterModel,
       ));
     }
   }
 
-  String getCurrentWholeValue(int index) {
-    final current = questionModelList[index].answer ?? 0.0;
-    if (current is double) return current.toString().split('.')[0];
-    if (current is String) {
-      return double.tryParse(current)?.toString().split('.')[0] ?? '0';
-    }
-    return '0';
-  }
-
-  String getCurrentDecimalValue(int index) {
-    final current = questionModelList[index].answer ?? 0.0;
-    if (current is double) {
-      final parts = current.toString().split('.');
-      return parts.length > 1
-          ? parts[1].padRight(2, '0').substring(0, 2)
-          : '00';
-    }
-    if (current is String) {
-      final parsed = double.tryParse(current);
-      if (parsed != null) {
-        final parts = parsed.toString().split('.');
-        return parts.length > 1
-            ? parts[1].padRight(2, '0').substring(0, 2)
-            : '00';
-      }
-    }
-    return '00';
-  }
+  /// The questions whose answer the server already has.
+  Set<String> _savedAnswerIds = {};
 
   getOutcome(String patientId) async {
     emit(const OutcomeState.loading());
@@ -152,6 +132,7 @@ class OutcomeCubit extends SafeCubit<OutcomeState> {
       },
       (data) async {
         questionModelList = data.data!;
+        _savedAnswerIds = answeredQuestionIds(questionModelList);
         submitterModel = data.submitter!;
         outcomeAiMode = data.aiMode?.trim().toLowerCase();
         outcomeAiHint = data.aiHint;
@@ -231,23 +212,28 @@ class OutcomeCubit extends SafeCubit<OutcomeState> {
     return true;
   }
 
+  /// Whether the last AI reading differed from an answer that was already
+  /// there; that answer stayed.
+  bool aiKeptOwnAnswers = false;
+
   void applyVoiceAnswers(Map<String, dynamic> answersMap) {
+    aiKeptOwnAnswers = false;
     if (questionModelList.isEmpty) return;
 
+    final answers = aiAnswersById(answersMap, questionModelList);
     final updatedQuestionModelList = List<QuestionModel>.from(questionModelList);
     for (var i = 0; i < updatedQuestionModelList.length; i++) {
       final question = updatedQuestionModelList[i];
       final idKey = question.id?.toString();
-      final textKey = (question.question ?? '').trim().toLowerCase();
-
-      dynamic value;
-      if (idKey != null && idKey.isNotEmpty) {
-        value = answersMap[idKey];
-      }
-      value ??= answersMap[textKey];
-      if (value == null) continue;
+      final value = answers[idKey];
+      if (isBlankAnswer(value)) continue;
 
       final normalizedValue = _normalizeVoiceAnswer(question, value);
+      final current = formData[idKey] ?? question.answer;
+      if (!aiFilledQuestionIds.contains(idKey) && !isBlankAnswer(current)) {
+        if (!sameAnswer(current, normalizedValue)) aiKeptOwnAnswers = true;
+        continue;
+      }
       updatedQuestionModelList[i] = question.copyWith(answer: normalizedValue);
       if (idKey != null && idKey.isNotEmpty) {
         formData[idKey] = normalizedValue;
@@ -462,7 +448,7 @@ class OutcomeCubit extends SafeCubit<OutcomeState> {
         SubmitUseCaseInput(
           patientId: patientId,
           sectionId: '8',
-          map: formData,
+          map: withoutUnsavedBlanks(formData, _savedAnswerIds),
         ),
       );
       result.fold(
