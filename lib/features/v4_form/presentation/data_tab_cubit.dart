@@ -9,7 +9,7 @@ import '../../v4_files/presentation/report_files_controller.dart';
 import '../../v4_lookup/dictionary_lookup.dart' show rememberDictionaryItem;
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart'
-    show DictionaryItem, Observation;
+    show DictionaryItem, Observation, PatientCard;
 import '../../v4_research/data/my_research_api.dart' show AnswerRevision;
 import '../../v4_labs/domain/readings_api.dart';
 import '../domain/form_models.dart';
@@ -95,6 +95,16 @@ enum SectionSaveError {
   /// 403 that is not the lock: a blocked account, or the right to the case
   /// ended. The server says which, see [DataTabState.refusals].
   refused,
+
+  /// 409: the national ID belongs to another file, see
+  /// [DataTabState.otherFiles].
+  duplicate,
+
+  /// 429: too many tries in a short time.
+  throttled,
+
+  /// 404: the file or this registry was deleted.
+  gone,
 }
 
 class DataTabState {
@@ -108,6 +118,7 @@ class DataTabState {
     this.messages = const {},
     this.saveErrors = const {},
     this.refusals = const {},
+    this.otherFiles = const {},
     this.patientEpisodeId,
     this.focusEpisodeId,
   });
@@ -132,6 +143,10 @@ class DataTabState {
 
   /// Same key → the server's words for a [SectionSaveError.refused].
   final Map<String, String> refusals;
+
+  /// Same key → the file that has the national ID of a
+  /// [SectionSaveError.duplicate] already.
+  final Map<String, PatientCard> otherFiles;
 
   static String sectionKey(String episodeId, String sectionId) =>
       '$episodeId:$sectionId';
@@ -182,6 +197,7 @@ class DataTabState {
     Map<String, Map<String, FieldMessage>>? messages,
     Map<String, SectionSaveError>? saveErrors,
     Map<String, String>? refusals,
+    Map<String, PatientCard>? otherFiles,
     String? Function()? patientEpisodeId,
     String? Function()? focusEpisodeId,
   }) => DataTabState(
@@ -194,6 +210,7 @@ class DataTabState {
     messages: messages ?? this.messages,
     saveErrors: saveErrors ?? this.saveErrors,
     refusals: refusals ?? this.refusals,
+    otherFiles: otherFiles ?? this.otherFiles,
     patientEpisodeId: patientEpisodeId == null
         ? this.patientEpisodeId
         : patientEpisodeId(),
@@ -247,6 +264,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     this.saveDay,
     this.readingsApi,
     this.askReopen,
+    this.openFile,
     this.reportFiles,
     Stream<bool>? online,
   }) : _loadForm = loadForm,
@@ -328,6 +346,9 @@ class DataTabCubit extends Cubit<DataTabState> {
 
   /// Asks the administrator to open a submitted episode again; null hides it.
   final void Function(BuildContext context, String episodeId)? askReopen;
+
+  /// Opens another patient's file: the one that has the national ID already.
+  final void Function(String patientId)? openFile;
 
   /// Whose answers these are, for the pages of single sections. The page
   /// that owns the file keeps it up to date.
@@ -445,7 +466,13 @@ class DataTabCubit extends Cubit<DataTabState> {
     await _loadOne(episodeId);
   }
 
+  /// Forms are asked for in turns: an answer that comes after a newer one of
+  /// the same episode is out of date and is not shown.
+  int _formTurn = 0;
+  final Map<String, int> _formShown = {};
+
   Future<void> _loadOne(String episodeId) async {
+    final turn = ++_formTurn;
     EpisodeFormLoad result;
     try {
       result = EpisodeFormReady(await _loadForm(episodeId));
@@ -454,6 +481,8 @@ class DataTabCubit extends Cubit<DataTabState> {
     }
     // Closed, or the episode was removed meanwhile.
     if (isClosed || !state.episodes.any((e) => e.id == episodeId)) return;
+    if (turn < (_formShown[episodeId] ?? 0)) return;
+    if (result is EpisodeFormReady) _formShown[episodeId] = turn;
     emit(state.copyWith(forms: {...state.forms, episodeId: result}));
   }
 
@@ -934,6 +963,8 @@ class DataTabCubit extends Cubit<DataTabState> {
       state.copyWith(
         saving: {...state.saving, key},
         saveErrors: {...state.saveErrors}..remove(key),
+        refusals: {...state.refusals}..remove(key),
+        otherFiles: {...state.otherFiles}..remove(key),
         messages: {...state.messages, episodeId: cleared},
       ),
     );
@@ -1091,12 +1122,21 @@ class DataTabCubit extends Cubit<DataTabState> {
               PatientApiFailure.forbidden => locked
                   ? SectionSaveError.locked
                   : SectionSaveError.refused,
+              PatientApiFailure.duplicate => SectionSaveError.duplicate,
+              PatientApiFailure.throttled => SectionSaveError.throttled,
+              PatientApiFailure.notFound => SectionSaveError.gone,
               _ => SectionSaveError.failed,
             },
           },
           refusals: {
             ...state.refusals,
             if (e is PatientApiException && e.message != null) key: e.message!,
+          },
+          otherFiles: {
+            ...state.otherFiles,
+            if (e is PatientApiException &&
+                e.failure == PatientApiFailure.duplicate)
+              key: ?e.card,
           },
         ),
       );
@@ -1219,6 +1259,7 @@ class DataTabCubit extends Cubit<DataTabState> {
 
   /// Returns the episodes whose form was read again.
   Future<Set<String>> _refreshForms() async {
+    final turn = ++_formTurn;
     final ids = [
       for (final e in state.episodes)
         if (state.formOf(e.id) != null) e.id,
@@ -1238,8 +1279,14 @@ class DataTabCubit extends Cubit<DataTabState> {
     final listed = {for (final e in state.episodes) e.id};
     final forms = {
       for (final f in fresh)
-        if (f != null && listed.contains(f.key)) f.key: f.value,
+        if (f != null &&
+            listed.contains(f.key) &&
+            turn >= (_formShown[f.key] ?? 0))
+          f.key: f.value,
     };
+    for (final id in forms.keys) {
+      _formShown[id] = turn;
+    }
     // A section locked meanwhile (the case was submitted): its edits can no
     // longer be saved, and must not look like the stored answers.
     final drafts = {...state.drafts};

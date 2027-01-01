@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../../exports.dart';
 import '../../v4_add_patient/domain/national_id_person.dart';
+import '../../v4_add_patient/presentation/add_patient_v4_screen.dart'
+    show ExistingFileCard;
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
 import '../../v4_events/presentation/event_records_card.dart';
 import '../../v4_events/presentation/event_records_cubit.dart';
@@ -855,6 +857,14 @@ String? _saveProblem(BuildContext context, DataTabState state, String key) =>
       SectionSaveError.refused =>
         state.refusals[key] ??
             context.tr('You no longer have access to this case.'),
+      SectionSaveError.duplicate =>
+        state.refusals[key] ?? context.tr('This patient already has a file'),
+      SectionSaveError.throttled => context.tr(
+        'Too many tries. Wait a minute, then try again.',
+      ),
+      SectionSaveError.gone => context.tr(
+        "This file was deleted or doesn't exist.",
+      ),
     };
 
 /// Whether the section's answers are saved, always in view at the top of
@@ -1101,6 +1111,10 @@ class _SaveBar extends StatelessWidget {
               .where((q) => reader.answerOf(q)?.isCarriedUnconfirmed == true)
               .length;
     final error = state.saveErrors[key];
+    final otherFile = error == SectionSaveError.duplicate
+        ? state.otherFiles[key]
+        : null;
+    final openFile = cubit.openFile;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(
@@ -1125,6 +1139,15 @@ class _SaveBar extends StatelessWidget {
                 label: context.tr('Sign in again'),
                 onPressed: () =>
                     sl<HomeCubit>().signOutForUnUnauthenticated(),
+              ),
+            ],
+            if (otherFile != null) ...[
+              const SizedBox(height: 10),
+              ExistingFileCard(
+                card: otherFile,
+                onOpen: openFile == null
+                    ? null
+                    : () => openFile(otherFile.patientId),
               ),
             ],
             const SizedBox(height: 12),
