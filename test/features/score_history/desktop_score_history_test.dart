@@ -3,12 +3,17 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_cubit.dart';
 import 'package:egy_akin/features/poll_voters/presentation/pages/poll_voters_screen.dart';
+import 'package:egy_akin/features/score_history/presentation/signed_points.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../desktop_harness.dart';
 
 class _Scores extends Fake implements GetScoreHistoryUsecase {
+  _Scores([this.score]);
+
+  final String? score;
+
   @override
   Future<Either<Failure, GetDoctorProfileScoreModelResponse>> execute(
     GetScoreHistoryUsecaseInput input,
@@ -18,7 +23,7 @@ class _Scores extends Fake implements GetScoreHistoryUsecase {
         lastPage: 2,
         data: [
           ScoreModel(
-            score: '${input.page + 2}',
+            score: score ?? '${input.page + 2}',
             action: 'Action ${input.page}',
             updateAt: '2026-01-01T00:00:00Z',
           ),
@@ -58,7 +63,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('Action 1'), findsOneWidget);
-    expect(find.text('+3'), findsOneWidget);
+    expect(find.text(signedPoints(3)), findsOneWidget);
     expect(
       tester.getSize(find.byType(DesktopScoreHistory)).width,
       lessThanOrEqualTo(640),
@@ -69,6 +74,45 @@ void main() {
     expect(find.text('Action 2'), findsOneWidget);
     expect(find.text(AppStrings.loadMore), findsNothing);
     expect(tester.takeException(), isNull);
+  }, variant: desktopWidths);
+
+  test('a plus only on points earned', () {
+    String shown(int n) => signedPoints(n).replaceAll(RegExp('[\u2066\u2069]'), '');
+    expect([3, 0, -4].map(shown), ['+3', '0', '-4']);
+  });
+
+  testWidgets('points taken back are never "+-4"', (tester) async {
+    for (final (score, word) in [('-4', 'Points'), ('-1', 'Point')]) {
+      // A wide window is never the phone page.
+      for (final desktop in [
+        true,
+        if (desktopWidths.currentValue! < 900) false,
+      ]) {
+        final cubit = ScoreHistoryCubit(_Scores(score));
+        addTearDown(cubit.close);
+        await pumpDesktop(
+          tester,
+          DesktopShellScope(
+            key: ValueKey('$score $desktop'),
+            active: desktop,
+            child: const Material(child: ScoreHistoryScreen(doctorId: '7')),
+          ),
+          providers: [BlocProvider<ScoreHistoryCubit>.value(value: cubit)],
+        );
+        await tester.pumpAndSettle();
+        final number = signedPoints(int.parse(score));
+        expect(
+          find.byType(DesktopScoreHistory),
+          desktop ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text(desktop ? number : '$number $word'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
   }, variant: desktopWidths);
 
   testWidgets('poll voters list in a dialog', (tester) async {

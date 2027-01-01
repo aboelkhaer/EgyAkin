@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/score_history/presentation/cubit/score_history_state.dart';
+import 'package:egy_akin/features/score_history/presentation/signed_points.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import 'package:egy_akin/features/v4_account/presentation/points_guide_sheet.dart';
 import '../../../../exports.dart';
@@ -232,7 +233,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                             final scoreModel = entries[index];
                             final points =
                                 int.tryParse(scoreModel.score ?? '0') ?? 0;
-                            final pointsLabel = points > 1
+                            final pointsLabel = points.abs() != 1
                                 ? context.tr(AppStrings.points)
                                 : (context.currentLocale?.languageCode == 'ar'
                                     ? context.tr(AppStrings.points)
@@ -315,7 +316,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                                       ),
                                     ),
                                     child: Text(
-                                      '+$points $pointsLabel',
+                                      '${signedPoints(points)} $pointsLabel',
                                       style: TextStyle(
                                         fontSize: 11.sp,
                                         fontWeight: FontWeight.w800,

@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/score_history/presentation/cubit/score_history_state.dart';
+import 'package:egy_akin/features/score_history/presentation/signed_points.dart';
 import 'package:egy_akin/features/v4_account/presentation/points_guide_sheet.dart';
 
 /// Opens the score history page as a desktop dialog.
@@ -143,7 +144,7 @@ class DesktopScoreHistory extends StatelessWidget {
         style: AppText.table.copyWith(color: t.muted),
       ),
       AppStatusPill(
-        label: '+${int.tryParse(entry.score ?? '') ?? 0}',
+        label: signedPoints(int.tryParse(entry.score ?? '') ?? 0),
         tone: AppStatusTone.success,
       ),
     ];
