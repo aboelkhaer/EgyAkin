@@ -205,7 +205,6 @@ class _ShareCasePageState extends State<ShareCasePage> {
     return true;
   }
 
-
   @override
   Widget build(BuildContext context) =>
       BlocConsumer<ShareCaseCubit, ShareCaseState>(
@@ -309,8 +308,9 @@ class _ShareCasePageState extends State<ShareCasePage> {
             loading: state.busy,
             missing: _missingText(context),
             onMissing: _showMissing,
-            onPressed:
-                _textFits && !state.busy ? () => _step(reviewing: true) : null,
+            onPressed: _textFits && !state.busy
+                ? () => _step(reviewing: true)
+                : null,
           ),
         ),
       ],
@@ -336,28 +336,28 @@ class _ShareCasePageState extends State<ShareCasePage> {
         );
 
   String _rareNames(BuildContext context, CaseCardPreview preview) => {
-        for (final key in preview.rareKeys)
-          preview.rareNames[key] ??
-              (key.startsWith('medication_')
-                  ? context.tr('a medicine')
-                  : key == CasePart.ageBand ||
-                        key == CasePart.sex ||
-                        key == CasePart.classification
-                  ? context.tr(CasePart.title(key))
-                  : context.tr('another answer')),
-      }.join(context.isRTL ? '، ' : ', ');
+    for (final key in preview.rareKeys)
+      preview.rareNames[key] ??
+          (key.startsWith('medication_')
+              ? context.tr('a medicine')
+              : key == CasePart.ageBand ||
+                    key == CasePart.sex ||
+                    key == CasePart.classification
+              ? context.tr(CasePart.title(key))
+              : context.tr('another answer')),
+  }.join(context.isRTL ? '، ' : ', ');
 
   /// A text over the limit shows in its counter instead.
   List<String> _missingText(BuildContext context) => [
-        if (_content.isEmpty)
-          context.tr('Your question to colleagues')
-        else if (_content.runes.length < ShareCasePage.minText)
-          nlAtLeast(
-            context,
-            context.tr('Your question to colleagues'),
-            ShareCasePage.minText,
-          ),
-      ];
+    if (_content.isEmpty)
+      context.tr('Your question to colleagues')
+    else if (_content.runes.length < ShareCasePage.minText)
+      nlAtLeast(
+        context,
+        context.tr('Your question to colleagues'),
+        ShareCasePage.minText,
+      ),
+  ];
 
   Widget _title(BuildContext context, String text, {bool required = false}) =>
       Semantics(
@@ -468,122 +468,131 @@ class _ShareCasePageState extends State<ShareCasePage> {
               CaseProblem(problem: problem),
               const SizedBox(height: 10),
             ],
-            _Updating(
-              busy: state.busy || state.posting,
-              child: CaseCardView(
-                card: state.preview!.card,
-                onLeaveOut: (key, words) =>
-                    unawaited(_cubit.leaveOut(key, words)),
-              ),
-            ),
-            if (state.preview!.rareKeys.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              NLNotice(
-                key: const ValueKey('share-rare'),
-                text: context
-                    .tr(
-                      'Left out, because very few patients share them and they could point to this patient: {names}.',
-                    )
-                    .replaceAll('{names}', _rareNames(context, state.preview!)),
-                kind: NLNoticeKind.info,
-              ),
-            ],
-            if (state.leftOut.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Text(
-                context.tr('You left out'),
-                style: type.small.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: c.muted,
+            if (state.busy)
+              const CaseLoading(
+                key: ValueKey('share-card-loading'),
+                kind: NLSkeletonKind.cards,
+              )
+            else ...[
+              _Updating(
+                busy: state.posting,
+                child: CaseCardView(
+                  card: state.preview!.card,
+                  onLeaveOut: (key, words) =>
+                      unawaited(_cubit.leaveOut(key, words)),
                 ),
               ),
-              for (final MapEntry(key: key, value: words)
-                  in state.leftOut.entries)
-                Container(
-                  margin: const EdgeInsets.only(top: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: shareInset(c),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          words.en,
-                          style: type.small.copyWith(color: c.text),
-                        ),
+              if (state.preview!.rareKeys.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                NLNotice(
+                  key: const ValueKey('share-rare'),
+                  text: context
+                      .tr(
+                        'Left out, because very few patients share them and they could point to this patient: {names}.',
+                      )
+                      .replaceAll(
+                        '{names}',
+                        _rareNames(context, state.preview!),
                       ),
-                      NLLink(
-                        key: ValueKey('add-back-$key'),
-                        label: context.tr('Add back'),
-                        icon: Icons.add_rounded,
-                        fontSize: 14,
-                        onTap: () {
-                          if (!state.busy && !state.posting) {
-                            unawaited(_cubit.addBack(key));
-                          }
-                        },
-                      ),
-                    ],
+                  kind: NLNoticeKind.info,
+                ),
+              ],
+              if (state.leftOut.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text(
+                  context.tr('You left out'),
+                  style: type.small.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: c.muted,
                   ),
                 ),
-            ],
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 10),
-              decoration: BoxDecoration(
-                color: shareInset(c),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                for (final MapEntry(key: key, value: words)
+                    in state.leftOut.entries)
+                  Container(
+                    margin: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: shareInset(c),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
                       children: [
-                        Text(
-                          context.tr('Show the outcome too'),
-                          style: type.label.copyWith(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
-                            color: c.text,
+                        Expanded(
+                          child: Text(
+                            words.en,
+                            style: type.small.copyWith(color: c.text),
                           ),
                         ),
-                        Text(
-                          context.tr(
-                            !state.choice.includeOutcome
-                                ? 'Off: colleagues discuss the case without knowing how it ended.'
-                                : state.busy ||
-                                      state.preview!.card.outcome.isNotEmpty ||
-                                      state.preview!.rareKeys.isNotEmpty ||
-                                      state.leftOut.isNotEmpty
-                                ? 'On: colleagues see how the case ended.'
-                                : 'No outcome recorded yet',
-                          ),
-                          key: const ValueKey('share-outcome-note'),
-                          style: type.small.copyWith(
-                            fontSize: 12.5,
-                            color: c.muted,
-                          ),
+                        NLLink(
+                          key: ValueKey('add-back-$key'),
+                          label: context.tr('Add back'),
+                          icon: Icons.add_rounded,
+                          fontSize: 14,
+                          onTap: () {
+                            if (!state.busy && !state.posting) {
+                              unawaited(_cubit.addBack(key));
+                            }
+                          },
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Semantics(
-                    label: context.tr('Show the outcome too'),
-                    child: Switch(
-                      key: const ValueKey('share-outcome'),
-                      value: state.choice.includeOutcome,
-                      onChanged: state.busy || state.posting
-                          ? null
-                          : (v) => unawaited(_cubit.setIncludeOutcome(v)),
+              ],
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 10),
+                decoration: BoxDecoration(
+                  color: shareInset(c),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            context.tr('Show the outcome too'),
+                            style: type.label.copyWith(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: c.text,
+                            ),
+                          ),
+                          Text(
+                            context.tr(
+                              !state.choice.includeOutcome
+                                  ? 'Off: colleagues discuss the case without knowing how it ended.'
+                                  : state.preview!.card.outcome.isNotEmpty ||
+                                        state.preview!.rareKeys.isNotEmpty ||
+                                        state.leftOut.isNotEmpty
+                                  ? 'On: colleagues see how the case ended.'
+                                  : 'No outcome recorded yet',
+                            ),
+                            key: const ValueKey('share-outcome-note'),
+                            style: type.small.copyWith(
+                              fontSize: 12.5,
+                              color: c.muted,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 10),
+                    Semantics(
+                      label: context.tr('Show the outcome too'),
+                      child: Switch(
+                        key: const ValueKey('share-outcome'),
+                        value: state.choice.includeOutcome,
+                        onChanged: state.busy || state.posting
+                            ? null
+                            : (v) => unawaited(_cubit.setIncludeOutcome(v)),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ],
@@ -609,16 +618,19 @@ class _ShareCasePageState extends State<ShareCasePage> {
             ),
             const SizedBox(height: 12),
           ],
-          _Updating(
-            busy: state.busy,
-            child: _PostPreview(
+          if (state.busy)
+            const CaseLoading(
+              key: ValueKey('share-card-loading'),
+              kind: NLSkeletonKind.cards,
+            )
+          else
+            _PostPreview(
               doctor: widget.doctor,
               home: widget.home,
               text: _content,
               mentions: _text.mentions,
               card: state.preview!.card,
             ),
-          ),
           const SizedBox(height: 14),
           for (final (icon, note) in const [
             (
@@ -711,8 +723,9 @@ class _ShareCasePageState extends State<ShareCasePage> {
               if (!state.confirmed) context.tr('Your confirmation'),
             ],
             onMissing: _showMissing,
-            onPressed:
-                state.canPost && _textFits ? () => unawaited(_post()) : null,
+            onPressed: state.canPost && _textFits
+                ? () => unawaited(_post())
+                : null,
           ),
           if (!_wide) ...[
             const SizedBox(height: 10),
@@ -738,15 +751,15 @@ class _Updating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        ignoring: busy,
-        child: AnimatedOpacity(
-          duration: NewLookMetrics.reduceMotion(context)
-              ? Duration.zero
-              : NewLookMetrics.tap,
-          opacity: busy ? .5 : 1,
-          child: child,
-        ),
-      );
+    ignoring: busy,
+    child: AnimatedOpacity(
+      duration: NewLookMetrics.reduceMotion(context)
+          ? Duration.zero
+          : NewLookMetrics.tap,
+      opacity: busy ? .5 : 1,
+      child: child,
+    ),
+  );
 }
 
 class _EpisodeChoice extends StatelessWidget {
@@ -870,7 +883,10 @@ class _TextBox extends StatelessWidget {
                     hintText: context.tr(
                       'What do you want to ask about this case?',
                     ),
-                    hintStyle: type.body.copyWith(fontSize: 14.5, color: c.muted),
+                    hintStyle: type.body.copyWith(
+                      fontSize: 14.5,
+                      color: c.muted,
+                    ),
                     contentPadding: const EdgeInsets.all(14),
                     border: border(line),
                     enabledBorder: border(line),

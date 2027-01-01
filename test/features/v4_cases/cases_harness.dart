@@ -89,6 +89,7 @@ class FakeCasesApi implements CasesApi {
   Object? voteError;
   Object? answerError;
   Completer<void>? hold;
+  Completer<void>? previewHold;
   WeekCase? week = WeekCase.fromJson(contract('case-of-week.json')['data']);
   List<WeekCasePage> past = [
     WeekCasePage.fromResponse(contract('case-of-week-archive.json')),
@@ -103,6 +104,7 @@ class FakeCasesApi implements CasesApi {
     CaseCardChoice choice,
   ) async {
     calls.add('preview $patientId ${jsonEncode(choice.toBody())}');
+    await previewHold?.future;
     if (previewError case final error?) throw error;
     return previews.length > 1 ? previews.removeAt(0) : previews.single;
   }

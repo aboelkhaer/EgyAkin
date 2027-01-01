@@ -551,7 +551,10 @@ void main() {
     await tester.ensureVisible(other);
     await tester.tap(other);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('state-option-declined')));
+    final declined = find.byKey(const ValueKey('state-option-declined'));
+    await tester.ensureVisible(declined);
+    await tester.pumpAndSettle();
+    await tester.tap(declined);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('state-chip-330')), findsOneWidget);
     expect(cubit.state.drafts['7']!['330']!.state, 'declined');

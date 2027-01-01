@@ -86,10 +86,29 @@ class ShareCaseCubit extends Cubit<ShareCaseState> {
   final String patientId;
   int _request = 0;
 
+  /// The last card the server returned. A failed change goes back to it.
+  late CaseCardChoice _settled = state.choice;
+  Map<String, CaseWord> _settledLeftOut = const {};
+
   Future<void> load() => _change(state.choice, state.leftOut);
 
-  Future<void> setEpisode(String id) =>
-      _change(CaseCardChoice(episodeId: id), const {});
+  /// The registry is selected at once. The card below waits for its own load.
+  Future<void> setEpisode(String id) {
+    if (state.posting || id == state.choice.episodeId) {
+      return Future.value();
+    }
+    final choice = CaseCardChoice(episodeId: id);
+    emit(
+      state.copyWith(
+        choice: choice,
+        leftOut: const {},
+        busy: true,
+        confirmed: false,
+        problem: () => null,
+      ),
+    );
+    return _change(choice, const {});
+  }
 
   Future<void> setIncludeOutcome(bool include) => _change(
     CaseCardChoice(
@@ -127,6 +146,8 @@ class ShareCaseCubit extends Cubit<ShareCaseState> {
     try {
       final preview = await _api.preview(patientId, choice);
       if (isClosed || request != _request) return;
+      _settled = choice;
+      _settledLeftOut = leftOut;
       emit(
         state.copyWith(
           preview: preview,
@@ -138,7 +159,14 @@ class ShareCaseCubit extends Cubit<ShareCaseState> {
       );
     } on PatientApiException catch (e) {
       if (isClosed || request != _request) return;
-      emit(state.copyWith(busy: false, problem: () => e));
+      emit(
+        state.copyWith(
+          choice: _settled,
+          leftOut: _settledLeftOut,
+          busy: false,
+          problem: () => e,
+        ),
+      );
     }
   }
 

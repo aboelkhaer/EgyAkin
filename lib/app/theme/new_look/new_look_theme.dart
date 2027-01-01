@@ -129,9 +129,9 @@ extension NewLookContext on BuildContext {
     return (line: c.isDark ? c.accent : c.primary, fill: c.segmentTrack);
   }
 
-  /// Ring of the text field being typed in: the info blue, because red reads
-  /// as an error.
-  Color get nlFocus => nl.info;
+  /// Ring of the text field being typed in: the wine of the tabs and buttons.
+  /// Errors stay on [NewLookColors.danger], a brighter red.
+  Color get nlFocus => nlSelected.line;
 }
 
 /// Wraps a new-look screen: picks the light or dark set from the app's

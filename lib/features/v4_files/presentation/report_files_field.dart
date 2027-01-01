@@ -103,7 +103,6 @@ class _ReportFilesFieldState extends State<ReportFilesField> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
     final type = context.nlType;
     return ListenableBuilder(
       listenable: _files,
@@ -113,54 +112,26 @@ class _ReportFilesFieldState extends State<ReportFilesField> {
           widget.references,
         );
         final uploads = _files.uploadsOf(widget.questionId);
+        final empty = stored.isEmpty && uploads.isEmpty;
         return Column(
           key: ValueKey('report-files-${widget.questionId}'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (stored.isEmpty && uploads.isEmpty)
+            if (empty)
               Text(
                 context.tr('No files yet'),
-                style: type.small.copyWith(color: c.muted),
+                style: type.small.copyWith(color: context.nl.muted),
               ),
             for (final r in stored) _stored(context, r),
             for (final u in uploads) _upload(context, u),
-            if (widget.canEdit)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: OutlinedButton.icon(
-                    key: ValueKey('report-files-add-${widget.questionId}'),
-                    onPressed: _add,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      foregroundColor: c.accent,
-                      side: BorderSide(color: c.accent),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          NewLookMetrics.radius,
-                        ),
-                      ),
-                    ),
-                    icon: const Icon(
-                      Icons.add_photo_alternate_outlined,
-                      size: 20,
-                    ),
-                    label: Text(
-                      context.tr('Add file or photo'),
-                      style: type.label.copyWith(color: c.accent),
-                    ),
-                  ),
-                ),
+            if (widget.canEdit) ...[
+              const SizedBox(height: 8),
+              _AddReport(
+                key: ValueKey('report-files-add-${widget.questionId}'),
+                tall: empty,
+                onTap: _add,
               ),
-            if (widget.canEdit)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  context.tr('A photo or a PDF, up to 20 MB each.'),
-                  style: type.small.copyWith(fontSize: 13, color: c.muted),
-                ),
-              ),
+            ],
           ],
         );
       },
@@ -178,64 +149,85 @@ class _ReportFilesFieldState extends State<ReportFilesField> {
       key: ValueKey('report-file-$reference'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: InkWell(
-                key: ValueKey('report-file-open-$reference'),
-                onTap: canOpen ? () => _files.onOpen!(item!) : null,
-                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    children: [
-                      Icon(reportFileIcon(name), color: c.accent, size: 22),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: NLOwnText(
-                          name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: type.body.copyWith(color: c.text),
+        Container(
+          margin: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          decoration: BoxDecoration(
+            color: c.background,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: c.hairline),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  key: ValueKey('report-file-open-$reference'),
+                  onTap: canOpen ? () => _files.onOpen!(item!) : null,
+                  borderRadius: BorderRadius.circular(14),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 52),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: c.surface,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            reportFileIcon(name),
+                            color: c.accent,
+                            size: 20,
+                          ),
                         ),
-                      ),
-                      if (canOpen) ...[
-                        const SizedBox(width: 8),
-                        Icon(
-                          Icons.open_in_new_rounded,
-                          size: 18,
-                          color: c.muted,
-                          semanticLabel: context.tr('Open'),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: NLOwnText(
+                            name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.body.copyWith(color: c.text),
+                          ),
                         ),
+                        if (canOpen) ...[
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.open_in_new_rounded,
+                            size: 18,
+                            color: c.muted,
+                            semanticLabel: context.tr('Open'),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            if (widget.canEdit && _files.canRemove)
-              IconButton(
-                key: ValueKey('report-file-remove-$reference'),
-                tooltip: context.tr('Remove'),
-                onPressed: removing
-                    ? null
-                    : () => _remove(context, reference, name),
-                icon: removing
-                    ? SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
+              if (widget.canEdit && _files.canRemove)
+                IconButton(
+                  key: ValueKey('report-file-remove-$reference'),
+                  tooltip: context.tr('Remove'),
+                  onPressed: removing
+                      ? null
+                      : () => _remove(context, reference, name),
+                  icon: removing
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: c.danger,
+                          ),
+                        )
+                      : Icon(
+                          Icons.delete_outline_rounded,
+                          size: 20,
                           color: c.danger,
                         ),
-                      )
-                    : Icon(
-                        Icons.delete_outline_rounded,
-                        size: 20,
-                        color: c.danger,
-                      ),
-              ),
-          ],
+                ),
+            ],
+          ),
         ),
         if (_failed == reference)
           if (_removeError case final error?)
@@ -315,6 +307,86 @@ class _ReportFilesFieldState extends State<ReportFilesField> {
               icon: Icon(Icons.close_rounded, size: 20, color: c.muted),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Empty questions get a drop area; a question that already has files gets
+/// a quieter row under them.
+class _AddReport extends StatelessWidget {
+  const _AddReport({super.key, required this.tall, required this.onTap});
+
+  final bool tall;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Material(
+      color: c.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: c.hairline),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: tall ? 18 : 12,
+          ),
+          child: tall
+              ? Column(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: c.primary,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        Icons.add_photo_alternate_outlined,
+                        color: c.onPrimary,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      context.tr('Add file or photo'),
+                      style: type.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.tr('A photo or a PDF, up to 20 MB each.'),
+                      textAlign: TextAlign.center,
+                      style: type.small.copyWith(fontSize: 13, color: c.muted),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Icon(
+                      Icons.add_photo_alternate_outlined,
+                      size: 20,
+                      color: c.accent,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        context.tr('Add file or photo'),
+                        style: type.label.copyWith(color: c.accent),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

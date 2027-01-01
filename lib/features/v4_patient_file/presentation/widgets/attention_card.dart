@@ -7,6 +7,7 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motio
 import '../../../../exports.dart';
 import '../../../v4_centers/presentation/widgets/choice_row.dart'
     show showCentersSheet;
+import '../../../v4_completeness/domain/completeness.dart';
 import '../../../v4_completeness/presentation/widgets/completeness_ring.dart'
     show StatusPill;
 import '../../../v4_insights/data/insights_api.dart';
@@ -140,37 +141,21 @@ class _AttentionCardState extends State<AttentionCard> {
       final question = f.questionId;
       final open = widget.actions.openQuestion;
       final dismiss = widget.actions.dismiss;
-      return SingleChildScrollView(
-        key: const ValueKey('attention-details'),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InsightTile(
-              insight: f.finding,
-              open: true,
-              onGoToField: question == null || open == null
-                  ? null
-                  : () {
-                      Navigator.of(sheet).pop();
-                      open(f.episodeIds.first, f.finding.sectionId, question);
-                    },
-              onDismiss: dismiss == null
-                  ? null
-                  : (reason, note) async {
-                      final ok = await dismiss(f, reason, note);
-                      if (ok && sheet.mounted) Navigator.of(sheet).pop();
-                      return ok;
-                    },
-            ),
-            const SizedBox(height: 4),
-            Text(
-              sheet.tr('EgyAkin suggests; the doctor decides.'),
-              style: sheet.nlType.small.copyWith(color: sheet.nl.muted),
-            ),
-          ],
-        ),
+      return _AlertDetails(
+        finding: f,
+        onGoToField: question == null || open == null
+            ? null
+            : () {
+                Navigator.of(sheet).pop();
+                open(f.episodeIds.first, f.finding.sectionId, question);
+              },
+        onDismiss: dismiss == null
+            ? null
+            : (reason, note) async {
+                final ok = await dismiss(f, reason, note);
+                if (ok && sheet.mounted) Navigator.of(sheet).pop();
+                return ok;
+              },
       );
     },
   );
@@ -208,7 +193,8 @@ class _AttentionCardState extends State<AttentionCard> {
             key: ValueKey('attention-alert-${f.rule ?? f.finding.message}'),
             finding: f,
             sharesTitle:
-                all.where((a) => a.finding.headline == f.finding.headline)
+                all
+                    .where((a) => a.finding.headline == f.finding.headline)
                     .length >
                 1,
             onTap: _open(f),
@@ -406,9 +392,7 @@ class _AttentionCardState extends State<AttentionCard> {
   /// About how tall a group of [shown] is drawn, for [_columns].
   static double _missingHeight(List<AttentionMissing> shown) {
     final lines = shown.where((m) => m.note != null).length;
-    return _Group.titleHeight +
-        lines * 66 +
-        (lines < shown.length ? 42 : 0);
+    return _Group.titleHeight + lines * 66 + (lines < shown.length ? 42 : 0);
   }
 
   /// The groups in two columns of about the same height, in their order: down
@@ -784,11 +768,7 @@ class _FindingRow extends StatelessWidget {
       level: w.isCritical ? context.tr('Critical') : null,
       fill: w.isCritical ? look.fill : null,
       maxLines: w.title == null ? 8 : 3,
-      leading: Icon(
-        look.icon,
-        size: w.isCritical ? 20 : 18,
-        color: look.color,
-      ),
+      leading: Icon(look.icon, size: w.isCritical ? 20 : 18, color: look.color),
       onTap: onTap,
     );
   }
@@ -1020,4 +1000,167 @@ class _Checking extends StatelessWidget {
     label: context.tr('Loading the alerts'),
     child: const NLSkeletonBlocks([36, 36], gap: 8),
   );
+}
+
+/// The opened alert: the rule, what to do, and the source.
+class _AlertDetails extends StatelessWidget {
+  const _AlertDetails({
+    required this.finding,
+    this.onGoToField,
+    this.onDismiss,
+  });
+
+  final AttentionFinding finding;
+  final VoidCallback? onGoToField;
+  final Future<bool> Function(InsightDismissReason reason, String? note)?
+  onDismiss;
+
+  String _level(BuildContext context, ReviewWarning insight) {
+    if (insight.isCritical) return context.tr('Critical');
+    if (insight.isDataQuality) return context.tr('Data quality');
+    if (insight.isInfo) return context.tr('Note');
+    return context.tr('Alerts');
+  }
+
+  Future<void> _dismiss(BuildContext context) async {
+    final insight = finding.finding;
+    final picked = await showDismissInsightSheet(
+      context,
+      explainReason: insight.isCritical || insight.severity == 'warning',
+    );
+    if (picked == null || !context.mounted) return;
+    final ok = await onDismiss!(picked.$1, picked.$2);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr("Couldn't save. Try again."))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final insight = finding.finding;
+    final c = context.nl;
+    final type = context.nlType;
+    final look = alertLook(context, insight);
+    final lines = <String>[
+      ...insight.notes,
+      if (insight.title != null && insight.title != insight.message)
+        insight.message,
+      ...insight.also,
+    ];
+    return SingleChildScrollView(
+      key: const ValueKey('attention-details'),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NLSheetHead(
+            icon: look.icon,
+            title: context.tr('Needs your attention'),
+            subtitle: _level(context, insight),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            decoration: BoxDecoration(
+              color: c.background,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: c.hairline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: look.color.withValues(alpha: .12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(look.icon, size: 20, color: look.color),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: NLOwnText(
+                        insight.headline,
+                        style: type.body.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: c.text,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (lines.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  for (final line in lines) ...[
+                    NLOwnText(
+                      line,
+                      style: type.small.copyWith(color: c.text, height: 1.4),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                ],
+              ],
+            ),
+          ),
+          if (onGoToField != null) ...[
+            const SizedBox(height: 14),
+            NLPrimaryButton(
+              key: ValueKey('insight-go-${insight.rule}'),
+              label: context.tr('Go to field'),
+              icon: Icons.edit_outlined,
+              arrow: false,
+              onPressed: onGoToField,
+            ),
+          ],
+          if (insight.hasReference ||
+              (onDismiss != null && insight.rule != null)) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (insight.hasReference)
+                  Expanded(
+                    child: NLSecondaryButton(
+                      key: ValueKey('insight-reference-${insight.rule}'),
+                      label: context.tr('Reference'),
+                      icon: Icons.menu_book_outlined,
+                      height: 46,
+                      fontSize: 14,
+                      onPressed: () => showInsightReference(context, insight),
+                    ),
+                  ),
+                if (insight.hasReference &&
+                    onDismiss != null &&
+                    insight.rule != null)
+                  const SizedBox(width: 8),
+                if (onDismiss != null && insight.rule != null)
+                  Expanded(
+                    child: NLSecondaryButton(
+                      key: ValueKey('insight-dismiss-${insight.rule}'),
+                      label: context.tr('Dismiss'),
+                      icon: Icons.close_rounded,
+                      height: 46,
+                      fontSize: 14,
+                      onPressed: () => _dismiss(context),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          NLOwnText(
+            context.tr('EgyAkin suggests; the doctor decides.'),
+            style: type.small.copyWith(color: c.muted),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -11,7 +11,8 @@ import '../../domain/form_status.dart';
 import '../../domain/number_normalizer.dart';
 import '../../domain/reading_moment.dart';
 import '../../../v4_patient_api/patient_api_exception.dart';
-import '../../../v4_patient_api/patient_api_models.dart' show DictionaryItem, IdentifierType;
+import '../../../v4_patient_api/patient_api_models.dart'
+    show DictionaryItem, IdentifierType;
 import 'computed_field.dart';
 import 'id_number_field.dart';
 import 'reading_fields.dart';
@@ -155,8 +156,8 @@ class V4QuestionField extends StatelessWidget {
 
   /// The options for this answer: the question's own, or the parent
   /// answer's (Governorate of the chosen Country).
-  List<String> get _values => question.dependsOnQuestionId == null ||
-          parentAnswer == null
+  List<String> get _values =>
+      question.dependsOnQuestionId == null || parentAnswer == null
       ? question.values
       : question.valuesByParent[parentAnswer] ?? question.values;
 
@@ -244,26 +245,28 @@ class V4QuestionField extends StatelessWidget {
           : CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: ownLabel ? const SizedBox.shrink() : Text.rich(
-            TextSpan(
-              text: q.question,
-              children: [
-                if (q.mandatory)
+          child: ownLabel
+              ? const SizedBox.shrink()
+              : Text.rich(
                   TextSpan(
-                    text: ' *',
-                    style: TextStyle(color: c.danger),
+                    text: q.question,
+                    children: [
+                      if (q.mandatory)
+                        TextSpan(
+                          text: ' *',
+                          style: TextStyle(color: c.danger),
+                        ),
+                    ],
                   ),
-              ],
-            ),
-            style: type.label.copyWith(
-              color: c.text,
-              fontWeight: look ? FontWeight.w600 : null,
-            ),
-            textDirection: NLOwnText.directionOf(q.question),
-            textAlign: Directionality.of(context) == TextDirection.rtl
-                ? TextAlign.right
-                : TextAlign.left,
-          ),
+                  style: type.label.copyWith(
+                    color: c.text,
+                    fontWeight: look ? FontWeight.w600 : null,
+                  ),
+                  textDirection: NLOwnText.directionOf(q.question),
+                  textAlign: Directionality.of(context) == TextDirection.rtl
+                      ? TextAlign.right
+                      : TextAlign.left,
+                ),
         ),
         for (final p in pills) ...[const SizedBox(width: 6), p],
         for (final i in icons) ...[const SizedBox(width: 2), i],
@@ -280,8 +283,7 @@ class V4QuestionField extends StatelessWidget {
         onClear: canEdit ? () => onChanged(null) : null,
       );
     } else {
-      field =
-          readOnly ?? _fieldFor(context, canEdit, ownLabel ? _label : '');
+      field = readOnly ?? _fieldFor(context, canEdit, ownLabel ? _label : '');
     }
 
     return Container(
@@ -289,7 +291,7 @@ class V4QuestionField extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: highlighted && !look
           ? BoxDecoration(
-              color: c.infoFill,
+              color: c.primary.withValues(alpha: c.isDark ? .18 : .06),
               borderRadius: BorderRadius.circular(NewLookMetrics.radius),
             )
           : null,
@@ -408,9 +410,8 @@ class V4QuestionField extends StatelessWidget {
     _ => question.isLookup,
   };
 
-  String get _label => question.mandatory
-      ? '${question.question} *'
-      : question.question;
+  String get _label =>
+      question.mandatory ? '${question.question} *' : question.question;
 
   Widget _fieldFor(BuildContext context, bool canEdit, String label) {
     final q = question;
@@ -422,6 +423,7 @@ class V4QuestionField extends StatelessWidget {
         final selected = FormValues.texts(value).firstOrNull;
         return _OptionPills(
           questionId: q.id,
+          title: q.question,
           options: _optionsWith([?selected]),
           labels: q.optionLabels,
           selected: {?selected},
@@ -438,6 +440,7 @@ class V4QuestionField extends StatelessWidget {
         final options = _optionsWith(selected);
         return _OptionPills(
           questionId: q.id,
+          title: q.question,
           options: options,
           labels: q.optionLabels,
           selected: selected,
@@ -618,9 +621,8 @@ class V4QuestionField extends StatelessWidget {
       hint: context.tr('Type the name'),
       initialValue: isOther(stored) ? answer?.other : stored,
       enabled: canEdit,
-      onChanged: (t) => onChanged(
-        t.trim().isEmpty ? null : _withValue('Others', t.trim()),
-      ),
+      onChanged: (t) =>
+          onChanged(t.trim().isEmpty ? null : _withValue('Others', t.trim())),
     );
   }
 
@@ -668,7 +670,12 @@ class V4QuestionField extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({super.key, required this.label, required this.fg, required this.bg});
+  const _Pill({
+    super.key,
+    required this.label,
+    required this.fg,
+    required this.bg,
+  });
 
   final String label;
   final Color fg;
@@ -785,18 +792,18 @@ class _StateChip extends StatelessWidget {
                 button: true,
                 label: context.tr('Remove'),
                 child: InkResponse(
-                onTap: onClear,
-                radius: 16,
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Icon(
-                    Icons.close_rounded,
-                    size: 16,
-                    color: c.muted,
-                    semanticLabel: context.tr('Clear'),
+                  onTap: onClear,
+                  radius: 16,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 16,
+                      color: c.muted,
+                      semanticLabel: context.tr('Clear'),
+                    ),
                   ),
                 ),
-              ),
               ),
           ],
         ),
@@ -820,28 +827,10 @@ class _OtherAnswerButton extends StatelessWidget {
   final ValueChanged<String> onPick;
 
   Future<void> _open(BuildContext context) async {
-    final c = context.nl;
     final picked = await showNLSheet<String>(
       context,
-      isScrollControlled: false,
       anchored: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final s in states)
-              ListTile(
-                key: ValueKey('state-option-$s'),
-                title: Text(
-                  sheetContext.tr(AnswerState.label(s)),
-                  style: sheetContext.nlType.body.copyWith(color: c.text),
-                ),
-                onTap: () => Navigator.of(sheetContext).pop(s),
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
+      builder: (sheetContext) => _OtherAnswerSheet(states: states),
     );
     if (picked != null) onPick(picked);
   }
@@ -870,6 +859,162 @@ class _OtherAnswerButton extends StatelessWidget {
         child: Text(
           context.tr('Other answer'),
           style: context.nlType.small.copyWith(fontSize: 12, color: c.muted),
+        ),
+      ),
+    );
+  }
+}
+
+/// Title and a short line at the top of a picker sheet.
+class _SheetIntro extends StatelessWidget {
+  const _SheetIntro({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: c.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, size: 20, color: c.onPrimary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NLOwnText(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.body.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: c.text,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: type.small.copyWith(color: c.muted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Divider(height: 1, thickness: 1, color: c.hairline),
+      ],
+    );
+  }
+}
+
+/// The four answers a question can take when it has no value.
+class _OtherAnswerSheet extends StatelessWidget {
+  const _OtherAnswerSheet({required this.states});
+
+  final List<String> states;
+
+  static (IconData, String) _look(String state) => switch (state) {
+    AnswerState.unknown => (
+      Icons.help_outline_rounded,
+      'The answer is not known',
+    ),
+    AnswerState.notAssessed => (Icons.pending_outlined, 'This was not checked'),
+    AnswerState.notApplicable => (Icons.block_rounded, 'This does not apply'),
+    _ => (Icons.do_not_disturb_on_outlined, 'The patient chose not to answer'),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final media = MediaQuery.of(context);
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: media.size.height * 0.82),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SheetIntro(
+                icon: Icons.more_horiz_rounded,
+                title: context.tr('Other answer'),
+                subtitle: context.tr(
+                  'Use this when there is no value to record',
+                ),
+              ),
+              const SizedBox(height: 12),
+              for (final s in states) ...[
+                Material(
+                  color: c.background,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: c.hairline),
+                  ),
+                  child: InkWell(
+                    key: ValueKey('state-option-$s'),
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => Navigator.of(context).pop(s),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: c.accent.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(_look(s).$1, size: 20, color: c.accent),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.tr(AnswerState.label(s)),
+                                  style: type.body.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: c.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  context.tr(_look(s).$2),
+                                  style: type.small.copyWith(color: c.muted),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_right_rounded, color: c.muted),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -906,12 +1051,7 @@ class QuestionIconButton extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 )
               : null,
-          child: Icon(
-            icon,
-            size: 18,
-            color: c.muted,
-            semanticLabel: tooltip,
-          ),
+          child: Icon(icon, size: 18, color: c.muted, semanticLabel: tooltip),
         ),
       ),
     );
@@ -1165,6 +1305,7 @@ class _OtherTextState extends State<_OtherText> {
 class _OptionPills extends StatelessWidget {
   const _OptionPills({
     required this.questionId,
+    this.title,
     required this.options,
     required this.selected,
     required this.enabled,
@@ -1186,6 +1327,9 @@ class _OptionPills extends StatelessWidget {
   final bool multiple;
 
   final String questionId;
+
+  /// The question, as the sheet title.
+  final String? title;
   final List<String> options;
   final Set<String> selected;
   final bool enabled;
@@ -1207,6 +1351,7 @@ class _OptionPills extends StatelessWidget {
           _OptionPicker(
             normalAlone: true,
             questionId: questionId,
+            title: title,
             options: options,
             labels: labels,
             selected: selected,
@@ -1216,80 +1361,80 @@ class _OptionPills extends StatelessWidget {
             onSet: onSet,
           )
         else
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final o in options)
-              Semantics(
-                button: true,
-                selected: selected.contains(o),
-                child: InkWell(
-                  key: ValueKey('option-$questionId-$o'),
-                  borderRadius: radius,
-                  onTap: enabled ? () => onTap(o) : null,
-                  child: AnimatedContainer(
-                    duration: NewLookMetrics.reduceMotion(context)
-                        ? Duration.zero
-                        : NewLookMetrics.tap,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: look ? 13 : 14,
-                      vertical: look ? 9 : 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected.contains(o)
-                          ? c.primary
-                          : look
-                          ? SectionFormLook.inset(c)
-                          : c.field,
-                      borderRadius: radius,
-                      border: Border.all(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final o in options)
+                Semantics(
+                  button: true,
+                  selected: selected.contains(o),
+                  child: InkWell(
+                    key: ValueKey('option-$questionId-$o'),
+                    borderRadius: radius,
+                    onTap: enabled ? () => onTap(o) : null,
+                    child: AnimatedContainer(
+                      duration: NewLookMetrics.reduceMotion(context)
+                          ? Duration.zero
+                          : NewLookMetrics.tap,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: look ? 13 : 14,
+                        vertical: look ? 9 : 8,
+                      ),
+                      decoration: BoxDecoration(
                         color: selected.contains(o)
                             ? c.primary
                             : look
-                            ? c.border
-                            : c.fieldBorder,
+                            ? SectionFormLook.inset(c)
+                            : c.field,
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: selected.contains(o)
+                              ? c.primary
+                              : look
+                              ? c.border
+                              : c.fieldBorder,
+                        ),
                       ),
-                    ),
-                    child: look && selected.contains(o)
-                        ? Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.check_rounded,
-                                size: 15,
-                                color: c.onPrimary,
-                              ),
-                              const SizedBox(width: 5),
-                              Flexible(
-                                child: NLOwnText(
-                                  _optionText(context, labels, o),
-                                  style: type.small.copyWith(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: c.onPrimary,
+                      child: look && selected.contains(o)
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: 15,
+                                  color: c.onPrimary,
+                                ),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: NLOwnText(
+                                    _optionText(context, labels, o),
+                                    style: type.small.copyWith(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: c.onPrimary,
+                                    ),
                                   ),
                                 ),
+                              ],
+                            )
+                          : NLOwnText(
+                              _optionText(context, labels, o),
+                              style: type.small.copyWith(
+                                fontSize: look ? 13.5 : null,
+                                fontWeight: look
+                                    ? FontWeight.w500
+                                    : FontWeight.w600,
+                                color: selected.contains(o)
+                                    ? c.onPrimary
+                                    : (enabled ? c.text : c.muted),
                               ),
-                            ],
-                          )
-                        : NLOwnText(
-                            _optionText(context, labels, o),
-                            style: type.small.copyWith(
-                              fontSize: look ? 13.5 : null,
-                              fontWeight: look
-                                  ? FontWeight.w500
-                                  : FontWeight.w600,
-                              color: selected.contains(o)
-                                  ? c.onPrimary
-                                  : (enabled ? c.text : c.muted),
                             ),
-                          ),
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         if (other != null) ...[const SizedBox(height: 8), other!],
       ],
     );
@@ -1308,6 +1453,7 @@ class LongOptionPicker extends StatelessWidget {
     this.multiple = false,
     this.onSetMany,
     this.hint,
+    this.title,
     this.names = const {},
   });
 
@@ -1316,6 +1462,9 @@ class LongOptionPicker extends StatelessWidget {
 
   /// Shown while nothing is picked, in place of "Select an option".
   final String? hint;
+
+  /// The sheet title. The hint is used when this is empty.
+  final String? title;
 
   /// More options than this use the picker, fewer keep the pills.
   static const threshold = _OptionPills.pickerThreshold;
@@ -1330,6 +1479,7 @@ class LongOptionPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _OptionPicker(
     questionId: pickerId,
+    title: title ?? hint,
     options: labels,
     labels: names,
     selected: selected,
@@ -1347,6 +1497,7 @@ class _OptionPicker extends StatelessWidget {
   const _OptionPicker({
     this.normalAlone = false,
     required this.questionId,
+    this.title,
     required this.options,
     required this.selected,
     required this.enabled,
@@ -1362,6 +1513,7 @@ class _OptionPicker extends StatelessWidget {
   final bool normalAlone;
 
   final String? hint;
+  final String? title;
 
   final Map<String, OptionLabel> labels;
   final String questionId;
@@ -1378,6 +1530,7 @@ class _OptionPicker extends StatelessWidget {
       anchored: true,
       builder: (_) => _OptionPickerSheet(
         questionId: questionId,
+        title: title,
         options: options,
         labels: labels,
         initial: selected,
@@ -1393,11 +1546,16 @@ class _OptionPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    final picked = [for (final o in options) if (selected.contains(o)) o];
+    final picked = [
+      for (final o in options)
+        if (selected.contains(o)) o,
+    ];
     final hint =
         this.hint ??
         context.tr(multiple ? 'Select options' : 'Select an option');
-    final text = multiple || picked.isEmpty ? hint : _optionText(context, labels, picked.first);
+    final text = multiple || picked.isEmpty
+        ? hint
+        : _optionText(context, labels, picked.first);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1410,7 +1568,9 @@ class _OptionPicker extends StatelessWidget {
             decoration: BoxDecoration(
               color: NLSoftFields.of(context) ? c.background : c.field,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: NLSoftFields.of(context) ? c.border : c.fieldBorder),
+              border: Border.all(
+                color: NLSoftFields.of(context) ? c.border : c.fieldBorder,
+              ),
             ),
             child: Row(
               children: [
@@ -1482,6 +1642,7 @@ class _OptionPicker extends StatelessWidget {
 class _OptionPickerSheet extends StatefulWidget {
   const _OptionPickerSheet({
     required this.questionId,
+    this.title,
     required this.options,
     required this.initial,
     required this.multiple,
@@ -1494,6 +1655,7 @@ class _OptionPickerSheet extends StatefulWidget {
   final bool normalAlone;
   final Map<String, OptionLabel> labels;
   final String questionId;
+  final String? title;
   final List<String> options;
   final Set<String> initial;
   final bool multiple;
@@ -1507,7 +1669,8 @@ class _OptionPickerSheet extends StatefulWidget {
 class _OptionPickerSheetState extends State<_OptionPickerSheet> {
   late Set<String> _selected = {...widget.initial};
   String _query = '';
-  static const _rowHeight = 52.0;
+  static const _rowHeight = 60.0;
+  final _search = TextEditingController();
 
   /// The row that Enter picks, moved with the arrow keys; -1 = none yet.
   int _active = -1;
@@ -1535,6 +1698,7 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
 
   @override
   void dispose() {
+    _search.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -1576,14 +1740,27 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
           o,
     ];
     final media = MediaQuery.of(context);
+    final title =
+        widget.title ??
+        context.tr(widget.multiple ? 'Select options' : 'Select an option');
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: SafeArea(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: media.size.height * 0.75),
+          constraints: BoxConstraints(maxHeight: media.size.height * 0.82),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: _SheetIntro(
+                  icon: Icons.list_alt_rounded,
+                  title: title,
+                  subtitle: widget.multiple
+                      ? context.tr('You can pick more than one')
+                      : context.tr('Choose one answer'),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: CallbackShortcuts(
@@ -1595,6 +1772,7 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                   },
                   child: TextField(
                     key: ValueKey('picker-search-${widget.questionId}'),
+                    controller: _search,
                     // A phone's keyboard would cover the list at once.
                     autofocus: context.isWideWindow,
                     onChanged: (t) => setState(() {
@@ -1609,8 +1787,56 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                     },
                     decoration: InputDecoration(
                       hintText: context.tr('Search'),
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: Icon(Icons.search_rounded, color: c.muted),
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: context.tr('Clear'),
+                              onPressed: () {
+                                _search.clear();
+                                setState(() {
+                                  _query = '';
+                                  _active = -1;
+                                });
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                      filled: true,
+                      fillColor: c.background,
                       isDense: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: c.hairline),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: c.hairline),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: c.accent, width: 1.4),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 2, 20, 6),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    q.isEmpty
+                        ? context.trCount('{n} options', shown.length)
+                        : context
+                              .tr('{n} of {total}')
+                              .replaceAll('{n}', '${shown.length}')
+                              .replaceAll(
+                                '{total}',
+                                '${widget.options.length}',
+                              ),
+                    style: type.small.copyWith(
+                      color: c.muted,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1618,52 +1844,127 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
               Flexible(
                 child: shown.isEmpty
                     ? Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          context.tr('No results'),
-                          style: type.body.copyWith(color: c.muted),
+                        padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              size: 28,
+                              color: c.muted,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              context.tr('No results'),
+                              style: type.body.copyWith(color: c.muted),
+                            ),
+                          ],
                         ),
                       )
                     : ListView.builder(
                         controller: _scroll,
                         shrinkWrap: true,
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                         itemExtent: _rowHeight,
                         itemCount: shown.length,
                         itemBuilder: (_, i) {
                           final o = shown[i];
                           final on = _selected.contains(o);
-                          return ListTile(
-                            key: ValueKey(
-                              'picker-option-${widget.questionId}-$o',
+                          final label = _optionText(context, widget.labels, o);
+                          final mark = label.trim().isEmpty
+                              ? '•'
+                              : label.trim().characters.first.toUpperCase();
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: Material(
+                              color: on
+                                  ? c.primary.withValues(alpha: 0.08)
+                                  : i == _active
+                                  ? c.segmentTrack
+                                  : c.background,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                side: BorderSide(
+                                  color: on
+                                      ? c.primary.withValues(alpha: 0.28)
+                                      : c.hairline,
+                                ),
+                              ),
+                              child: InkWell(
+                                key: ValueKey(
+                                  'picker-option-${widget.questionId}-$o',
+                                ),
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () => _toggle(o),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 36,
+                                        height: 36,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: on ? c.primary : c.surface,
+                                          borderRadius: BorderRadius.circular(
+                                            11,
+                                          ),
+                                          border: on
+                                              ? null
+                                              : Border.all(color: c.hairline),
+                                        ),
+                                        child: Text(
+                                          mark,
+                                          style: type.small.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            color: on ? c.onPrimary : c.accent,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: NLOwnText(
+                                          label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: type.body.copyWith(
+                                            color: c.text,
+                                            fontWeight: on
+                                                ? FontWeight.w600
+                                                : FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                      if (on)
+                                        Icon(
+                                          Icons.check_circle_rounded,
+                                          color: c.primary,
+                                        )
+                                      else
+                                        Icon(
+                                          Icons.chevron_right_rounded,
+                                          color: c.muted,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                            title: NLOwnText(
-                              _optionText(context, widget.labels, o),
-                              style: type.body.copyWith(color: c.text),
-                            ),
-                            trailing: on
-                                ? Icon(Icons.check, color: c.primary)
-                                : null,
-                            selected: on,
-                            tileColor: i == _active ? c.segmentTrack : null,
-                            selectedTileColor: i == _active
-                                ? c.segmentTrack
-                                : null,
-                            onTap: () => _toggle(o),
                           );
                         },
                       ),
               ),
               if (widget.multiple)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      key: ValueKey('picker-done-${widget.questionId}'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.check_rounded, size: 18),
-                      label: Text(context.tr('Done')),
-                    ),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: NLPrimaryButton(
+                    key: ValueKey('picker-done-${widget.questionId}'),
+                    label: context.tr('Done'),
+                    icon: Icons.check_rounded,
+                    arrow: false,
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
             ],
@@ -2015,9 +2316,7 @@ class _ReadingSheetState extends State<_ReadingSheet> {
   /// A number lab takes a number only; the field says so.
   bool get _canAdd =>
       _value.isNotEmpty &&
-      (widget.isChoice ||
-          widget.isText ||
-          NumberNormalizer.isReading(_value));
+      (widget.isChoice || widget.isText || NumberNormalizer.isReading(_value));
 
   Future<void> _submit() async {
     final value = _value;
@@ -2071,6 +2370,7 @@ class _ReadingSheetState extends State<_ReadingSheet> {
           if (widget.isChoice) ...[
             _OptionPills(
               questionId: '${_q.id}-new',
+              title: _q.question,
               options: _q.values,
               labels: _q.optionLabels,
               selected: _picked,

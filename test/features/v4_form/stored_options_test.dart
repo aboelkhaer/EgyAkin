@@ -127,6 +127,9 @@ void main() {
       );
       expect(find.byKey(const ValueKey('option-1-Old')), findsOneWidget);
       await _tap(tester, 'option-picker-1');
+      final option = find.byKey(const ValueKey('picker-option-1-Option 2'));
+      await tester.ensureVisible(option);
+      await tester.pumpAndSettle();
       await _tap(tester, 'picker-option-1-Option 2');
       expect(log.last?.value, ['Option 2', 'Old']);
     });

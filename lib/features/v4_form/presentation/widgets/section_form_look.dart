@@ -47,10 +47,14 @@ class SectionQuestionCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
       decoration: BoxDecoration(
-        color: highlighted ? c.infoFill : c.surface,
+        color: highlighted
+            ? c.primary.withValues(alpha: c.isDark ? .18 : .06)
+            : c.surface,
         borderRadius: radius,
         border: Border.all(
-          color: highlighted ? c.info : c.hairline.withValues(alpha: .8),
+          color: highlighted
+              ? context.nlFocus
+              : c.hairline.withValues(alpha: .8),
         ),
         boxShadow: homeShadow(c),
       ),
