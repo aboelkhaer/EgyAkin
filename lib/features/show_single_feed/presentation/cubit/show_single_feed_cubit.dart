@@ -1031,8 +1031,8 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
                 if (comment.id.toString() == commentId) {
                   isCurrentlyLiked = comment.isLiked ?? false;
                   final updatedLikesCount = isCurrentlyLiked
-                      ? comment.likesCount! - 1
-                      : comment.likesCount! + 1;
+                      ? (comment.likesCount ?? 0) - 1
+                      : (comment.likesCount ?? 0) + 1;
 
                   return comment.copyWith(
                     isLiked: !isCurrentlyLiked,
@@ -1082,8 +1082,8 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
                   data: commentsResponse.data!.data!.map((comment) {
                     if (comment.id.toString() == commentId) {
                       final revertedLikesCount = !isCurrentlyLiked
-                          ? comment.likesCount! - 1
-                          : comment.likesCount! + 1;
+                          ? (comment.likesCount ?? 0) - 1
+                          : (comment.likesCount ?? 0) + 1;
 
                       return comment.copyWith(
                         isLiked: isCurrentlyLiked,
@@ -1142,10 +1142,10 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
                   // Found a matching parent comment
                   debugPrint(
                       'Found matching parent comment. Updating likes...');
-                  isCurrentlyLiked = comment.isLiked;
+                  isCurrentlyLiked = comment.isLiked ?? false;
                   final updatedLikesCount = isCurrentlyLiked == true
-                      ? comment.likesCount! - 1
-                      : comment.likesCount! + 1;
+                      ? (comment.likesCount ?? 0) - 1
+                      : (comment.likesCount ?? 0) + 1;
 
                   found = true; // Mark as found
                   return comment.copyWith(
@@ -1158,10 +1158,10 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
                 final updatedReplies = comment.replies?.map((reply) {
                   if (reply.id.toString() == commentId) {
                     debugPrint('Found matching reply. Updating likes...');
-                    isCurrentlyLiked = reply.isLiked;
+                    isCurrentlyLiked = reply.isLiked ?? false;
                     final updatedLikesCount = isCurrentlyLiked == true
-                        ? reply.likesCount! - 1
-                        : reply.likesCount! + 1;
+                        ? (reply.likesCount ?? 0) - 1
+                        : (reply.likesCount ?? 0) + 1;
 
                     found = true; // Mark as found
                     return reply.copyWith(
@@ -1208,7 +1208,38 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     result.fold(
       (failure) {
         debugPrint('API call failed: $failure');
-        // Rollback UI changes on failure
+        CommentModelInCommunity back(CommentModelInCommunity liked) =>
+            liked.copyWith(
+              isLiked: isCurrentlyLiked,
+              likesCount:
+                  (liked.likesCount ?? 0) + (isCurrentlyLiked! ? 1 : -1),
+            );
+        emit(
+          state.maybeMap(
+            orElse: () => state,
+            loaded: (value) => value.copyWith(
+              commentsResponse: value.commentsResponse.copyWith(
+                data: value.commentsResponse.data?.copyWith(
+                  data: [
+                    for (final comment in value.commentsResponse.data?.data ??
+                        const <CommentModelInCommunity>[])
+                      comment.id.toString() == commentId
+                          ? back(comment)
+                          : comment.copyWith(
+                              replies: [
+                                for (final reply in comment.replies ??
+                                    const <CommentModelInCommunity>[])
+                                  reply.id.toString() == commentId
+                                      ? back(reply)
+                                      : reply,
+                              ],
+                            ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
       },
       (success) {
         debugPrint('API call succeeded.');
