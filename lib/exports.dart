@@ -125,7 +125,6 @@ export 'package:egy_akin/features/notification/presentation/pages/notification_s
 export 'package:egy_akin/features/notification/presentation/cubit/notification_cubit.dart';
 export 'package:egy_akin/features/notification/presentation/cubit/notification_state.dart';
 export 'package:egy_akin/features/home/presentation/widgets/home_search_botton.dart';
-export 'package:egy_akin/features/home/presentation/widgets/posts_slider_and_dots.dart';
 export 'package:egy_akin/features/notification/data/models/get_all_notifications_model_response.dart';
 export 'package:egy_akin/features/notification/data/models/update_notification_model_response.dart';
 export 'package:egy_akin/features/notification/data/datasources/notifications_datasource.dart';
@@ -317,8 +316,6 @@ export 'package:egy_akin/features/consultation/presentation/cubit/consultation_c
 export 'package:egy_akin/features/consultation/presentation/cubit/consultation_state.dart';
 export 'package:egy_akin/features/consultation_details/data/models/get_consultation_details_model_response.dart';
 export 'package:egy_akin/features/consultation_details/domain/repositories/consultation_details_repo.dart';
-export 'package:egy_akin/features/home/presentation/widgets/post_types/post_type.dart';
-export 'package:egy_akin/features/home/presentation/widgets/post_types/webinar_type.dart';
 export 'package:egy_akin/features/change_password/data/datasources/change_password_datasource.dart';
 export 'package:egy_akin/features/change_password/data/repositories/change_password_repo_impl.dart';
 export 'package:egy_akin/features/change_password/domain/repositories/change_password_repo.dart';
