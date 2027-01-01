@@ -18,7 +18,6 @@ const String defaultLanguage = 'Accept-Language';
 class DioFactory {
   DioFactory({required this.appPreferences});
   AppPreferences appPreferences;
-  String? token;
 
   /// A server that cannot be reached is given up on after this long, instead
   /// of the system's own limit of a minute or more.
@@ -78,17 +77,28 @@ class DioFactory {
     };
   }
 
-  Future<Dio> getDio() async {
-    Dio dio = Dio();
+  /// One client for the whole app, so its connections are used again. The
+  /// session and the language are read at each request.
+  Future<Dio> getDio() async => _dio ??= _newDio();
+
+  Dio? _dio;
+
+  Dio _newDio() {
+    final dio = Dio();
 
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        token = await appPreferences.getString(AppLocalStrings.keyToken) ?? '';
+        final token =
+            await appPreferences.getString(AppLocalStrings.keyToken) ?? '';
         _useOneHost(options);
         // The browser counts this limit until the whole answer is in.
         if (!kIsWeb) options.connectTimeout ??= _connectTimeout;
         options.headers[accept] = applicationJson;
-        options.headers[authorization] = 'Bearer $token';
+        if (token.isEmpty) {
+          options.headers.remove(authorization);
+        } else {
+          options.headers[authorization] = 'Bearer $token';
+        }
         // Validation messages and `message` follow the app language.
         options.headers[defaultLanguage] =
             LocalizationService.instance.currentLanguageCode;
