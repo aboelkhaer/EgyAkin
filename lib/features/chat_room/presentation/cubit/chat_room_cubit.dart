@@ -2111,12 +2111,23 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
         debugPrint('Edit message failed: $failure');
         _messages = [
           for (final m in _messages)
-            if (m.id == previousUi.id) previousUi else m,
+            if (m.id == previousUi.id)
+              m.copyWith(text: previousUi.text, isEdited: previousUi.isEdited)
+            else
+              m,
         ];
-        if (previousRaw != null && rawIdx >= 0) {
+        // By its id: the list may have been read again in the meantime.
+        if (previousRaw != null) {
           _rawMessages = [
-            for (var i = 0; i < _rawMessages.length; i++)
-              if (i == rawIdx) previousRaw else _rawMessages[i],
+            for (final m in _rawMessages)
+              if (m.id == messageId && m.isDeleted != true)
+                m.copyWith(
+                  content: previousRaw.content,
+                  isEdited: previousRaw.isEdited,
+                  updatedAt: previousRaw.updatedAt,
+                )
+              else
+                m,
           ];
         }
         _emitLoaded();
