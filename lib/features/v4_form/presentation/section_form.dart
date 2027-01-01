@@ -133,11 +133,11 @@ class _SectionFormViewState extends State<SectionFormView> {
   ) {
     if (q.code != _birthDateCode) return const [];
     final age = _ageOn(FormValues.texts(answer?.value).firstOrNull);
-    const ageId = '7';
     final ageQuestion = reader.form.allQuestions
-        .where((x) => x.id == ageId)
+        .where((x) => x.role == QuestionRole.age)
         .firstOrNull;
     if (age == null || age < 0 || ageQuestion == null) return const [];
+    final ageId = ageQuestion.id;
     final now = FormValues.texts(reader.answerOf(ageQuestion)?.value);
     if (now.firstOrNull == '$age') return const [];
     context.read<DataTabCubit>().setAnswer(
@@ -145,7 +145,7 @@ class _SectionFormViewState extends State<SectionFormView> {
       ageId,
       FormAnswer(value: '$age'),
     );
-    return const [ageId];
+    return [ageId];
   }
 
   void _scrollToFocus() {
@@ -240,8 +240,9 @@ class _SectionFormViewState extends State<SectionFormView> {
                       sectionId: section.id,
                       questions: [
                         for (final q in section.allQuestions)
-                          if (reader.statusOf(q) !=
-                              QuestionStatus.notApplicable)
+                          if (!q.locked &&
+                              reader.statusOf(q) !=
+                                  QuestionStatus.notApplicable)
                             q.normalValueQuestion,
                       ],
                       currentAnswers: () => {
@@ -513,10 +514,10 @@ class _SectionFormViewState extends State<SectionFormView> {
           if (renewed.isNotEmpty) _renew(renewed);
         },
       );
-      // National ID (question 4): Age, Gender and Governorate fill in as
+      // National ID: Age, Gender and Governorate fill in as
       // the doctor types, only where empty; the server's save fills them
       // too. Only where the ID itself can be edited.
-      if (q.id == NationalIdTargets.idQuestion &&
+      if (q.role == QuestionRole.nationalId &&
           editable &&
           cubit.isEditable(q) &&
           sl.isRegistered<NationalIdRepository>()) {
@@ -526,6 +527,7 @@ class _SectionFormViewState extends State<SectionFormView> {
           label: q.question,
           repository: sl<NationalIdRepository>(),
           initialValue: FormValues.texts(answer?.value).firstOrNull,
+          targets: NationalIdTargets.of(reader.form.allQuestions),
           currentAnswers: () => {
             for (final x in reader.form.allQuestions)
               x.id: reader.answerOf(x)?.value,
@@ -1107,6 +1109,7 @@ class _SaveBar extends StatelessWidget {
     final toConfirm = reader == null
         ? 0
         : section.allQuestions
+              .where((q) => !q.locked)
               .where((q) => reader.statusOf(q) == QuestionStatus.toConfirm)
               .where((q) => reader.answerOf(q)?.isCarriedUnconfirmed == true)
               .length;

@@ -1,3 +1,5 @@
+import 'form_models.dart' show FormQuestion, QuestionRole;
+
 /// Result of `POST v4/national-id/parse` (P1-L4, shape assumed until the
 /// server lands: see [NationalIdResult.fromResponse]).
 class NationalIdResult {
@@ -45,16 +47,24 @@ class NationalIdResult {
   }
 }
 
-/// Which questions the ID fills (Age 7, Gender 8, Governorate 11 today).
+/// Which questions the ID fills.
 class NationalIdTargets {
-  /// The national ID question.
-  static const idQuestion = '4';
-
   const NationalIdTargets({
     this.age = '7',
     this.gender = '8',
     this.governorate = '11',
   });
+
+  /// Those of this form, by what they are.
+  factory NationalIdTargets.of(Iterable<FormQuestion> questions) {
+    const today = NationalIdTargets();
+    final ids = {for (final q in questions) ?q.role: q.id};
+    return NationalIdTargets(
+      age: ids[QuestionRole.age] ?? today.age,
+      gender: ids[QuestionRole.gender] ?? today.gender,
+      governorate: ids[QuestionRole.governorate] ?? today.governorate,
+    );
+  }
 
   final String age;
   final String gender;
@@ -70,16 +80,19 @@ abstract final class NationalIdFill {
       RegExp(r'^[0-9\u0660-\u0669\u06F0-\u06F9]{14}$').hasMatch(digits);
 
   /// Values to fill, only for questions that are still empty: a typed value
-  /// is never overwritten.
+  /// is never overwritten. What an earlier ID [filled] and nobody changed is
+  /// written again, for a corrected ID.
   static Map<String, String> fillsFor(
     NationalIdResult result,
     Map<String, dynamic> currentAnswers, {
     NationalIdTargets targets = const NationalIdTargets(),
+    Map<String, String> filled = const {},
   }) {
     if (!result.valid) return const {};
     bool isEmpty(String id) {
       final v = currentAnswers[id];
       if (v == null) return true;
+      if (filled[id] case final ours? when '$v'.trim() == ours) return true;
       if (v is String) return v.trim().isEmpty;
       if (v is Map) {
         final a = v['answers'];

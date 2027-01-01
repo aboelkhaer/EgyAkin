@@ -369,7 +369,7 @@ class DataTabCubit extends Cubit<DataTabState> {
   final EventRecordsApi? recordsApi;
 
   bool isEditable(FormQuestion q) =>
-      canSeeIdentity || !IdentityQuestions.ids.contains(q.id);
+      !q.locked && (canSeeIdentity || !q.isIdentity);
 
   /// Keys of the patient's active classifications (`has_classification`).
   Set<String> get activeClassifications => _activeClassifications;
@@ -881,6 +881,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     final confirmed = <String, FormAnswer?>{};
     for (final q in section.allQuestions) {
       if (reader.statusOf(q) != QuestionStatus.toConfirm) continue;
+      if (q.locked) continue;
       final a = reader.answerOf(q);
       if (a == null || !a.isCarriedUnconfirmed) continue;
       confirmed[q.id] = a.copyWith(
@@ -1296,9 +1297,8 @@ class DataTabCubit extends Cubit<DataTabState> {
       if (edits == null || edits.isEmpty) return;
       final lost = {
         for (final s in form.sections)
-          if (s.locked)
-            for (final q in s.allQuestions)
-              if (edits.containsKey(q.id)) q.id,
+          for (final q in s.allQuestions)
+            if ((s.locked || q.locked) && edits.containsKey(q.id)) q.id,
       };
       if (lost.isEmpty) return;
       final unsaved = {

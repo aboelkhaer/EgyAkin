@@ -43,6 +43,9 @@ class _NationalIdFieldState extends State<NationalIdField> {
   String? _error;
   String? _lastParsed;
 
+  /// What this field filled, to correct it with the ID.
+  final Map<String, String> _filled = {};
+
   @override
   void dispose() {
     _controller.dispose();
@@ -67,7 +70,9 @@ class _NationalIdFieldState extends State<NationalIdField> {
       result,
       widget.currentAnswers(),
       targets: widget.targets,
+      filled: _filled,
     );
+    _filled.addAll(fills);
     unawaited(AppAnalytics.track('national_id_parsed', {
       'filled_fields': fills.length,
     }));

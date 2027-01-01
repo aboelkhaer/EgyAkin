@@ -292,7 +292,12 @@ class LabIndexItem {
     this.latestDate,
     this.latestOutOfRange,
     this.isVital = false,
+    this.role,
   });
+
+  /// `creatinine` or `egfr`, whatever its [code]; null when it is neither or
+  /// the server does not say.
+  final String? role;
 
   /// `group: vital` (pulse, blood pressure…), not a lab.
   final bool isVital;
@@ -312,6 +317,7 @@ class LabIndexItem {
     return LabIndexItem(
       code: code,
       isVital: raw['group'] == 'vital',
+      role: _str(raw['role']),
       label: _str(raw['label']) ?? code,
       unit: _str(raw['unit']),
       count: _num(raw['count'])?.toInt() ?? 0,
@@ -334,7 +340,11 @@ class LabIndexItem {
   ];
 
   int get _rank {
-    final kidney = _kidney.indexOf(code);
+    final kidney = switch (role) {
+      'creatinine' => 0,
+      'egfr' => _kidney.indexOf('egfr'),
+      _ => _kidney.indexOf(code),
+    };
     if (kidney >= 0) return kidney;
     return _kidney.length + (isVital ? 1 : 0);
   }
