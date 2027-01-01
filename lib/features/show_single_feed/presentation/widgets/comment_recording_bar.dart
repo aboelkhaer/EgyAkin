@@ -132,7 +132,12 @@ class CommentRecordingBarState extends State<CommentRecordingBar> {
     }
     _handed = true;
     final draft = VoiceNoteDraft(file, length);
-    if (mounted) widget.onReady(draft);
+    if (!mounted) {
+      // The page was closed meanwhile: nobody is left to send it.
+      unawaited(draft.discard());
+      return null;
+    }
+    widget.onReady(draft);
     return draft;
   }
 
