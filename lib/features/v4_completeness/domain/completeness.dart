@@ -338,7 +338,8 @@ class CompletenessReport {
 
   factory CompletenessReport.fromResponse(dynamic body) {
     final data = body is Map ? body['data'] : null;
-    if (data is! Map) return const CompletenessReport(percent: 0);
+    // Never an empty report: that would read as nothing missing.
+    if (data is! Map) throw const FormatException('completeness: no data');
     final sections = data['sections'];
     final warnings = [
       ...(data['warnings'] is List ? data['warnings'] as List : const []),

@@ -11,6 +11,7 @@ import 'package:egy_akin/features/v4_completeness/presentation/widgets/all_norma
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/home_follow_up_due_section.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/submitted_sections_card.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Phone width plus the desktop widths.
@@ -275,6 +276,38 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('submit-confirm')));
     await tester.pumpAndSettle();
     expect(submittedWithMissing, isFalse);
+  }, variant: _widths);
+
+  testWidgets('a submit refused for a missing answer shows which one', (
+    tester,
+  ) async {
+    var report = const CompletenessReport(percent: 100);
+    await pumpDesktop(
+      tester,
+      ReviewScreen(
+        patientLine: 'Ahmed Ali',
+        load: () async => report,
+        onGoToField: (_, __) {},
+        onSubmit: ({required withMissing}) async {
+          report = _withIssues;
+          throw const PatientApiException(
+            PatientApiFailure.invalid,
+            message: 'Answer these first.',
+            code: 'minimum_case_missing',
+          );
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Go to Serum potassium'), findsNothing);
+    final submit = find.byKey(const ValueKey('review-final-submit'));
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('submit-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Answer these first.'), findsOneWidget);
+    expect(find.text('Go to Serum potassium'), findsOneWidget);
   }, variant: _widths);
 
   testWidgets('the submit asks first: who, which registry, how many missing', (

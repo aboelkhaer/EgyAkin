@@ -261,11 +261,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _submitting = true;
       _submitError = null;
     });
-    unawaited(
-      AppAnalytics.track('final_submitted', {
-        'with_missing': report.hasMissing,
-      }),
-    );
     try {
       await widget.onSubmit(withMissing: report.hasMissing);
     } catch (e) {
@@ -280,6 +275,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
             : (e is PatientApiException ? e.message : null) ??
                   context.tr('The case was not submitted. Try again.');
       });
+      // The list was read before something went missing: show it.
+      if (e is PatientApiException && e.code == 'minimum_case_missing') {
+        _reload();
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

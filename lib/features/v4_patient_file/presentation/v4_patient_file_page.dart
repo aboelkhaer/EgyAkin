@@ -1954,6 +1954,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onSubmit: ({required withMissing}) async {
             if (!await _saveBeforeSubmit(reviewContext, episode.id)) return;
             await client.submitEpisode(patientId, episode.id);
+            unawaited(
+              AppAnalytics.track('final_submitted', {
+                'with_missing': withMissing,
+              }),
+            );
             // The locks of the forms already read.
             await _data?.refreshForms();
             final (CompletenessReport all, Set<String> open) = await (
