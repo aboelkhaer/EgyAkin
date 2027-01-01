@@ -89,8 +89,9 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     // A failed send is said above the box: its send button stays in reach.
     openMessageBoxes++;
     final cubit = context.read<ShowSingleFeedCubit>();
+    // Empty: what was written here and not sent comes back by [_bringBack],
+    // never the words of another post.
     _controller = HashtagTextEditingController(
-      text: cubit.commentContent.text,
       // Theme is not readable in initState; build() restyles it per mode.
       hashtagStyle: _hashtagStyle(AppColors.accent),
     );
