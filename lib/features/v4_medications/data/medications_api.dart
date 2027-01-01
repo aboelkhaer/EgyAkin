@@ -4,6 +4,7 @@ import '../../../app/constants/api_end_point.dart';
 import '../../../app/services/dio_factory.dart';
 import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
 import '../../v4_patient_api/patient_api_exception.dart';
+import '../../v4_patient_api/send_ids.dart';
 import '../domain/medication_models.dart';
 
 /// Medicines of one patient and the drug directory (P4-L2, P4-L3).
@@ -47,6 +48,7 @@ class DioMedicationsApi implements MedicationsApi {
   DioMedicationsApi(this._dioFactory);
 
   final DioFactory _dioFactory;
+  final _ids = SendIds();
 
   static String get _base => '${ApiEndPoint.baseUrl}/api/v4';
 
@@ -79,10 +81,15 @@ class DioMedicationsApi implements MedicationsApi {
   @override
   Future<Medication?> add(String patientId, MedicationDraft draft) async =>
       Medication.fromResponse(
-        await _send(
-          'POST',
-          '/patients/$patientId/medications',
-          body: draft.toJson(),
+        await _ids.send(
+          patientId,
+          // "Add anyway" answers a question about the same medicine.
+          draft.toJson()..remove('add_anyway'),
+          (id) => _send(
+            'POST',
+            '/patients/$patientId/medications',
+            body: {...draft.toJson(), 'client_id': id},
+          ),
         ),
       );
 
@@ -108,16 +115,20 @@ class DioMedicationsApi implements MedicationsApi {
     String patientId,
     List<String> ids,
     MedicationSetting to,
-  ) async => CopiedMedicines.fromResponse(
-    await _send(
-      'POST',
-      '/patients/$patientId/medications/copy',
-      body: {
-        'ids': [for (final id in ids) int.tryParse(id) ?? id],
-        'setting': to.value,
-      },
-    ),
-  );
+  ) async {
+    final path = '/patients/$patientId/medications/copy';
+    final body = {
+      'ids': [for (final id in ids) int.tryParse(id) ?? id],
+      'setting': to.value,
+    };
+    return CopiedMedicines.fromResponse(
+      await _ids.send(
+        path,
+        body,
+        (id) => _send('POST', path, body: {...body, 'client_id': id}),
+      ),
+    );
+  }
 
   @override
   Future<List<ReviewWarning>> check(
