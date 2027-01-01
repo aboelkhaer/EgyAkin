@@ -1,4 +1,5 @@
 import 'dart:ui';
+import '../../theme/new_look/new_look.dart';
 import '../../../exports.dart';
 
 class AdminOnlyBadge extends StatefulWidget {
@@ -103,12 +104,21 @@ class _AdminOnlyBadgeState extends State<AdminOnlyBadge>
       _scaleController.forward();
     }
 
-    if (widget.pulseAnimation) {
-      _pulseController.repeat(reverse: true);
-    }
+  }
 
-    if (widget.glowEffect) {
-      _glowController.repeat(reverse: true);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = NewLookMetrics.reduceMotion(context);
+    for (final (controller, wanted) in [
+      (_pulseController, widget.pulseAnimation),
+      (_glowController, widget.glowEffect),
+    ]) {
+      if (still) {
+        controller.reset();
+      } else if (wanted && !controller.isAnimating) {
+        controller.repeat(reverse: true);
+      }
     }
   }
 

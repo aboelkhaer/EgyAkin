@@ -59,7 +59,7 @@ class _SearchScreenState extends State<SearchScreen>
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1600),
-    )..repeat(reverse: true);
+    );
 
     _headerFade = CurvedAnimation(
       parent: _introController,
@@ -117,6 +117,11 @@ class _SearchScreenState extends State<SearchScreen>
       if (widget.patientsOnly) {
         cubit!.configurePatientsOnlyMode();
       }
+    }
+    if (NewLookMetrics.reduceMotion(context)) {
+      _pulseController.reset();
+    } else if (!_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
     }
   }
 
