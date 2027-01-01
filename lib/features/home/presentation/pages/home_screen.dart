@@ -1289,7 +1289,6 @@ class _CommunityFeatureIconState extends State<_CommunityFeatureIcon>
     with TickerProviderStateMixin {
   late final AnimationController _pulse;
   late final AnimationController _spin;
-  bool _played = false;
 
   @override
   void initState() {
@@ -1297,27 +1296,11 @@ class _CommunityFeatureIconState extends State<_CommunityFeatureIcon>
     _pulse = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
-    );
+    )..repeat(reverse: true);
     _spin = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3200),
-    );
-  }
-
-  /// Plays for about ten seconds, then rests: an animation without an end
-  /// draws the bar on every frame for as long as Home is open.
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (NewLookMetrics.reduceMotion(context)) {
-      _pulse.reset();
-      _spin.reset();
-    } else if (!_played) {
-      _played = true;
-      // An even count ends where it began.
-      _pulse.repeat(reverse: true, count: 6);
-      _spin.repeat(count: 3);
-    }
+    )..repeat();
   }
 
   @override
@@ -1333,7 +1316,7 @@ class _CommunityFeatureIconState extends State<_CommunityFeatureIcon>
     // Keep layout footprint identical to other nav icons (avoids style7 overflow).
     final size = 22.sp;
 
-    return RepaintBoundary(child: AnimatedBuilder(
+    return AnimatedBuilder(
       animation: Listenable.merge([_pulse, _spin]),
       builder: (context, _) {
         final t = Curves.easeInOut.transform(_pulse.value);
@@ -1483,7 +1466,7 @@ class _CommunityFeatureIconState extends State<_CommunityFeatureIcon>
           ),
         );
       },
-    ));
+    );
   }
 }
 
