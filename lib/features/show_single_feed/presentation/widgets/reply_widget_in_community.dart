@@ -5,6 +5,7 @@ import 'package:egy_akin/features/community_moderation/presentation/community_mo
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/community/presentation/voice/voice_note_player.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_media.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_comment_dialog.dart';
 
@@ -344,7 +345,53 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (replyText.isNotEmpty)
+                            if (replyModel.voiceNote case final voice?)
+                              Container(
+                                key: ValueKey(
+                                  'reply-bubble-${replyModel.id}',
+                                ),
+                                width: double.infinity,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 10.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: HomeDashboardColors.surfaceBg(
+                                      isDark),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (replyText.isNotEmpty)
+                                      Align(
+                                        alignment:
+                                            ChatTextDirection.resolve(
+                                                      replyText,
+                                                    ) ==
+                                                    TextDirection.rtl
+                                                ? Alignment.centerRight
+                                                : Alignment.centerLeft,
+                                        child: _replyWords(
+                                          context,
+                                          replyText,
+                                          isDark,
+                                        ),
+                                      ),
+                                    if (replyText.isNotEmpty)
+                                      SizedBox(height: 8.h),
+                                    VoiceNotePlayer(
+                                      key: ValueKey(
+                                        'comment-voice-${voice.id}',
+                                      ),
+                                      note: voice,
+                                      framed: false,
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else if (replyText.isNotEmpty)
                             Container(
                               width: double.infinity,
                               alignment:
@@ -352,34 +399,15 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                           TextDirection.rtl
                                       ? Alignment.centerRight
                                       : Alignment.centerLeft,
-                              child: HashtagText(
-                                content: replyText,
-                                mentions: replyModel.mentions,
-                                currentDoctorModel: currentDoctorModel,
-                                homeDataModel: homeDataModel,
-                                disableTrimLines: true,
-                                showLinkPreviews: false,
-                                style: TextStyle(
-                                  fontSize: 12.5.sp,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1.4,
-                                  fontFamily: 'IBMPlexSansArabic',
-                                  color: HomeDashboardColors.title(isDark),
-                                ),
-                                hashtagStyle: TextStyle(
-                                  fontSize: 12.5.sp,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.4,
-                                  fontFamily: 'IBMPlexSansArabic',
-                                  color: Theme.of(context).brightness == Brightness.dark
-                                      ? AppColors.darkAccent
-                                      : AppColors.accent,
-                                ),
+                              child: _replyWords(
+                                context,
+                                replyText,
+                                isDark,
                               ),
                             ),
                             CommentMedia(
                               pictures: replyModel.images,
-                              voice: replyModel.voiceNote,
+                              voice: null,
                             ),
                             SizedBox(height: 6.h),
                             Row(
@@ -491,4 +519,30 @@ class ReplyWidgetInCommunity extends StatelessWidget {
       },
     );
   }
+
+  Widget _replyWords(BuildContext context, String replyText, bool isDark) =>
+      HashtagText(
+        content: replyText,
+        mentions: replyModel.mentions,
+        currentDoctorModel: currentDoctorModel,
+        homeDataModel: homeDataModel,
+        disableTrimLines: true,
+        showLinkPreviews: false,
+        style: TextStyle(
+          fontSize: 12.5.sp,
+          fontWeight: FontWeight.w500,
+          height: 1.4,
+          fontFamily: 'IBMPlexSansArabic',
+          color: HomeDashboardColors.title(isDark),
+        ),
+        hashtagStyle: TextStyle(
+          fontSize: 12.5.sp,
+          fontWeight: FontWeight.w700,
+          height: 1.4,
+          fontFamily: 'IBMPlexSansArabic',
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.darkAccent
+              : AppColors.accent,
+        ),
+      );
 }

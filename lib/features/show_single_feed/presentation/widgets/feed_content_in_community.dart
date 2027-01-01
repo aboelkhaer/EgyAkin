@@ -65,6 +65,19 @@ class FeedContentInCommunity extends StatelessWidget {
                   ),
                 ],
               ),
+        if (feed.voiceNote case final voice?)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              feed.content == null || feed.content == '' ? 12 : 0,
+              16,
+              12,
+            ),
+            child: VoiceNotePlayer(
+              key: ValueKey('post-voice-${voice.id}'),
+              note: voice,
+            ),
+          ),
         CasePostExtras(
           feed: feed,
           currentDoctorModel: currentDoctorModel,
@@ -85,14 +98,6 @@ class FeedContentInCommunity extends StatelessWidget {
                 mediaPaths: feed.mediaPath!,
                 heroTag: feed.id.toString(),
               ),
-        if (feed.voiceNote case final voice?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: VoiceNotePlayer(
-              key: ValueKey('post-voice-${voice.id}'),
-              note: voice,
-            ),
-          ),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),

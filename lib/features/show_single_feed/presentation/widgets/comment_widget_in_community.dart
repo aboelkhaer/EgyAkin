@@ -5,6 +5,7 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_exit_animator.dart';
+import 'package:egy_akin/features/community/presentation/voice/voice_note_player.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_media.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_comment_dialog.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/edit_comment_sheet.dart';
@@ -418,8 +419,12 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     // Only a voice note may come without words.
-                                    if (commentText.isNotEmpty)
+                                    if (commentText.isNotEmpty ||
+                                        commentModel.voiceNote != null)
                                     Container(
+                                      key: ValueKey(
+                                        'comment-bubble-${commentModel.id}',
+                                      ),
                                       width: double.infinity,
                                       padding: EdgeInsets.symmetric(
                                         horizontal: 12.w,
@@ -431,42 +436,69 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                         borderRadius:
                                             BorderRadius.circular(12.r),
                                       ),
-                                      alignment: ChatTextDirection.resolve(
-                                                commentText,
-                                              ) ==
-                                              TextDirection.rtl
-                                          ? Alignment.centerRight
-                                          : Alignment.centerLeft,
-                                      child: HashtagText(
-                                        content: commentText,
-                                        mentions: commentModel.mentions,
-                                        currentDoctorModel:
-                                            currentDoctorModel,
-                                        homeDataModel: homeDataModel,
-                                        disableTrimLines: true,
-                                        showLinkPreviews: false,
-                                        style: TextStyle(
-                                          fontSize: 13.sp,
-                                          fontWeight: FontWeight.w500,
-                                          height: 1.45,
-                                          fontFamily: 'IBMPlexSansArabic',
-                                          color: HomeDashboardColors.title(
-                                              isDark),
-                                        ),
-                                        hashtagStyle: TextStyle(
-                                          fontSize: 13.sp,
-                                          fontWeight: FontWeight.w700,
-                                          height: 1.45,
-                                          fontFamily: 'IBMPlexSansArabic',
-                                          color: Theme.of(context).brightness == Brightness.dark
-                                              ? AppColors.darkAccent
-                                              : AppColors.accent,
-                                        ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (commentText.isNotEmpty)
+                                            Align(
+                                              alignment:
+                                                  ChatTextDirection.resolve(
+                                                            commentText,
+                                                          ) ==
+                                                          TextDirection.rtl
+                                                      ? Alignment.centerRight
+                                                      : Alignment.centerLeft,
+                                              child: HashtagText(
+                                                content: commentText,
+                                                mentions:
+                                                    commentModel.mentions,
+                                                currentDoctorModel:
+                                                    currentDoctorModel,
+                                                homeDataModel: homeDataModel,
+                                                disableTrimLines: true,
+                                                showLinkPreviews: false,
+                                                style: TextStyle(
+                                                  fontSize: 13.sp,
+                                                  fontWeight: FontWeight.w500,
+                                                  height: 1.45,
+                                                  fontFamily:
+                                                      'IBMPlexSansArabic',
+                                                  color: HomeDashboardColors
+                                                      .title(isDark),
+                                                ),
+                                                hashtagStyle: TextStyle(
+                                                  fontSize: 13.sp,
+                                                  fontWeight: FontWeight.w700,
+                                                  height: 1.45,
+                                                  fontFamily:
+                                                      'IBMPlexSansArabic',
+                                                  color: Theme.of(context)
+                                                              .brightness ==
+                                                          Brightness.dark
+                                                      ? AppColors.darkAccent
+                                                      : AppColors.accent,
+                                                ),
+                                              ),
+                                            ),
+                                          if (commentText.isNotEmpty &&
+                                              commentModel.voiceNote != null)
+                                            SizedBox(height: 8.h),
+                                          if (commentModel.voiceNote
+                                              case final voice?)
+                                            VoiceNotePlayer(
+                                              key: ValueKey(
+                                                'comment-voice-${voice.id}',
+                                              ),
+                                              note: voice,
+                                              framed: false,
+                                            ),
+                                        ],
                                       ),
                                     ),
                                     CommentMedia(
                                       pictures: commentModel.images,
-                                      voice: commentModel.voiceNote,
+                                      voice: null,
                                     ),
                                     SizedBox(height: 8.h),
                                     Row(

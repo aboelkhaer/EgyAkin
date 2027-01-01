@@ -645,6 +645,20 @@ class PostCard extends StatelessWidget {
                 ),
               ),
 
+              if (feed.voiceNote case final voice?)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    14,
+                    (feed.content ?? '').trim().isEmpty ? 10 : 0,
+                    14,
+                    10,
+                  ),
+                  child: VoiceNotePlayer(
+                    key: ValueKey('post-voice-${voice.id}'),
+                    note: voice,
+                  ),
+                ),
+
               CasePostExtras(
                 feed: feed,
                 currentDoctorModel: currentDoctorModel,
@@ -665,15 +679,6 @@ class PostCard extends StatelessWidget {
                 currentDoctorModel: currentDoctorModel,
                 showPostFrom: showPostFrom,
               ),
-
-              if (feed.voiceNote case final voice?)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                  child: VoiceNotePlayer(
-                    key: ValueKey('post-voice-${voice.id}'),
-                    note: voice,
-                  ),
-                ),
 
               InkWell(
                 onTap: () {

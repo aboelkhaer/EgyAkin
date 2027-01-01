@@ -5,7 +5,10 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/community/data/community_media_files.dart';
 import 'package:egy_akin/features/community/presentation/voice/voice_note_player.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
+import 'package:egy_akin/features/show_single_feed/domain/usecases/get_post_by_id_usecase.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_media.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/images_in_single_post.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/reply_widget_in_community.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../community_moderation/moderation_harness.dart';
@@ -322,5 +325,295 @@ void main() {
       );
       expect(tester.getSize(find.byType(CommentMedia)).height, 0);
     });
+
+    testWidgets('a post puts the voice note under the words, then the rest', (
+      tester,
+    ) async {
+      final feed = _saved.copyWith(
+        mediaPath: const ['https://test.egyakin.com/picture.jpg'],
+        poll: const PollModelResponse(
+          id: 1,
+          question: 'Which?',
+          options: [
+            PollOptionsModelResponse(id: 1, optionText: 'A'),
+            PollOptionsModelResponse(id: 2, optionText: 'B'),
+          ],
+        ),
+      );
+      final community = CommunityCubit(_Feeds(), _Like(), _Save(), _Delete());
+      addTearDown(community.close);
+      await pumpPhone(
+        tester,
+        Scaffold(
+          body: ListView(
+            children: [
+              PostCard(
+                feed: feed,
+                homeDataModel: home,
+                currentDoctorModel: _saved.doctor!,
+                showPostFrom: 'feedsTab',
+              ),
+            ],
+          ),
+        ),
+        providers: [BlocProvider<CommunityCubit>.value(value: community)],
+      );
+      final words = tester.getRect(
+        find.text('Listen to this', findRichText: true),
+      );
+      final voice = tester.getRect(find.byKey(const ValueKey('post-voice-31')));
+      final poll = tester.getRect(find.byType(ViewPollWidget));
+      final pictures = tester.getRect(find.byType(ImagesInPostCard));
+      expect(voice.top, greaterThan(words.bottom));
+      expect(poll.top, greaterThan(voice.bottom));
+      expect(pictures.top, greaterThan(voice.bottom));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the post page keeps the same order', (tester) async {
+      final feed = _saved.copyWith(
+        mediaPath: const ['https://test.egyakin.com/picture.jpg'],
+        poll: const PollModelResponse(
+          id: 1,
+          question: 'Which?',
+          options: [
+            PollOptionsModelResponse(id: 1, optionText: 'A'),
+            PollOptionsModelResponse(id: 2, optionText: 'B'),
+          ],
+        ),
+      );
+      final cubit = _comments(const []);
+      addTearDown(cubit.close);
+      await pumpPhone(
+        tester,
+        Scaffold(
+          body: SingleChildScrollView(
+            child: FeedContentInCommunity(
+              homeDataModel: home,
+              currentDoctorModel: _saved.doctor!,
+              feed: feed,
+            ),
+          ),
+        ),
+        providers: [BlocProvider<ShowSingleFeedCubit>.value(value: cubit)],
+      );
+      final words = tester.getRect(
+        find.text('Listen to this', findRichText: true),
+      );
+      final voice = tester.getRect(find.byKey(const ValueKey('post-voice-31')));
+      final poll = tester.getRect(find.byType(ViewPollWidget));
+      final pictures = tester.getRect(find.byType(ImagesInSinglePost));
+      expect(voice.top, greaterThan(words.bottom));
+      expect(poll.top, greaterThan(voice.bottom));
+      expect(pictures.top, greaterThan(voice.bottom));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a comment keeps the voice note in the words bubble', (
+      tester,
+    ) async {
+      await _pumpTalk(
+        tester,
+        comment: const CommentModelInCommunity(
+          id: 10,
+          comment: 'Listen here',
+          doctor: DoctorModel(id: 7, firstName: 'Mona', lastName: 'Fathy'),
+          voiceNote: voiceNote,
+          images: [],
+          replies: [],
+        ),
+      );
+      final bubble = find.byKey(const ValueKey('comment-bubble-10'));
+      expect(
+        find.descendant(
+          of: bubble,
+          matching: find.text('Listen here', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: bubble,
+          matching: find.byKey(const ValueKey('comment-voice-31')),
+        ),
+        findsOneWidget,
+      );
+      final player = tester.widget<Container>(
+        find.descendant(
+          of: bubble,
+          matching: find.byKey(const ValueKey('voice-note')),
+        ),
+      );
+      expect(player.decoration, isNull);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('comment-voice-31'))).top,
+        greaterThan(
+          tester.getRect(find.text('Listen here', findRichText: true)).bottom,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a voice note alone still sits in the comment bubble', (
+      tester,
+    ) async {
+      await _pumpTalk(
+        tester,
+        comment: const CommentModelInCommunity(
+          id: 10,
+          comment: '',
+          doctor: DoctorModel(id: 7, firstName: 'Mona', lastName: 'Fathy'),
+          voiceNote: voiceNote,
+          replies: [],
+        ),
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('comment-bubble-10')),
+          matching: find.byKey(const ValueKey('comment-voice-31')),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a reply keeps the voice note in the words bubble', (
+      tester,
+    ) async {
+      await _pumpTalk(
+        tester,
+        reply: true,
+        comment: const CommentModelInCommunity(
+          id: 12,
+          comment: 'رد صوتي',
+          doctor: DoctorModel(id: 7, firstName: 'Mona', lastName: 'Fathy'),
+          voiceNote: voiceNote,
+          replies: [],
+        ),
+        rtl: true,
+        dark: true,
+      );
+      final bubble = find.byKey(const ValueKey('reply-bubble-12'));
+      expect(
+        find.descendant(
+          of: bubble,
+          matching: find.text('رد صوتي', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: bubble,
+          matching: find.byKey(const ValueKey('comment-voice-31')),
+        ),
+        findsOneWidget,
+      );
+      final player = tester.widget<Container>(
+        find.descendant(
+          of: bubble,
+          matching: find.byKey(const ValueKey('voice-note')),
+        ),
+      );
+      expect(player.decoration, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a comment without a voice note keeps its bubble as it was', (
+      tester,
+    ) async {
+      await _pumpTalk(
+        tester,
+        comment: const CommentModelInCommunity(
+          id: 10,
+          comment: 'Listen here',
+          doctor: DoctorModel(id: 7, firstName: 'Mona', lastName: 'Fathy'),
+          replies: [],
+        ),
+      );
+      expect(find.byKey(const ValueKey('comment-bubble-10')), findsOneWidget);
+      expect(find.byType(VoiceNotePlayer), findsNothing);
+      expect(find.text('Listen here', findRichText: true), findsOneWidget);
+    });
   });
+}
+
+class _NoComments extends Fake implements GetCommentsInCommunityUsecase {
+  @override
+  Future<Either<Failure, GetCommentsInCommunityModelResponse>> execute(
+    GetCommentsInCommunityUsecaseInput input,
+  ) async => const Right(
+    GetCommentsInCommunityModelResponse(
+      data: PostCommentsData(currentPage: 1, lastPage: 1, data: []),
+    ),
+  );
+}
+
+class _NoLike extends Fake
+    implements AddLikeOrUnlikeOnCommentInCommunityUsecase {}
+
+class _NoCreate extends Fake implements CreateCommentOnPostInCommunityUsecase {}
+
+class _NoDelete extends Fake implements DeleteCommentOnPostInCommunityUsecase {}
+
+class _NoReply extends Fake implements CreateReplyOnCommentInCommunityUsecase {}
+
+class _NoPost extends Fake implements GetPostByIdUsecase {}
+
+ShowSingleFeedCubit _comments(List<CommentModelInCommunity> comments) =>
+    ShowSingleFeedCubit(
+      _NoComments(),
+      _NoLike(),
+      _NoCreate(),
+      _NoDelete(),
+      _NoReply(),
+      _NoPost(),
+    );
+
+Future<void> _pumpTalk(
+  WidgetTester tester, {
+  required CommentModelInCommunity comment,
+  bool reply = false,
+  bool rtl = false,
+  bool dark = false,
+}) async {
+  final cubit = _comments([comment]);
+  addTearDown(cubit.close);
+  const post = _saved;
+  await cubit.getCommentsInCommunity('5', post, false);
+  await pumpPhone(
+    tester,
+    Directionality(
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        backgroundColor: dark ? const Color(0xFF16131A) : null,
+        body: SingleChildScrollView(
+          child: reply
+              ? ReplyWidgetInCommunity(
+                  replyModel: comment,
+                  homeDataModel: home,
+                  currentDoctorModel: _saved.doctor!,
+                  commentModel: comment.copyWith(id: 11, voiceNote: null),
+                  replyIndex: 0,
+                  updatedFeed: post,
+                )
+              : CommentWidgetInCommunity(
+                  commentModel: comment,
+                  homeDataModel: home,
+                  currentDoctorModel: _saved.doctor!,
+                  commentsResponse: const GetCommentsInCommunityModelResponse(),
+                  index: 0,
+                  updatedFeed: post,
+                ),
+        ),
+      ),
+    ),
+    providers: [BlocProvider<ShowSingleFeedCubit>.value(value: cubit)],
+  );
+  if (dark) {
+    tester
+        .element(find.byType(Scaffold))
+        .read<ThemeBloc>()
+        .add(SetThemeMode(ThemeMode.dark));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }
