@@ -1,3 +1,5 @@
+import 'package:dartz/dartz.dart' show Either;
+
 import '../../../../exports.dart';
 
 class DoctorInfoViewCubit extends SafeCubit<DoctorInfoViewState> {
@@ -70,27 +72,48 @@ class DoctorInfoViewCubit extends SafeCubit<DoctorInfoViewState> {
   DoctorInfoViewModelResponse updatedDoctor =
       const DoctorInfoViewModelResponse();
 
-  verifyDoctorEmail(String doctorId) async {
+  /// A change is on its way to the server; the switches wait for it.
+  bool isChanging = false;
+
+  /// The page shows a change only once the server made it. Answers what went
+  /// wrong, or null when it was made. [changed] gives the doctor after it.
+  Future<String?> _change<T>(
+    Future<Either<Failure, T>> Function() send,
+    DoctorModel Function(DoctorModel doctor) changed,
+  ) async {
+    if (isChanging || updatedDoctor.data == null) return null;
+    isChanging = true;
+    _showDoctor();
+    final Either<Failure, T> result;
+    try {
+      result = await send();
+    } finally {
+      isChanging = false;
+    }
+    final problem = result.fold((failure) => failure.message, (_) => null);
+    if (problem == null) {
+      final doctor = changed(updatedDoctor.data!);
+      updatedDoctor = updatedDoctor.copyWith(data: doctor);
+      _readSwitches(doctor);
+    }
+    _showDoctor();
+    return problem;
+  }
+
+  void _readSwitches(DoctorModel doctor) {
+    isSyndicateCardVerified = doctor.isSyndicateCardRequired == 'Verified';
+    doctorBlocked = doctor.blocked == true;
+    doctorVerifiedEmail = doctor.emailVerifiedAt != null;
+  }
+
+  void _showDoctor() {
+    if (isClosed) return;
     changesCounter++;
-    doctorVerifiedEmail = !doctorVerifiedEmail;
-
-    // Update doctorInfo using the copyWith method
-    final updatedDoctorModel = updatedDoctor.data!.copyWith(
-      emailVerifiedAt:
-          doctorVerifiedEmail ? DateTime.now().toIso8601String() : null,
-      isSyndicateCardRequired: isSyndicateCardVerified
-          ? 'Verified'
-          : 'Required', // Use current boolean state
-    );
-    final updatedDoctorInfo = updatedDoctor.copyWith(
-      data: updatedDoctorModel,
-    );
-
     emit(
       state.maybeMap(
         orElse: () => state,
         loaded: (value) => DoctorInfoViewState.loaded(
-          updatedDoctorInfo, // Pass the updated doctorInfo here
+          updatedDoctor,
           value.isLoadingAchievements,
           value.isLoadedAchievements,
           '',
@@ -99,166 +122,70 @@ class DoctorInfoViewCubit extends SafeCubit<DoctorInfoViewState> {
         ),
       ),
     );
-
-    // Update the reference to maintain consistent state
-    updatedDoctor = updatedDoctorInfo;
-
-    final result = await _verifyUserEmailUsecase.execute(
-        VerifyUserEmailUsecaseInput(
-            doctorId: doctorId,
-            timestamp:
-                doctorVerifiedEmail ? DateTime.now().toIso8601String() : null));
-    // .execute(syndicateCardChangedValue);
-    result.fold((l) {
-      debugPrint(l.message);
-    }, (response) async {
-      debugPrint(response.message);
-    });
   }
 
-  changeBlockUserStatus(String doctorId) async {
-    changesCounter++;
-    doctorBlocked = !doctorBlocked;
-
-    // Update doctorInfo using the copyWith method
-    final updatedDoctorModel = updatedDoctor.data!.copyWith(
-      blocked: doctorBlocked,
-      isSyndicateCardRequired: isSyndicateCardVerified
-          ? 'Verified'
-          : 'Required', // Use current boolean state
-      emailVerifiedAt: doctorVerifiedEmail
-          ? DateTime.now().toIso8601String()
-          : null, // Use current boolean state
-    );
-    final updatedDoctorInfo = updatedDoctor.copyWith(
-      data: updatedDoctorModel,
-    );
-
-    emit(
-      state.maybeMap(
-        orElse: () => state,
-        loaded: (value) => DoctorInfoViewState.loaded(
-          updatedDoctorInfo, // Pass the updated doctorInfo here
-          value.isLoadingAchievements,
-          value.isLoadedAchievements,
-          '',
-          value.achievements,
-          changesCounter,
-        ),
+  Future<String?> verifyDoctorEmail(String doctorId) {
+    final now = doctorVerifiedEmail ? null : DateTime.now().toIso8601String();
+    return _change(
+      () => _verifyUserEmailUsecase.execute(
+        VerifyUserEmailUsecaseInput(doctorId: doctorId, timestamp: now),
       ),
+      (doctor) => doctor.copyWith(emailVerifiedAt: now),
     );
-
-    // Update the reference to maintain consistent state
-    updatedDoctor = updatedDoctorInfo;
-
-    final result = await _blockUserUsecase.execute(
-        BlockUserUsecaseInput(status: doctorBlocked, doctorId: doctorId));
-    // .execute(syndicateCardChangedValue);
-    result.fold((l) {
-      debugPrint(l.message);
-    }, (response) async {
-      debugPrint(response.message);
-    });
   }
 
-  Future<void> rejectSyndicateCard(String doctorId) async {
-    changesCounter++;
-    isSyndicateCardVerified = false; // Set to false since we're rejecting
+  Future<String?> changeBlockUserStatus(String doctorId) {
+    final blocked = !doctorBlocked;
+    return _change(
+      () => _blockUserUsecase.execute(
+        BlockUserUsecaseInput(status: blocked, doctorId: doctorId),
+      ),
+      (doctor) => doctor.copyWith(blocked: blocked),
+    );
+  }
 
-    // Update doctorInfo and emit the state in DoctorInfoViewCubit
-    final updatedDoctorModel = updatedDoctor.data!.copyWith(
+  Future<String?> rejectSyndicateCard(String doctorId) => _setCard(
+    doctorId,
+    'Required',
+    (doctor) => doctor.copyWith(
       isSyndicateCardRequired: 'Required',
       syndicateCard: null,
-      emailVerifiedAt: doctorVerifiedEmail
-          ? DateTime.now().toIso8601String()
-          : null, // Use current boolean state
-      blocked: doctorBlocked, // Use current boolean state
+    ),
+  );
+
+  Future<String?> changeSyndicateCardStatus(String doctorId) {
+    final status = isSyndicateCardVerified ? 'Required' : 'Verified';
+    return _setCard(
+      doctorId,
+      status,
+      (doctor) => doctor.copyWith(isSyndicateCardRequired: status),
     );
-    final updatedDoctorInfo = updatedDoctor.copyWith(data: updatedDoctorModel);
-
-    emit(state.maybeMap(
-      orElse: () => state,
-      loaded: (value) => DoctorInfoViewState.loaded(
-        updatedDoctorInfo,
-        value.isLoadingAchievements,
-        value.isLoadedAchievements,
-        '',
-        value.achievements,
-        changesCounter,
-      ),
-    ));
-
-    // Update the reference to maintain consistent state
-    updatedDoctor = updatedDoctorInfo;
-    clampDoctorInfoScroll();
-
-    // Execute your use case to change syndicate card status
-    final result = await _changeSyndicateCardStatusUsecase.execute(
-      ChangeSyndicateCardStatusUsecaseInput(
-          status: 'Required', doctorId: doctorId),
-    );
-
-    result.fold((l) {
-      debugPrint(l.message);
-    }, (response) async {
-      // Remove the doctor from HomeCubit's data
-      await _homeCubit.removeDoctorInDoctorsActivation(doctorId);
-      clampDoctorInfoScroll();
-      debugPrint(response.message);
-    });
   }
 
-  changeSyndicateCardStatus(String doctorId) async {
-    changesCounter++;
-    isSyndicateCardVerified = !isSyndicateCardVerified;
-
-    // Update doctorInfo using the copyWith method
-    final updatedDoctorModel = updatedDoctor.data!.copyWith(
-      isSyndicateCardRequired:
-          isSyndicateCardVerified ? 'Verified' : 'Required',
-      emailVerifiedAt: doctorVerifiedEmail
-          ? DateTime.now().toIso8601String()
-          : null, // Use current boolean state
-      blocked: doctorBlocked, // Use current boolean state
-    );
-    final updatedDoctorInfo = updatedDoctor.copyWith(
-      data: updatedDoctorModel,
-    );
-
-    emit(
-      state.maybeMap(
-        orElse: () => state,
-        loaded: (value) => DoctorInfoViewState.loaded(
-          updatedDoctorInfo, // Pass the updated doctorInfo here
-          value.isLoadingAchievements,
-          value.isLoadedAchievements,
-          '',
-          value.achievements,
-          changesCounter,
+  Future<String?> _setCard(
+    String doctorId,
+    String status,
+    DoctorModel Function(DoctorModel doctor) changed,
+  ) async {
+    var made = false;
+    final problem = await _change(
+      () => _changeSyndicateCardStatusUsecase.execute(
+        ChangeSyndicateCardStatusUsecaseInput(
+          status: status,
+          doctorId: doctorId,
         ),
       ),
+      (doctor) {
+        made = true;
+        return changed(doctor);
+      },
     );
-
-    // Update the reference to maintain consistent state
-    updatedDoctor = updatedDoctorInfo;
-    clampDoctorInfoScroll();
-
-    String syndicateCardChangedValue =
-        isSyndicateCardVerified ? 'Verified' : 'Required';
-
-    final result = await _changeSyndicateCardStatusUsecase.execute(
-        ChangeSyndicateCardStatusUsecaseInput(
-            status: syndicateCardChangedValue, doctorId: doctorId));
-    // .execute(syndicateCardChangedValue);
-    result.fold((l) {
-      debugPrint(l.message);
-    }, (response) async {
-      if (isSyndicateCardVerified) {
-        await _homeCubit.removeDoctorInDoctorsActivation(doctorId);
-      }
+    if (made) {
+      // No longer among the cards that wait on Home.
+      await _homeCubit.removeDoctorInDoctorsActivation(doctorId);
       clampDoctorInfoScroll();
-      debugPrint(response.message);
-    });
+    }
+    return problem;
   }
 
   getDoctorInfo(String doctorId) async {
@@ -273,21 +200,7 @@ class DoctorInfoViewCubit extends SafeCubit<DoctorInfoViewState> {
         return null;
       },
       (doctorInfo) {
-        if (doctorInfo.data!.isSyndicateCardRequired == 'Verified') {
-          isSyndicateCardVerified = true;
-        } else {
-          isSyndicateCardVerified = false;
-        }
-        if (doctorInfo.data!.blocked == true) {
-          doctorBlocked = true;
-        } else {
-          doctorBlocked = false;
-        }
-        if (doctorInfo.data!.emailVerifiedAt != null) {
-          doctorVerifiedEmail = true;
-        } else {
-          doctorVerifiedEmail = false;
-        }
+        _readSwitches(doctorInfo.data!);
         updatedDoctor = doctorInfo;
         if (!isClosed) {
           emit(DoctorInfoViewState.loaded(

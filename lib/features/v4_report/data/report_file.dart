@@ -18,7 +18,7 @@ Future<void> saveReportFile(
   if (kIsWeb) {
     final file = LocalFiles.fromBytes(bytes, name: name, mimeType: mimeType);
     downloadInBrowser(file.path, fileName: name);
-    LocalFiles.releaseBytes(file);
+    LocalFiles.freeAfterDownload(file);
     return;
   }
   // Cleared with the app's other temporary files, on sign-out too.

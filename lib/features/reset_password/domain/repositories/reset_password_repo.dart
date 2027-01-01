@@ -15,5 +15,6 @@ abstract class ResetPasswordRepository {
       changePasswordForResetPassword({
     required String email,
     required String password,
+    String? resetToken,
   });
 }

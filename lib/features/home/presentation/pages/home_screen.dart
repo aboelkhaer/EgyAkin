@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen>
     }
     if (state == AppLifecycleState.resumed) {
       // Guide: refresh /user/me on resume (no polling / no full home reload).
-      cubit?.refreshAccountState();
+      cubit?.refreshAccountOnReturn();
       // Force Online again immediately — do not wait for pull-to-refresh.
       _ensureChatPresence();
       _onAppForegroundedPresence();
@@ -421,7 +421,7 @@ class _HomeScreenState extends State<HomeScreen>
     homeCubit.hideHomeHeader(value);
     // The answer on the syndicate card may have come meanwhile.
     if (!homeCubit.hideClinicalTabs && value == homeCubit.homeTabIndex) {
-      unawaited(homeCubit.refreshAccountState());
+      unawaited(homeCubit.refreshAccountOnReturn());
     }
     if (value == homeCubit.inboxTabIndex) {
       final userId = homeCubit.currentDoctorModel.id ?? 0;
@@ -1289,6 +1289,7 @@ class _CommunityFeatureIconState extends State<_CommunityFeatureIcon>
     with TickerProviderStateMixin {
   late final AnimationController _pulse;
   late final AnimationController _spin;
+  bool _played = false;
 
   @override
   void initState() {
@@ -1296,11 +1297,27 @@ class _CommunityFeatureIconState extends State<_CommunityFeatureIcon>
     _pulse = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
+    );
     _spin = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3200),
-    )..repeat();
+    );
+  }
+
+  /// Plays for about ten seconds, then rests: an animation without an end
+  /// draws the bar on every frame for as long as Home is open.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (NewLookMetrics.reduceMotion(context)) {
+      _pulse.reset();
+      _spin.reset();
+    } else if (!_played) {
+      _played = true;
+      // An even count ends where it began.
+      _pulse.repeat(reverse: true, count: 6);
+      _spin.repeat(count: 3);
+    }
   }
 
   @override
@@ -1316,7 +1333,7 @@ class _CommunityFeatureIconState extends State<_CommunityFeatureIcon>
     // Keep layout footprint identical to other nav icons (avoids style7 overflow).
     final size = 22.sp;
 
-    return AnimatedBuilder(
+    return RepaintBoundary(child: AnimatedBuilder(
       animation: Listenable.merge([_pulse, _spin]),
       builder: (context, _) {
         final t = Curves.easeInOut.transform(_pulse.value);
@@ -1466,7 +1483,7 @@ class _CommunityFeatureIconState extends State<_CommunityFeatureIcon>
           ),
         );
       },
-    );
+    ));
   }
 }
 

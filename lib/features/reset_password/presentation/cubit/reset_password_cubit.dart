@@ -23,6 +23,10 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
   FocusNode thirdOTPFocusNode = FocusNode();
   FocusNode fourthOTPFocusNode = FocusNode();
 
+  /// From the answer to the right code: shows the server that the new password
+  /// comes from the phone that typed it.
+  String? _resetToken;
+
   String email = '';
   int currentStep = 0;
   TextEditingController newPasswordController = TextEditingController();
@@ -71,6 +75,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
   }
 
   void resendOtp(context) async {
+    _resetToken = null;
     isResendBottonShow = false;
     countdown = AppStrings.resendTimer;
     startCountdown();
@@ -85,6 +90,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
 
   sendEmailForResetPassword() async {
     if (firstStepFormKey.currentState!.validate()) {
+      _resetToken = null;
       emit(const ResetPasswordState.loading());
 
       final result = await _sendEmailForResetPasswordUsecase.execute(email.trim());
@@ -104,6 +110,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
     // The code boxes start empty the next time.
     pin1 = pin2 = pin3 = pin4 = null;
     isOTPDone = false;
+    _resetToken = null;
     emit(const ResetPasswordState.initial());
   }
 
@@ -139,6 +146,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
           if (_timer?.isActive == true) {
             _timer?.cancel();
           }
+          _resetToken = r.resetToken;
           currentStep += 1;
           emit(const ResetPasswordState.loaded());
         },
@@ -155,6 +163,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
         ChangePasswordForResetPasswordUseCaseInput(
           email: email.trim(),
           password: newPasswordController.text,
+          resetToken: _resetToken,
         ),
       );
       result.fold(

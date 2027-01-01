@@ -211,6 +211,7 @@ abstract class ApiServices {
   Future<ResetPasswordModelResponse> changePassword(
     @Field('email') String email,
     @Field('password') String newPassword,
+    @Field('reset_token') String? resetToken,
   );
   @POST(ApiEndPoint.sendEmailVerification)
   Future<SendEmailForVerificationModelResponse> sendEmailVerification();

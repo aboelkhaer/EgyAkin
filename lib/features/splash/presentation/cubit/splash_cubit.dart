@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:egy_akin/app/services/idle_session.dart';
 import 'package:egy_akin/app/services/native_shared_auth.dart';
+import 'package:egy_akin/app/services/patient_version_at_start.dart';
 import 'package:egy_akin/app/services/website_session/website_session.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/authentication/data/models/authentication_with_google_model_response.dart';
@@ -9,7 +10,6 @@ import 'package:egy_akin/features/authentication/data/datasources/registration_f
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
-import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 import '../../../../exports.dart';
 
@@ -56,14 +56,14 @@ class SplashCubit extends SafeCubit<SplashState> {
     bool forceUpdate = false;
     String? registrationFormVersion;
     final result = await settings;
-    result.fold(
-      (l) {
+    await result.fold<Future<void>>(
+      (l) async {
         appFreeze = false;
         forceUpdate = false;
-        PatientApiSwitch.apply(null);
+        await PatientVersionAtStart.failed();
       },
-      (settings) {
-        PatientApiSwitch.apply(settings.patientApiVersion);
+      (settings) async {
+        await PatientVersionAtStart.answered(settings.patientApiVersion);
         SupportContact.apply(settings.supportEmail);
         appFreeze = settings.appFreeze ?? false;
         forceUpdate = settings.forceUpdate ?? false;

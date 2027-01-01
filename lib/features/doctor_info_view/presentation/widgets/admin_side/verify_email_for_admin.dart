@@ -34,9 +34,12 @@ class VerifyEmailForAdmin extends StatelessWidget {
                   context,
                 ),
           value: cubit.doctorVerifiedEmail,
-          onChanged: (_) {
-            cubit.verifyDoctorEmail(doctorInfo.data!.id.toString());
-          },
+          onChanged: cubit.isChanging
+              ? null
+              : (_) => showAdminProblem(
+                  context,
+                  cubit.verifyDoctorEmail(doctorInfo.data!.id.toString()),
+                ),
         ),
       ),
     );
