@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
@@ -369,7 +370,8 @@ class _AttentionCardState extends State<AttentionCard> {
       key: ValueKey(key('attention-missing')),
       icon: Icons.checklist_rounded,
       title: several
-          ? '$title · ${registryName(context, o.episodes, e, stage: false)}'
+          // Its own direction, so the count stays after it in Arabic.
+          ? '$title · ${ChatTextDirection.isolate(registryName(context, o.episodes, e, stage: false))}'
           : title,
       count: r.count,
       badge: _minimum(e, named: !several),
