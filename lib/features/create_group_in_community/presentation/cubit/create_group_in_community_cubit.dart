@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/utilities/enums.dart';
 import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:egy_akin/features/community/data/models/get_groups_tab_model_response.dart';
@@ -61,6 +62,21 @@ class CreateGroupInCommunityCubit extends SafeCubit<CreateGroupInCommunityState>
   int imageQuality = 10;
 
   final ImagePicker _picker = ImagePicker();
+
+  /// The picked copies go with the page, unless they are still being sent.
+  @override
+  Future<void> close() {
+    final sending = state.maybeWhen(
+      loaded: (_, __, ___, ____, _____, isSending, ______) => isSending,
+      orElse: () => false,
+    );
+    if (!sending) {
+      unawaited(
+        deleteTempCopies([imagePickedForGroupHeader, imagePickedForGroupImage]),
+      );
+    }
+    return super.close();
+  }
 
   addEditableGroupModel(GroupModel groupModel) {
     editableGroupModel = groupModel;
