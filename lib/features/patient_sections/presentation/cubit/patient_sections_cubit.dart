@@ -153,8 +153,8 @@ class PatientSectionsCubit extends SafeCubit<PatientSectionsState> {
   finalSubmit(String patientId, context) async {
     List<String> sectionsNotCompleted = [];
     await Future.forEach(sectionsDataList!, (element) async {
-      if (element.sectionStatus! == false) {
-        sectionsNotCompleted.add(element.sectionName!);
+      if (element.sectionStatus != true) {
+        sectionsNotCompleted.add(element.sectionName ?? '');
       }
     });
 
@@ -196,13 +196,27 @@ class PatientSectionsCubit extends SafeCubit<PatientSectionsState> {
         context: context,
         incompleteSections: sectionsNotCompleted,
         onSubmitAnyway: () async {
-          emit(const PatientSectionsState.loading());
+          // The page stays: a refusal is a message on it, not its end.
+          void onPage({required bool loading, String message = ''}) =>
+              emit(state.maybeMap(
+                orElse: () => state,
+                loaded: (value) => PatientSectionsState.loaded(
+                    value.response,
+                    false,
+                    false,
+                    message,
+                    loading,
+                    0.0,
+                    '',
+                    false,
+                    false,
+                    counterChanges),
+              ));
+          onPage(loading: true);
           final result = await _finalSubmitUsecase.execute(patientId);
 
           result.fold(
-            (l) {
-              emit(PatientSectionsState.error(l.message));
-            },
+            (l) => onPage(loading: false, message: l.message),
             (result) async {
               emit(PatientSectionsState.loaded(
                   const GetPatientSectionsModelResponse(),
