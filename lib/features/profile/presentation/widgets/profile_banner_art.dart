@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 
 /// Animated liquid-wave kidney banner shared by mobile and desktop profile.
@@ -34,7 +33,7 @@ class _ProfileBannerArtState extends State<ProfileBannerArt>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 9),
-    );
+    )..repeat(reverse: true);
     _t = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeInOutCubic,
@@ -43,26 +42,13 @@ class _ProfileBannerArtState extends State<ProfileBannerArt>
     _logoController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2600),
-    );
+    )..repeat(reverse: true);
     _logoPulse = Tween<double>(begin: 0.96, end: 1.05).animate(
       CurvedAnimation(parent: _logoController, curve: Curves.easeInOut),
     );
     _logoGlow = Tween<double>(begin: 0.35, end: 0.85).animate(
       CurvedAnimation(parent: _logoController, curve: Curves.easeInOut),
     );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = NewLookMetrics.reduceMotion(context);
-    for (final motion in [_controller, _logoController]) {
-      if (still) {
-        motion.value = 0.5;
-      } else if (!motion.isAnimating) {
-        motion.repeat(reverse: true);
-      }
-    }
   }
 
   @override
@@ -79,8 +65,7 @@ class _ProfileBannerArtState extends State<ProfileBannerArt>
     final sparkCount = wide ? 12 : 7;
     final kidneyWidth = wide ? 280.0 : 150.0;
 
-    // Painted alone: the page around it is not painted again with each step.
-    return RepaintBoundary(child: AnimatedBuilder(
+    return AnimatedBuilder(
       animation: Listenable.merge([_t, _logoController]),
       builder: (context, _) {
         final p = _t.value;
@@ -226,7 +211,7 @@ class _ProfileBannerArtState extends State<ProfileBannerArt>
           ],
         );
       },
-    ));
+    );
   }
 }
 
