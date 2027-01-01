@@ -309,6 +309,8 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
     equationType = value;
     if (value == equationNkfEgfr) {
       nkfBiomarkerMode = nkfBiomarkerCreatinine;
+      // Its box is not on the screen now: the value must not count unseen.
+      cystatinForm = '';
     }
     _changed();
   }
@@ -428,13 +430,19 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
       try {
         final age = int.parse(data.age!);
         final isFemale = data.gender == 'Female';
-        final rawCreatinine = _parseOptionalDouble(creatinineForm);
+        final nkf = equationType == equationNkfEgfr;
+        // Only what the doctor sees on the screen goes into the result.
+        final rawCreatinine = !nkf || showNkfCreatinineField
+            ? _parseOptionalDouble(creatinineForm)
+            : null;
         final creatinine = rawCreatinine == null
             ? null
             : (creatinineUnit == unitUmolL
                 ? rawCreatinine / creatinineUmolPerMgDl
                 : rawCreatinine);
-        final cystatin = _parseOptionalDouble(cystatinForm);
+        final cystatin = nkf && showNkfCystatinField
+            ? _parseOptionalDouble(cystatinForm)
+            : null;
 
         // The form stops these; a zero from a box no longer on the screen would
         // print "Infinity".
@@ -442,7 +450,7 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
           throw const FormatException('A marker must be above zero');
         }
 
-        if (equationType == equationNkfEgfr) {
+        if (nkf) {
           if (creatinine == null && cystatin == null) {
             throw const FormatException('Missing biomarkers');
           }
