@@ -45,31 +45,47 @@ class PatientFileCubit extends Cubit<PatientFileState> {
   final PatientFileRepository _repository;
   final String patientId;
 
+  /// The file is asked for in turns: an answer that comes after a newer one
+  /// is out of date and is not shown.
+  int _turn = 0;
+  int _shown = 0;
+
+  /// The same, for the list of files: an answer without it keeps the newest.
+  List<PatientFileItem> _files = const [];
+  int _filesShown = 0;
+
   /// Reloads in place (after a save): keeps the file on screen, and keeps
-  /// the old data if the reload fails.
-  Future<void> refresh() async {
+  /// the old data if the reload fails. Without [files] their list stays.
+  Future<void> refresh({bool files = true}) async {
     if (state is! PatientFileReady) return load();
+    final turn = ++_turn;
     try {
-      final ready = await _fetch();
-      if (!isClosed) emit(ready);
+      _show(turn, await _fetch(turn, files: files));
     } catch (_) {
       // Keep what is shown.
     }
   }
 
   Future<void> load() async {
+    final turn = ++_turn;
     emit(const PatientFileLoading());
     try {
-      final ready = await _fetch();
-      if (!isClosed) emit(ready);
+      _show(turn, await _fetch(turn));
     } catch (e) {
-      if (!isClosed) emit(PatientFileFailed(refusal: PatientRefusal.of(e)));
+      if (isClosed || turn < _shown) return;
+      emit(PatientFileFailed(refusal: PatientRefusal.of(e)));
     }
+  }
+
+  void _show(int turn, PatientFileReady ready) {
+    if (isClosed || turn < _shown) return;
+    _shown = turn;
+    emit(ready);
   }
 
   /// The overview decides; journey, summary and files are side cards: the
   /// file opens without them.
-  Future<PatientFileReady> _fetch() async {
+  Future<PatientFileReady> _fetch(int turn, {bool files = true}) async {
     final overview = _repository.overview(patientId);
     final journey = _side(
       () => _repository.journey(patientId),
@@ -79,16 +95,25 @@ class PatientFileCubit extends Cubit<PatientFileState> {
       () => _repository.summary(patientId),
       null,
     );
-    final files = _side(
-      () => _repository.files(patientId),
-      const <PatientFileItem>[],
-    );
+    final list = files
+        ? _side(
+            () => _repository.files(patientId),
+            const <PatientFileItem>[],
+          )
+        : null;
     final result = await overview;
+    final shownJourney = await journey;
+    final shownSummary = await summary;
+    final read = await list;
+    if (read != null && turn >= _filesShown) {
+      _filesShown = turn;
+      _files = read;
+    }
     return PatientFileReady(
       result,
-      await journey,
-      summary: await summary,
-      files: await files,
+      shownJourney,
+      summary: shownSummary,
+      files: _files,
     );
   }
 

@@ -90,7 +90,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
 
   /// The labs of the form a number is typed for.
   List<LabRow> _matching(LabTable table, QuestionSearch search) => search.pick(
-    table.rows.where((r) => !r.extra && !r.computed && r.isNumber),
+    table.rows.where((r) => r.takesNumbers),
     (r) => r.matchFor(search),
   );
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -117,6 +118,48 @@ class _LongStayApi extends _Api {
         observedAt: DateTime(2026, 3, 1 + d, 12),
       ),
   ];
+}
+
+/// Only the submitted episode 5 asked for question 71.
+class _ClosedLabApi extends _Api {
+  @override
+  Future<PatientForm> form(String patientId, {String? episodeId}) async {
+    if (episodeId == '5') return _form();
+    final body = _c('patient-form.json') as Map;
+    for (final s in (body['data'] as Map)['sections'] as List) {
+      (s as Map)['questions'] = [];
+      s['children'] = [];
+    }
+    return PatientForm.fromResponse(body);
+  }
+
+  @override
+  Future<List<Observation>> observations(
+    String patientId, {
+    String? questionId,
+    String? episodeId,
+  }) async => [
+    Observation(
+      id: '1',
+      questionId: '71',
+      episodeId: '5',
+      value: 2,
+      unit: 'mg/dL',
+      observedAt: DateTime(2026, 3, 1, 12),
+    ),
+  ];
+}
+
+/// Every read of the readings waits for its turn.
+class _SlowApi extends _Api {
+  final waits = <Completer<List<Observation>>>[];
+
+  @override
+  Future<List<Observation>> observations(
+    String patientId, {
+    String? questionId,
+    String? episodeId,
+  }) => (waits..add(Completer())).last.future;
 }
 
 /// The contract form; episode 9 (CKD) also asks for its own lab.
@@ -332,6 +375,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('add-lab-q105')), findsOneWidget);
       expect(find.byKey(const ValueKey('add-lab-q113')), findsNothing);
+    });
+
+    test('a lab of a closed registry is shown, and not offered', () async {
+      final cubit = LabsTableCubit(_ClosedLabApi(), '45');
+      await cubit.load();
+      final row = cubit.state.table.rowsWithReadings.single;
+      expect(row.questionId, '71');
+      expect(row.closed, isTrue);
+      expect(row.takesNumbers, isFalse);
+      await cubit.close();
+    });
+
+    test('a table that answers late does not replace a newer one', () async {
+      final api = _SlowApi();
+      final cubit = LabsTableCubit(api, '45');
+      Observation at(int day) => Observation(
+        id: '$day',
+        questionId: '71',
+        value: 1,
+        observedAt: DateTime(2026, 3, day, 12),
+      );
+      final older = cubit.load();
+      final newer = cubit.load();
+      api.waits[1].complete([at(1), at(2)]);
+      await newer;
+      expect(cubit.state.table.dates, hasLength(2));
+      api.waits[0].complete([at(1)]);
+      await older;
+      expect(cubit.state.table.dates, hasLength(2));
+      await cubit.close();
     });
 
     test('a reading without a date goes to the Date unknown column', () {

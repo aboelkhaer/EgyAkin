@@ -197,6 +197,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   final ValueNotifier<DataTabCubit?> _unsaved = ValueNotifier(null);
   MedicationsCubit? _meds;
   LabTrendsCubit? _trends;
+
+  /// Answers were saved since the trends were read.
+  bool _trendsStale = false;
   ReportCubit? _report;
 
   /// The patient's data changed since the report was read: it is read again
@@ -260,11 +263,25 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       widget.labTrendsApi ??
       (sl.isRegistered<LabTrendsApi>() ? sl<LabTrendsApi>() : null);
 
-  LabTrendsCubit _trendsCubit(LabTrendsApi api) => _trends ??= LabTrendsCubit(
-    api,
-    patientId,
-    track: (event, props) => unawaited(AppAnalytics.track(event, props)),
-  )..load();
+  LabTrendsCubit _trendsCubit(LabTrendsApi api) {
+    final current = _trends;
+    final stale = _trendsStale;
+    _trendsStale = false;
+    if (current == null) {
+      return _trends = LabTrendsCubit(
+        api,
+        patientId,
+        track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+      )..load();
+    }
+    if (stale) {
+      // Called while the tab builds: load after it.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(current.load());
+      });
+    }
+    return current;
+  }
 
   TemplatesApi? get _templatesApi =>
       widget.templatesApi ??
@@ -882,6 +899,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
   }
 
+  /// A report was added or removed since the file list was read.
+  bool _filesChanged = false;
+
   /// One Data tab cubit for the page: edits survive tab changes, and an open
   /// section page never holds a closed one. New episodes reach it through
   /// [DataTabCubit.updateEpisodes].
@@ -895,8 +915,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     final files = _files = ReportFilesController(
       api: PatientReportFilesApi(client, patientId),
       picker: widget.reportFilePicker,
-      onChanged: (episodeId, questionId) async =>
-          _data?.reportFilesChanged(episodeId, questionId),
+      onChanged: (episodeId, questionId) async {
+        _filesChanged = true;
+        await _data?.reportFilesChanged(episodeId, questionId);
+      },
       onOpen: _openFile,
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
     );
@@ -908,9 +930,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       saveDay: (day) => client.addDayObservations(patientId, day),
       readingsApi: _ReadingsApi(client, patientId),
       onSaved: (_) {
-        unawaited(file.refresh());
-        // The calculated values read the new answers.
-        unawaited(_trends?.load());
+        // Saving answers leaves the patient's files as they are.
+        unawaited(file.refresh(files: _filesChanged));
+        _filesChanged = false;
+        // The calculated values read the new answers, once they are shown.
+        _trendsStale = true;
       },
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       canSeeIdentity: o.isOwner,
@@ -918,6 +942,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       reportFiles: files,
       askReopen: (at, episodeId) =>
           unawaited(_askReopen(at, file, episodeId)),
+      openFile: (id) => _navigation.openFile(id),
       answerHistory: sl.isRegistered<MyResearchApi>()
           ? (questionId) =>
                 sl<MyResearchApi>().answerHistory(patientId, questionId)
@@ -1253,6 +1278,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                           for (final e in state.overview.episodes)
                             if (e.isOpen) ?e.classificationKey,
                         },
+                        episodes: state.overview.readingEpisodes,
                         templatesApi: state.overview.treatmentTemplates
                             ? _templatesApi
                             : null,
@@ -1320,7 +1346,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       ),
     );
     if (!mounted) return;
-    if (changed) _readingsChanged(file);
+    // The file read again brings its alerts with it.
+    if (changed) return _readingsChanged(file);
     await _attention.reload();
   }
 
@@ -1331,6 +1358,15 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     unawaited(file.refresh());
   }
 
+  HomeV4Navigation get _navigation {
+    final home = resolveHomeCubit();
+    return HomeV4Navigation(
+      homeCubit: home,
+      doctor: widget.viewer?.doctor ?? home.currentDoctorModel,
+      homeData: widget.viewer?.home ?? home.homeDataModel,
+    );
+  }
+
   /// The calculators, over the file, so back returns to it. The GFR one
   /// starts with this patient's age, sex and last creatinine.
   void _calculators(BuildContext context) {
@@ -1338,12 +1374,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     if (open != null) return open(context);
     final state = context.read<PatientFileCubit>().state;
     final overview = state is PatientFileReady ? state.overview : null;
-    final home = resolveHomeCubit();
-    HomeV4Navigation(
-      homeCubit: home,
-      doctor: widget.viewer?.doctor ?? home.currentDoctorModel,
-      homeData: widget.viewer?.home ?? home.homeDataModel,
-    ).openCalculators(
+    _navigation.openCalculators(
       start: GfrStart(
         age: overview?.age,
         gender: overview?.gender,
@@ -1923,6 +1954,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onSubmit: ({required withMissing}) async {
             if (!await _saveBeforeSubmit(reviewContext, episode.id)) return;
             await client.submitEpisode(patientId, episode.id);
+            unawaited(
+              AppAnalytics.track('final_submitted', {
+                'with_missing': withMissing,
+              }),
+            );
             // The locks of the forms already read.
             await _data?.refreshForms();
             final (CompletenessReport all, Set<String> open) = await (

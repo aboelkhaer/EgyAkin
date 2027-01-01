@@ -52,8 +52,9 @@ class DrugPickerCubit extends Cubit<DrugPickerState> {
   void setQuery(String text) {
     final q = text.trim();
     _timer?.cancel();
+    // An answer to the older text is out of date from here on.
+    _seq++;
     if (q.length < 2) {
-      _seq++;
       emit(DrugPickerState(query: text));
       return;
     }

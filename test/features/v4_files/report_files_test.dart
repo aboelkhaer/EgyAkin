@@ -251,7 +251,8 @@ void main() {
     final form = added.request!.data as FormData;
     expect(
       {for (final f in form.fields) f.key: f.value},
-      {'question_id': '146', 'episode_id': '7'},
+      // The same one when this upload is tried again.
+      {'client_id': isNotEmpty, 'question_id': '146', 'episode_id': '7'},
     );
     expect(form.files.single.key, 'file');
     expect(item!.url, isEmpty);

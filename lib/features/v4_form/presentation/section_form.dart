@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../../exports.dart';
 import '../../v4_add_patient/domain/national_id_person.dart';
+import '../../v4_add_patient/presentation/add_patient_v4_screen.dart'
+    show ExistingFileCard;
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
 import '../../v4_events/presentation/event_records_card.dart';
 import '../../v4_events/presentation/event_records_cubit.dart';
@@ -131,11 +133,11 @@ class _SectionFormViewState extends State<SectionFormView> {
   ) {
     if (q.code != _birthDateCode) return const [];
     final age = _ageOn(FormValues.texts(answer?.value).firstOrNull);
-    const ageId = '7';
     final ageQuestion = reader.form.allQuestions
-        .where((x) => x.id == ageId)
+        .where((x) => x.role == QuestionRole.age)
         .firstOrNull;
     if (age == null || age < 0 || ageQuestion == null) return const [];
+    final ageId = ageQuestion.id;
     final now = FormValues.texts(reader.answerOf(ageQuestion)?.value);
     if (now.firstOrNull == '$age') return const [];
     context.read<DataTabCubit>().setAnswer(
@@ -143,7 +145,7 @@ class _SectionFormViewState extends State<SectionFormView> {
       ageId,
       FormAnswer(value: '$age'),
     );
-    return const [ageId];
+    return [ageId];
   }
 
   void _scrollToFocus() {
@@ -238,8 +240,9 @@ class _SectionFormViewState extends State<SectionFormView> {
                       sectionId: section.id,
                       questions: [
                         for (final q in section.allQuestions)
-                          if (reader.statusOf(q) !=
-                              QuestionStatus.notApplicable)
+                          if (!q.locked &&
+                              reader.statusOf(q) !=
+                                  QuestionStatus.notApplicable)
                             q.normalValueQuestion,
                       ],
                       currentAnswers: () => {
@@ -511,10 +514,10 @@ class _SectionFormViewState extends State<SectionFormView> {
           if (renewed.isNotEmpty) _renew(renewed);
         },
       );
-      // National ID (question 4): Age, Gender and Governorate fill in as
+      // National ID: Age, Gender and Governorate fill in as
       // the doctor types, only where empty; the server's save fills them
       // too. Only where the ID itself can be edited.
-      if (q.id == NationalIdTargets.idQuestion &&
+      if (q.role == QuestionRole.nationalId &&
           editable &&
           cubit.isEditable(q) &&
           sl.isRegistered<NationalIdRepository>()) {
@@ -524,6 +527,7 @@ class _SectionFormViewState extends State<SectionFormView> {
           label: q.question,
           repository: sl<NationalIdRepository>(),
           initialValue: FormValues.texts(answer?.value).firstOrNull,
+          targets: NationalIdTargets.of(reader.form.allQuestions),
           currentAnswers: () => {
             for (final x in reader.form.allQuestions)
               x.id: reader.answerOf(x)?.value,
@@ -855,6 +859,14 @@ String? _saveProblem(BuildContext context, DataTabState state, String key) =>
       SectionSaveError.refused =>
         state.refusals[key] ??
             context.tr('You no longer have access to this case.'),
+      SectionSaveError.duplicate =>
+        state.refusals[key] ?? context.tr('This patient already has a file'),
+      SectionSaveError.throttled => context.tr(
+        'Too many tries. Wait a minute, then try again.',
+      ),
+      SectionSaveError.gone => context.tr(
+        "This file was deleted or doesn't exist.",
+      ),
     };
 
 /// Whether the section's answers are saved, always in view at the top of
@@ -1097,10 +1109,15 @@ class _SaveBar extends StatelessWidget {
     final toConfirm = reader == null
         ? 0
         : section.allQuestions
+              .where((q) => !q.locked)
               .where((q) => reader.statusOf(q) == QuestionStatus.toConfirm)
               .where((q) => reader.answerOf(q)?.isCarriedUnconfirmed == true)
               .length;
     final error = state.saveErrors[key];
+    final otherFile = error == SectionSaveError.duplicate
+        ? state.otherFiles[key]
+        : null;
+    final openFile = cubit.openFile;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(
@@ -1125,6 +1142,15 @@ class _SaveBar extends StatelessWidget {
                 label: context.tr('Sign in again'),
                 onPressed: () =>
                     sl<HomeCubit>().signOutForUnUnauthenticated(),
+              ),
+            ],
+            if (otherFile != null) ...[
+              const SizedBox(height: 10),
+              ExistingFileCard(
+                card: otherFile,
+                onOpen: openFile == null
+                    ? null
+                    : () => openFile(otherFile.patientId),
               ),
             ],
             const SizedBox(height: 12),

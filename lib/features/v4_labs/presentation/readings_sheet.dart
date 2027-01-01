@@ -164,8 +164,13 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
     }
     await _run('observation_corrected', () async {
       String? warning;
-      for (final e in changes.entries) {
-        warning = await widget.api.update(e.key, e.value) ?? warning;
+      for (final (i, e) in changes.entries.indexed) {
+        Future<String?> send() => widget.api.update(e.key, e.value);
+        // The same reading stored twice: once one of them is corrected, the
+        // other one is worth a second try.
+        warning =
+            await (i == 0 ? send() : send().catchError((Object _) => send())) ??
+            warning;
       }
       return warning;
     });

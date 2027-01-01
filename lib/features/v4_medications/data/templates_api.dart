@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../app/constants/api_end_point.dart';
 import '../../../app/services/dio_factory.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
+import '../../v4_patient_api/send_ids.dart';
 import '../domain/medication_models.dart';
 import '../domain/treatment_template.dart';
 
@@ -43,6 +44,7 @@ class DioTemplatesApi implements TemplatesApi {
   DioTemplatesApi(this._dioFactory);
 
   final DioFactory _dioFactory;
+  final _ids = SendIds();
 
   static String get _base => '${ApiEndPoint.baseUrl}/api/v4';
 
@@ -72,18 +74,25 @@ class DioTemplatesApi implements TemplatesApi {
     required List<Map<String, dynamic>> items,
     bool includeNote = false,
     String? patientId,
-  }) async => TreatmentTemplate.fromResponse(
-    await _send(
-      'POST',
-      '/treatment-templates',
-      body: {
-        'name': name.trim(),
-        'items': items,
-        'include_note': includeNote,
-        'patient_id': ?patientId,
-      },
-    ),
-  );
+  }) async {
+    final body = {
+      'name': name.trim(),
+      'items': items,
+      'include_note': includeNote,
+      'patient_id': ?patientId,
+    };
+    return TreatmentTemplate.fromResponse(
+      await _ids.send(
+        '',
+        body,
+        (id) => _send(
+          'POST',
+          '/treatment-templates',
+          body: {...body, 'client_id': id},
+        ),
+      ),
+    );
+  }
 
   @override
   Future<TreatmentTemplate?> update(
@@ -106,11 +115,18 @@ class DioTemplatesApi implements TemplatesApi {
     String patientId,
     String templateId, {
     AlreadyListed? alreadyListed,
-  }) async => Medication.listFromResponse(
-    await _send(
-      'POST',
-      '/patients/$patientId/treatment-templates/$templateId/apply',
-      body: {'already_listed': ?alreadyListed?.name},
-    ),
-  );
+  }) async {
+    final path = '/patients/$patientId/treatment-templates/$templateId/apply';
+    return Medication.listFromResponse(
+      await _ids.send(
+        path,
+        null,
+        (id) => _send(
+          'POST',
+          path,
+          body: {'already_listed': ?alreadyListed?.name, 'client_id': id},
+        ),
+      ),
+    );
+  }
 }

@@ -84,6 +84,12 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
 
     if (result is Map<String, dynamic>) {
       outcomeCubit.applyVoiceAnswers(result);
+      if (mounted && outcomeCubit.aiKeptOwnAnswers) {
+        customSnackBar(
+          context: context,
+          message: context.tr(AppStrings.aiKeptYourAnswers),
+        );
+      }
       if (mounted) {
         await showAiSectionChecks(
           context,

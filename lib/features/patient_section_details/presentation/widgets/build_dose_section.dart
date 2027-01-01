@@ -110,6 +110,33 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
     _showSearchOverlay();
   }
 
+  bool _isSavingMedicine = false;
+
+  /// Runs [save] once at a time. False when the server refused; the sheet of
+  /// [sheetContext] then shows why and stays open.
+  Future<bool> _saveMedicine(
+    BuildContext sheetContext,
+    Future<bool> Function() save,
+  ) async {
+    _isSavingMedicine = true;
+    final saved = await save().whenComplete(() => _isSavingMedicine = false);
+    if (!saved && sheetContext.mounted) await _showRefusal(sheetContext);
+    return saved;
+  }
+
+  Future<void> _showRefusal(BuildContext sheetContext) async {
+    final message = cubit.state.maybeMap(
+      orElse: () => '',
+      medicationSectionLoaded: (value) => value.snackBarMessage,
+    );
+    if (message.isEmpty) return;
+    await showHintDialog(
+      context: sheetContext,
+      message: message,
+      dialogType: DialogType.error,
+    );
+  }
+
   void _showAddMedicationDialog(String medicationName, {String? doseValue}) {
     debugPrint(
         'Showing Add New Dose dialog for: $medicationName with dose: $doseValue'); // Debug print
@@ -394,9 +421,10 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {
+                      onPressed: () async {
                         // Validate form using Form validation
-                        if (!_formKey.currentState!.validate()) {
+                        if (_isSavingMedicine ||
+                            !_formKey.currentState!.validate()) {
                           // Form validation failed - errors will be shown on the fields
                           return;
                         }
@@ -413,9 +441,15 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                           content: null,
                         );
 
-                        // Add to list
-                        cubit.addPatientRecommendation(
-                            newMedication, widget.patientId);
+                        // Add to list; what was typed stays until it is saved
+                        if (!await _saveMedicine(
+                          context,
+                          () => cubit.addPatientRecommendation(
+                              newMedication, widget.patientId),
+                        )) {
+                          return;
+                        }
+                        if (!context.mounted || !mounted) return;
 
                         // Clear and close
                         doseController.clear();
@@ -879,7 +913,8 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: hasChanges()
-                              ? () {
+                              ? () async {
+                                  if (_isSavingMedicine) return;
                                   debugPrint(
                                       'Update button pressed - hasChanges: ${hasChanges()}'); // Debug
 
@@ -939,10 +974,16 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                       'Calling updatePatientRecommendation...'); // Debug
 
                                   // Update recommendation
-                                  cubit.updatePatientRecommendation(
-                                    updatedRecommendation,
-                                    widget.patientId,
-                                  );
+                                  if (!await _saveMedicine(
+                                    context,
+                                    () => cubit.updatePatientRecommendation(
+                                      updatedRecommendation,
+                                      widget.patientId,
+                                    ),
+                                  )) {
+                                    return;
+                                  }
+                                  if (!context.mounted) return;
 
                                   debugPrint(
                                       'Update completed, closing dialog...'); // Debug
@@ -1310,6 +1351,12 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
 
                             // Close loading dialog
                             Navigator.pop(context);
+
+                            // What was typed stays until it is saved
+                            if (!success) {
+                              await _showRefusal(context);
+                              return;
+                            }
 
                             // Close the create medicine dialog
                             Navigator.pop(context);

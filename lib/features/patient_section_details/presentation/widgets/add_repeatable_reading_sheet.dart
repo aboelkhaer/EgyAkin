@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_form/domain/number_normalizer.dart';
 import 'package:egy_akin/features/v4_form/presentation/widgets/smart_number_field.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -92,9 +93,24 @@ class _AddRepeatableReadingSheetState extends State<AddRepeatableReadingSheet> {
 
   DateTime get _combinedDateTime => _combinedDateTimeFromParts();
 
-  bool get _isDateValid => true;
+  /// A reading is never of a day to come.
+  bool get _isDateValid =>
+      !_selectedDate.isAfter(_dateOnly(DateTime.now()));
 
-  bool get _isValueValid => _valueController.text.trim().isNotEmpty;
+  bool get _takesNumber {
+    final kt = widget.keyboardType.toLowerCase();
+    return kt == 'number' || kt == 'numeric' || kt == 'decimal';
+  }
+
+  /// Not empty, and a number where one is asked for. An old value that is no
+  /// number may stay as it was.
+  bool get _isValueValid {
+    final text = _valueController.text.trim();
+    if (text.isEmpty) return false;
+    return !_takesNumber ||
+        NumberNormalizer.isReading(text) ||
+        text == widget.initialEntry?.value.trim();
+  }
 
   bool get _canSave => _isDateValid && _isValueValid;
 
@@ -305,7 +321,9 @@ class _AddRepeatableReadingSheetState extends State<AddRepeatableReadingSheet> {
                       mode: CupertinoDatePickerMode.date,
                       initialDateTime: _selectedDate,
                       minimumDate: DateTime(1900),
-                      maximumDate: DateTime(2100),
+                      maximumDate: _isDateValid
+                          ? _dateOnly(DateTime.now())
+                          : _selectedDate,
                       onDateTimeChanged: (val) {
                         setState(() {
                           _selectedDate = _dateOnly(val);
@@ -436,6 +454,23 @@ class _AddRepeatableReadingSheetState extends State<AddRepeatableReadingSheet> {
                       )
                     : null,
               ),
+              if (_takesNumber &&
+                  !_isValueValid &&
+                  (_attemptedSave || !isValueField) &&
+                  _valueController.text.trim().isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(top: 4.h),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      context.tr('Enter a number, for example 1.5'),
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: context.tokens.danger,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         );

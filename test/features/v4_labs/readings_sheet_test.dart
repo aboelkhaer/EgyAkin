@@ -52,6 +52,7 @@ class _Server implements ReadingsApi {
   final patched = <String, Map<String, dynamic>>{};
   final deleted = <String>[];
   Object? fail;
+  final failsOnce = <String>{};
 
   List<Observation> list([String? questionId]) => [
     for (final r in rows)
@@ -66,6 +67,7 @@ class _Server implements ReadingsApi {
   @override
   Future<String?> update(String id, Map<String, dynamic> changes) async {
     if (fail != null) throw fail!;
+    if (failsOnce.remove(id)) throw Exception('no answer');
     patched[id] = changes;
     final row = rows.firstWhere((r) => '${r['id']}' == id);
     if (changes['value'] != null) {
@@ -286,6 +288,17 @@ void main() {
     expect(server.deleted, ['1', '2']);
     expect(changes(), 1);
     expect(find.text('No readings yet'), findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('a reading stored twice is corrected in both', (tester) async {
+    final server = _Server([_row(1), _row(2, episode: 8)])
+      ..failsOnce.add('2');
+    await _open(tester, server);
+    await _tap(tester, 'reading-edit-1');
+    await tester.enterText(find.byType(TextField).first, '3.4');
+    await tester.pumpAndSettle();
+    await _tap(tester, 'reading-save');
+    expect(server.patched.keys, ['1', '2']);
   }, variant: desktopWidths);
 
   testWidgets("a refusal shows the server's words and the list is read again", (
