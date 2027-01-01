@@ -530,17 +530,7 @@ class _TypingDotsState extends State<_TypingDots>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1100),
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (NewLookMetrics.reduceMotion(context)) {
-      _controller.value = 0;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
+    )..repeat();
   }
 
   @override
