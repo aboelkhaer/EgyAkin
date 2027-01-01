@@ -461,7 +461,7 @@ class _HomeTabState extends State<HomeTab> {
                       sl.isRegistered<CentersApi>() &&
                       sl.isRegistered<PatientApiV4>()
                   ? AssistantHomeSection(
-                      reloadOn: homeData,
+                      reloadOn: widget.cubit.dashboardReads,
                       api: sl<CentersApi>(),
                       loadCases: () async =>
                           (await sl<PatientApiV4>().patients()).items,

@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen>
     }
     if (state == AppLifecycleState.resumed) {
       // Guide: refresh /user/me on resume (no polling / no full home reload).
-      cubit?.refreshAccountState();
+      cubit?.refreshAccountOnReturn();
       // Force Online again immediately — do not wait for pull-to-refresh.
       _ensureChatPresence();
       _onAppForegroundedPresence();
@@ -421,7 +421,7 @@ class _HomeScreenState extends State<HomeScreen>
     homeCubit.hideHomeHeader(value);
     // The answer on the syndicate card may have come meanwhile.
     if (!homeCubit.hideClinicalTabs && value == homeCubit.homeTabIndex) {
-      unawaited(homeCubit.refreshAccountState());
+      unawaited(homeCubit.refreshAccountOnReturn());
     }
     if (value == homeCubit.inboxTabIndex) {
       final userId = homeCubit.currentDoctorModel.id ?? 0;
