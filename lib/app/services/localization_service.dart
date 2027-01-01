@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/services/session_vault.dart';
 import 'package:egy_akin/app/services/site_arrival.dart';
+import 'package:egy_akin/app/utilities/page_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,6 +45,7 @@ class LocalizationService {
     await _loadTranslations(_currentLocale.languageCode);
     
     _isInitialized = true;
+    setPageLanguage(_currentLocale.languageCode);
   }
 
   // Load saved language from SharedPreferences
@@ -130,6 +132,7 @@ class LocalizationService {
     
     // Load new translations
     await _loadTranslations(languageCode);
+    setPageLanguage(languageCode);
   }
 
   /// A language was picked before sign-in in this run: the account signed in
