@@ -1233,13 +1233,6 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     commentContent.clear();
     commentFocusNode.unfocus();
 
-    final baseFeed = state.maybeWhen(
-      loaded: (_, __, stateFeed, ___, ____, _____, ______, _______, ________,
-              _________, __________, ___________) =>
-          stateFeed,
-      orElse: () => feed,
-    );
-
     emit(
       state.maybeMap(
         orElse: () => state,
@@ -1297,6 +1290,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
       },
       // Handle success case
       (r) async {
+        // As it is now: a like, or comments read while this one was sent,
+        // are in it.
+        final baseFeed = state.maybeMap(
+          loaded: (value) => value.feed,
+          orElse: () => feed,
+        );
         final updatedFeed = baseFeed.copyWith(
           commentsCount: (baseFeed.commentsCount ?? 0) + 1,
         );
@@ -1330,10 +1329,6 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           replies: [],
         );
 
-        final mutableCommentsList =
-            List<CommentModelInCommunity>.from(commentsList);
-        mutableCommentsList.insert(0, newComment);
-
         emit(
           state.maybeMap(
             orElse: () => state,
@@ -1343,7 +1338,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
               return ShowSingleFeedState.loaded(
                 value.commentsResponse.copyWith(
                   data: value.commentsResponse.data?.copyWith(
-                    data: mutableCommentsList,
+                    data: [
+                      newComment,
+                      for (final old in value.commentsResponse.data?.data ??
+                          const <CommentModelInCommunity>[])
+                        if (old.id != newComment.id) old,
+                    ],
                     total: previousTotal + 1,
                   ),
                 ),
@@ -1428,13 +1428,19 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     final result =
         await _deleteCommentOnPostInCommunityUsecase.execute(commentId);
 
+    // As it is now: comments read or sent meanwhile are in it.
+    final latest = state.maybeMap(
+      orElse: () => currentState,
+      loaded: (value) => value,
+    );
+
     result.fold(
       (l) {
         deleteCommentId = '';
         emit(ShowSingleFeedState.loaded(
-          currentState.commentsResponse,
+          latest.commentsResponse,
           changeCounter,
-          currentState.feed,
+          latest.feed,
           false,
           false,
           l.message,
@@ -1443,7 +1449,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           false,
           false,
           false,
-          currentState.isSeeMore,
+          latest.isSeeMore,
         ));
       },
       (r) async {
@@ -1454,10 +1460,10 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
             : 0;
         final totalDeleted = 1 + deletedRepliesCount;
 
-        final updatedFeed = feed.copyWith(
-          commentsCount: ((feed.commentsCount ?? 0) - totalDeleted) < 0
+        final updatedFeed = latest.feed.copyWith(
+          commentsCount: ((latest.feed.commentsCount ?? 0) - totalDeleted) < 0
               ? 0
-              : (feed.commentsCount ?? 0) - totalDeleted,
+              : (latest.feed.commentsCount ?? 0) - totalDeleted,
         );
 
         try {
@@ -1466,7 +1472,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
         // Keep the item mounted so the exit animation can play.
         emit(ShowSingleFeedState.loaded(
-          currentState.commentsResponse,
+          latest.commentsResponse,
           changeCounter + 1,
           updatedFeed,
           false,
@@ -1477,7 +1483,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           true,
           false,
           false,
-          currentState.isSeeMore,
+          latest.isSeeMore,
         ));
 
         _beginExitAnimation(commentId);
@@ -1526,14 +1532,20 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     final result =
         await _deleteCommentOnPostInCommunityUsecase.execute(replyId);
 
+    // As it is now: comments read or sent meanwhile are in it.
+    final latest = state.maybeMap(
+      orElse: () => currentState,
+      loaded: (value) => value,
+    );
+
     result.fold(
       (failure) {
         deleteCommentId = '';
         emit(
           ShowSingleFeedState.loaded(
-            currentState.commentsResponse,
+            latest.commentsResponse,
             changeCounter,
-            currentState.feed,
+            latest.feed,
             false,
             false,
             failure.message,
@@ -1542,15 +1554,15 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
             false,
             false,
             false,
-            currentState.isSeeMore,
+            latest.isSeeMore,
           ),
         );
       },
       (success) async {
-        final updatedFeed = feed.copyWith(
-          commentsCount: ((feed.commentsCount ?? 0) - 1) < 0
+        final updatedFeed = latest.feed.copyWith(
+          commentsCount: ((latest.feed.commentsCount ?? 0) - 1) < 0
               ? 0
-              : (feed.commentsCount ?? 0) - 1,
+              : (latest.feed.commentsCount ?? 0) - 1,
         );
 
         try {
@@ -1560,7 +1572,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
         // Keep the reply mounted so the exit animation can play.
         emit(
           ShowSingleFeedState.loaded(
-            currentState.commentsResponse,
+            latest.commentsResponse,
             changeCounter + 1,
             updatedFeed,
             false,
@@ -1571,7 +1583,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
             true,
             false,
             false,
-            currentState.isSeeMore,
+            latest.isSeeMore,
           ),
         );
 
@@ -1704,16 +1716,15 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           replies: [],
         );
 
-        // Update the parent comment with new reply and incremented count
-        final updatedParentComment = parentComment.copyWith(
-          replies: [...(parentComment.replies ?? []), newReply],
-          repliesCount: (parentComment.repliesCount ?? 0) + 1,
-        );
-
-        // Update the list of comments
+        // Under the parent comment as it is now, with the replies and likes
+        // that came while this one was sent.
         final updatedComments = (currentState.commentsResponse.data?.data ?? [])
-            .map((comment) =>
-                comment.id == parentComment.id ? updatedParentComment : comment)
+            .map((comment) => comment.id == parentComment.id
+                ? comment.copyWith(
+                    replies: [...(comment.replies ?? []), newReply],
+                    repliesCount: (comment.repliesCount ?? 0) + 1,
+                  )
+                : comment)
             .toList();
 
         // Create updated comments response
