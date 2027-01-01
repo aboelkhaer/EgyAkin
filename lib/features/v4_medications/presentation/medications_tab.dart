@@ -12,6 +12,7 @@ import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/medications_api.dart';
 import '../data/templates_api.dart';
 import '../domain/medication_models.dart';
+import 'medicine_editor_look.dart' show showMedicineDatePicker;
 import 'medicine_editor_sheet.dart';
 import 'medications_cubit.dart';
 import 'medications_labels.dart';
@@ -29,11 +30,15 @@ class MedicationsTab extends StatelessWidget {
     this.wide = false,
     this.egfr,
     this.registries = const {},
+    this.episodes = const [],
     this.templatesApi,
   });
 
   /// The keys of the open registries.
   final Set<String> registries;
+
+  /// The open episodes, for a new medicine of an admission.
+  final List<({String id, String name})> episodes;
 
   /// Discharge templates (spec 4.8); null hides Apply / Save as template.
   final TemplatesApi? templatesApi;
@@ -61,6 +66,7 @@ class MedicationsTab extends StatelessWidget {
       patientId: patientId,
       egfr: egfr,
       registries: registries,
+      episodes: episodes,
       save: (draft) =>
           initial == null ? cubit.add(draft) : cubit.edit(initial.id, draft),
       remove: initial == null || !cubit.state.canRemove
@@ -1057,12 +1063,10 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
                 ? context.tr('Choose the date')
                 : context.nlDates().format(_date),
             onPressed: () async {
-              final now = DateTime.now();
-              final d = await showNLDatePicker(
-                context: context,
-                initialDate: _date,
-                firstDate: DateTime(now.year - 30),
-                lastDate: DateTime(now.year + 1),
+              final d = await showMedicineDatePicker(
+                context,
+                initial: _date,
+                from: widget.medication.startDate,
               );
               if (d == null || !mounted) return;
               setState(() {

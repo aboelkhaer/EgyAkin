@@ -1253,6 +1253,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                           for (final e in state.overview.episodes)
                             if (e.isOpen) ?e.classificationKey,
                         },
+                        episodes: state.overview.readingEpisodes,
                         templatesApi: state.overview.treatmentTemplates
                             ? _templatesApi
                             : null,

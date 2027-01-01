@@ -3664,5 +3664,6 @@
   "Remove {n} files from this question?": "حذف {n} ملفًا من هذا السؤال؟",
   "Remove {n} files from this question? (one)": "حذف الملف من هذا السؤال؟",
   "Remove {n} files from this question? (two)": "حذف ملفين من هذا السؤال؟",
-  "Remove {n} files from this question? (few)": "حذف {n} ملفات من هذا السؤال؟"
+  "Remove {n} files from this question? (few)": "حذف {n} ملفات من هذا السؤال؟",
+  "Which admission is this medicine for?": "لأي دخول يُسجَّل هذا الدواء؟"
 }

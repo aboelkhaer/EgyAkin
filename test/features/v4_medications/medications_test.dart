@@ -758,6 +758,8 @@ void main() {
         Map<String, dynamic>? row,
         MedicationSetting setting = MedicationSetting.current,
         bool listed = false,
+        bool isNew = false,
+        List<({String id, String name})> episodes = const [],
       }) async {
         final saved = <MedicationDraft>[];
         await _pump(
@@ -766,7 +768,8 @@ void main() {
             api: _Api(),
             options: MedicationOptions.empty,
             setting: setting,
-            initial: Medication.fromJson(row ?? _med('1')),
+            initial: isNew ? null : Medication.fromJson(row ?? _med('1')),
+            episodes: episodes,
             save: (d) async {
               if (listed && !d.addAnyway) {
                 throw const PatientApiException(
@@ -826,6 +829,61 @@ void main() {
         final saved = await open(tester, row: {..._med('1'), 'dose': null});
         await press(tester, 'med-save');
         expect(saved, hasLength(1));
+      });
+
+      const aki = (id: '7', name: 'AKI');
+      const ckd = (id: '9', name: 'CKD');
+
+      testWidgets('a new hospital medicine belongs to the open admission', (
+        tester,
+      ) async {
+        final saved = await open(
+          tester,
+          isNew: true,
+          setting: MedicationSetting.inHospital,
+          episodes: const [aki],
+        );
+        expect(find.byKey(const ValueKey('med-episode-7')), findsNothing);
+        await pickDrug(tester, 'drug-product-70');
+        await press(tester, 'med-save');
+        await press(tester, 'med-ask-confirm');
+        expect(saved.single.episodeId, '7');
+      });
+
+      testWidgets('with two open it asks which; a home one has none', (
+        tester,
+      ) async {
+        final saved = await open(
+          tester,
+          isNew: true,
+          setting: MedicationSetting.discharge,
+          episodes: const [aki, ckd],
+        );
+        await pickDrug(tester, 'drug-product-70');
+        await press(tester, 'med-save');
+        expect(find.byKey(const ValueKey('med-ask-dose')), findsNothing);
+        expect(saved, isEmpty);
+        await press(tester, 'med-setting-current');
+        expect(find.byKey(const ValueKey('med-episode-9')), findsNothing);
+        await press(tester, 'med-setting-discharge');
+        await press(tester, 'med-episode-9');
+        await press(tester, 'med-save');
+        await press(tester, 'med-ask-confirm');
+        expect(saved.single.episodeId, '9');
+      });
+
+      testWidgets('it can not end before it starts', (tester) async {
+        await open(
+          tester,
+          row: _med('1', end: '2026-02-01', ongoing: false),
+        );
+        await press(tester, 'med-end');
+        final now = DateTime.now();
+        final dialog = tester.widget<DatePickerDialog>(
+          find.byType(DatePickerDialog),
+        );
+        expect(dialog.firstDate, DateTime(2026, 1, 2));
+        expect(dialog.lastDate, DateTime(now.year, now.month, now.day));
       });
 
       testWidgets('already in the list: only by "Add anyway"', (tester) async {
