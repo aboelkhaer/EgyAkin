@@ -550,11 +550,12 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
   bool _isUpdatingPostSaveStatus =
       false; // Private flag to prevent multiple simultaneous actions
 
-  Future<void> addSaveOrUnsaveOnPost(
+  /// False when it was not taken: refused, or one is still on its way.
+  Future<bool> addSaveOrUnsaveOnPost(
     String postId, {
     required String saveOrUnsave, // 'save' or 'unsave' (required)
   }) async {
-    if (_isUpdatingPostSaveStatus) return;
+    if (_isUpdatingPostSaveStatus) return false;
     _isUpdatingPostSaveStatus = true;
 
     bool isCurrentlySaved = false;
@@ -664,6 +665,7 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
     );
 
     _isUpdatingPostSaveStatus = false;
+    return result.isRight();
   }
 
   /// The owner takes a member's post out of the group.

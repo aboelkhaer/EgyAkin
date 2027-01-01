@@ -527,11 +527,12 @@ class CommunityCubit extends SafeCubit<CommunityState>
 
   final Set<String> _updatingSavePostIds = {};
 
-  Future<void> addSaveOrUnsaveOnPost(
+  /// False when it was not taken: refused, or one is still on its way.
+  Future<bool> addSaveOrUnsaveOnPost(
     String postId, {
     required String saveOrUnsave, // 'save' or 'unsave' (required)
   }) async {
-    if (_updatingSavePostIds.contains(postId)) return;
+    if (_updatingSavePostIds.contains(postId)) return false;
 
     _updatingSavePostIds.add(postId);
     bool wasSaved = false;
@@ -622,5 +623,6 @@ class CommunityCubit extends SafeCubit<CommunityState>
     );
 
     _updatingSavePostIds.remove(postId);
+    return result.isRight();
   }
 }

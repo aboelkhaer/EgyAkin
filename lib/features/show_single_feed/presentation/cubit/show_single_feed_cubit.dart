@@ -923,11 +923,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
   bool _isSavingOrUnsavingPost = false; // Add this as a private flag
 
-  void addOrRemoveSave() {
+  Future<void> addOrRemoveSave() async {
     // Prevent multiple simultaneous actions
     if (_isSavingOrUnsavingPost) return;
 
     _isSavingOrUnsavingPost = true; // Set the flag to true
+    Future<bool>? answer;
 
     emit(
       state.maybeMap(
@@ -944,7 +945,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           //! feedsTab
           if (showPostFrom == ShowPostFromEnum.feedsTab.name) {
             // Call the save or unsave API
-            sl<CommunityCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<CommunityCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
@@ -958,35 +959,35 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           }
           //! groupsTab
           if (showPostFrom == ShowPostFromEnum.groupsTab.name) {
-            sl<GroupsCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<GroupsCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
           }
           //! groupDetails
           if (showPostFrom == ShowPostFromEnum.groupDetails.name) {
-            sl<GroupDetailsInCommunityCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<GroupDetailsInCommunityCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
           }
           //! searchTab
           if (showPostFrom == ShowPostFromEnum.searchTab.name) {
-            sl<CommunitySearchCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<CommunitySearchCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
           }
           //! allDoctorPosts
           if (showPostFrom == ShowPostFromEnum.allDoctorPosts.name) {
-            sl<AllDoctorPostsCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<AllDoctorPostsCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
             );
           }
           //! savedPosts
           if (showPostFrom == ShowPostFromEnum.savedPosts.name) {
-            sl<SavedPostsCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<SavedPostsCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
               post: currentFeed,
@@ -994,7 +995,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
           }
           //! notification
           if (showPostFrom == ShowPostFromEnum.notification.name) {
-            sl<SavedPostsCubit>().addSaveOrUnsaveOnPost(
+            answer = sl<SavedPostsCubit>().addSaveOrUnsaveOnPost(
               currentFeed.id.toString(),
               saveOrUnsave: saveOrUnsave,
               post: currentFeed,
@@ -1022,13 +1023,20 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
       ),
     );
 
-    // Reset the flag after the operation is complete (assuming the API call is async)
-    Future.delayed(
-      const Duration(milliseconds: 500),
-      () {
-        _isSavingOrUnsavingPost = false;
-      },
-    );
+    final taken = await (answer ?? Future.value(true));
+    if (!taken) {
+      // The server did not take it: the post shows what it showed before.
+      emit(
+        state.maybeMap(
+          orElse: () => state,
+          loaded: (value) => value.copyWith(
+            feed: value.feed.copyWith(isSaved: !(value.feed.isSaved ?? false)),
+            message: '',
+          ),
+        ),
+      );
+    }
+    _isSavingOrUnsavingPost = false;
   }
 
   bool _isUpdatingLikeStatus = false; // Add this as a private flag

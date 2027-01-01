@@ -246,12 +246,13 @@ class AllDoctorPostsCubit extends SafeCubit<AllDoctorPostsState>
   bool _isUpdatingPostSaveStatus =
       false; // Private flag to prevent multiple simultaneous actions
 
-  Future<void> addSaveOrUnsaveOnPost(
+  /// False when it was not taken: refused, or one is still on its way.
+  Future<bool> addSaveOrUnsaveOnPost(
     String postId, {
     required String saveOrUnsave, // 'save' or 'unsave' (required)
   }) async {
     // Prevent multiple simultaneous actions
-    if (_isUpdatingPostSaveStatus) return;
+    if (_isUpdatingPostSaveStatus) return false;
     _isUpdatingPostSaveStatus = true;
 
     bool isCurrentlySaved = false; // Store current save status for rollback
@@ -386,6 +387,7 @@ class AllDoctorPostsCubit extends SafeCubit<AllDoctorPostsState>
 
     _isUpdatingPostSaveStatus = false; // Reset the flag
     debugPrint("[Save] 🏁 Operation completed for post $postId");
+    return result.isRight();
   }
 
   String postIdDeleted = '';

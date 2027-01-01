@@ -318,11 +318,12 @@ class GroupsCubit extends SafeCubit<GroupsState> {
 
   bool _isUpdatingPostSaveStatus = false; // Add this as a private flag
 
-  Future<void> addSaveOrUnsaveOnPost(
+  /// False when it was not taken: refused, or one is still on its way.
+  Future<bool> addSaveOrUnsaveOnPost(
     String postId, {
     required String saveOrUnsave, // 'save' or 'unsave' (required)
   }) async {
-    if (_isUpdatingPostSaveStatus) return;
+    if (_isUpdatingPostSaveStatus) return false;
     _isUpdatingPostSaveStatus = true;
 
     bool isCurrentlySaved = false;
@@ -434,6 +435,7 @@ class GroupsCubit extends SafeCubit<GroupsState> {
     );
 
     _isUpdatingPostSaveStatus = false;
+    return result.isRight();
   }
 
   Future<void> deletePost(String postId) async {

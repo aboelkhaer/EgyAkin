@@ -64,7 +64,19 @@ class _PostLikes extends Fake implements AddLikeOnPostUsecase {
 
 class _Saved extends Fake implements GetSavedPostsUsecase {}
 
-class _Saves extends Fake implements SaveOrUnsavePostUsecase {}
+class _Saves extends Fake implements SaveOrUnsavePostUsecase {
+  Completer<Either<Failure, SaveOrUnsavePostModelResponse>> answer =
+      Completer();
+  int asked = 0;
+
+  @override
+  Future<Either<Failure, SaveOrUnsavePostModelResponse>> execute(
+    SaveOrUnsavePostUsecaseInput input,
+  ) {
+    asked++;
+    return answer.future;
+  }
+}
 
 class _DeletePost extends Fake implements DeletePostInFeedsUsecase {}
 
@@ -174,19 +186,21 @@ void main() {
     expect(shown(second).single.id, 2);
   });
 
-  group('a like on the post', () {
+  group('on the post', () {
     late _PostLikes likes;
+    late _Saves saves;
     setUp(() async {
       likes = _PostLikes();
+      saves = _Saves();
       GetIt.I.registerSingleton<SavedPostsCubit>(
-        SavedPostsCubit(_Saved(), likes, _Saves(), _DeletePost()),
+        SavedPostsCubit(_Saved(), likes, saves, _DeletePost()),
       );
       comments.pages[1] = const [];
       await cubit.getCommentsInCommunity('5', _post, false);
       cubit.showPostFrom = ShowPostFromEnum.savedPosts.name;
     });
 
-    test('is taken back when refused, and a second tap waits', () async {
+    test('a refused like is taken back, and a second tap waits', () async {
       final first = cubit.addOrRemoveLike();
       await cubit.addOrRemoveLike();
       expect((feed().isLiked, feed().likesCount), (true, 4));
@@ -199,6 +213,21 @@ void main() {
         ..complete(const Right(AddLikeOnPostModelResponse()));
       await cubit.addOrRemoveLike();
       expect((feed().isLiked, feed().likesCount), (true, 4));
+    });
+
+    test('a refused save is taken back, and a second tap waits', () async {
+      final first = cubit.addOrRemoveSave();
+      await cubit.addOrRemoveSave();
+      expect(feed().isSaved, isTrue);
+      expect(saves.asked, 1);
+      saves.answer.complete(Left(Failure(403, 'No')));
+      await first;
+      expect(feed().isSaved, isFalse);
+
+      saves.answer = Completer()
+        ..complete(const Right(SaveOrUnsavePostModelResponse()));
+      await cubit.addOrRemoveSave();
+      expect(feed().isSaved, isTrue);
     });
   });
 }
