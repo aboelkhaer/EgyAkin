@@ -3,8 +3,12 @@ import 'package:egy_akin/features/chat/data/mappers/server_time.dart';
 import 'package:egy_akin/features/chat/data/models/chat_conversations_list_models.dart';
 import 'package:egy_akin/features/inbox/data/models/get_inbox_model_response.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
+  // An older chat shows its date, in the words of the app's language.
+  setUpAll(initializeDateFormatting);
+
   test('a time without an offset is read as Egypt time', () {
     // The value the inbox sent beside a message of 21:49:31Z.
     expect(
