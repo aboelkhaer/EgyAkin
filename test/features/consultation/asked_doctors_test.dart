@@ -68,6 +68,25 @@ class _Api implements PatientConsultationsApi {
 }
 
 void main() {
+  testWidgets('an asked doctor shows with their photo', (tester) async {
+    const photo = 'https://test.example/storage/profile_images/salma.jpg';
+    final asked = AskedDoctor.listFromJson([
+      {'id': 4, 'name': 'Salma Fouad', 'image': photo},
+      {'id': 5, 'name': 'Omar Khaled'},
+    ])!;
+    expect(AskedDoctor.fromJson(asked.first.toJson())!.image, photo);
+    await pumpDesktop(
+      tester,
+      NewLookTheme(child: Scaffold(body: AskedDoctorsList(asked: asked))),
+    );
+    await tester.pumpAndSettle();
+    final shown = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage),
+    );
+    expect(shown.imageUrl, photo);
+    expect(find.text('OK'), findsOneWidget);
+  }, variant: desktopWidths);
+
   GetCurrentDoctorConsultationModelResponse consultation(
     String patient, {
     bool open = true,

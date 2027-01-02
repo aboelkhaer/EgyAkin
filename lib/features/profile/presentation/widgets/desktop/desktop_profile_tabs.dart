@@ -194,7 +194,11 @@ class _PostRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppInitialsAvatar(name: author.isEmpty ? '?' : author, size: 36),
+              AppInitialsAvatar(
+                name: author.isEmpty ? '?' : author,
+                image: post.doctor?.image,
+                size: 36,
+              ),
               const SizedBox(width: AppSpace.md),
               Expanded(
                 child: Column(

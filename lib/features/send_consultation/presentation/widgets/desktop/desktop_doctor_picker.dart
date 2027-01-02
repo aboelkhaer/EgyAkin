@@ -314,6 +314,7 @@ class DesktopDoctorPicker extends StatelessWidget {
                               label: _nameOf(doctor),
                               leading: AppInitialsAvatar(
                                 name: _nameOf(doctor),
+                                image: doctor.image,
                                 size: 24,
                               ),
                               onTap: () => onOpenDoctor(doctor),

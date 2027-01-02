@@ -11,6 +11,7 @@ class AskedDoctor {
   const AskedDoctor({
     required this.id,
     required this.name,
+    this.image,
     this.answered = false,
     this.answeredAt,
     this.isRemoved = false,
@@ -18,6 +19,7 @@ class AskedDoctor {
 
   final String id;
   final String name;
+  final String? image;
   final bool answered;
   final DateTime? answeredAt;
 
@@ -32,6 +34,7 @@ class AskedDoctor {
     return AskedDoctor(
       id: id,
       name: name,
+      image: _str(raw['image']),
       answered: raw['status'] == 'answered',
       answeredAt: _date(raw['answered_at']),
       isRemoved: raw['is_removed'] == true,
@@ -41,6 +44,7 @@ class AskedDoctor {
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
+    'image': image,
     'status': answered ? 'answered' : 'waiting',
     'answered_at': answeredAt?.toUtc().toIso8601String(),
     'is_removed': isRemoved,

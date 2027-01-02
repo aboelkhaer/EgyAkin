@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/shared/widgets/photo_or_letters.dart';
 import 'package:flutter/material.dart';
 
 /// List row: optional leading chip or avatar, a title with a muted line under
@@ -94,17 +95,20 @@ class AppListRow extends StatelessWidget {
   }
 }
 
-/// Round initials avatar (32px by default).
+/// Round initials avatar (32px by default), under the person's photo when
+/// [image] has one.
 class AppInitialsAvatar extends StatelessWidget {
   const AppInitialsAvatar({
     super.key,
     required this.name,
+    this.image,
     this.size = 32,
     this.background,
     this.foreground,
   });
 
   final String name;
+  final String? image;
   final double size;
   final Color? background;
   final Color? foreground;
@@ -114,7 +118,7 @@ class AppInitialsAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Container(
+    final letters = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -131,5 +135,6 @@ class AppInitialsAvatar extends StatelessWidget {
         ),
       ),
     );
+    return PhotoOrLetters(image: image, size: size, letters: letters);
   }
 }

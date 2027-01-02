@@ -92,7 +92,7 @@ class AskedDoctorsList extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 7),
               child: Row(
                 children: [
-                  AppInitialsAvatar(name: d.name, size: 28),
+                  AppInitialsAvatar(name: d.name, image: d.image, size: 28),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(

@@ -194,6 +194,7 @@ class _SavedPostRowState extends State<_SavedPostRow> {
               children: [
                 AppInitialsAvatar(
                   name: author.isEmpty ? '?' : author,
+                  image: post.doctor?.image,
                   size: 40,
                 ),
                 const SizedBox(width: 12),

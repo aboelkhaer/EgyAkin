@@ -213,7 +213,7 @@ class DesktopConsultationsCard extends StatelessWidget {
     );
     final patient = consult.patientName?.trim() ?? '';
     return AppListRow(
-      leading: AppInitialsAvatar(name: name),
+      leading: AppInitialsAvatar(name: name, image: consult.image),
       title: name,
       subtitle: patient.isEmpty
           ? consult.consultMessage?.trim()

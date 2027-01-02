@@ -10,6 +10,7 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
     as v4;
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../desktop_harness.dart';
@@ -97,6 +98,7 @@ PatientOverview _file({
   bool manage = true,
   String owner = '5',
   bool hasDoctor = true,
+  String? ownerImage,
 }) => PatientOverview.fromResponse({
   'data': {
   'id': 45,
@@ -104,8 +106,19 @@ PatientOverview _file({
   'has_doctor': hasDoctor,
   'care_team': [
     if (hasDoctor)
-      {'id': int.parse(owner), 'name': 'Ali Hassan', 'role': 'owner'},
-    {'id': 9, 'name': 'Sara Adel', 'role': 'contributor'},
+      {
+        'id': int.parse(owner),
+        'name': 'Ali Hassan',
+        'image': ?ownerImage,
+        'role': 'owner',
+      },
+    {
+      'id': 9,
+      'name': 'Sara Adel',
+      // What the server sends for a doctor without a photo.
+      'image': 'https://test.example/images/logo.jpg',
+      'role': 'contributor',
+    },
   ],
   'permissions': {'edit': true, 'manage_care_team': manage},
   },
@@ -331,6 +344,24 @@ void main() {
       ],
       openRequests: (_) async {},
     );
+
+    testWidgets('a doctor shows with their photo, or the letter without one', (
+      tester,
+    ) async {
+      const photo = 'https://test.example/storage/profile_images/ali.jpg';
+      await pump(tester, team(_file(ownerImage: photo)));
+      final shown = tester.widget<CachedNetworkImage>(
+        find.byType(CachedNetworkImage),
+      );
+      expect(shown.imageUrl, photo);
+      expect(find.text('S'), findsOneWidget);
+      // While it loads, or when it fails, the letter stands there.
+      expect(find.text('A'), findsOneWidget);
+
+      await pump(tester, CareTeamCard(overview: _file(ownerImage: photo)));
+      expect(find.byType(CachedNetworkImage), findsOneWidget);
+      expect(find.text('S'), findsOneWidget);
+    }, variant: desktopWidths);
 
     testWidgets('its doctor invites someone who is not on it yet', (
       tester,

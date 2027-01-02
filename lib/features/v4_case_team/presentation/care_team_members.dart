@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/network/page_reads.dart';
+import 'package:egy_akin/app/shared/widgets/photo_or_letters.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -306,14 +307,18 @@ class _CareTeamMembersState extends State<CareTeamMembers>
     final c = context.nl;
     return _line(
       context,
-      leading: CircleAvatar(
-        radius: 16,
-        backgroundColor: c.primary,
-        child: Text(
-          m.name.isEmpty ? '?' : m.name.characters.first.toUpperCase(),
-          style: context.nlType.label.copyWith(
-            fontSize: 13,
-            color: c.onPrimary,
+      leading: PhotoOrLetters(
+        image: m.image,
+        size: 32,
+        letters: CircleAvatar(
+          radius: 16,
+          backgroundColor: c.primary,
+          child: Text(
+            m.name.isEmpty ? '?' : m.name.characters.first.toUpperCase(),
+            style: context.nlType.label.copyWith(
+              fontSize: 13,
+              color: c.onPrimary,
+            ),
           ),
         ),
       ),

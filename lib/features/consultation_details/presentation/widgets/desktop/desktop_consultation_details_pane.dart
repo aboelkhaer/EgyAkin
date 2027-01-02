@@ -606,6 +606,7 @@ class _ReplyRow extends StatelessWidget {
                 name:
                     '${reply.doctorFirstName ?? ''} ${reply.doctorLastName ?? ''}'
                         .trim(),
+                image: reply.doctorImage,
                 size: 34,
               ),
             ),

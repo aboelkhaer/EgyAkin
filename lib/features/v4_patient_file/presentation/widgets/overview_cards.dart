@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/photo_or_letters.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_motion.dart';
 
@@ -575,16 +576,20 @@ class CareTeamCard extends StatelessWidget {
           else
             for (final m in o.careTeam)
               _Row(
-                leading: CircleAvatar(
-                  radius: 16,
-                  backgroundColor: c.primary,
-                  child: Text(
-                    m.name.isEmpty
-                        ? '?'
-                        : m.name.characters.first.toUpperCase(),
-                    style: type.label.copyWith(
-                      fontSize: 13,
-                      color: c.onPrimary,
+                leading: PhotoOrLetters(
+                  image: m.image,
+                  size: 32,
+                  letters: CircleAvatar(
+                    radius: 16,
+                    backgroundColor: c.primary,
+                    child: Text(
+                      m.name.isEmpty
+                          ? '?'
+                          : m.name.characters.first.toUpperCase(),
+                      style: type.label.copyWith(
+                        fontSize: 13,
+                        color: c.onPrimary,
+                      ),
                     ),
                   ),
                 ),
